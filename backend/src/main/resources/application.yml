@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: ticketline
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    shutdown:
+      access: unrestricted
+    metrics:
+      access: read_only
+    prometheus:
+      access: read_only

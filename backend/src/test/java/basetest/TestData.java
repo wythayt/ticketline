@@ -1,4 +1,4 @@
-package ticketline.basetest;
+package basetest;
 
 // Simple holder for shared constants used by tests
 public final class TestData {

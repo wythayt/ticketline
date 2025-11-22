@@ -1,10 +1,10 @@
-package ticketline.integrationtest;
+package integrationtest;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
-@SpringBootTest(classes = ticketline.backend.BackendApplication.class)
+@SpringBootTest(classes = ticketline.BackendApplication.class)
 @ActiveProfiles({"compose"})
 public class SecurityTest {
 

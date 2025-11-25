@@ -1,4 +1,4 @@
-package ticketline.entity;
+package ticketline.domain.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -11,11 +11,11 @@ import jakarta.validation.constraints.Positive;
 
 @Table(name = "cart_item_table")
 @Entity
-public class CartItemEntity {
+public class CartItem {
 
-    public  CartItemEntity() {}
+    public CartItem() {}
 
-    public CartItemEntity(CartEntity cart, PerformanceEntity performance, int quantity) {
+    public CartItem(Cart cart, Performance performance, int quantity) {
         this.cart = cart;
         this.performance = performance;
         this.quantity = quantity;
@@ -27,11 +27,11 @@ public class CartItemEntity {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "cart_id")
-    private CartEntity cart;
+    private Cart cart;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "performance_id")
-    private PerformanceEntity performance;
+    private Performance performance;
 
     @Positive
     private int quantity;
@@ -40,11 +40,11 @@ public class CartItemEntity {
         return cartItemId;
     }
 
-    public CartEntity getCart() {
+    public Cart getCart() {
         return cart;
     }
 
-    public PerformanceEntity getPerformance() {
+    public Performance getPerformance() {
         return performance;
     }
 

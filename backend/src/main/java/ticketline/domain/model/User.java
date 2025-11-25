@@ -1,4 +1,4 @@
-package ticketline.entity;
+package ticketline.domain.model;
 
 
 import jakarta.persistence.Entity;
@@ -7,7 +7,7 @@ import jakarta.persistence.Id;
 //todo delete this temporary class
 
 @Entity
-public class UserEntity {
+public class User {
     @Id
     private Long id;
 

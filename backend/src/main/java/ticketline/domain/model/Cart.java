@@ -1,4 +1,4 @@
-package ticketline.entity;
+package ticketline.domain.model;
 
 
 import jakarta.persistence.CascadeType;
@@ -11,6 +11,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.Positive;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -19,15 +20,15 @@ import java.util.List;
 
 @Table(name = "cart_table")
 @Entity
-public class CartEntity {
+public class Cart {
 
     // Hibernate requirement
-    public CartEntity() {}
+    public Cart() {}
 
-    public CartEntity(List<CartItemEntity> cartItems, UserEntity user) {
+    public Cart(List<CartItem> cartItems, User user) {
         this.cartItems = cartItems;
         this.user = user;
-        this.createdAt = LocalDate.now();
+        this.createdAt = LocalDateTime.now();
     }
 
     @Id
@@ -37,28 +38,28 @@ public class CartEntity {
     //If cart is deleted, all associated items will be deleted.
     //If cartItem is deleted, it will be deleted from cartItems list.
     @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<CartItemEntity> cartItems = new ArrayList<>();;
+    private List<CartItem> cartItems = new ArrayList<>();;
 
     @OneToOne(optional = false)
     @JoinColumn(name = "user_id")
-    private UserEntity user;
+    private User user;
 
     @PastOrPresent
-    private LocalDate createdAt;
+    private LocalDateTime createdAt;
 
     public Long getCartId() {
         return cartId;
     }
 
-    public List<CartItemEntity> getCartItems() {
+    public List<CartItem> getCartItems() {
         return cartItems;
     }
 
-    public UserEntity getUser() {
+    public User getUser() {
         return user;
     }
 
-    public LocalDate getCreatedAt() {
+    public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 

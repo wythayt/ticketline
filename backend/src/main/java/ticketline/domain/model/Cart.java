@@ -22,14 +22,13 @@ import java.util.List;
 @Entity
 public class Cart {
 
-    // Hibernate requirement
-    public Cart() {}
-
-    public Cart(List<CartItem> cartItems, User user) {
-        this.cartItems = cartItems;
+    public Cart( User user) {
         this.user = user;
         this.createdAt = LocalDateTime.now();
     }
+
+    // Hibernate requirement
+    public Cart() {}
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY) //ID is generated on the database side.

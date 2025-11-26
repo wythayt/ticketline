@@ -12,7 +12,7 @@ import ticketline.infrastructure.storage.ImageValidator;
 import ticketline.infrastructure.security.registration.PasswordHasher;
 
 @Service
-public abstract class UserRegistrationServiceImpl implements UserRegistrationService {
+public class UserRegistrationServiceImpl implements UserRegistrationService {
 
     protected final UserRepository userRepository;
     protected final PasswordHasher passwordHasher;
@@ -35,5 +35,7 @@ public abstract class UserRegistrationServiceImpl implements UserRegistrationSer
     }
 
     @Override
-    public abstract RegistrationResult register(RegistrationRequestDto dto, MultipartFile image);
+    public RegistrationResult register(RegistrationRequestDto dto, MultipartFile image) {
+        throw new RuntimeException("Not implemented");
+    }
 }

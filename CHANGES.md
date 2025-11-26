@@ -1,71 +1,65 @@
-# Three‑Tier Refactor (ticketline.*)
+## 1) Local Development Database (Docker)
 
-- Java sources moved to `backend/java/ticketline/...`
-- Packages rewritten from `at.ac.tuwien.sepr.groupphase.backend.*` → `ticketline.*` with layer mapping:
-  endpoint→api, service(.impl)→application(.impl), entity→domain.model, repository→domain.repository,
-  config→infrastructure.config, security→infrastructure.security, datagenerator→infrastructure.datagenerator,
-  exceptionhandler→api.exceptionhandler, exception→infrastructure.exception.
-- Maven:
-  - `backend/pom.xml` points sources to `backend/java`, uses `<release>21`,
-    and runs `git-commit-id-plugin` **only if** `.git` exists.
-- Resources kept in `backend/src/main/resources`.
+We run PostgreSQL 16 inside a Docker container, not on your host system.
 
-## Run locally with PostgreSQL
+Start full stack:
 ```
-cd backend
-SPRING_PROFILES_ACTIVE=compose mvn spring-boot:run    
-   -Dspring-boot.run.jvmArguments="-Dspring.jpa.hibernate.ddl-auto=update"
-```
-Then subsequent runs:
-```
-SPRING_PROFILES_ACTIVE=compose mvn spring-boot:run
+docker compose up -d
 ```
 
+Stop all containers:
+```
+docker compose down
+```
 
-## Data Tier 
+Reset DB (remove volume + rerun db-init scripts):
+```
+docker compose down -v
+```
 
-- Local (Docker Compose): `docker-compose.yml` defines a `db` (PostgreSQL 16) service.
-  - Connection: `jdbc:postgresql://localhost:5432/sepr` (user `sepr`, password `composepass`)
-- Kubernetes: `k8s/` contains:
-  - `postgres-statefulset.yaml`, `postgres-service.yaml`, `postgres-configmap.yaml`, `postgres-secret.yaml`
-  - `media-pvc.yaml` — a PersistentVolumeClaim mounted at `/media` in the backend deployment.
+Start only the database:
+```
+docker compose up -d db
+```
 
-> Reminder: `/media` is a volume mount, not a separate pod. The application tier reads/writes media files there and stores only their paths (e.g., `/media/<file>`) in Postgres.
+### Verify Database Is Running
+```
+docker compose logs db  
+docker compose exec db psql -U admin -d ticketline -c "\du"  
+docker compose exec db psql -U admin -d ticketline -c "\l"  
+docker compose exec db psql -U admin -d ticketline -c "\dt"
+```
 
-## How to run (Mac)
+Inspect DB from terminal:
+```
+docker compose exec db psql -U admin -d ticketline
+```
 
-# start postgres
-brew services start postgresql@16
+### DataGrip/IntelliJ db config:
+(DataGrip -> + -> Data Source -> PostgreSQL)
 
-# create db + user
-createdb sepr
-psql -d postgres -c "CREATE USER sepr WITH PASSWORD 'composepass';"
-psql -d postgres -c "GRANT ALL PRIVILEGES ON DATABASE sepr TO sepr;"
+Connection settings (from `docker-compose.yml`):
+- Host: `localhost`
+- Port: `5433` (host -> container `5432`)
+- Database: `ticketline`
+- User: `admin`
+- Password: `password`
+- Volume: `dbdata:/var/lib/postgresql/data`
+- Init scripts: `db-init/*.sql` (run only on the first fresh volume)
 
-# backend config (application-compose.yml)
-spring:
-datasource:
-url: jdbc:postgresql://localhost:5432/sepr
-username: sepr
-password: composepass
-driver-class-name: org.postgresql.Driver
-jpa:
-hibernate:
-ddl-auto: update
-properties:
-hibernate:
-dialect: org.hibernate.dialect.PostgreSQLDialect
+### Where to add tables/insert data
 
-# build backend
-cd backend
-mvn clean install -DskipTests
+All local development schema and test data are in:
 
-# run backend
-SPRING_PROFILES_ACTIVE=compose mvn spring-boot:run
+db-init/02-schema.sql —> create/alter tables, constraints 
+db-init/03-data.sql —> initial or demo data 
 
-# install frontend
-cd ../frontend
-npm install
+Whenever you change these files, you must reset the DB to rerun init scripts:
 
-# run frontend
-ng serve
+docker compose down -v  
+docker compose up -d db
+
+### How to run
+frontend, backend, and database is fully containerised 
+just run `docker compose up -d` and open https://localhost:4200 for the frontend 
+and https://localhost:8080 for the backend API.

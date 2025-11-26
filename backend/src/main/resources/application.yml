@@ -1,16 +1,86 @@
+logging:
+  file.name: ./log/backend.log
+  level:
+    root: INFO
+    org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: TRACE
+  pattern:
+    level: r=%X{r} ip=%X{ip} u=%X{u} %5p
+
+file:
+  storage:
+    root: ${FILE_STORAGE_ROOT:/media}
+
 spring:
-  application:
-    name: ticketline
+  web:
+    resources:
+      static-locations: file:${file.storage.root:/media}/
+  sql:
+    init:
+      mode: always
+  datasource:
+    url:  ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/ticketline}
+    username: ${SPRING_DATASOURCE_USERNAME:}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    # Set this property to true if you want to see the executed queries
+    show-sql: false
+    hibernate:
+      ddl-auto: none
+
+    # Allows to fetch lazy properties outside of the original transaction. Although this sounds helpful, the property
+    # is disabled since it breaks the principle of least astonishment and leads to bad performance. To learn more,
+    # follow this link: https://bit.ly/2LaX9ku
+    properties:
+      hibernate.dialect: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+
+security:
+  auth:
+    header: Authorization
+    prefix: "Bearer "
+    login-uri: /api/v1/authentication
+  jwt:
+    secret: ${JWT_SECRET:}
+    type: JWT
+    issuer: secure-backend
+    audience: secure-app
+    # 12 hours in milliseconds
+    expiration-time: 43200000
 
 management:
+  server:
+    port: 8081
+  endpoint:
+    shutdown:
+      access: none
+    metrics:
+      access: read-only
+    prometheus:
+      access: read-only
+    health:
+      probes:
+        enabled: true
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,prometheus
-  endpoint:
-    shutdown:
-      access: unrestricted
+        include:
+          - health
+          - info
+          - shutdown
+          - metrics
+          - env
+  prometheus:
     metrics:
-      access: read_only
-    prometheus:
-      access: read_only
+      export:
+        enabled: true
+
+---
+spring:
+  config:
+    activate:
+      on-cloud-platform: kubernetes
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+server:
+  shutdown: graceful

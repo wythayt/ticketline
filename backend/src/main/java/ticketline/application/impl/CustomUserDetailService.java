@@ -1,7 +1,7 @@
 package ticketline.application.impl;
 import ticketline.api.dto.UserLoginDto;
 import ticketline.domain.model.ApplicationUser;
-import ticketline.infrastructure.exception.NotFoundException;
+import ticketline.infrastructure.exception.unchecked.NotFoundException;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.security.JwtTokenizer;
 import ticketline.application.UserService;

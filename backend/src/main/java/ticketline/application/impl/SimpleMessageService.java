@@ -1,6 +1,6 @@
 package ticketline.application.impl;
 import ticketline.domain.model.Message;
-import ticketline.infrastructure.exception.NotFoundException;
+import ticketline.infrastructure.exception.unchecked.NotFoundException;
 import ticketline.domain.repository.MessageRepository;
 import ticketline.application.MessageService;
 import org.slf4j.Logger;

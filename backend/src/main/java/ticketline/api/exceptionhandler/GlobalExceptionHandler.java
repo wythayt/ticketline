@@ -1,5 +1,5 @@
 package ticketline.api.exceptionhandler;
-import ticketline.infrastructure.exception.NotFoundException;
+import ticketline.infrastructure.exception.unchecked.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;

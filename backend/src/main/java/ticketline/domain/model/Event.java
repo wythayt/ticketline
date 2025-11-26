@@ -45,6 +45,8 @@ public class Event {
     @Size(min = 1, max = 100)
     private String organizationName;
 
+    private String image;
+
     public Long getEventId() {
         return eventId;
     }
@@ -73,6 +75,10 @@ public class Event {
         return organizationName;
     }
 
+    public String getImage() {
+        return image;
+    }
+
     public void setTitle(String title) {
         this.title = title;
     }
@@ -91,5 +97,9 @@ public class Event {
 
     public void setOrganizationName(String organizationName) {
         this.organizationName = organizationName;
+    }
+
+    public void setImage(String image) {
+        this.image = image;
     }
 }

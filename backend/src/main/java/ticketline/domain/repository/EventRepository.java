@@ -52,4 +52,6 @@ public interface EventRepository extends JpaRepository<Event, Integer> {
      * @throws IllegalArgumentException if performanceId is invalid
      */
     PerformanceDto getPerformanceById(@RequestParam long performanceId) throws IllegalArgumentException;
+
+    Event findByEventId(Long eventId);
 }

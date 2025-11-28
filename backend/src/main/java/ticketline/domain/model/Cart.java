@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-@Table(name = "cart_table")
+@Table
 @Entity
 public class Cart {
 
@@ -40,7 +40,7 @@ public class Cart {
     private List<CartItem> cartItems = new ArrayList<>();;
 
     @OneToOne(optional = false)
-    @JoinColumn(name = "user_id")
+    @JoinColumn
     private User user;
 
     @PastOrPresent

@@ -13,7 +13,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 
-@Table(name = "performance_table")
+@Table
 @Entity
 public class Performance {
 
@@ -22,7 +22,7 @@ public class Performance {
     private Long performanceId;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "event_id")
+    @JoinColumn
     private Event event;
 
     private LocalDate date;

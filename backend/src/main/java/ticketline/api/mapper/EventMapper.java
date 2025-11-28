@@ -1,4 +1,4 @@
-package ticketline.infrastructure.mapper;
+package ticketline.api.mapper;
 
 import org.springframework.stereotype.Component;
 import ticketline.api.dto.EventDto;

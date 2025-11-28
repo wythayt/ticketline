@@ -9,6 +9,5 @@ import java.util.stream.Stream;
 
 
 public interface CartRepository extends JpaRepository<Cart, Long> {
-
     Cart findCartByUser(User user);
 }

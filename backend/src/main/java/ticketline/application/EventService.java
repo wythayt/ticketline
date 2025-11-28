@@ -25,7 +25,7 @@ public interface EventService {
     /**
      * Reserve a number of tickets for a particular performance.
      *
-     * @param userId the id of the user reserving the tickets
+     * @param userId the id of the user reserving the ticketsw
      * @param performanceId the id of the performance for which to reserve tickets
      * @param ticketQuantity the number of tickets to reserve (must be > 0)
      * @throws IllegalArgumentException if performanceId is invalid

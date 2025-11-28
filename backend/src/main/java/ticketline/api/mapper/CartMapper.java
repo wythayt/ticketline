@@ -1,9 +1,7 @@
-package ticketline.infrastructure.mapper;
+package ticketline.api.mapper;
 
 import org.springframework.stereotype.Component;
-import ticketline.api.dto.CartItemDto;
 import ticketline.api.dto.CartItemInfoDto;
-import ticketline.domain.model.Cart;
 import ticketline.domain.model.CartItem;
 
 @Component

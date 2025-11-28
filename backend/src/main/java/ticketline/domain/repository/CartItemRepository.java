@@ -8,8 +8,5 @@ import ticketline.domain.model.Performance;
 import java.util.List;
 
 public interface CartItemRepository extends JpaRepository<CartItem, Long> {
-
-    CartItem findByCart_CartIdAndPerformance_PerformanceId(Long cartId, Long performanceId) throws NullPointerException;
-
     CartItem findByCartAndPerformance(Cart cart, Performance performance);
 }

@@ -9,7 +9,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Positive;
 
-@Table(name = "cart_item_table")
+@Table
 @Entity
 public class CartItem {
 
@@ -26,11 +26,11 @@ public class CartItem {
     private Long cartItemId;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "cart_id")
+    @JoinColumn
     private Cart cart;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "performance_id")
+    @JoinColumn
     private Performance performance;
 
     @Positive

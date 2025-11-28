@@ -3,8 +3,12 @@
   <h2 class="section-title">UPCOMING HIGHLIGHTS</h2>
 
   <div class="highlights-scroll">
-    <div class="highlight-card" *ngFor="let item of highlights">
-      <!-- Placeholder now, TODO: replace with image -->
+    <div
+      class="highlight-card"
+      *ngFor="let item of highlights"
+      (click)="openEvent(item.id)"
+    >
+      <!-- Image placeholder -->
     </div>
   </div>
 </section>

@@ -38,6 +38,13 @@
   font-weight: 400;
   color: #2c2825;
   letter-spacing: -0.9px;
+
+  text-decoration: none; /* removes the underline from the link */
+}
+
+.header-logo:hover {
+  text-decoration: none; /* keeps underline removed on hover */
+  color: #2c2825;
 }
 
 /* Right navigation icon bottoms */

@@ -1,6 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {AuthService} from '../../services/auth.service';
 import { EventsService } from '../../services/events.service';
+import {Router} from "@angular/router";
 
 @Component({
     selector: 'app-home',
@@ -21,7 +22,8 @@ export class HomeComponent implements OnInit {
 
   constructor(
     public authService: AuthService,
-    private eventsService: EventsService
+    private eventsService: EventsService,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -37,6 +39,10 @@ export class HomeComponent implements OnInit {
         console.error('Error loading highlights', err);
       }
     });
+  }
+
+  openEvent(id: number) {
+    this.router.navigate(['/events', id]);
   }
 
 }

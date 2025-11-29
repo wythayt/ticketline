@@ -1,0 +1,20 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <label>Email</label>
+  <input type="email" formControlName="email"/>
+  <label>Password</label>
+  <input type="password" formControlName="password"/>
+  <button type="submit">Sign in</button>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <label>Email</label>
+    <input type="email" formControlName="email" />
+    <label>Password</label>
+    <input type="password" formControlName="password" />
+    <button type="submit">Sign in</button>
+  </form>
+
+  <p>
+    Don’t have an account?
+    <a routerLink="/register">Create one</a>
+  </p>
+</form>

@@ -1,0 +1,25 @@
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <label>First name</label>
+    <input type="text" formControlName="firstName"/>
+
+    <label>Last name</label>
+    <input type="text" formControlName="lastName"/>
+
+    <label>Email</label>
+    <input type="email" formControlName="email"/>
+
+    <label>Phone</label>
+    <input type="tel" formControlName="phone"/>
+
+    <label>Password</label>
+    <input type="password" formControlName="password"/>
+
+    <button type="submit">Register</button>
+  </form>
+
+  <p>
+    Already have an account?
+    <a routerLink="/login">Sign in</a>
+  </p>
+</form>

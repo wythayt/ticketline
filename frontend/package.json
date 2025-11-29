@@ -37,7 +37,6 @@
     "@angular-eslint/schematics": "20.5.1",
     "@angular-eslint/template-parser": "20.5.1",
     "@angular/build": "20.3.9",
-    "@angular/cli": "20.3.9",
     "@angular/compiler-cli": "20.3.10",
     "@angular/language-service": "20.3.10",
     "@types/jasmine": "5.1.12",

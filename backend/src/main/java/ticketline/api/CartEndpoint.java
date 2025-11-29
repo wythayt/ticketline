@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 
 //todo write urls
 @RestController
-@RequestMapping
+@RequestMapping("/api/cart")
 public class CartEndpoint {
     /**
      * Retrieve cart items for a given user.
@@ -35,7 +35,7 @@ public class CartEndpoint {
      @throws IllegalArgumentException if userId or performanceId is invalid
      *
      */
-    @PostMapping
+    @PostMapping("/add")
     public void addTicketToCart(@RequestParam long userId, @RequestParam long performanceId, @RequestParam int quantity) throws IllegalArgumentException {};
 
     /**
@@ -47,7 +47,7 @@ public class CartEndpoint {
      * @throws IllegalArgumentException if userId or performanceId is invalid
      *
      */
-    @PostMapping
+    @PostMapping("/change")
     public void changeTicketQuantity(@RequestParam long userId, @RequestParam long performanceId, @RequestParam int quantity) throws IllegalArgumentException {};
 
     /**
@@ -58,7 +58,7 @@ public class CartEndpoint {
      * @throws IllegalArgumentException if userId or performanceId is invalid
      *
      */
-    @PostMapping
+    @PostMapping("/delete")
     public void deleteTicket(@RequestParam long userId, @RequestParam long performanceId) throws IllegalArgumentException {};
 
     /**
@@ -68,6 +68,6 @@ public class CartEndpoint {
      @throws IllegalArgumentException if userId is invalid
      *
      */
-    @PostMapping
+    @PostMapping("/deleteAll")
     public void deleteAllTickets(@RequestParam long userId) throws IllegalArgumentException {};
 }

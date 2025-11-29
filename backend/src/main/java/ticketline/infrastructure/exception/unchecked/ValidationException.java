@@ -1,17 +1,27 @@
 package ticketline.infrastructure.exception.unchecked;
 
-import java.util.List;
-import ticketline.api.dto.registration.ValidationErrorDto;
-
 public class ValidationException extends RuntimeException {
-    private final List<ValidationErrorDto> errors;
+    private final String field;
+    private final String message;
 
-    public ValidationException(List<ValidationErrorDto> errors) {
-        super("Validation failed");
-        this.errors = errors;
+    public ValidationException(String message) {
+        super(message);
+        this.field = null;
+        this.message = message;
     }
 
-    public List<ValidationErrorDto> getErrors() {
-        return errors;
+    public ValidationException(String field, String message) {
+        super(message);
+        this.field = field;
+        this.message = message;
+    }
+
+    public String getField() {
+        return field;
+    }
+
+    @Override
+    public String getMessage() {
+        return message;
     }
 }

@@ -1,4 +1,15 @@
 package ticketline.api.dto;
 
-public record PerformanceDto() {
+import ticketline.domain.model.Performance;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+
+public record PerformanceDto(
+    long performanceId,
+    LocalDate date,
+    LocalTime time,
+    double price,
+    int availableTickets
+) {
 }

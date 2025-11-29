@@ -1,4 +1,3 @@
 package ticketline.api.dto;
 
-public record CartItemInfoDto() {
-}
+public record CartItemInfoDto(PerformanceDto performanceDto, int quantity) {}

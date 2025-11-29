@@ -1,6 +1,6 @@
-package ticketline.api.dto.registration.error;
+package ticketline.api.dto.error;
 
-import ticketline.api.dto.registration.error.enums.ErrorCode;
+import ticketline.api.dto.error.enums.ErrorCode;
 
 import java.util.List;
 import java.util.Map;

@@ -1,4 +1,4 @@
-package ticketline.api.dto.registration.error.enums;
+package ticketline.api.dto.error.enums;
 
 public enum ErrorCode {
     VALIDATION_FAILED,

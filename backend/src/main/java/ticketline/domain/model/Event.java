@@ -25,7 +25,6 @@ public class Event {
     private Long eventId;
 
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn
     private List<Performance> performances;
 
     @Size(min = 1, max = 150)

@@ -52,7 +52,15 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
     private UsernamePasswordAuthenticationToken getAuthToken(HttpServletRequest request)
         throws JwtException, IllegalArgumentException {
-        String token = request.getHeader(securityProperties.getAuthHeader());
+        //todo is it safe if headerName = null?
+
+        String headerName = securityProperties.getAuthHeader();
+
+        if (headerName == null || headerName.isBlank()) {
+            return null;
+        }
+
+        String token = request.getHeader(headerName);
         if (token == null || token.isEmpty()) {
             return null;
         }

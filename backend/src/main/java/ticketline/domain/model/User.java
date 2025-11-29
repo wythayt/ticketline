@@ -3,10 +3,10 @@ package ticketline.domain.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-
-//todo delete this temporary class
+import jakarta.persistence.Table;
 
 @Entity
+@Table(name = "users")
 public class User {
     @Id
     private Long id;
@@ -19,3 +19,5 @@ public class User {
         return id;
     }
 }
+
+//todo delete this temporary class

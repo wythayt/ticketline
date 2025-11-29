@@ -22,7 +22,7 @@ public class CartEndpoint {
      *
      */
     @GetMapping
-    public Stream<CartItemDto> getCartByUserId(@RequestParam long userId) throws IllegalArgumentException {
+    public Stream<CartItemDto> getCartByUserId(@RequestParam("userId") long userId) throws IllegalArgumentException {
         return null;
     }
 
@@ -36,7 +36,7 @@ public class CartEndpoint {
      *
      */
     @PostMapping("/add")
-    public void addTicketToCart(@RequestParam long userId, @RequestParam long performanceId, @RequestParam int quantity) throws IllegalArgumentException {};
+    public void addTicketToCart(@RequestParam("userId") long userId, @RequestParam("performanceId") long performanceId, @RequestParam("quantity") int quantity) throws IllegalArgumentException {};
 
     /**
      * Change the quantity of a specific ticket in the user's cart.
@@ -48,7 +48,7 @@ public class CartEndpoint {
      *
      */
     @PostMapping("/change")
-    public void changeTicketQuantity(@RequestParam long userId, @RequestParam long performanceId, @RequestParam int quantity) throws IllegalArgumentException {};
+    public void changeTicketQuantity(@RequestParam("userId") long userId, @RequestParam("performanceId") long performanceId, @RequestParam("quantity") int quantity) throws IllegalArgumentException {};
 
     /**
      * Remove a specific ticket from the user's cart.
@@ -59,7 +59,7 @@ public class CartEndpoint {
      *
      */
     @PostMapping("/delete")
-    public void deleteTicket(@RequestParam long userId, @RequestParam long performanceId) throws IllegalArgumentException {};
+    public void deleteTicket(@RequestParam("userId") long userId, @RequestParam("performanceId") long performanceId) throws IllegalArgumentException {};
 
     /**
      * Remove all tickets from the user's cart.
@@ -69,5 +69,5 @@ public class CartEndpoint {
      *
      */
     @PostMapping("/deleteAll")
-    public void deleteAllTickets(@RequestParam long userId) throws IllegalArgumentException {};
+    public void deleteAllTickets(@RequestParam("performanceId") long userId) throws IllegalArgumentException {};
 }

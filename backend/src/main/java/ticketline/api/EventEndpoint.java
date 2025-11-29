@@ -13,13 +13,11 @@ import ticketline.infrastructure.exception.NotFoundException;
 
 import java.util.stream.Stream;
 
-//todo write urls
 
-@RestController("/api/events")
-@RequestMapping
+@RestController
+@RequestMapping("/api/events")
 public class EventEndpoint {
     private final EventService eventService;
-    //todo change it
     private final String BASE_URL = "/api/events";
 
     public EventEndpoint(EventService eventService) {
@@ -45,7 +43,7 @@ public class EventEndpoint {
      * @throws NotFoundException if event id is invalid
      */
     @GetMapping("/event")
-    public EventDto getEventById(@RequestParam long eventId) throws NotFoundException {
+    public EventDto getEventById(@RequestParam("eventId") long eventId) throws NotFoundException {
         return eventService.getEventById(eventId);
     }
 
@@ -58,7 +56,7 @@ public class EventEndpoint {
      * @throws IllegalArgumentException if ticketQuantity is less than or equal to zero or if not enough tickets are available
      */
     @PostMapping("/reserve")
-    public void reserveTickets(@RequestParam long userId, @RequestParam long performanceId, @RequestParam int ticketQuantity) throws NotFoundException, IllegalArgumentException {
+    public void reserveTickets(@RequestParam("userId") long userId, @RequestParam("performanceId") long performanceId, @RequestParam("ticketQuantity") int ticketQuantity) throws NotFoundException, IllegalArgumentException {
         eventService.reserveTickets(userId, performanceId, ticketQuantity);
     }
 
@@ -70,7 +68,7 @@ public class EventEndpoint {
      * @throws NotFoundException if eventId is invalid
      */
     @GetMapping("/allPerformances")
-    public Stream<PerformanceDto> getAllPerformancesByEventId(@RequestParam long eventId) throws NotFoundException{
+    public Stream<PerformanceDto> getAllPerformancesByEventId(@RequestParam("eventId") long eventId) throws NotFoundException{
         return eventService.getAllPerformancesByEventId(eventId);
     }
 
@@ -82,7 +80,7 @@ public class EventEndpoint {
      * @throws NotFoundException if performanceId is invalid
      */
     @GetMapping("/performance")
-    public PerformanceDto getPerformanceById(@RequestParam long performanceId) throws NotFoundException{
+    public PerformanceDto getPerformanceById(@RequestParam("performanceId") long performanceId) throws NotFoundException{
         return eventService.getPerformanceById(performanceId);
     }
 

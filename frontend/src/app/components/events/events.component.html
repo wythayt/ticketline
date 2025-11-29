@@ -1,1 +1,39 @@
-<p>events works!</p>
+<div class="events-container">
+  <h1 class="events-title">EVENTS</h1>
+
+  <!-- Concerts -->
+  <section class="category">
+    <h2 class="category-title">CONCERTS</h2>
+
+    <div class="gallery">
+      <div class="gallery-item" *ngFor="let concert of concerts">
+        <div class="product-info">
+          <span class="title">{{ concert.title }}</span>
+          <span class="price">{{ concert.price }}</span>
+        </div>
+        <!-- Placeholder square -->
+        <div class="image placeholder"></div>
+      </div>
+    </div>
+
+    <button class="more-btn">MORE</button>
+  </section>
+
+  <!-- Films -->
+  <section class="category">
+    <h2 class="category-title">FILMS</h2>
+
+    <div class="gallery">
+      <div class="gallery-item" *ngFor="let film of films">
+        <div class="product-info">
+          <span class="title">{{ film.title }}</span>
+          <span class="price">{{ film.price }}</span>
+        </div>
+        <!-- Placeholder square -->
+        <div class="image placeholder"></div>
+      </div>
+    </div>
+
+    <button class="more-btn">MORE</button>
+  </section>
+</div>

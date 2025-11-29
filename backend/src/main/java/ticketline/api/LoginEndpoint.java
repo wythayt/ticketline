@@ -1,25 +1,24 @@
 package ticketline.api;
-import ticketline.api.dto.UserLoginDto;
-import ticketline.application.UserService;
-import jakarta.annotation.security.PermitAll;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import ticketline.api.dto.login.LoginRequestDto;
+import ticketline.api.dto.login.LoginResponseDto;
+import ticketline.application.UserLoginService;
 
 @RestController
-@RequestMapping(value = "/api/v1/authentication")
+@RequestMapping("/api")
 public class LoginEndpoint {
 
-    private final UserService userService;
+    private final UserLoginService service;
 
-    public LoginEndpoint(UserService userService) {
-        this.userService = userService;
+    public LoginEndpoint(UserLoginService service) {
+        this.service = service;
     }
 
-    @PermitAll
-    @PostMapping
-    public String login(@RequestBody UserLoginDto userLoginDto) {
-        return userService.login(userLoginDto);
+    @PostMapping(value = "/login", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<LoginResponseDto> login(@RequestBody LoginRequestDto dto) {
+        throw new UnsupportedOperationException("Not implemented");
     }
 }

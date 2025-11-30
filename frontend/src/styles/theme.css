@@ -1,0 +1,25 @@
+:root {
+  /* COLORS */
+  --brand-dark: #2C2825;
+  --brand-light: #ffffff;
+  --text-main: #000000;
+  --text-light: #ffffff;
+  --primary-blue: #4452ff;
+  --error-red: #e74c3c;
+
+  /* TEXT SIZES */
+  --title-xl: clamp(56px, 6.4vw, 92px);
+  --title-md: clamp(28px, 3vw, 42px);
+  --text-lg: clamp(25px, 1.6vw, 22px);
+  --text-md: clamp(16px, 1.3vw, 20px);
+  --text-sm: clamp(13px, .9vw, 16px);
+
+  /* RADIUS, BORDERS */
+  --radius-md: 12px;
+
+  /* SPACING */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: clamp(8px, 1vh, 20px);
+  --space-lg: clamp(40px, 5vw, 72px);
+}

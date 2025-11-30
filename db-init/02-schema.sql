@@ -29,6 +29,12 @@ CREATE TABLE IF NOT EXISTS app_user
     phone         VARCHAR(50),
     password_hash VARCHAR(100) NOT NULL,
     role          VARCHAR(30)  NOT NULL DEFAULT 'CUSTOMER',
+    failed_attempts  INT NOT NULL DEFAULT 0,
+    locked           BOOLEAN NOT NULL DEFAULT FALSE,
+    token_version    INT NOT NULL DEFAULT 0,
+    lock_reason      VARCHAR(255),
+    lock_timestamp   TIMESTAMPTZ,
+    last_login_at    TIMESTAMPTZ,
     created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );

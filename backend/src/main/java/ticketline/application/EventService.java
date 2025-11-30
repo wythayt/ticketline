@@ -41,6 +41,7 @@ public interface EventService {
      * @param eventId the id of the event
      * @return a Stream of PerformanceDto objects for the specified event
      * @throws NotFoundException if eventId is invalid
+     * @throws IllegalArgumentException if eventId is less than or equal to zero
      */
     Stream<PerformanceDto> getAllPerformancesByEventId(@RequestParam long eventId) throws NotFoundException;
 

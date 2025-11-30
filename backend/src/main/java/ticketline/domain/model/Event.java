@@ -35,8 +35,6 @@ public class Event {
 
     private EventCategory category;
 
-    //todo implement image
-
     //duration in minutes
     @Positive @NotNull
     private int duration;

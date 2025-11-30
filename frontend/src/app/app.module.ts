@@ -1,7 +1,7 @@
 import {BrowserModule} from '@angular/platform-browser';
 import {NgModule} from '@angular/core';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import {HttpClientModule, provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
 
 import {AppRoutingModule} from './app-routing.module';
 import {AppComponent} from './app.component';
@@ -17,7 +17,6 @@ import {httpInterceptorProviders} from './interceptors';
         AppComponent,
         HeaderComponent,
         FooterComponent,
-        HomeComponent,
         LoginComponent,
         MessageComponent,
     ],
@@ -25,6 +24,6 @@ import {httpInterceptorProviders} from './interceptors';
         AppRoutingModule,
         ReactiveFormsModule,
         NgbModule,
-        FormsModule], providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())] })
+        FormsModule, HomeComponent, HttpClientModule ], providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())] })
 export class AppModule {
 }

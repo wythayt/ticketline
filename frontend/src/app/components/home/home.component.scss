@@ -57,6 +57,11 @@
     border-radius: 30px;
     flex-shrink: 0;          /* Prevent shrinking inside scroll */
 
+    /* Layout inside the card */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
     /* Hover animation */
     transition: 0.25s ease;
 
@@ -65,5 +70,33 @@
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
       cursor: pointer;
     }
+  }
+
+  /* Image inside the card */
+  .highlight-image {
+    width: 100%;
+    height: 65%;            /* large top image */
+    object-fit: cover;
+  }
+
+  /* Bottom content (title + org) */
+  .card-info {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 35%;
+  }
+
+  .event-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 4px;
+  }
+
+  .event-org {
+    font-size: 14px;
+    color: #cfcfcf;
   }
 }

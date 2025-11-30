@@ -25,7 +25,6 @@ public class Event {
     private Long eventId;
 
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn
     private List<Performance> performances;
 
     @Size(min = 1, max = 150)
@@ -35,8 +34,6 @@ public class Event {
     private String description;
 
     private EventCategory category;
-
-    //todo implement image
 
     //duration in minutes
     @Positive @NotNull

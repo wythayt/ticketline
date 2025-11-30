@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 
 //todo write urls
 @RestController
-@RequestMapping
+@RequestMapping("/api/cart")
 public class CartEndpoint {
     /**
      * Retrieve cart items for a given user.
@@ -22,7 +22,7 @@ public class CartEndpoint {
      *
      */
     @GetMapping
-    public Stream<CartItemDto> getCartByUserId(@RequestParam long userId) throws IllegalArgumentException {
+    public Stream<CartItemDto> getCartByUserId(@RequestParam("userId") long userId) throws IllegalArgumentException {
         return null;
     }
 
@@ -35,8 +35,8 @@ public class CartEndpoint {
      @throws IllegalArgumentException if userId or performanceId is invalid
      *
      */
-    @PostMapping
-    public void addTicketToCart(@RequestParam long userId, @RequestParam long performanceId, @RequestParam int quantity) throws IllegalArgumentException {};
+    @PostMapping("/add")
+    public void addTicketToCart(@RequestParam("userId") long userId, @RequestParam("performanceId") long performanceId, @RequestParam("quantity") int quantity) throws IllegalArgumentException {};
 
     /**
      * Change the quantity of a specific ticket in the user's cart.
@@ -47,8 +47,8 @@ public class CartEndpoint {
      * @throws IllegalArgumentException if userId or performanceId is invalid
      *
      */
-    @PostMapping
-    public void changeTicketQuantity(@RequestParam long userId, @RequestParam long performanceId, @RequestParam int quantity) throws IllegalArgumentException {};
+    @PostMapping("/change")
+    public void changeTicketQuantity(@RequestParam("userId") long userId, @RequestParam("performanceId") long performanceId, @RequestParam("quantity") int quantity) throws IllegalArgumentException {};
 
     /**
      * Remove a specific ticket from the user's cart.
@@ -58,8 +58,8 @@ public class CartEndpoint {
      * @throws IllegalArgumentException if userId or performanceId is invalid
      *
      */
-    @PostMapping
-    public void deleteTicket(@RequestParam long userId, @RequestParam long performanceId) throws IllegalArgumentException {};
+    @PostMapping("/delete")
+    public void deleteTicket(@RequestParam("userId") long userId, @RequestParam("performanceId") long performanceId) throws IllegalArgumentException {};
 
     /**
      * Remove all tickets from the user's cart.
@@ -68,6 +68,6 @@ public class CartEndpoint {
      @throws IllegalArgumentException if userId is invalid
      *
      */
-    @PostMapping
-    public void deleteAllTickets(@RequestParam long userId) throws IllegalArgumentException {};
+    @PostMapping("/deleteAll")
+    public void deleteAllTickets(@RequestParam("performanceId") long userId) throws IllegalArgumentException {};
 }

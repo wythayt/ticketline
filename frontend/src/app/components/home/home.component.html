@@ -8,7 +8,17 @@
       *ngFor="let item of highlights"
       (click)="openEvent(item.id)"
     >
-      <!-- Image placeholder -->
+      <img
+        class="highlight-image"
+        [src]="'http://localhost:8080' + item.image"
+        alt="{{ item.title }}"
+      />
+
+      <!-- bottom content wrapper -->
+      <div class="card-info">
+        <h3 class="event-title">{{ item.title }}</h3>
+        <p class="event-org">{{ item.organizationName }}</p>
+      </div>
     </div>
   </div>
 </section>

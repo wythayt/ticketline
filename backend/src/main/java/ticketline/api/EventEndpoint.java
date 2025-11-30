@@ -6,14 +6,23 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import ticketline.api.dto.EventDto;
 import ticketline.api.dto.PerformanceDto;
+import ticketline.application.EventService;
+import ticketline.domain.repository.EventRepository;
+import ticketline.domain.repository.PerformanceRepository;
+import ticketline.infrastructure.exception.NotFoundException;
 
 import java.util.stream.Stream;
 
-//todo write urls
 
 @RestController
-@RequestMapping
+@RequestMapping("/api/events")
 public class EventEndpoint {
+    private final EventService eventService;
+    private final String BASE_URL = "/api/events";
+
+    public EventEndpoint(EventService eventService) {
+        this.eventService = eventService;
+    }
 
     /**
      * Returns a stream of all events.
@@ -22,20 +31,20 @@ public class EventEndpoint {
      */
     @GetMapping
     public Stream<EventDto> getAllEvents(){
-        return null;
+        return eventService.getAllEvents();
     }
 
 
     /**
      * Returns the event identified by the given id.
      *
-     * @param id the id of the event; must be a positive value
+     * @param eventId the id of the event; must be a positive value
      * @return the EventDto for the specified id
-     * @throws IllegalArgumentException if event id is invalid
+     * @throws NotFoundException if event id is invalid
      */
-    @GetMapping
-    public EventDto getEventById(@RequestParam long id) throws IllegalArgumentException{
-        return null;
+    @GetMapping("/event")
+    public EventDto getEventById(@RequestParam("eventId") long eventId) throws NotFoundException {
+        return eventService.getEventById(eventId);
     }
 
     /**
@@ -43,10 +52,12 @@ public class EventEndpoint {
      *
      * @param performanceId the id of the performance; must be a positive value
      * @param ticketQuantity the number of tickets to reserve; must be positive
-     * @throws IllegalArgumentException if performanceId or ticketQuantity are invalid
+     * @throws NotFoundException if performanceId or ticketQuantity are invalid
+     * @throws IllegalArgumentException if ticketQuantity is less than or equal to zero or if not enough tickets are available
      */
-    @PostMapping
-    public void reserveTickets(@RequestParam long performanceId, @RequestParam int ticketQuantity) throws IllegalArgumentException{
+    @PostMapping("/reserve")
+    public void reserveTickets(@RequestParam("userId") long userId, @RequestParam("performanceId") long performanceId, @RequestParam("ticketQuantity") int ticketQuantity) throws NotFoundException, IllegalArgumentException {
+        eventService.reserveTickets(userId, performanceId, ticketQuantity);
     }
 
     /**
@@ -54,11 +65,11 @@ public class EventEndpoint {
      *
      * @param eventId the id of the event; must be a positive value
      * @return a stream of PerformanceDto for the specified event
-     * @throws IllegalArgumentException if eventId is invalid
+     * @throws NotFoundException if eventId is invalid
      */
-    @GetMapping
-    public Stream<PerformanceDto> getAllPerformancesByEventId(@RequestParam long eventId) throws IllegalArgumentException{
-        return null;
+    @GetMapping("/allPerformances")
+    public Stream<PerformanceDto> getAllPerformancesByEventId(@RequestParam("eventId") long eventId) throws NotFoundException{
+        return eventService.getAllPerformancesByEventId(eventId);
     }
 
     /**
@@ -66,11 +77,11 @@ public class EventEndpoint {
      *
      * @param performanceId the id of the performance; must be a positive value
      * @return the PerformanceDto for the specified performanceId
-     * @throws IllegalArgumentException if performanceId is invalid
+     * @throws NotFoundException if performanceId is invalid
      */
-    @GetMapping
-    public PerformanceDto getPerformanceById(@RequestParam long performanceId) throws IllegalArgumentException{
-        return null;
+    @GetMapping("/performance")
+    public PerformanceDto getPerformanceById(@RequestParam("performanceId") long performanceId) throws NotFoundException{
+        return eventService.getPerformanceById(performanceId);
     }
 
 }

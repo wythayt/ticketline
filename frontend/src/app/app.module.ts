@@ -1,6 +1,7 @@
 import {BrowserModule} from '@angular/platform-browser';
 import {NgModule} from '@angular/core';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
+import {HttpClientModule, provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 
@@ -19,7 +20,6 @@ import { EventsComponent } from './components/events/events.component';
         AppComponent,
         HeaderComponent,
         FooterComponent,
-        HomeComponent,
         LoginComponent,
         MessageComponent,
   ],
@@ -29,6 +29,6 @@ import { EventsComponent } from './components/events/events.component';
     AppRoutingModule,
     ReactiveFormsModule,
     NgbModule,
-    FormsModule, EventsComponent], providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())] })
+    FormsModule, EventsComponent, HomeComponent, HttpClientModule], providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())] })
 export class AppModule {
 }

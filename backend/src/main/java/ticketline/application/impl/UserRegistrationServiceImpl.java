@@ -27,7 +27,7 @@ public class UserRegistrationServiceImpl implements UserRegistrationService {
     }
 
     @Override
-    public RegistrationResult register(RegistrationRequestDto dto, MultipartFile image) {
+    public RegistrationResult register(RegistrationRequestDto dto) {
         throw new RuntimeException("Not implemented");
     }
 }

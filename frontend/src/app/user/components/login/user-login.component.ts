@@ -1,7 +1,6 @@
 import {Component} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {UserAuthService} from '../../services/user-auth.service';
-import {LoginRequest} from '../../dtos';
 
 @Component({
   selector: 'app-user-login',
@@ -25,7 +24,7 @@ export class UserLoginComponent {
     void payload;
   }
 
-  gotoRegister(): void {
-    // skeleton
+  get f() {
+    return this.form.controls;
   }
 }

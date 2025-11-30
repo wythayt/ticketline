@@ -7,8 +7,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import ticketline.api.dto.CartItemInfoDto;
 import ticketline.application.CartService;
-import ticketline.infrastructure.exception.NotFoundException;
-
 import java.util.stream.Stream;
 
 @RestController
@@ -25,11 +23,9 @@ public class CartEndpoint {
      *
      * @param userId the id of the user whose cart should be returned
      * @return a stream of CartItemDto representing items in the user's cart
-     * @throws NotFoundException if userId is invalid
-     *
      */
     @GetMapping
-    public Stream<CartItemInfoDto> getCartByUserId(@RequestParam("userId") long userId) throws NotFoundException {
+    public Stream<CartItemInfoDto> getCartByUserId(@RequestParam("userId") long userId) {
         return cartService.getCartByUserId(userId);
     }
 
@@ -39,11 +35,9 @@ public class CartEndpoint {
      * @param userId        id of the user whose cart will be modified
      * @param performanceId id of the performance to add
      * @param quantity      number of tickets to add
-     * @throws NotFoundException if userId or performanceId is invalid
-     *
      */
     @PostMapping("/add")
-    public void addTicketToCart(@RequestParam("userId") long userId, @RequestParam("performanceId") long performanceId, @RequestParam("quantity") int quantity) throws NotFoundException, IllegalArgumentException {
+    public void addTicketToCart(@RequestParam("userId") long userId, @RequestParam("performanceId") long performanceId, @RequestParam("quantity") int quantity) {
         cartService.addTicketToCart(userId, performanceId, quantity);
     };
 
@@ -53,11 +47,9 @@ public class CartEndpoint {
      * @param userId        id of the user whose cart will be modified
      * @param performanceId id of the performance to update
      * @param quantity      new quantity to set for the ticket
-     * @throws NotFoundException if userId or performanceId is invalid
-     *
      */
     @PostMapping("/change")
-    public void changeTicketQuantity(@RequestParam("userId") long userId, @RequestParam("performanceId") long performanceId, @RequestParam("quantity") int quantity) throws NotFoundException {
+    public void changeTicketQuantity(@RequestParam("userId") long userId, @RequestParam("performanceId") long performanceId, @RequestParam("quantity") int quantity) {
         cartService.changeTicketQuantity(userId, performanceId, quantity);
     };
 
@@ -66,11 +58,9 @@ public class CartEndpoint {
      *
      * @param userId        id of the user whose cart will be modified
      * @param performanceId id of the performance to remove
-     * @throws NotFoundException if userId or performanceId is invalid
-     *
      */
     @PostMapping("/delete")
-    public void deleteTicket(@RequestParam("userId") long userId, @RequestParam("performanceId") long performanceId) throws NotFoundException {
+    public void deleteTicket(@RequestParam("userId") long userId, @RequestParam("performanceId") long performanceId) {
         cartService.deleteTicket(userId, performanceId);
     };
 
@@ -78,11 +68,9 @@ public class CartEndpoint {
      * Remove all tickets from the user's cart.
      *
      * @param userId id of the user whose cart will be cleared
-     * @throws NotFoundException if userId is invalid
-     *
      */
     @PostMapping("/deleteAll")
-    public void deleteAllTickets(@RequestParam("performanceId") long userId) throws NotFoundException {
+    public void deleteAllTickets(@RequestParam("performanceId") long userId) {
         cartService.deleteAllTickets(userId);
     };
 }

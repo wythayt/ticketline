@@ -44,7 +44,7 @@ public class EventServiceImpl implements EventService {
     }
 
     @Override
-    public EventDto getEventById(long id) throws NotFoundException {
+    public EventDto getEventById(long id) {
         LOG.debug("getEventById called with id={}", id);
             Event event = eventRepository.findByEventId(id);
             if (event == null) {
@@ -58,7 +58,7 @@ public class EventServiceImpl implements EventService {
 
     @Transactional
     @Override
-    public void reserveTickets(long userId, long performanceId, @NotNull @Positive int ticketQuantity) throws NotFoundException, IllegalArgumentException {
+    public void reserveTickets(long userId, long performanceId, @NotNull @Positive int ticketQuantity) {
         LOG.debug("reserveTickets called with userId={}, performanceId={}, ticketQuantity={}", userId, performanceId, ticketQuantity);
         Performance performance = performanceRepository.findByPerformanceId(performanceId);
         if (performance == null) {
@@ -79,7 +79,7 @@ public class EventServiceImpl implements EventService {
     }
 
     @Override
-    public Stream<PerformanceDto> getAllPerformancesByEventId(long eventId) throws IllegalArgumentException {
+    public Stream<PerformanceDto> getAllPerformancesByEventId(long eventId) {
         LOG.debug("getAllPerformancesByEventId called with eventId={}", eventId);
         Event event = eventRepository.findByEventId(eventId);
         if (event == null) {
@@ -93,7 +93,7 @@ public class EventServiceImpl implements EventService {
     }
 
     @Override
-    public PerformanceDto getPerformanceById(long performanceId) throws IllegalArgumentException {
+    public PerformanceDto getPerformanceById(long performanceId) {
         LOG.debug("getPerformanceById called with performanceId={}", performanceId);
         Performance performance = performanceRepository.findByPerformanceId(performanceId);
         if (performance == null) {

@@ -2,8 +2,8 @@ import {BrowserModule} from '@angular/platform-browser';
 import {NgModule} from '@angular/core';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {HttpClientModule, provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import {AppRoutingModule} from './app-routing.module';
 import {AppComponent} from './app.component';
@@ -29,6 +29,6 @@ import { EventsComponent } from './components/events/events.component';
     AppRoutingModule,
     ReactiveFormsModule,
     NgbModule,
-    FormsModule, EventsComponent, HomeComponent, HttpClientModule], providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())] })
+    FormsModule, EventsComponent, HomeComponent, HttpClientModule, BrowserAnimationsModule], providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())] })
 export class AppModule {
 }

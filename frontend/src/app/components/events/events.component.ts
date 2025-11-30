@@ -1,5 +1,14 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {CommonModule, NgIf, NgFor, NgForOf} from '@angular/common';
+import {EventsService} from "../../services/events.service";
+import {EventDto} from "../../dtos/event";
+import {
+  trigger,
+  state,
+  style,
+  transition,
+  animate
+} from '@angular/animations';
 
 @Component({
   selector: 'app-events',
@@ -7,25 +16,58 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [
    CommonModule,
+    NgFor,
+    NgForOf,
   ],
-  styleUrls: ['./events.component.scss']
+  styleUrls: ['./events.component.scss'],
+  animations: [
+    trigger('expandCollapse', [
+      state('collapsed', style({
+        height: '0px',
+        opacity: 0,
+        overflow: 'hidden'
+      })),
+      state('expanded', style({
+        height: '*',
+        opacity: 1,
+        overflow: 'hidden'
+      })),
+      transition('collapsed <=> expanded', [
+        animate('400ms ease-in-out')
+      ])
+    ])
+  ]
+
 })
 export class EventsComponent implements OnInit {
 
-  // TODO: Replace later with data from backend (EventDTO)
-  concerts = [
-    { id: 1, title: 'DAWN BLOOM', price: '$55' },
-    { id: 2, title: 'SOLSTICE STEMS', price: '$30/Bunch' },
-    { id: 3, title: 'WHISPER GREENS', price: '$120/Bunch' }
-  ];
+  concerts: EventDto[] = [];
+  films: EventDto[] = []; // empty
+  showAllConcerts = false;
 
-  films = [
-    { id: 4, title: 'DAWN BLOOM', price: '$55' },
-    { id: 5, title: 'SOLSTICE STEMS', price: '$30/Bunch' },
-    { id: 6, title: 'WHISPER GREENS', price: '$120/Bunch' }
-  ];
+  constructor(private eventsService: EventsService) {}
 
-  constructor() {}
+  ngOnInit(): void {
+    this.loadEvents();
+  }
 
-  ngOnInit(): void {}
+  loadEvents() {
+    this.eventsService.getAll().subscribe({
+      next: (events) => {
+        console.log("BACKEND EVENTS:", events);
+
+        // temporarily — all events are considered concerts
+        this.concerts = events;
+
+        // categories later:
+        // this.concerts = data.filter(e => e.category === 'CONCERT');
+        // this.films = data.filter(e => e.category === 'FILM');
+      },
+      error: error => {
+        console.error("ERROR LOADING EVENTS:", error);
+      }
+    });
+  }
+
 }
+

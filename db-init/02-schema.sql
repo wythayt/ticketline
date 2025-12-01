@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS message
     image_path VARCHAR(500)
 );
 
-CREATE TABLE IF NOT EXISTS app_user
+CREATE TABLE IF NOT EXISTS "User"
 (
     id              BIGSERIAL PRIMARY KEY,
     first_name      VARCHAR(100) NOT NULL,

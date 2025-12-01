@@ -1,4 +1,5 @@
 package ticketline.api.exceptionhandler;
+import jakarta.validation.ConstraintViolationException;
 import ticketline.infrastructure.exception.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -55,6 +56,56 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         body.put("Validation errors", errors);
 
         return new ResponseEntity<>(body.toString(), headers, status);
-
     }
+
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    protected ResponseEntity<Object> handleConstraintViolation(
+        ConstraintViolationException ex,
+        WebRequest request) {
+
+        Map<String, Object> body = new LinkedHashMap<>();
+
+        List<String> errors = ex.getConstraintViolations()
+            .stream()
+            .map(v -> v.getPropertyPath() + " " + v.getMessage())
+            .collect(Collectors.toList());
+
+        body.put("Validation errors", errors);
+
+        return new ResponseEntity<>(body, new HttpHeaders(), HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    protected ResponseEntity<Object> handleIllegalArgument(IllegalArgumentException ex, WebRequest request) {
+        LOGGER.warn("Illegal argument: {}", ex.getMessage());
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("error", ex.getMessage());
+
+        return handleExceptionInternal(
+            ex,
+            body,
+            new HttpHeaders(),
+            HttpStatus.BAD_REQUEST,
+            request
+        );
+    }
+
+    @ExceptionHandler(NotFoundException.class)
+    protected ResponseEntity<Object> handleNotFound(NotFoundException ex, WebRequest request) {
+        LOGGER.warn("Not found: {}", ex.getMessage());
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("error", ex.getMessage());
+
+        return handleExceptionInternal(
+            ex,
+            body,
+            new HttpHeaders(),
+            HttpStatus.NOT_FOUND,
+            request
+        );
+    }
+
 }

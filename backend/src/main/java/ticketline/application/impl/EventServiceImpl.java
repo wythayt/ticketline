@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 import ticketline.api.dto.EventDto;
 import ticketline.api.dto.PerformanceDto;
 import ticketline.application.CartService;
@@ -21,6 +22,7 @@ import org.slf4j.LoggerFactory;
 import java.lang.invoke.MethodHandles;
 
 @Service
+@Validated
 public class EventServiceImpl implements EventService {
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final EventRepository eventRepository;
@@ -42,7 +44,7 @@ public class EventServiceImpl implements EventService {
     }
 
     @Override
-    public EventDto getEventById(long id) throws NotFoundException {
+    public EventDto getEventById(long id) {
         LOG.debug("getEventById called with id={}", id);
             Event event = eventRepository.findByEventId(id);
             if (event == null) {
@@ -56,7 +58,7 @@ public class EventServiceImpl implements EventService {
 
     @Transactional
     @Override
-    public void reserveTickets(long userId, long performanceId, @NotNull @Positive int ticketQuantity) throws NotFoundException, IllegalArgumentException {
+    public void reserveTickets(long userId, long performanceId, @NotNull @Positive int ticketQuantity) {
         LOG.debug("reserveTickets called with userId={}, performanceId={}, ticketQuantity={}", userId, performanceId, ticketQuantity);
         Performance performance = performanceRepository.findByPerformanceId(performanceId);
         if (performance == null) {
@@ -77,7 +79,7 @@ public class EventServiceImpl implements EventService {
     }
 
     @Override
-    public Stream<PerformanceDto> getAllPerformancesByEventId(long eventId) throws IllegalArgumentException {
+    public Stream<PerformanceDto> getAllPerformancesByEventId(long eventId) {
         LOG.debug("getAllPerformancesByEventId called with eventId={}", eventId);
         Event event = eventRepository.findByEventId(eventId);
         if (event == null) {
@@ -91,7 +93,7 @@ public class EventServiceImpl implements EventService {
     }
 
     @Override
-    public PerformanceDto getPerformanceById(long performanceId) throws IllegalArgumentException {
+    public PerformanceDto getPerformanceById(long performanceId) {
         LOG.debug("getPerformanceById called with performanceId={}", performanceId);
         Performance performance = performanceRepository.findByPerformanceId(performanceId);
         if (performance == null) {

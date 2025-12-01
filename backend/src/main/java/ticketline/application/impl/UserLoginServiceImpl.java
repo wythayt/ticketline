@@ -48,10 +48,12 @@ public class UserLoginServiceImpl implements UserLoginService {
 
         // 3) verify password
         if (!passwordHasher.matches(dto.getPassword(), user.getPasswordHash())) {
+            attempts.onFailure(user);
             return LoginResult.failure("Invalid credentials");
         }
 
         // 4) mint JWT (single role string from entity)
+        attempts.onSuccess(user);
         List<String> roles = List.of(user.getRole());
         String token = jwtTokenizer.getAuthToken(user.getEmail(), roles);
 

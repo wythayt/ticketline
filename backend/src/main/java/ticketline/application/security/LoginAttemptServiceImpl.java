@@ -1,6 +1,7 @@
 package ticketline.application.security;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
 
@@ -13,17 +14,22 @@ public class LoginAttemptServiceImpl implements LoginAttemptService {
     }
 
     @Override
+    @Transactional
     public void onSuccess(User user) {
-        throw new UnsupportedOperationException("onSuccess not implemented");
+        if (user == null) return;
+        userRepository.updateFailedAttempts(user.getId(), 0);
     }
 
     @Override
+    @Transactional
     public void onFailure(User user) {
-        throw new UnsupportedOperationException("onFailure not implemented");
+        if (user == null) return;
+        int newCount = user.getFailedAttempts() + 1;
+        userRepository.updateFailedAttempts(user.getId(), newCount);
     }
 
     @Override
     public boolean isLocked(User user) {
-        throw new UnsupportedOperationException("isLocked not implemented");
+        return user != null && user.isLocked();
     }
 }

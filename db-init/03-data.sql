@@ -6,7 +6,7 @@ INSERT INTO application_user (id, email, password, role, enabled)
 VALUES (1, 'admin@email.com', '{noop}password', 'ADMIN', TRUE)
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO app_user
+INSERT INTO "User"
 (first_name, last_name, email, phone, password_hash, role,
  failed_attempts, locked, token_version, lock_reason, lock_timestamp, last_login_at, created_at, updated_at)
 VALUES ('Alice', 'Customer', 'alice@example.com', NULL,

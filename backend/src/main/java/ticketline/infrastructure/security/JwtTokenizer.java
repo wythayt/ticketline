@@ -1,8 +1,11 @@
 package ticketline.infrastructure.security;
+
 import ticketline.infrastructure.config.properties.SecurityProperties;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+
 import javax.crypto.SecretKey;
+
 import org.springframework.stereotype.Component;
 
 import java.util.Date;
@@ -31,5 +34,10 @@ public class JwtTokenizer {
             .signWith(key, Jwts.SIG.HS512)
             .compact();
         return securityProperties.getAuthTokenPrefix() + token;
+    }
+
+    // overload
+    public String getAuthToken(String user, List<String> roles, int tokenVersion) {
+        throw new UnsupportedOperationException("versioned token not implemented");
     }
 }

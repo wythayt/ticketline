@@ -2,7 +2,7 @@ package ticketline.application.impl;
 import ticketline.api.dto.UserLoginDto;
 import ticketline.domain.model.ApplicationUser;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
-import ticketline.domain.repository.UserRepository;
+import ticketline.domain.repository.UserRepositoryTemplate;
 import ticketline.infrastructure.security.JwtTokenizer;
 import ticketline.application.UserService;
 import org.slf4j.Logger;
@@ -24,12 +24,12 @@ import java.util.List;
 public class CustomUserDetailService implements UserService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private final UserRepository userRepository;
+    private final UserRepositoryTemplate userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenizer jwtTokenizer;
 
     @Autowired
-    public CustomUserDetailService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer) {
+    public CustomUserDetailService(UserRepositoryTemplate userRepository, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;

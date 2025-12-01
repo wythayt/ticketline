@@ -19,24 +19,41 @@ public class LoginAttemptServiceImpl implements LoginAttemptService {
     @Transactional
     public void onSuccess(User user) {
         if (user == null) return;
-        userRepository.updateFailedAttempts(user.getId(), 0);
+        boolean changed = false;
+
+        if (user.getFailedAttempts() != 0) {
+            user.setFailedAttempts(0);
+            changed = true;
+        }
+        if (user.isLocked()) {
+            user.setLocked(false);
+            user.setLockReason(null);
+            user.setLockTimestamp(null);
+            changed = true;
+        }
+        if (changed) {
+            userRepository.save(user);
+        }
     }
 
     @Override
     @Transactional
     public void onFailure(User user) {
         if (user == null) return;
-        int newCount = user.getFailedAttempts() + 1;
-        userRepository.updateFailedAttempts(user.getId(), newCount);
-        if (newCount >= 5 && !user.isLocked()) {
 
+        int newCount = user.getFailedAttempts() + 1;
+        user.setFailedAttempts(newCount);
+
+        if (newCount >= 5 && !user.isLocked()) {
             user.setLocked(true);
             user.setLockReason("Too many failed login attempts");
             user.setLockTimestamp(OffsetDateTime.now());
-
-            userRepository.save(user);
-            userRepository.bumpTokenVersion(user.getId());
+            if (user.getId() != null) {
+                userRepository.bumpTokenVersion(String.valueOf(user.getId()));
+            }
         }
+
+        userRepository.save(user);
     }
 
     @Override

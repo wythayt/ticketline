@@ -1,8 +1,10 @@
 package ticketline.application.security;
 
+import org.springframework.stereotype.Service;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
 
+@Service
 public class LoginAttemptServiceImpl implements LoginAttemptService {
     private final UserRepository userRepository;
 

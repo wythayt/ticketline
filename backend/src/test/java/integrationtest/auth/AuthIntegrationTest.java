@@ -42,7 +42,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     // Security properties used by JwtTokenizer/JwtAuthorizationFilter
     "security.auth.header=Authorization",
     "security.auth.prefix=Bearer ",
-    "security.auth.login-uri=/api/auth/login",
+    "security.auth.login-uri=/api/login",
     "security.jwt.secret=a-very-very-very-very-long-64byte-secret-for-tests-xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
     "security.jwt.type=JWT",
     "security.jwt.issuer=ticketline",
@@ -87,7 +87,7 @@ class AuthIntegrationTest {
                 {"email":"%s","password":"%s"}
             """.formatted(EMAIL, PASS);
 
-        var res = mvc.perform(post("/api/auth/login")
+        var res = mvc.perform(post("/api/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body))
             .andExpect(status().isOk())
@@ -133,7 +133,7 @@ class AuthIntegrationTest {
             """.formatted(EMAIL);
 
         for (int i = 1; i <= 5; i++) {
-            mvc.perform(post("/api/auth/login")
+            mvc.perform(post("/api/login")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(bad))
                 .andExpect(status().isUnauthorized());
@@ -144,7 +144,7 @@ class AuthIntegrationTest {
         assertThat(u.isLocked()).isTrue();
 
         // Further attempt should now be 423 Locked
-        mvc.perform(post("/api/auth/login")
+        mvc.perform(post("/api/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(bad))
             .andExpect(status().isLocked());
@@ -160,7 +160,7 @@ class AuthIntegrationTest {
                 {"email":"%s","password":"%s"}
             """.formatted(EMAIL, PASS);
 
-        mvc.perform(post("/api/auth/login")
+        mvc.perform(post("/api/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body))
             .andExpect(status().isLocked());
@@ -172,7 +172,7 @@ class AuthIntegrationTest {
                 {"email":"ghost@example.com","password":"whatever"}
             """;
 
-        mvc.perform(post("/api/auth/login")
+        mvc.perform(post("/api/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body))
             .andExpect(status().isUnauthorized());
@@ -181,7 +181,7 @@ class AuthIntegrationTest {
     @Test
     void logout_returns204_and_bumpsTokenVersion_ifImplemented() throws Exception {
         // 1) Login to get token and current tokenVersion
-        var login = mvc.perform(post("/api/auth/login")
+        var login = mvc.perform(post("/api/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"email":"%s","password":"%s"}
@@ -195,7 +195,7 @@ class AuthIntegrationTest {
         int before = users.findByEmailIgnoreCase(EMAIL).orElseThrow().getTokenVersion();
 
         // 2) Call logout with Authorization header
-        mvc.perform(post("/api/auth/logout").header("Authorization", token))
+        mvc.perform(post("/api/logout").header("Authorization", token))
             .andExpect(status().isNoContent());
 
         // 3) DB check: tokenVersion bumped (if your LogoutServiceImpl does this)

@@ -31,7 +31,7 @@ public class UserLoginServiceImplTest {
     void login_success_emitsToken_resetsAttempts_updatesLastLogin() {
         LoginRequestDto dto = new LoginRequestDto();
         dto.setEmail("u@example.com");
-        dto.setPassword("pw");
+        dto.setPassword("pw".toCharArray());
 
         User u = new User();
         u.setEmail("u@example.com");
@@ -60,7 +60,7 @@ public class UserLoginServiceImplTest {
     void login_unknownUser_returnsFailure_withoutSideEffects() {
         LoginRequestDto dto = new LoginRequestDto();
         dto.setEmail("ghost@example.com");
-        dto.setPassword("x");
+        dto.setPassword("x".toCharArray());
 
         when(repo.findByEmailIgnoreCase("ghost@example.com")).thenReturn(Optional.empty());
 
@@ -74,7 +74,7 @@ public class UserLoginServiceImplTest {
     void login_locked_returnsLocked() {
         LoginRequestDto dto = new LoginRequestDto();
         dto.setEmail("u@example.com");
-        dto.setPassword("pw");
+        dto.setPassword("pw".toCharArray());
 
         User u = new User();
         when(repo.findByEmailIgnoreCase("u@example.com")).thenReturn(Optional.of(u));
@@ -90,7 +90,7 @@ public class UserLoginServiceImplTest {
     void login_wrongPassword_incrementsAttempts_noToken() {
         LoginRequestDto dto = new LoginRequestDto();
         dto.setEmail("u@example.com");
-        dto.setPassword("bad");
+        dto.setPassword("bad".toCharArray());
 
         User u = new User();
         u.setEmail("u@example.com");

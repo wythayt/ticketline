@@ -12,7 +12,7 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByEmailIgnoreCase(String email);
-    Optional<User> findByUsernameIgnoreCase(String username);
+    boolean existsByEmailIgnoreCase(String email);
 
     @Modifying
     @Query("update User u set u.failedAttempts = :failed where u.id = :id")

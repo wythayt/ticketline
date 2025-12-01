@@ -13,6 +13,7 @@ import ticketline.infrastructure.security.registration.PasswordHasher;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Primary
 @Service
@@ -34,39 +35,48 @@ public class UserLoginServiceImpl implements UserLoginService {
 
     @Override
     public LoginResult login(LoginRequestDto dto) {
-        // 1) find user by email (case-insensitive)
-        User user = userRepository.findByEmailIgnoreCase(dto.getEmail()).orElse(null);
-        if (user == null) {
+        // Guard: missing credentials -> fail without touching any collaborators
+        if (dto == null || dto.getEmail() == null || dto.getEmail().isBlank()
+            || dto.getPassword() == null || dto.getPassword().isEmpty()) {
             return LoginResult.failure("Invalid credentials");
         }
 
-        // 2) reject locked accounts (no locking now, just honor the flags)
-        if (user.isLocked()) {
+        final String email = dto.getEmail();
+        final char[] pw = dto.getPassword() != null
+            ? dto.getPassword().toString().toCharArray()
+            : new char[0];
+
+        // 1) find user
+        Optional<User> opt = userRepository.findByEmailIgnoreCase(email);
+        if (opt.isEmpty()) {
+            return LoginResult.failure("Invalid credentials");
+        }
+        User user = opt.get();
+
+        // 2) reject locked accounts
+        if (attempts.isLocked(user)) {
             String reason = user.getLockReason() != null ? user.getLockReason() : "Account locked";
             return LoginResult.locked(reason);
         }
 
         // 3) verify password
-        if (!passwordHasher.matches(dto.getPassword(), user.getPasswordHash())) {
-            int before = user.getFailedAttempts();
+        boolean matches = passwordHasher.matches(new String(pw), user.getPasswordHash());
+        if (!matches) {
             attempts.onFailure(user);
-            if (before + 1 >= 5) {
-                return LoginResult.locked("Too many failed login attempts");
-            }
             return LoginResult.failure("Invalid credentials");
         }
 
-        // 4) mint JWT (single role string from entity)
-        attempts.onSuccess(user);
+        // 4) mint JWT (versioned), notify attempts success
         List<String> roles = List.of(user.getRole());
-        String token = jwtTokenizer.getAuthToken(user.getEmail(), roles);
+        String token = jwtTokenizer.getAuthToken(user.getEmail(), roles, user.getTokenVersion());
+
+        attempts.onSuccess(user);
 
         // 5) update last login timestamp
         user.setLastLoginAt(OffsetDateTime.now());
         userRepository.save(user);
 
-        // 6) return result (LoginResult.success will set email/roles from user)
+        // 6) success
         return LoginResult.success(token, user);
     }
-
 }

@@ -5,7 +5,6 @@ import org.springframework.stereotype.Service;
 import ticketline.api.dto.login.LoginRequestDto;
 
 @Primary
-@Service
 public interface UserLoginService {
     LoginResult login(LoginRequestDto dto);
 }

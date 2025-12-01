@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { EventDto } from '../dtos/event';
+import {PerformanceDto} from "../dtos/performance-event";
 
 @Injectable({
   providedIn: 'root'
@@ -22,6 +23,14 @@ export class EventsService {
   }
 
   getById(id: number): Observable<EventDto> {
-    return this.http.get<EventDto>(`${this.apiUrl}/${id}`);
+    return this.http.get<EventDto>(`${this.apiUrl}/event`, {
+      params: { eventId: id }
+    });
+  }
+
+  getPerformances(id: number): Observable<PerformanceDto[]> {
+    return this.http.get<PerformanceDto[]>(`${this.apiUrl}/allPerformances`, {
+      params: { eventId: id }
+    });
   }
 }

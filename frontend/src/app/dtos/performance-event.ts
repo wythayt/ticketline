@@ -1,4 +1,3 @@
-import {EventDto} from "./event";
 
 export interface PerformanceDto {
   id: number;
@@ -7,6 +6,4 @@ export interface PerformanceDto {
   location: string;
 }
 
-export interface EventPerformances extends EventDto {
-  performances: PerformanceDto[];
-}
+

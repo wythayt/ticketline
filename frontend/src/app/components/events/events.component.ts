@@ -9,15 +9,17 @@ import {
   transition,
   animate
 } from '@angular/animations';
+import {RouterLink} from "@angular/router";
 
 @Component({
   selector: 'app-events',
   templateUrl: './events.component.html',
   standalone: true,
   imports: [
-   CommonModule,
+    CommonModule,
     NgFor,
     NgForOf,
+    RouterLink,
   ],
   styleUrls: ['./events.component.scss'],
   animations: [

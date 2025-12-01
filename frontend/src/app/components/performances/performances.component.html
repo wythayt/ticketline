@@ -1,35 +1,51 @@
-<ng-container *ngIf="loading">
-  <p>Loading...</p>
-</ng-container>
+<div class="event-header">
 
-<ng-container *ngIf="!loading && event">
-
-  <div class="header">
-    <img [src]="event.image" alt="" />
-
-    <div class="info">
-      <h1>{{ event.title }}</h1>
-      <p>{{ event.description }}</p>
-      <p>Duration: {{ event.duration }} min</p>
-      <p>Organization: {{ event.organizationName }}</p>
-    </div>
+  <div class="event-image-wrapper">
+    <img class="event-image" [src]="'http://localhost:8080' + event.image" alt="{{ event.title }}">
   </div>
 
-  <h2>Performances</h2>
+  <div class="event-info">
+    <h1 class="event-title">{{ event.title }}</h1>
 
-  <div *ngFor="let perf of event.performances" class="perf-row">
+    <p class="event-description">
+      {{ event.description }}
+    </p>
 
-    <div class="date">
-      <div>{{ perf.date | date: 'dd' }}</div>
-      <div>{{ perf.date | date: 'MMM' }}</div>
-    </div>
+    <p class="event-meta">
+      Duration: {{ event.duration }} min
+    </p>
 
+    <p class="event-meta">
+      Organization: {{ event.organizationName }}
+    </p>
+  </div>
+
+</div>
+
+
+<!-- TITLE "Performances" -->
+<h2 class="performances-title">Performances</h2>
+
+
+<!-- LIST OF PERFORMANCES -->
+<div *ngFor="let perf of performances" class="perf-row">
+
+
+<!-- DATE -->
+  <div class="perf-date">
+    <div class="month">{{ perf.date | date:'MMM' | uppercase }}</div>
+    <div class="day">{{ perf.date | date:'dd' }}</div>
+  </div>
+
+  <!-- INFO -->
+  <div class="perf-info">
+    <div class="city">{{ perf.location }}</div>
     <div class="details">
-      <div>{{ perf.location }}</div>
-      <div>{{ perf.time }}</div>
+      {{ formatTime(perf.time) }} – {{ perf.location }}
     </div>
-
-    <button>Buy Tickets</button>
   </div>
 
-</ng-container>
+  <!-- BUTTON -->
+  <button class="perf-btn">BUY TICKETS</button>
+
+</div>

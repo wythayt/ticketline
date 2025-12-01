@@ -11,7 +11,7 @@ const routes: Routes = [
   {path: '', component: HomeComponent},
   { path: 'events', component: EventsComponent },
   {path: 'login', component: LoginComponent},
-  {path: 'performances/:id', component: PerformancesComponent},
+  {path: 'events/:id', component: PerformancesComponent},
   {path: 'message', canActivate: mapToCanActivate([AuthGuard]), component: MessageComponent}
 ];
 

@@ -1,7 +1,7 @@
 package ticketline.infrastructure.security.registration;
 
 public interface PasswordHasher {
-    String hash(String raw);
+    String hash(CharSequence raw);
 
-    boolean matches(String raw, String hash);
+    boolean matches(CharSequence raw, String hash);
 }

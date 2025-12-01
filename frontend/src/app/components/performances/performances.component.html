@@ -1,0 +1,35 @@
+<ng-container *ngIf="loading">
+  <p>Loading...</p>
+</ng-container>
+
+<ng-container *ngIf="!loading && event">
+
+  <div class="header">
+    <img [src]="event.image" alt="" />
+
+    <div class="info">
+      <h1>{{ event.title }}</h1>
+      <p>{{ event.description }}</p>
+      <p>Duration: {{ event.duration }} min</p>
+      <p>Organization: {{ event.organizationName }}</p>
+    </div>
+  </div>
+
+  <h2>Performances</h2>
+
+  <div *ngFor="let perf of event.performances" class="perf-row">
+
+    <div class="date">
+      <div>{{ perf.date | date: 'dd' }}</div>
+      <div>{{ perf.date | date: 'MMM' }}</div>
+    </div>
+
+    <div class="details">
+      <div>{{ perf.location }}</div>
+      <div>{{ perf.time }}</div>
+    </div>
+
+    <button>Buy Tickets</button>
+  </div>
+
+</ng-container>

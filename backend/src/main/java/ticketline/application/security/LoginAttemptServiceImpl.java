@@ -5,6 +5,8 @@ import org.springframework.transaction.annotation.Transactional;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
 
+import java.time.OffsetDateTime;
+
 @Service
 public class LoginAttemptServiceImpl implements LoginAttemptService {
     private final UserRepository userRepository;
@@ -26,6 +28,15 @@ public class LoginAttemptServiceImpl implements LoginAttemptService {
         if (user == null) return;
         int newCount = user.getFailedAttempts() + 1;
         userRepository.updateFailedAttempts(user.getId(), newCount);
+        if (newCount >= 5 && !user.isLocked()) {
+
+            user.setLocked(true);
+            user.setLockReason("Too many failed login attempts");
+            user.setLockTimestamp(OffsetDateTime.now());
+
+            userRepository.save(user);
+            userRepository.bumpTokenVersion(user.getId());
+        }
     }
 
     @Override

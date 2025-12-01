@@ -35,7 +35,7 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
-    public Stream<CartItemInfoDto> getCartByUserId(long userId) throws IllegalArgumentException {
+    public Stream<CartItemInfoDto> getCartByUserId(long userId){
         LOG.debug("getCartByUserId called with userId={}", userId);
         //todo get user by userId when user repository is available
         User user = new User();
@@ -47,7 +47,7 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
-    public void addTicketToCart(long userId, long performanceId, int quantity) throws IllegalArgumentException {
+    public void addTicketToCart(long userId, long performanceId, int quantity){
         LOG.debug("addTicketToCart called with userId={}, performanceId={}, quantity={}", userId, performanceId, quantity);
         Performance performance = performanceRepository.findByPerformanceId(performanceId);
         //todo get user by userId when user repository is available
@@ -70,7 +70,7 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
-    public void changeTicketQuantity(long userId, long performanceId, int quantity) throws NotFoundException {
+    public void changeTicketQuantity(long userId, long performanceId, int quantity) {
         LOG.debug("changeTicketQuantity called with userId={}, performanceId={}, quantity={}", userId, performanceId, quantity);
         //todo get user by userId when user repository is available
         User user = new User();
@@ -95,7 +95,7 @@ public class CartServiceImpl implements CartService {
 
 
     @Override
-    public void deleteTicket(long userId, long performanceId) throws NotFoundException {
+    public void deleteTicket(long userId, long performanceId) {
         LOG.debug("deleteTicket called with userId={}, performanceId={}", userId, performanceId);
         //todo get user by userId when user repository is available
         User user = new User();
@@ -120,7 +120,7 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
-    public void deleteAllTickets(long userId) throws IllegalArgumentException {
+    public void deleteAllTickets(long userId) {
         LOG.debug("deleteAllTickets called with userId={}", userId);
         //todo get user by userId when user repository is available
         User user = new User();

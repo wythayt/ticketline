@@ -1,12 +1,16 @@
 package ticketline.infrastructure.security;
+
 import ticketline.infrastructure.config.properties.SecurityProperties;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
+import java.util.Collections;
 import java.util.List;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -52,34 +56,38 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
     private UsernamePasswordAuthenticationToken getAuthToken(HttpServletRequest request)
         throws JwtException, IllegalArgumentException {
-        String token = request.getHeader(securityProperties.getAuthHeader());
-        if (token == null || token.isEmpty()) {
+
+        String headerValue = request.getHeader(securityProperties.getAuthHeader());
+        if (headerValue == null || headerValue.isEmpty()) {
             return null;
         }
 
-        if (!token.startsWith(securityProperties.getAuthTokenPrefix())) {
+        String prefix = securityProperties.getAuthTokenPrefix();
+        if (!headerValue.startsWith(prefix)) {
             throw new IllegalArgumentException("Authorization header is malformed or missing");
         }
 
         byte[] signingKey = securityProperties.getJwtSecret().getBytes();
+        String rawToken = headerValue.substring(prefix.length()).trim();
 
-        if (!token.startsWith("Bearer ")) {
-            throw new IllegalArgumentException("Token must start with 'Bearer'");
-        }
-        Claims claims = Jwts.parser().verifyWith(Keys.hmacShaKeyFor(signingKey)).build()
-            .parseSignedClaims(token.replace(securityProperties.getAuthTokenPrefix(), ""))
+        Claims claims = Jwts.parser()
+            .verifyWith(Keys.hmacShaKeyFor(signingKey))
+            .build()
+            .parseSignedClaims(rawToken)
             .getPayload();
 
         String username = claims.getSubject();
-
-        List<SimpleGrantedAuthority> authorities = ((List<?>) claims
-            .get("rol")).stream()
-            .map(authority -> new SimpleGrantedAuthority((String) authority))
-            .toList();
-
         if (username == null || username.isEmpty()) {
             throw new IllegalArgumentException("Token contains no user");
         }
+
+        @SuppressWarnings("unchecked")
+        List<String> roleNames = claims.get("rol", List.class);
+        if (roleNames == null) roleNames = Collections.emptyList();
+
+        List<SimpleGrantedAuthority> authorities = roleNames.stream()
+            .map(SimpleGrantedAuthority::new)
+            .toList();
 
         MDC.put("u", username);
 

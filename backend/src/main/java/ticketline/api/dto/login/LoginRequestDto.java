@@ -3,6 +3,8 @@ package ticketline.api.dto.login;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 
+import java.nio.CharBuffer;
+
 public class LoginRequestDto {
     private String email;
 
@@ -21,8 +23,8 @@ public class LoginRequestDto {
         this.email = email;
     }
 
-    public char[] getPassword() {
-        return password;
+    public CharSequence getPassword() {
+        return CharBuffer.wrap(password);
     }
 
     public void setPassword(char[] password) {

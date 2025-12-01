@@ -14,6 +14,13 @@ public class TokenVersionValidatorImpl implements TokenVersionValidator {
 
     @Override
     public boolean isValid(String username, int tokenVersionFromToken) {
-        throw new UnsupportedOperationException("isValid not implemented");
+        return userRepository.findByEmailIgnoreCase(username)
+            .map(u -> {
+                Integer current = u.getTokenVersion();
+                if (current == null) {
+                    current = 0;
+                }
+                return current == tokenVersionFromToken;
+            }).orElse(false);
     }
 }

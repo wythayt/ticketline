@@ -8,8 +8,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ticketline.api.dto.registration.RegistrationRequestDto;
 import ticketline.application.RegistrationResult;
+import ticketline.application.impl.RegistrationValidatorImpl;
 import ticketline.application.impl.UserRegistrationServiceImpl;
-import ticketline.application.RegistrationValidator;
+
 import ticketline.domain.model.User;
 import ticketline.domain.repository.IUserRepository;
 import ticketline.infrastructure.security.registration.PasswordHasher;
@@ -19,7 +20,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-
 public class UserRegistrationServiceImplTest {
 
     @Mock
@@ -32,7 +32,7 @@ public class UserRegistrationServiceImplTest {
     UserMapper userMapper;
 
     @Mock
-    RegistrationValidator validator;
+    RegistrationValidatorImpl validator;
 
     @InjectMocks
     UserRegistrationServiceImpl service;

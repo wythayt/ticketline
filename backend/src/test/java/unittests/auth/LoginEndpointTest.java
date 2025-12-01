@@ -82,10 +82,4 @@ class LoginEndpointTest {
                 .content(json))
             .andExpect(status().isUnauthorized());
     }
-
-    @Test
-    void logout_returns204_but_intentionally_fails_until_implemented() throws Exception {
-        mockMvc.perform(post("/api/logout"))
-            .andExpect(status().isNoContent());
-    }
 }

@@ -3,6 +3,7 @@ package ticketline.domain.repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import ticketline.domain.model.User;
 
@@ -12,13 +13,22 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByEmailIgnoreCase(String email);
+
     boolean existsByEmailIgnoreCase(String email);
 
-    @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("update User u set u.failedAttempts = :failed where u.id = :id")
-    int updateFailedAttempts(long id, int failed);
+    @Modifying
+    @Query("update User u set u.tokenVersion = u.tokenVersion + 1 where lower(u.email) = lower(:email)")
+    int bumpTokenVersion(@Param("email") String email);
 
-    @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("update User u set u.tokenVersion = u.tokenVersion + 1 where u.id = :id")
-    int bumpTokenVersion(long id);
+    @Modifying
+    @Query("update User u set u.failedAttempts = u.failedAttempts + 1 where lower(u.email) = lower(:email)")
+    int incrementFailedAttempts(@Param("email") String email);
+
+    @Modifying
+    @Query("update User u set u.failedAttempts = 0, u.lastLoginAt = CURRENT_TIMESTAMP where lower(u.email) = lower(:email)")
+    int resetAttemptsAndTouchLastLogin(@Param("email") String email);
+
+    @Modifying
+    @Query("update User u set u.locked = true where lower(u.email) = lower(:email)")
+    int lockUser(@Param("email") String email);
 }

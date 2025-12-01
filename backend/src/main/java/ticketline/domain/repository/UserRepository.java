@@ -14,11 +14,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmailIgnoreCase(String email);
     boolean existsByEmailIgnoreCase(String email);
 
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update User u set u.failedAttempts = :failed where u.id = :id")
     int updateFailedAttempts(long id, int failed);
 
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update User u set u.tokenVersion = u.tokenVersion + 1 where u.id = :id")
     int bumpTokenVersion(long id);
 }

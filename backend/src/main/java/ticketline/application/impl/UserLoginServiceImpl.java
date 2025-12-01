@@ -6,9 +6,13 @@ import ticketline.api.dto.login.LoginRequestDto;
 import ticketline.application.LoginResult;
 import ticketline.application.UserLoginService;
 import ticketline.application.security.LoginAttemptService;
+import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.security.JwtTokenizer;
 import ticketline.infrastructure.security.registration.PasswordHasher;
+
+import java.time.OffsetDateTime;
+import java.util.List;
 
 @Primary
 @Service
@@ -30,6 +34,32 @@ public class UserLoginServiceImpl implements UserLoginService {
 
     @Override
     public LoginResult login(LoginRequestDto dto) {
-        throw new UnsupportedOperationException("login service not implemented");
+        // 1) find user by email (case-insensitive)
+        User user = userRepository.findByEmailIgnoreCase(dto.getEmail()).orElse(null);
+        if (user == null) {
+            return LoginResult.failure("Invalid credentials");
+        }
+
+        // 2) reject locked accounts (no locking now, just honor the flags)
+        if (user.isLocked()) {
+            String reason = user.getLockReason() != null ? user.getLockReason() : "Account locked";
+            return LoginResult.locked(reason);
+        }
+
+        // 3) verify password
+        if (!passwordHasher.matches(dto.getPassword(), user.getPasswordHash())) {
+            return LoginResult.failure("Invalid credentials");
+        }
+
+        // 4) mint JWT (single role string from entity)
+        List<String> roles = List.of(user.getRole());
+        String token = jwtTokenizer.getAuthToken(user.getEmail(), roles);
+
+        // 5) update last login timestamp
+        user.setLastLoginAt(OffsetDateTime.now());
+        userRepository.save(user);
+
+        // 6) return result (LoginResult.success will set email/roles from user)
+        return LoginResult.success(token, user);
     }
 }

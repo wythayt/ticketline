@@ -1,57 +1,32 @@
 package unittests.auth;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.SpringBootConfiguration;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import ticketline.api.controller.AuthController;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import ticketline.api.LoginEndpoint;
+import ticketline.api.dto.login.LoginRequestDto;
 import ticketline.application.LoginResult;
 import ticketline.application.UserLoginService;
-import ticketline.api.dto.login.LoginRequestDto;
-import ticketline.application.logout.LogoutService;
 import ticketline.domain.model.User;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(controllers = AuthController.class)
-@AutoConfigureMockMvc(addFilters = false)
-public class AuthControllerTest {
+class LoginEndpointTest {
 
-    @SpringBootConfiguration
-    @EnableAutoConfiguration
-    static class TestBootApp {
-    }
-
-    @Autowired
     private MockMvc mockMvc;
-
-    @Autowired
     private UserLoginService loginService;
 
-    @Autowired
-    private LogoutService logoutService;
-
-    @TestConfiguration
-    static class TestConfig {
-        @Bean
-        public UserLoginService userLoginService() {
-            return Mockito.mock(UserLoginService.class);
-        }
-
-        @Bean
-        public LogoutService logoutService() {
-            return Mockito.mock(LogoutService.class);
-        }
+    @BeforeEach
+    void setup() {
+        loginService = Mockito.mock(UserLoginService.class);
+        mockMvc = MockMvcBuilders.standaloneSetup(new LoginEndpoint(loginService))
+            .build();
     }
 
     @Test
@@ -66,10 +41,10 @@ public class AuthControllerTest {
             .thenReturn(LoginResult.success("Bearer TOKEN123", u));
 
         String json = """
-                {"email":"jane@example.com","password":"StrongPass1!"}
-            """;
+            {"email":"jane@example.com","password":"StrongPass1!"}
+        """;
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
             .andExpect(status().isOk())
@@ -84,10 +59,10 @@ public class AuthControllerTest {
             .thenReturn(LoginResult.locked("Too many attempts"));
 
         String json = """
-                {"email":"jane@example.com","password":"StrongPass1!"}
-            """;
+            {"email":"jane@example.com","password":"StrongPass1!"}
+        """;
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
             .andExpect(status().isLocked());
@@ -99,21 +74,18 @@ public class AuthControllerTest {
             .thenReturn(LoginResult.failure("Invalid credentials"));
 
         String json = """
-                {"email":"jane@example.com","password":"wrong"}
-            """;
+            {"email":"jane@example.com","password":"wrong"}
+        """;
 
-        mockMvc.perform(post("/api/auth/login")
+        mockMvc.perform(post("/api/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
             .andExpect(status().isUnauthorized());
     }
 
     @Test
-    void logout_returns204() throws Exception {
-        mockMvc.perform(post("/api/auth/logout"))
+    void logout_returns204_but_intentionally_fails_until_implemented() throws Exception {
+        mockMvc.perform(post("/api/logout"))
             .andExpect(status().isNoContent());
-
-        // In @WebMvcTest, Authentication isn’t injected; controller only calls logout if auth present.
-        verifyNoInteractions(logoutService);
     }
 }

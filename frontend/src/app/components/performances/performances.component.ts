@@ -11,7 +11,6 @@ import { PerformanceDto } from "../../dtos/performance-event";
   imports: [
     DatePipe,
     CommonModule,
-    NgIf,
     NgFor
   ],
   styleUrls: ['./performances.component.scss']

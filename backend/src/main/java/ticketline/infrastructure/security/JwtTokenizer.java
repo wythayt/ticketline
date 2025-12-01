@@ -38,6 +38,19 @@ public class JwtTokenizer {
 
     // overload
     public String getAuthToken(String user, List<String> roles, int tokenVersion) {
-        throw new UnsupportedOperationException("versioned token not implemented");
+        byte[] signingKey = securityProperties.getJwtSecret().getBytes();
+        SecretKey key = Keys.hmacShaKeyFor(signingKey);
+
+        String token = Jwts.builder()
+            .header().add("typ", securityProperties.getJwtType()).and()
+            .issuer(securityProperties.getJwtIssuer())
+            .audience().add(securityProperties.getJwtAudience()).and()
+            .subject(user)
+            .expiration(new Date(System.currentTimeMillis() + securityProperties.getJwtExpirationTime()))
+            .claim("rol", roles)
+            .claim("ver", tokenVersion)
+            .signWith(key, Jwts.SIG.HS512)
+            .compact();
+        return securityProperties.getAuthTokenPrefix() + token;
     }
 }

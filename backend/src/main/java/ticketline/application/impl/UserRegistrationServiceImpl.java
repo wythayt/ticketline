@@ -1,7 +1,6 @@
 package ticketline.application.impl;
 
 import org.springframework.stereotype.Service;
-
 import ticketline.api.dto.registration.RegistrationRequestDto;
 import ticketline.api.mapper.UserMapper;
 import ticketline.application.RegistrationResult;

@@ -9,15 +9,18 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import ticketline.BackendApplication;
-import ticketline.api.RegistrationEndpoint;
+
+
 
 import ticketline.api.dto.registration.RegistrationResponseDto;
+
 import ticketline.api.mapper.UserMapper;
 import ticketline.application.RegistrationResult;
 import ticketline.application.UserRegistrationService;
@@ -30,40 +33,36 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(controllers = ticketline.api.RegistrationController.class)
+@SpringBootTest(classes = BackendApplication.class)
+@AutoConfigureMockMvc(addFilters = false)
 public class RegistrationEndpointTest {
 
-    @SpringBootConfiguration
-    @EnableAutoConfiguration
-    static class TestBootApp {
-    }
+
 
     @Autowired
     private MockMvc mockMvc;
 
-    @Autowired
+    @MockBean
     private UserRegistrationService service;
 
-    @Autowired
+    @MockBean
     private UserMapper userMapper;
 
-    @TestConfiguration
-    static class TestConfig {
+//    @TestConfiguration
+//    static class TestConfig {
+//
+//        @Bean
+//        public UserRegistrationService userRegistrationService() {
+//            return Mockito.mock(UserRegistrationService.class);
+//        }
+//
+//        @Bean
+//        public UserMapper userMapper() {
+//            return Mockito.mock(UserMapper.class);
+//        }
+//    }
 
-        @Bean
-        public UserRegistrationService userRegistrationService() {
-            return Mockito.mock(UserRegistrationService.class);
-        }
 
-        @Bean
-        public UserMapper userMapper() {
-            return Mockito.mock(UserMapper.class);
-        }
-    }
-
-    // ------------------------------------------------------------
-    // 1) SUCCESS → 201 CREATED
-    // ------------------------------------------------------------
     @Test
     void register_success_returns201() throws Exception {
 
@@ -77,7 +76,6 @@ public class RegistrationEndpointTest {
             }
             """;
 
-        // entity (id will be null because we don't persist here)
         User user = new User();
 
         RegistrationResult result = new RegistrationResult();
@@ -95,6 +93,7 @@ public class RegistrationEndpointTest {
 
         mockMvc.perform(
                 post("/api/register")
+
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(json)
             )
@@ -103,9 +102,7 @@ public class RegistrationEndpointTest {
             .andExpect(jsonPath("$.message").value("User successfully registered"));
     }
 
-    // ------------------------------------------------------------
-    // 2) EMAIL EXISTS → 409 CONFLICT
-    // ------------------------------------------------------------
+
     @Test
     void register_emailExists_returns409() throws Exception {
 
@@ -124,6 +121,7 @@ public class RegistrationEndpointTest {
 
         mockMvc.perform(
                 post("/api/register")
+
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(json)
             )
@@ -132,9 +130,7 @@ public class RegistrationEndpointTest {
             .andExpect(jsonPath("$.message").value("Email already exists: john@example.com"));
     }
 
-    // ------------------------------------------------------------
-    // 3) VALIDATION FAILED → 422 UNPROCESSABLE ENTITY
-    // ------------------------------------------------------------
+
     @Test
     void register_validationError_returns422() throws Exception {
 
@@ -153,6 +149,7 @@ public class RegistrationEndpointTest {
 
         mockMvc.perform(
                 post("/api/register")
+
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(json)
             )

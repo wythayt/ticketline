@@ -48,7 +48,11 @@ public class UserLoginServiceImpl implements UserLoginService {
 
         // 3) verify password
         if (!passwordHasher.matches(dto.getPassword(), user.getPasswordHash())) {
+            int before = user.getFailedAttempts();
             attempts.onFailure(user);
+            if (before + 1 >= 5) {
+                return LoginResult.locked("Too many failed login attempts");
+            }
             return LoginResult.failure("Invalid credentials");
         }
 
@@ -64,4 +68,5 @@ public class UserLoginServiceImpl implements UserLoginService {
         // 6) return result (LoginResult.success will set email/roles from user)
         return LoginResult.success(token, user);
     }
+
 }

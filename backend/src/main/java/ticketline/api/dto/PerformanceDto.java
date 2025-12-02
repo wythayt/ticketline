@@ -10,6 +10,7 @@ public record PerformanceDto(
     LocalDate date,
     LocalTime time,
     double price,
+    String city,
+    String venue,
     int availableTickets
-) {
-}
+) {}

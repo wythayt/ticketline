@@ -26,7 +26,10 @@
           <div *ngIf="!concert.image" class="image placeholder"></div>
 
           <div class="hover-overlay">
-            <button class="buy-btn">BUY TICKETS</button>
+            <button class="buy-btn"
+                    [routerLink]="['/events', concert.id]">
+              BUY TICKETS
+            </button>
           </div>
 
         </div>
@@ -34,7 +37,7 @@
       </div>
 
 
-      <!-- Раскрывающаяся часть -->
+      <!-- Expandable part (remaining concerts) -->
       <div class="expand-wrapper"
            [@expandCollapse]="showAllConcerts ? 'expanded' : 'collapsed'">
 
@@ -56,7 +59,10 @@
               <div *ngIf="!concert.image" class="image placeholder"></div>
 
               <div class="hover-overlay">
-                <button class="buy-btn">BUY TICKETS</button>
+                <button class="buy-btn"
+                        [routerLink]="['/events', concert.id]">
+                  BUY TICKETS
+                </button>
               </div>
 
             </div>
@@ -79,7 +85,7 @@
 
 
 
-  <!-- Films (структура такая же!) -->
+  <!-- Films category (same structure as concerts) -->
   <section class="category">
     <h2 class="category-title">FILMS</h2>
 

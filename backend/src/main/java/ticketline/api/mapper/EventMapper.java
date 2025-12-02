@@ -15,9 +15,12 @@ public class EventMapper {
             performance.getDate(),
             performance.getTime(),
             performance.getPrice(),
+            performance.getCity(),
+            performance.getVenue(),
             performance.getAvailableTickets()
         );
     }
+
 
     public EventDto eventToDto(Event event) {
         return new EventDto(

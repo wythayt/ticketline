@@ -11,6 +11,26 @@ public class ErrorResponseDto {
     private String field;
     private Map<String, List<String>> fieldErrors;
 
+    public ErrorResponseDto() {
+    }
+
+    public ErrorResponseDto(ErrorCode code, String message) {
+        this.code = code;
+        this.message = message;
+    }
+
+    public ErrorResponseDto(ErrorCode code, String message, String field) {
+        this.code = code;
+        this.message = message;
+        this.field = field;
+    }
+
+    public ErrorResponseDto(ErrorCode code, String message, Map<String, List<String>> fieldErrors) {
+        this.code = code;
+        this.message = message;
+        this.fieldErrors = fieldErrors;
+    }
+
     public ErrorCode getCode() {
         return code;
     }

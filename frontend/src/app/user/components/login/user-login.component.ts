@@ -24,14 +24,15 @@ export class UserLoginComponent {
       password: ['', [Validators.required, Validators.minLength(8)]],
       repeatPassword: ['', Validators.required]
     },
-    { validators: this.passwordMatchValidator,
-      updateOn: 'change'}
+    {
+      validators: this.passwordMatchValidator,
+      updateOn: 'change'
+    }
   );
 
   submitted = false;
   submittedRegister = false;
   showRegister: boolean = false;
-
 
 
   constructor(
@@ -51,7 +52,9 @@ export class UserLoginComponent {
 
   submitRegister() {
     this.submittedRegister = true;
-    if (this.registerForm.invalid) {return;}
+    if (this.registerForm.invalid) {
+      return;
+    }
 
     const data = {
       firstName: this.rf.firstName.value,
@@ -70,7 +73,7 @@ export class UserLoginComponent {
     const pass = control.get('password')?.value;
     const repeat = control.get('repeatPassword')?.value;
 
-    return pass === repeat ? null : { passwordMismatch: true };
+    return pass === repeat ? null : {passwordMismatch: true};
   }
 
   get f() {

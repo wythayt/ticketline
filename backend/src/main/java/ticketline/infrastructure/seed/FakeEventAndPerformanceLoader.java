@@ -71,6 +71,8 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
         List<Performance> performances = new ArrayList<>();
         EventCategory[] categories = EventCategory.values();
 
+        List<String> cities = new ArrayList<>(venuesByCity.keySet());
+
         for (int i = 0; i < 20; i++) {
 
             Event event = new Event();
@@ -86,25 +88,20 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
             int countPerformances = random.nextInt(5) + 1;
 
             for (int p = 0; p < countPerformances; p++) {
-                Performance perf = new Performance();
 
+                String city = cities.get(random.nextInt(cities.size()));
+                List<String> venues = venuesByCity.get(city);
+                String venue = venues.get(random.nextInt(venues.size()));
+
+                Performance perf = new Performance();
                 perf.setEvent(event);
                 perf.setDate(LocalDate.now().plusDays(random.nextInt(365)));
                 perf.setTime(concertTimes.get(random.nextInt(concertTimes.size())));
                 perf.setPrice(faker.number().randomDouble(2, 20, 150));
                 perf.setAvailableTickets(faker.number().numberBetween(50, 500));
 
-                String city = faker.address().city();
-
-                List<String> cityVenues = venuesByCity.getOrDefault(
-                    city,
-                    List.of("City Convention Center", "Main Hall", "Grand Arena")
-                );
-
-                String venue = cityVenues.get(random.nextInt(cityVenues.size()));
-
-                perf.setLocation(city + " , " + venue);
-
+                perf.setCity(city);
+                perf.setVenue(venue);
 
                 performances.add(perf);
             }

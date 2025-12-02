@@ -10,23 +10,13 @@ import ticketline.domain.model.Performance;
 public class EventMapper {
 
     public PerformanceDto performanceToDto(Performance performance) {
-
-        String city = "";
-        String venue = "";
-
-        if (performance.getLocation() != null && performance.getLocation().contains(" – ")) {
-            String[] parts = performance.getLocation().split(" – ");
-            city = parts[0];
-            venue = parts.length > 1 ? parts[1] : "";
-        }
-
         return new PerformanceDto(
             performance.getPerformanceId(),
             performance.getDate(),
             performance.getTime(),
             performance.getPrice(),
-            city,
-            venue,
+            performance.getCity(),
+            performance.getVenue(),
             performance.getAvailableTickets()
         );
     }

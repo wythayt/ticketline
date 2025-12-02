@@ -58,7 +58,7 @@ public class EventServiceImpl implements EventService {
 
     @Transactional
     @Override
-    public void reserveTickets(long userId, long performanceId, @NotNull @Positive int ticketQuantity) {
+    public void reserveTickets(long userId, long performanceId, int ticketQuantity) {
         LOG.debug("reserveTickets called with userId={}, performanceId={}, ticketQuantity={}", userId, performanceId, ticketQuantity);
         Performance performance = performanceRepository.findByPerformanceId(performanceId);
         if (performance == null) {

@@ -35,6 +35,8 @@ public class Performance {
     @Positive
     private int availableTickets;
 
+    private String location;
+
     public Long getPerformanceId() {
         return performanceId;
     }
@@ -59,6 +61,10 @@ public class Performance {
         return availableTickets;
     }
 
+    public String getLocation() {
+        return location;
+    }
+
     public void setEvent(Event event) {
         this.event = event;
     }
@@ -77,5 +83,8 @@ public class Performance {
 
     public void setAvailableTickets(int availableTickets) {
         this.availableTickets = availableTickets;
+    }
+    public void setLocation(String location) {
+        this.location = location;
     }
 }

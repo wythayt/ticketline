@@ -1,51 +1,58 @@
-<div class="event-header">
+<!-- WAIT UNTIL EVENT IS LOADED -->
+<div *ngIf="event; else loading">
+  <div class="event-header">
 
-  <div class="event-image-wrapper">
-    <img class="event-image" [src]="'http://localhost:8080' + event.image" alt="{{ event.title }}">
-  </div>
-
-  <div class="event-info">
-    <h1 class="event-title">{{ event.title }}</h1>
-
-    <p class="event-description">
-      {{ event.description }}
-    </p>
-
-    <p class="event-meta">
-      Duration: {{ event.duration }} min
-    </p>
-
-    <p class="event-meta">
-      Organization: {{ event.organizationName }}
-    </p>
-  </div>
-
-</div>
-
-
-<!-- TITLE "Performances" -->
-<h2 class="performances-title">Performances</h2>
-
-
-<!-- LIST OF PERFORMANCES -->
-<div *ngFor="let perf of performances" class="perf-row">
-
-
-<!-- DATE -->
-  <div class="perf-date">
-    <div class="month">{{ perf.date | date:'MMM' | uppercase }}</div>
-    <div class="day">{{ perf.date | date:'dd' }}</div>
-  </div>
-
-  <!-- INFO -->
-  <div class="perf-info">
-    <div class="city">{{ perf.location }}</div>
-    <div class="details">
-      {{ formatTime(perf.time) }} – {{ perf.location }}
+    <div class="event-image-wrapper">
+      <img class="event-image"
+           [src]="'http://localhost:8080' + event.image"
+           alt="{{ event.title }}">
     </div>
+
+    <div class="event-info">
+      <h1 class="event-title">{{ event.title }}</h1>
+
+      <p class="event-description">
+        {{ event.description }}
+      </p>
+
+      <p class="event-meta">
+        Duration: {{ event.duration }} min
+      </p>
+
+      <p class="event-meta">
+        Organization: {{ event.organizationName }}
+      </p>
+    </div>
+
   </div>
 
-  <!-- BUTTON -->
-  <button class="perf-btn">BUY TICKETS</button>
+  <!-- TITLE "Performances" -->
+  <h2 class="performances-title">Performances</h2>
 
+  <!-- LIST OF PERFORMANCES -->
+  <div *ngFor="let perf of performances" class="perf-row">
+
+    <!-- DATE -->
+    <div class="perf-date">
+      <div class="month">{{ perf.date | date:'MMM' | uppercase }}</div>
+      <div class="day">{{ perf.date | date:'dd' }}</div>
+    </div>
+
+    <!-- INFO -->
+    <div class="perf-info">
+      <div class="city">{{ perf.location }}</div>
+      <div class="details">
+        {{ formatTime(perf.time) }} – {{ perf.location }}
+      </div>
+    </div>
+
+    <!-- BUTTON -->
+    <button class="perf-btn">BUY TICKETS</button>
+
+  </div>
 </div>
+
+<!-- LOADING TEMPLATE -->
+<ng-template #loading>
+  <p>Loading...</p>
+</ng-template>

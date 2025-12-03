@@ -1,6 +1,8 @@
 import {Component} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {UserAuthService} from '../../services/user-auth.service';
+import {Router} from "@angular/router";
+import {LoginRequest} from "../../dtos";
 
 @Component({
   selector: 'app-user-login',
@@ -16,20 +18,40 @@ export class UserLoginComponent {
   }, {updateOn: 'change'});
 
   submitted = false;
+  loading = false;
 
   constructor(
     private fb: FormBuilder,
-    private auth: UserAuthService
+    private auth: UserAuthService,
+    private router: Router
   ) {
   }
 
   submit(): void {
     this.submitted = true;
 
-    if (this.form.invalid) {
+    if (this.form.invalid || this.loading) {
       return;
     }
+
+    this.loading = true;
+
+    const dto: LoginRequest = {
+      email: this.form.value.email,
+      password: this.form.value.password
+    };
+
+    this.auth.login(dto).subscribe({
+      next: () => {
+        this.loading = false;
+        this.router.navigate(['/']);
+      },
+      error: () => {
+        this.loading = false;
+      }
+    });
   }
+
 
   get f() {
     return this.form.controls;

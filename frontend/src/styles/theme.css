@@ -17,9 +17,29 @@
   /* RADIUS, BORDERS */
   --radius-md: 12px;
 
+  /* FEEDBACK */
+  --success: #77DD77;
+  --error: #ff6961;
+
   /* SPACING */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: clamp(8px, 1vh, 20px);
   --space-lg: clamp(40px, 5vw, 72px);
+
+  .snack-success {
+    background: var(--success);
+    color: #fff;
+    border-radius: var(--radius-md);
+    font-family: 'Inter', sans-serif;
+    font-size: var(--text-md);
+  }
+
+  .snack-error {
+    background: var(--error);
+    color: #fff;
+    border-radius: var(--radius-md);
+    font-family: 'Inter', sans-serif;
+    font-size: var(--text-md);
+  }
 }

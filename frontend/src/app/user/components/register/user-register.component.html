@@ -68,6 +68,7 @@
         <div class="hint" [class.visible]="f.password.invalid && (f.password.dirty || f.password.touched)">
           <span *ngIf="f.password.errors?.required">Password is required.</span>
           <span *ngIf="f.password.errors?.minlength">At least 8 characters.</span>
+          <span *ngIf="f.password.errors?.pattern">Must contain uppercase, lowercase, number, and special character.</span>
         </div>
 
         <label class="label" for="repeatPassword">Repeat your password</label>

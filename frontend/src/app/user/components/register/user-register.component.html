@@ -2,8 +2,10 @@
   <div class="login-grid">
 
     <section class="hero">
-      <h1>CREATE YOUR ACCOUNT</h1>
-      <p>Join Ticketline 4.0 to track events, save favorites, and purchase securely.</p>
+      <h1>WELCOME BACK!</h1>
+      <p>Browse millions of live events, discover concerts, games,
+        theatre and much more — all with secure and effortless
+        ticketing.</p>
     </section>
 
     <section class="panel">
@@ -13,36 +15,55 @@
         <div class="two-columns">
           <div class="field">
             <label class="label" for="firstName">First name</label>
-            <input id="firstName" type="text" class="input" formControlName="firstName"
+            <input
+              id="firstName"
+              type="text"
+              class="input"
+              formControlName="firstName"
                    [class.invalid]="f.firstName.invalid && (f.firstName.dirty || f.firstName.touched)">
             <div class="hint" [class.visible]="f.firstName.invalid && (f.firstName.dirty || f.firstName.touched)">
               <span *ngIf="f.firstName.errors?.required">First name is required.</span>
+              <span *ngIf="f.firstName.errors?.pattern">First name can contain only letters.</span>
             </div>
           </div>
 
           <div class="field">
             <label class="label" for="lastName">Last name</label>
-            <input id="lastName" type="text" class="input" formControlName="lastName"
+            <input
+              id="lastName"
+              type="text"
+              class="input"
+              formControlName="lastName"
                    [class.invalid]="f.lastName.invalid && (f.lastName.dirty || f.lastName.touched)">
             <div class="hint" [class.visible]="f.lastName.invalid && (f.lastName.dirty || f.lastName.touched)">
               <span *ngIf="f.lastName.errors?.required">Last name is required.</span>
+              <span *ngIf="f.lastName.errors?.pattern">Last name can contain only letters.</span>
             </div>
           </div>
         </div>
 
         <label class="label" for="email">E-mail address</label>
-        <input id="email" type="email" class="input" formControlName="email" autocomplete="email"
+        <input
+          id="email"
+          type="email"
+          class="input"
+          formControlName="email"
+          autocomplete="email"
                [class.invalid]="f.email.invalid && (f.email.dirty || f.email.touched)">
         <div class="hint" [class.visible]="f.email.invalid && (f.email.dirty || f.email.touched)">
           <span *ngIf="f.email.errors?.required">Email is required.</span>
           <span *ngIf="f.email.errors?.email">Enter a valid email.</span>
         </div>
 
-        <label class="label" for="phone">Phone (optional)</label>
-        <input id="phone" type="text" class="input" formControlName="phone" autocomplete="tel">
+
 
         <label class="label" for="password">Password</label>
-        <input id="password" type="password" class="input" formControlName="password" autocomplete="new-password"
+        <input
+          id="password"
+          type="password"
+          class="input"
+          formControlName="password"
+          autocomplete="new-password"
                [class.invalid]="f.password.invalid && (f.password.dirty || f.password.touched)">
         <div class="hint" [class.visible]="f.password.invalid && (f.password.dirty || f.password.touched)">
           <span *ngIf="f.password.errors?.required">Password is required.</span>
@@ -50,7 +71,11 @@
         </div>
 
         <label class="label" for="repeatPassword">Repeat your password</label>
-        <input id="repeatPassword" type="password" class="input" formControlName="repeatPassword"
+        <input
+          id="repeatPassword"
+          type="password"
+          class="input"
+          formControlName="repeatPassword"
                autocomplete="new-password"
                [class.invalid]="form.errors?.passwordMismatch">
         <div class="hint" [class.visible]="form.errors?.passwordMismatch">

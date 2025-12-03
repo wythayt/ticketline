@@ -8,14 +8,14 @@
   --error-red: #e74c3c;
 
   /* TEXT SIZES */
-  --title-xl: clamp(56px, 6.4vw, 92px);
-  --title-md: clamp(28px, 3vw, 42px);
-  --text-lg: clamp(25px, 1.6vw, 22px);
+  --title-xl: clamp(40px, 3.9vw, 64px);
+  --title-md: clamp(22px, 2vw, 36px);
+  --text-lg: clamp(16px, 1.6vw, 24px);
   --text-md: clamp(16px, 1.3vw, 20px);
   --text-sm: clamp(13px, .9vw, 16px);
 
   /* RADIUS, BORDERS */
-  --radius-md: 12px;
+  --radius-md: 5px;
 
   /* FEEDBACK */
   --success: #77DD77;

@@ -15,7 +15,6 @@ export class UserRegisterComponent {
     firstName: ['', [Validators.required, Validators.pattern(/^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/)]],
     lastName: ['', [Validators.required, Validators.pattern(/^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/)]],
     email: ['', [Validators.required, Validators.email]],
-    phone: [''],
     password: ['', [Validators.required, Validators.minLength(8)]],
     repeatPassword: ['', Validators.required]
   }, {validators: this.passwordMatch, updateOn: 'change'});
@@ -36,9 +35,9 @@ export class UserRegisterComponent {
     if (this.form.invalid || this.loading) return;
 
     this.loading = true;
-    const {firstName, lastName, email, phone, password} = this.form.getRawValue();
+    const {firstName, lastName, email, password} = this.form.getRawValue();
 
-    this.reg.register({firstName, lastName, email, phone, password}).subscribe({
+    this.reg.register({firstName, lastName, email, password}).subscribe({
       next: () => {
         this.loading = false;
         this.notify.success('Account created. You can sign in now.');

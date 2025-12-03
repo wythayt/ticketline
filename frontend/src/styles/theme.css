@@ -15,7 +15,7 @@
   --text-sm: clamp(13px, .9vw, 16px);
 
   /* RADIUS, BORDERS */
-  --radius-md: 20px;
+  --radius-md: 5px;
 
   /* FEEDBACK */
   --success: #77DD77;

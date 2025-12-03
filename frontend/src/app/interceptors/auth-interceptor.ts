@@ -18,8 +18,17 @@ export class AuthInterceptor implements HttpInterceptor {
       return next.handle(req);
     }
 
+    const token = this.authService.getToken();
+    // If no token stored, forward the request unchanged
+    if (!token) {
+      return next.handle(req);
+    }
+
+    // Avoid double 'Bearer ' prefix: use token as-is if it already contains the prefix
+    const headerValue = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
+
     const authReq = req.clone({
-      headers: req.headers.set('Authorization', 'Bearer ' + this.authService.getToken())
+      headers: req.headers.set('Authorization', headerValue)
     });
 
     return next.handle(authReq);

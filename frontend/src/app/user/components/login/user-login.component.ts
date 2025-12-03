@@ -1,7 +1,8 @@
 import {Component} from '@angular/core';
-import {FormBuilder, FormGroup, Validators, AbstractControl} from '@angular/forms';
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {UserAuthService} from '../../services/user-auth.service';
-import {UserRegistrationService} from '../../services/user-registration.service';
+import {Router} from "@angular/router";
+import {LoginRequest} from "../../dtos";
 
 @Component({
   selector: 'app-user-login',
@@ -16,79 +17,43 @@ export class UserLoginComponent {
     password: ['', [Validators.required, Validators.minLength(8)]]
   }, {updateOn: 'change'});
 
-  registerForm: FormGroup = this.fb.group(
-    {
-      firstName: ['', Validators.required],
-      lastName: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(8)]],
-      repeatPassword: ['', Validators.required]
-    },
-    {
-      validators: this.passwordMatchValidator,
-      updateOn: 'change'
-    }
-  );
-
   submitted = false;
-  submittedRegister = false;
-  showRegister: boolean = false;
-
+  loading = false;
 
   constructor(
     private fb: FormBuilder,
     private auth: UserAuthService,
-    private reg: UserRegistrationService
+    private router: Router
   ) {
   }
 
   submit(): void {
     this.submitted = true;
 
-    if (this.form.invalid) {
-      return;
-    }
-  }
-
-  submitRegister() {
-    this.submittedRegister = true;
-    if (this.registerForm.invalid) {
+    if (this.form.invalid || this.loading) {
       return;
     }
 
-    const data = {
-      firstName: this.rf.firstName.value,
-      lastName: this.rf.lastName.value,
-      email: this.rf.email.value,
-      password: this.rf.password.value
+    this.loading = true;
+
+    const dto: LoginRequest = {
+      email: this.form.value.email,
+      password: this.form.value.password
     };
 
-    this.reg.register(data).subscribe({
-      next: () => console.log("Registered"),
-      error: err => console.error(err)
+    this.auth.login(dto).subscribe({
+      next: () => {
+        this.loading = false;
+        this.router.navigate(['/']);
+      },
+      error: () => {
+        this.loading = false;
+      }
     });
   }
 
-  passwordMatchValidator(control: AbstractControl) {
-    const pass = control.get('password')?.value;
-    const repeat = control.get('repeatPassword')?.value;
-
-    return pass === repeat ? null : {passwordMismatch: true};
-  }
 
   get f() {
     return this.form.controls;
-  }
-
-  get rf() {
-    return this.registerForm.controls;
-  }
-
-  switchToRegister() {
-    this.showRegister = true;
-  }
-
-  switchToLogin() {
-    this.showRegister = false;
   }
 }

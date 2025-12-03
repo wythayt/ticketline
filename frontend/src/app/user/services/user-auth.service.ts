@@ -1,25 +1,71 @@
-import {Injectable} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {Observable} from 'rxjs';
-import {LoginRequest, LoginResponse} from '../dtos';
+import {Injectable} from "@angular/core";
+import {HttpClient} from "@angular/common/http";
+import {Router} from "@angular/router";
+import {NotificationService} from "../../core/notification.service";
+import {Globals} from "../../global/globals";
+import {LoginRequest, LoginResponse} from "../dtos";
+import {Observable} from "rxjs";
+import {tap} from "rxjs/operators";
 
 @Injectable({providedIn: 'root'})
 export class UserAuthService {
-  private readonly baseUrl = '/api';
+  private readonly apiBase = `${this.globals.backendUri}/api`;
+  private readonly loginUrl = `${this.apiBase}/login`;
+  private readonly TOKEN_KEY = 'auth.token';
 
-  constructor(private http: HttpClient) {
+  constructor(
+    private http: HttpClient,
+    private router: Router,
+    private notify: NotificationService,
+    private globals: Globals
+  ) {
   }
 
   login(req: LoginRequest): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>(`${this.baseUrl}/login`, req);
+    return this.http.post<LoginResponse>(this.loginUrl, req).pipe(
+      tap(res => this.setToken(res.token)) // token already "Bearer <jwt>"
+    );
   }
 
   logout(): void {
-    // skeleton
+    this.http.post<void>(`${this.apiBase}/logout`, {}, {observe: 'response'})
+      .subscribe({
+        next: () => {
+        }, error: () => {
+        }
+      });
+    localStorage.removeItem(this.TOKEN_KEY);
+    this.router.navigate(['/login']);
+    this.notify.info('You have been signed out.');
   }
 
   isAuthenticated(): boolean {
-    // skeleton
-    return false;
+    const token = this.getToken();
+    if (!token) {
+      return false;
+    }
+    const raw = token.startsWith('Bearer ') ? token.slice(7) : token;
+    const payload = this.decodeJwt(raw);
+    if (!payload?.exp) {
+      return true;
+    }
+    return payload.exp > Math.floor(Date.now() / 1000);
+  }
+
+  getToken(): string | null {
+    return localStorage.getItem(this.TOKEN_KEY);
+  }
+
+  private setToken(token: string) {
+    localStorage.setItem(this.TOKEN_KEY, token);
+  }
+
+  private decodeJwt(rawJwt: string): any | null {
+    try {
+      const payload = rawJwt.split('.')[1];
+      return JSON.parse(atob(payload));
+    } catch {
+      return null;
+    }
   }
 }

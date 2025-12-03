@@ -14,6 +14,8 @@ import {UserLoginComponent} from "./user/components/login/user-login.component";
 import {UserRegisterComponent} from './user/components/register/user-register.component';
 import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
 import {httpInterceptorProviders} from './interceptors';
+import {BrowserAnimationsModule} from "@angular/platform-browser/animations";
+import {MatSnackBarModule} from "@angular/material/snack-bar";
 
 @NgModule({
   declarations: [
@@ -24,14 +26,15 @@ import {httpInterceptorProviders} from './interceptors';
     LoginComponent,
     MessageComponent,
     UserLoginComponent,
-    UserRegisterComponent,
+    UserRegisterComponent
   ],
   bootstrap: [AppComponent], imports: [BrowserModule,
     AppRoutingModule,
     ReactiveFormsModule,
     NgbModule,
     FormsModule,
-    ReactiveFormsModule], providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())]
+    BrowserAnimationsModule,
+    MatSnackBarModule], providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())]
 })
 export class AppModule {
 }

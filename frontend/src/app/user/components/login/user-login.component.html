@@ -11,12 +11,9 @@
     </section>
 
     <section class="panel">
-      @if (!showRegister) {
-
       <h2 class="panel-title">SIGN IN</h2>
 
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="form">
-        <!-- Email -->
         <label for="email" class="label">E-mail address</label>
         <input
           id="email"
@@ -33,7 +30,6 @@
           <span *ngIf="f.email.errors?.email">Enter a valid email.</span>
         </div>
 
-        <!-- Password with inline 'Forgot password?' -->
         <div class="field-header">
           <label for="password" class="label">Password</label>
           <a class="forgot-inline" routerLink="/forgot-password">Forgot password?</a>
@@ -56,109 +52,9 @@
         <button class="primary" type="submit" [disabled]="form.invalid">Sign in</button>
 
         <p class="muted small center">
-          Don’t have an account yet? <a class="forgot-inline" (click)="switchToRegister()">Create one!</a>
+          Don’t have an account yet? <a class="forgot-inline" routerLink="/register">Create one!</a>
         </p>
       </form>
-      }
-
-      @if (showRegister) {
-
-      <h2 class="panel-title">CREATE AN ACCOUNT</h2>
-      <form
-            [formGroup]="registerForm"
-            (ngSubmit)="submitRegister()"
-            class="form">
-        <div class="two-columns">
-          <div class="field">
-        <!-- First name -->
-        <label class="label" for="firstName">First name</label>
-        <input
-          id="firstName"
-          type="text"
-          class="input"
-          formControlName="firstName"
-          [class.invalid]="rf.firstName.invalid && (rf.firstName.dirty || rf.firstName.touched)"
-        />
-        <div class="hint" [class.visible]="rf.firstName.invalid&& (rf.firstName.dirty || rf.firstName.touched)">
-          <span *ngIf="rf.firstName.errors?.required">First name is required.</span>
-        </div>
-
-          </div>
-
-          <div class="field">
-        <!-- Last name -->
-        <label class="label" for="lastName">Last name</label>
-        <input
-          id="lastName"
-          type="text"
-          class="input"
-          formControlName="lastName"
-          [class.invalid]="rf.lastName.invalid && (rf.lastName.dirty || rf.lastName.touched)"
-        />
-        <div class="hint" [class.visible]="rf.lastName.invalid && (rf.lastName.dirty || rf.lastName.touched)">
-          <span *ngIf="rf.lastName.errors?.required">Last name is required.</span>
-        </div>
-          </div>
-        </div>
-
-        <!-- Email -->
-        <label class="label" for="regEmail">E-mail address</label>
-        <input
-          id="regEmail"
-          type="email"
-          class="input"
-          formControlName="email"
-          autocomplete="email"
-          [class.invalid]="rf.email.invalid && (rf.email.dirty || rf.email.touched)"
-        />
-        <div class="hint"
-             [class.visible]="rf.email.invalid && (rf.email.dirty || rf.email.touched)">
-          <span *ngIf="rf.email.errors?.required">Email is required.</span>
-          <span *ngIf="rf.email.errors?.email">Enter a valid email.</span>
-        </div>
-
-
-        <!-- Password -->
-        <label class="label" for="regPassword">Password</label>
-        <input
-          id="regPassword"
-          type="password"
-          class="input"
-          formControlName="password"
-          autocomplete="new-password"
-          [class.invalid]="rf.password.invalid && (rf.password.dirty || rf.password.touched)"
-        />
-        <div class="hint"
-             [class.visible]="rf.password.invalid && (rf.password.dirty || rf.password.touched)">
-          <span *ngIf="rf.password.errors?.required">Password is required.</span>
-          <span *ngIf="rf.password.errors?.minlength">At least 8 characters.</span>
-        </div>
-
-        <!-- Repeat password -->
-        <label class="label" for="repeatPassword">Repeat your password</label>
-        <input
-          id="repeatPassword"
-          type="password"
-          class="input"
-          formControlName="repeatPassword"
-          autocomplete="new-password"
-          [class.invalid]="registerForm.errors?.passwordMismatch"
-        />
-        <div class="hint" [class.visible]="registerForm.errors?.passwordMismatch">
-          <span *ngIf="registerForm.errors?.passwordMismatch">Passwords do not match.</span>
-        </div>
-
-        <button class="primary" type="submit" [disabled]="registerForm.invalid">
-          Register
-        </button>
-
-        <p class="muted small center">
-          Already have an account?
-          <a class="forgot-inline" (click)="switchToLogin()">Sign in!</a>
-        </p>
-      </form>
-      }
-
     </section>
 
   </div>

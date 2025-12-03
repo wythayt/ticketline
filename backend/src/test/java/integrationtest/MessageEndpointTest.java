@@ -6,7 +6,7 @@ import org.springframework.test.context.ActiveProfiles;
 
 // Runs the full Spring context; profile 'compose' connects to local Postgres
 @SpringBootTest(classes = ticketline.BackendApplication.class)
-@ActiveProfiles({"compose"})
+@ActiveProfiles({"test"})
 public class MessageEndpointTest {
 
     @Test

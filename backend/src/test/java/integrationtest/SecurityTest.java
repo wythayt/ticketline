@@ -5,7 +5,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest(classes = ticketline.BackendApplication.class)
-@ActiveProfiles({"compose"})
+@ActiveProfiles({"test"})
 public class SecurityTest {
 
     @Test

@@ -1,5 +1,7 @@
 package ticketline.api.exceptionhandler;
 import org.springframework.web.bind.annotation.*;
+import ticketline.api.dto.error.ErrorResponseDto;
+import ticketline.api.dto.error.enums.ErrorCode;
 import ticketline.infrastructure.exception.unchecked.EmailAlreadyExistsException;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 import org.slf4j.Logger;
@@ -11,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import ticketline.infrastructure.exception.unchecked.ValidationException;
 
 import java.lang.invoke.MethodHandles;
 import java.util.LinkedHashMap;
@@ -31,17 +34,23 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     /**
      * Use the @ExceptionHandler annotation to write handler for custom exceptions.
      */
-    @ExceptionHandler(value = {NotFoundException.class})
-    protected ResponseEntity<Object> handleNotFound(RuntimeException ex, WebRequest request) {
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<ErrorResponseDto> handleNotFound(NotFoundException ex) {
         LOGGER.warn(ex.getMessage());
-        return handleExceptionInternal(ex, ex.getMessage(), new HttpHeaders(), HttpStatus.NOT_FOUND, request);
+        var body = new ErrorResponseDto(ErrorCode.NOT_FOUND, ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
 
     @ExceptionHandler(EmailAlreadyExistsException.class)
-    protected ResponseEntity<Object> handleEmailAlreadyExists(RuntimeException ex, WebRequest request) {
-        LOGGER.warn(ex.getMessage());
-        return handleExceptionInternal(ex, ex.getMessage(), new HttpHeaders(), HttpStatus.CONFLICT, request);
+    public ResponseEntity<ErrorResponseDto> handleEmailAlreadyExists(EmailAlreadyExistsException ex) {
+        LOGGER.warn("Email already exists: {}", ex.getEmail());
+        var body = new ErrorResponseDto(
+            ErrorCode.EMAIL_EXISTS,
+            "Email already exists: " + ex.getEmail()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
+
 
     /**
      * Override methods from ResponseEntityExceptionHandler to send a customized HTTP response for a know exception
@@ -62,5 +71,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
         return new ResponseEntity<>(body.toString(), headers, status);
 
+    }
+
+    @ExceptionHandler(ValidationException.class)
+    public ResponseEntity<ErrorResponseDto> handleValidation(ValidationException ex) {
+        var body = new ErrorResponseDto();
+        body.setCode(ErrorCode.VALIDATION_FAILED);
+        body.setMessage(ex.getMessage());
+        try {
+            var field = ex.getClass().getMethod("getField").invoke(ex);
+            if (field != null) body.setField(field.toString());
+        } catch (Exception ignore) {}
+
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(body);
     }
 }

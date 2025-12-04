@@ -6,20 +6,20 @@ import ticketline.api.mapper.UserMapper;
 import ticketline.application.RegistrationResult;
 import ticketline.application.UserRegistrationService;
 import ticketline.domain.model.User;
-import ticketline.domain.repository.IUserRepository;
 
+import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.security.registration.PasswordHasher;
 
 @Service
 public class UserRegistrationServiceImpl implements UserRegistrationService {
 
-    protected final IUserRepository userRepository;
+    protected final UserRepository userRepository;
     protected final PasswordHasher passwordHasher;
     protected final UserMapper userMapper;
     protected final RegistrationValidatorImpl validator;
 
     protected UserRegistrationServiceImpl(
-        IUserRepository userRepository,
+        UserRepository userRepository,
         PasswordHasher passwordHasher,
         UserMapper userMapper,
         RegistrationValidatorImpl validator
@@ -37,7 +37,7 @@ public class UserRegistrationServiceImpl implements UserRegistrationService {
 
         RegistrationResult result = new RegistrationResult();
 
-        if (userRepository.existsByEmail(dto.getEmail())) {
+        if (userRepository.existsByEmailIgnoreCase(dto.getEmail())) {
             result.setCreated(false);
             result.setUser(null);
             return result;

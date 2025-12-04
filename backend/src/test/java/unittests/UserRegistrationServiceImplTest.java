@@ -12,7 +12,8 @@ import ticketline.application.impl.RegistrationValidatorImpl;
 import ticketline.application.impl.UserRegistrationServiceImpl;
 
 import ticketline.domain.model.User;
-import ticketline.domain.repository.IUserRepository;
+
+import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.security.registration.PasswordHasher;
 import ticketline.api.mapper.UserMapper;
 
@@ -23,7 +24,7 @@ import static org.mockito.Mockito.*;
 public class UserRegistrationServiceImplTest {
 
     @Mock
-    IUserRepository userRepository;
+    UserRepository userRepository;
 
     @Mock
     PasswordHasher passwordHasher;
@@ -49,12 +50,10 @@ public class UserRegistrationServiceImplTest {
     }
 
 
-    // ---------------------------------------------------------
-    // 1. VALIDATOR IS CALLED
-    // ---------------------------------------------------------
+
     @Test
     void register_callsValidator() {
-        when(userRepository.existsByEmail(dto.getEmail())).thenReturn(false);
+        when(userRepository.existsByEmailIgnoreCase(dto.getEmail())).thenReturn(false);
         when(passwordHasher.hash(dto.getPassword())).thenReturn("hashed");
 
         User mapped = new User();
@@ -66,29 +65,23 @@ public class UserRegistrationServiceImplTest {
     }
 
 
-    // ---------------------------------------------------------
-    // 2. EMAIL EXISTS -> created = false, user = null
-    // ---------------------------------------------------------
     @Test
     void register_whenEmailExists_returnsCreatedFalse() {
-        when(userRepository.existsByEmail(dto.getEmail())).thenReturn(true);
+        when(userRepository.existsByEmailIgnoreCase(dto.getEmail())).thenReturn(true);
 
         RegistrationResult result = service.register(dto);
 
         assertFalse(result.isCreated());
         assertNull(result.getUser());
 
-        verify(userRepository).existsByEmail(dto.getEmail());
+        verify(userRepository).existsByEmailIgnoreCase(dto.getEmail());
         verifyNoMoreInteractions(passwordHasher, userMapper, userRepository);
     }
 
 
-    // ---------------------------------------------------------
-    // 3. PASSWORD HASHING
-    // ---------------------------------------------------------
     @Test
     void register_hashesPassword() {
-        when(userRepository.existsByEmail(dto.getEmail())).thenReturn(false);
+        when(userRepository.existsByEmailIgnoreCase(dto.getEmail())).thenReturn(false);
         when(passwordHasher.hash(dto.getPassword())).thenReturn("hashed");
 
         User mapped = new User();
@@ -100,12 +93,10 @@ public class UserRegistrationServiceImplTest {
     }
 
 
-    // ---------------------------------------------------------
-    // 4. MAPPER IS CALLED
-    // ---------------------------------------------------------
+
     @Test
     void register_callsMapper() {
-        when(userRepository.existsByEmail(dto.getEmail())).thenReturn(false);
+        when(userRepository.existsByEmailIgnoreCase(dto.getEmail())).thenReturn(false);
         when(passwordHasher.hash(dto.getPassword())).thenReturn("hashed");
 
         User mapped = new User();
@@ -117,12 +108,9 @@ public class UserRegistrationServiceImplTest {
     }
 
 
-    // ---------------------------------------------------------
-    // 5. USER IS SAVED
-    // ---------------------------------------------------------
     @Test
     void register_savesUser() {
-        when(userRepository.existsByEmail(dto.getEmail())).thenReturn(false);
+        when(userRepository.existsByEmailIgnoreCase(dto.getEmail())).thenReturn(false);
         when(passwordHasher.hash(dto.getPassword())).thenReturn("hashed");
 
         User mapped = new User();
@@ -134,12 +122,10 @@ public class UserRegistrationServiceImplTest {
     }
 
 
-    // ---------------------------------------------------------
-    // 6. SUCCESS CASE -> created = true, saved user returned
-    // ---------------------------------------------------------
+
     @Test
     void register_success_returnsCreatedTrueAndUser() {
-        when(userRepository.existsByEmail(dto.getEmail())).thenReturn(false);
+        when(userRepository.existsByEmailIgnoreCase(dto.getEmail())).thenReturn(false);
         when(passwordHasher.hash(dto.getPassword())).thenReturn("hashed");
 
         User mapped = new User();

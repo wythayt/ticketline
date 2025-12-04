@@ -13,10 +13,10 @@ import ticketline.infrastructure.security.registration.PasswordHasher;
 @Service
 public class UserRegistrationServiceImpl implements UserRegistrationService {
 
-    protected final UserRepository userRepository;
-    protected final PasswordHasher passwordHasher;
-    protected final UserMapper userMapper;
-    protected final RegistrationValidatorImpl validator;
+    private final UserRepository userRepository;
+    private final PasswordHasher passwordHasher;
+    private final UserMapper userMapper;
+    private final RegistrationValidatorImpl validator;
 
     protected UserRegistrationServiceImpl(
         UserRepository userRepository,

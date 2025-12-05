@@ -26,7 +26,6 @@ CREATE TABLE IF NOT EXISTS app_user
     first_name      VARCHAR(100) NOT NULL,
     last_name       VARCHAR(100) NOT NULL,
     email           VARCHAR(320) NOT NULL UNIQUE,
-    phone           VARCHAR(50),
     password_hash   VARCHAR(100) NOT NULL,
     role            VARCHAR(30)  NOT NULL DEFAULT 'CUSTOMER',
     failed_attempts INT          NOT NULL DEFAULT 0,

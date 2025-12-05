@@ -1,10 +1,8 @@
-package ticketline.application.impl;
+package ticketline.application.auth.registration;
 
 import org.springframework.stereotype.Service;
 import ticketline.api.dto.registration.RegistrationRequestDto;
 import ticketline.api.mapper.UserMapper;
-import ticketline.application.RegistrationResult;
-import ticketline.application.UserRegistrationService;
 import ticketline.domain.model.User;
 
 import ticketline.domain.repository.UserRepository;

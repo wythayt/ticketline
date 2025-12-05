@@ -1,12 +1,12 @@
-package ticketline.api;
+package ticketline.api.endpoint;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ticketline.api.dto.login.LoginRequestDto;
-import ticketline.application.LoginResult;
-import ticketline.application.UserLoginService;
+import ticketline.application.auth.login.LoginResult;
+import ticketline.application.auth.login.UserLoginService;
 
 import java.util.List;
 

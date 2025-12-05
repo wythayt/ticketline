@@ -1,4 +1,4 @@
-package ticketline.application.security;
+package ticketline.application.auth.security;
 
 import org.springframework.stereotype.Service;
 import ticketline.domain.model.User;

@@ -1,11 +1,9 @@
-package ticketline.application.impl;
+package ticketline.application.auth.login;
 
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 import ticketline.api.dto.login.LoginRequestDto;
-import ticketline.application.LoginResult;
-import ticketline.application.UserLoginService;
-import ticketline.application.security.LoginAttemptService;
+import ticketline.application.auth.security.LoginAttemptService;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.security.JwtTokenizer;

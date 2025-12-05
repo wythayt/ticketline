@@ -2,9 +2,9 @@ package unittests.auth;
 
 import org.junit.jupiter.api.Test;
 import ticketline.api.dto.login.LoginRequestDto;
-import ticketline.application.LoginResult;
-import ticketline.application.impl.UserLoginServiceImpl;
-import ticketline.application.security.LoginAttemptService;
+import ticketline.application.auth.login.LoginResult;
+import ticketline.application.auth.login.UserLoginServiceImpl;
+import ticketline.application.auth.security.LoginAttemptService;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.security.JwtTokenizer;

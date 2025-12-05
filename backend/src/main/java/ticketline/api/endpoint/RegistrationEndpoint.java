@@ -1,14 +1,13 @@
-package ticketline.api;
+package ticketline.api.endpoint;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import ticketline.api.dto.registration.RegistrationRequestDto;
 import ticketline.api.dto.registration.RegistrationResponseDto;
 import ticketline.api.mapper.UserMapper;
-import ticketline.application.RegistrationResult;
-import ticketline.application.UserRegistrationService;
+import ticketline.application.auth.registration.RegistrationResult;
+import ticketline.application.auth.registration.UserRegistrationService;
 import ticketline.infrastructure.exception.unchecked.EmailAlreadyExistsException;
 
 @RestController

@@ -1,4 +1,4 @@
-package ticketline.api;
+package ticketline.api.endpoint;
 import jakarta.annotation.security.PermitAll;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.availability.AvailabilityChangeEvent;

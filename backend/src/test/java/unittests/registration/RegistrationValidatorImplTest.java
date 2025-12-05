@@ -1,10 +1,10 @@
-package unittests;
+package unittests.registration;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ticketline.api.dto.registration.RegistrationRequestDto;
-import ticketline.application.RegistrationValidator;
-import ticketline.application.impl.RegistrationValidatorImpl;
+import ticketline.application.auth.registration.RegistrationValidator;
+import ticketline.application.auth.registration.RegistrationValidatorImpl;
 import ticketline.infrastructure.exception.unchecked.ValidationException;
 
 import static org.junit.jupiter.api.Assertions.*;

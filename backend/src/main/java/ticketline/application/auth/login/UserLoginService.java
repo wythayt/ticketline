@@ -1,6 +1,5 @@
-package ticketline.application;
+package ticketline.application.auth.login;
 
-import jakarta.annotation.security.PermitAll;
 import ticketline.api.dto.login.LoginRequestDto;
 
 

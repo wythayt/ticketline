@@ -1,8 +1,7 @@
-package ticketline.application.impl;
+package ticketline.application.auth.registration;
 
 import org.springframework.stereotype.Component;
 import ticketline.api.dto.registration.RegistrationRequestDto;
-import ticketline.application.RegistrationValidator;
 import ticketline.infrastructure.exception.unchecked.ValidationException;
 
 @Component

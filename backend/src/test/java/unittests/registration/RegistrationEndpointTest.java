@@ -1,19 +1,11 @@
-package unittests;
+package unittests.registration;
 
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.SpringBootConfiguration;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import ticketline.BackendApplication;
 
@@ -22,8 +14,8 @@ import ticketline.BackendApplication;
 import ticketline.api.dto.registration.RegistrationResponseDto;
 
 import ticketline.api.mapper.UserMapper;
-import ticketline.application.RegistrationResult;
-import ticketline.application.UserRegistrationService;
+import ticketline.application.auth.registration.RegistrationResult;
+import ticketline.application.auth.registration.UserRegistrationService;
 import ticketline.infrastructure.exception.unchecked.EmailAlreadyExistsException;
 import ticketline.infrastructure.exception.unchecked.ValidationException;
 import ticketline.domain.model.User;

@@ -6,10 +6,10 @@ import org.mockito.Mockito;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import ticketline.api.LoginEndpoint;
+import ticketline.api.endpoint.LoginEndpoint;
 import ticketline.api.dto.login.LoginRequestDto;
-import ticketline.application.LoginResult;
-import ticketline.application.UserLoginService;
+import ticketline.application.auth.login.LoginResult;
+import ticketline.application.auth.login.UserLoginService;
 import ticketline.domain.model.User;
 
 import static org.mockito.ArgumentMatchers.any;

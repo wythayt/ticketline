@@ -2,8 +2,8 @@ package ticketline.application.impl;
 
 import org.springframework.stereotype.Service;
 import ticketline.api.dto.login.LoginRequestDto;
-import ticketline.application.LoginResult;
-import ticketline.application.UserLoginService;
+import ticketline.application.auth.login.LoginResult;
+import ticketline.application.auth.login.UserLoginService;
 import ticketline.domain.repository.UserRepositoryTemplate;
 import ticketline.infrastructure.security.registration.PasswordHasher;
 

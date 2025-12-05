@@ -1,4 +1,4 @@
-package ticketline.application;
+package ticketline.application.auth.login;
 
 import ticketline.api.dto.login.LoginResponseDto;
 import ticketline.domain.model.User;

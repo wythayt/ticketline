@@ -1,4 +1,4 @@
-package ticketline.application;
+package ticketline.application.auth.registration;
 
 import ticketline.api.dto.registration.RegistrationRequestDto;
 

@@ -1,4 +1,4 @@
-package unittests;
+package unittests.registration;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -7,9 +7,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ticketline.api.dto.registration.RegistrationRequestDto;
-import ticketline.application.RegistrationResult;
-import ticketline.application.impl.RegistrationValidatorImpl;
-import ticketline.application.impl.UserRegistrationServiceImpl;
+import ticketline.application.auth.registration.RegistrationResult;
+import ticketline.application.auth.registration.RegistrationValidatorImpl;
+import ticketline.application.auth.registration.UserRegistrationServiceImpl;
 
 import ticketline.domain.model.User;
 

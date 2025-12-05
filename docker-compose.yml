@@ -38,7 +38,8 @@ services:
     volumes:
       - ./backend:/workspace
       - maven-repo:/root/.m2
-      - media-data:/media
+      - ./media:/media
+
 
   db:
     image: postgres:16
@@ -61,6 +62,5 @@ services:
 
 volumes:
   dbdata:
-  media-data:
   maven-repo:
   node_modules:

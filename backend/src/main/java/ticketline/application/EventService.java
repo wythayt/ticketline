@@ -2,6 +2,8 @@ package ticketline.application;
 import org.springframework.web.bind.annotation.RequestParam;
 import ticketline.api.dto.EventDto;
 import ticketline.api.dto.PerformanceDto;
+
+import java.util.List;
 import java.util.stream.Stream;
 
 public interface EventService {
@@ -38,7 +40,7 @@ public interface EventService {
      * @return a Stream of PerformanceDto objects for the specified event
      * @throws IllegalArgumentException if eventId is less than or equal to zero
      */
-    Stream<PerformanceDto> getAllPerformancesByEventId(@RequestParam long eventId);
+    List<PerformanceDto> getAllPerformancesByEventId(@RequestParam long eventId);
 
     /**
      * Retrieve a specific performance by its identifier.

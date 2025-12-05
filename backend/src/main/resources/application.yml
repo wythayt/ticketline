@@ -18,7 +18,7 @@ spring:
     init:
       mode: always
   datasource:
-    url:  ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/ticketline}
+    url:  ${SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/ticketline}
     username: ${SPRING_DATASOURCE_USERNAME:}
     password: ${SPRING_DATASOURCE_PASSWORD:}
     driver-class-name: org.postgresql.Driver
@@ -84,3 +84,4 @@ spring:
     timeout-per-shutdown-phase: 30s
 server:
   shutdown: graceful
+

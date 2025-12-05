@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.RestController;
 import ticketline.api.dto.EventDto;
 import ticketline.api.dto.PerformanceDto;
 import ticketline.application.EventService;
+
+import java.util.List;
 import java.util.stream.Stream;
 
 
@@ -61,7 +63,7 @@ public class EventEndpoint {
      * @return a stream of PerformanceDto for the specified event
      */
     @GetMapping("/allPerformances")
-    public Stream<PerformanceDto> getAllPerformancesByEventId(@RequestParam("eventId") long eventId) {
+    public List<PerformanceDto> getAllPerformancesByEventId(@RequestParam("eventId") long eventId) {
         return eventService.getAllPerformancesByEventId(eventId);
     }
 

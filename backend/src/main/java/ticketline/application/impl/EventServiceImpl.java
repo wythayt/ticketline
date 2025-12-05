@@ -16,6 +16,7 @@ import ticketline.domain.repository.PerformanceRepository;
 import ticketline.infrastructure.exception.NotFoundException;
 import ticketline.api.mapper.EventMapper;
 
+import java.util.List;
 import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -79,7 +80,8 @@ public class EventServiceImpl implements EventService {
     }
 
     @Override
-    public Stream<PerformanceDto> getAllPerformancesByEventId(long eventId) {
+    @Transactional
+    public List<PerformanceDto> getAllPerformancesByEventId(long eventId) {
         LOG.debug("getAllPerformancesByEventId called with eventId={}", eventId);
         Event event = eventRepository.findByEventId(eventId);
         if (event == null) {
@@ -87,8 +89,13 @@ public class EventServiceImpl implements EventService {
             throw new NotFoundException("Event with id " + eventId + " not found.");
         }
 
-        Stream<PerformanceDto> result = event.getPerformances().stream().map(eventMapper :: performanceToDto);
-        LOG.debug("getAllPerformancesByEventId returning {} performances for eventId={}", (result == null ? 0 : "unknown"), eventId);
+        List<PerformanceDto> result = event.getPerformances()
+            .stream()
+            .map(eventMapper::performanceToDto)
+            .toList();
+
+        LOG.debug("getAllPerformancesByEventId returning {} performances for eventId={}", result.size(), eventId);
+
         return result;
     }
 

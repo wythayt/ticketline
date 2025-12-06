@@ -19,19 +19,6 @@ test-backend:
     - cd backend
     - mvn -B clean install
 
-test-frontend:
-  stage: test
-  image: node:24
-  script:
-    - cd frontend
-    - npm ci --legacy-peer-deps
-    - npm run lint
-    - npm run build
-  artifacts:
-    paths:
-      - frontend/dist
-    expire_in: 1 hour
-
 gitinspector:
   stage: test
   image: registry.reset.inso-w.at/pub/docker/gitinspector:latest

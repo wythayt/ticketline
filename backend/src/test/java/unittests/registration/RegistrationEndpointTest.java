@@ -103,8 +103,7 @@ public class RegistrationEndpointTest {
                     "firstName":"John",
                     "lastName":"Doe",
                     "email":"john@example.com",
-                    "password":"Password123!",
-                    "phone":"+431234567"
+                    "password":"Password123!"
                 }
                 """;
 

@@ -33,7 +33,7 @@ public class UserRegistrationServiceImplTest {
     UserMapper userMapper;
 
     @Mock
-    RegistrationValidatorImpl validator;
+    AuthFieldValidatorImpl validator;
 
     @InjectMocks
     UserRegistrationServiceImpl service;

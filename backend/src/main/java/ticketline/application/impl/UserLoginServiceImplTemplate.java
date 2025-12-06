@@ -1,7 +1,7 @@
 package ticketline.application.impl;
 
 import org.springframework.stereotype.Service;
-import ticketline.api.dto.login.LoginRequestDto;
+import ticketline.application.auth.login.LoginCommand;
 import ticketline.application.auth.login.LoginResult;
 import ticketline.application.auth.login.UserLoginService;
 import ticketline.domain.repository.UserRepositoryTemplate;
@@ -18,8 +18,13 @@ public class UserLoginServiceImplTemplate implements UserLoginService {
         this.passwordHasher = passwordHasher;
     }
 
+    //@Override
+    //public LoginResult login(LoginRequestDto dto) {
+    //    throw new UnsupportedOperationException("Not implemented");
+    //}
+
     @Override
-    public LoginResult login(LoginRequestDto dto) {
-        throw new UnsupportedOperationException("Not implemented");
+    public LoginResult login(LoginCommand dto) {
+        return null;
     }
 }

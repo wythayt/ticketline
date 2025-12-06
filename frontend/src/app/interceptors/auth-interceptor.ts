@@ -5,7 +5,7 @@ import {catchError, Observable, throwError} from 'rxjs';
 import {Globals} from '../global/globals';
 import {NotificationService} from "../core/notification.service";
 import {Router} from "@angular/router";
-import {UserAuthService} from "../user/services/user-auth.service";
+import {UserAuthService} from "../services/user-auth/user-auth.service";
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {

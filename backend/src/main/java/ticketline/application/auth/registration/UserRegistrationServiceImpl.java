@@ -1,5 +1,8 @@
 package ticketline.application.auth.registration;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
 import ticketline.api.dto.registration.RegistrationRequestDto;
 import ticketline.api.mapper.UserMapper;
@@ -33,22 +36,31 @@ public class UserRegistrationServiceImpl implements UserRegistrationService {
     @Override
     public RegistrationResult register(RegistrationRequestDto dto) {
 
+        LOGGER.trace("Register called email={} r={}", dto != null ? dto.getEmail() : null, MDC.get("r"));
+
         validator.validate(dto);
 
-        RegistrationResult result = new RegistrationResult();
-
         if (userRepository.existsByEmailIgnoreCase(dto.getEmail())) {
+            LOGGER.warn("Registration rejected: email already exists email={} r={}",
+                dto.getEmail(), MDC.get("r"));
+
+            RegistrationResult result = new RegistrationResult();
             result.setCreated(false);
             result.setUser(null);
             return result;
         }
 
-        String hashedPassword = passwordHasher.hash(dto.getPassword());
+        LOGGER.debug("Creating new user email={} r={}", dto.getEmail(), MDC.get("r"));
 
+        String hashedPassword = passwordHasher.hash(dto.getPassword());
         User user = userMapper.toEntity(dto, hashedPassword);
 
         userRepository.save(user);
 
+        LOGGER.info("User registered successfully userId={} email={} r={}",
+            user.getId(), user.getEmail(), MDC.get("r"));
+
+        RegistrationResult result = new RegistrationResult();
         result.setCreated(true);
         result.setUser(user);
 

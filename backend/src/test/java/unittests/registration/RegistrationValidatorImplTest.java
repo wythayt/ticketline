@@ -3,19 +3,19 @@ package unittests.registration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ticketline.api.dto.registration.RegistrationRequestDto;
-import ticketline.application.auth.registration.RegistrationValidator;
-import ticketline.application.auth.registration.RegistrationValidatorImpl;
+import ticketline.application.auth.validation.AuthFieldValidator;
+import ticketline.application.auth.validation.AuthFieldValidatorImpl;
 import ticketline.infrastructure.exception.unchecked.ValidationException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class RegistrationValidatorImplTest {
 
-    private RegistrationValidator validator;
+    private AuthFieldValidator validator;
 
     @BeforeEach
     void setUp() {
-        validator = new RegistrationValidatorImpl();
+        validator = new AuthFieldValidatorImpl();
     }
 
     // ----------------------------------------------------

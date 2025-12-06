@@ -3,6 +3,7 @@ package ticketline.application.auth.registration;
 import org.springframework.stereotype.Service;
 import ticketline.api.dto.registration.RegistrationRequestDto;
 import ticketline.api.mapper.UserMapper;
+import ticketline.application.auth.validation.AuthFieldValidatorImpl;
 import ticketline.domain.model.User;
 
 import ticketline.domain.repository.UserRepository;
@@ -14,13 +15,14 @@ public class UserRegistrationServiceImpl implements UserRegistrationService {
     private final UserRepository userRepository;
     private final PasswordHasher passwordHasher;
     private final UserMapper userMapper;
-    private final RegistrationValidatorImpl validator;
+    private final AuthFieldValidatorImpl validator;
+    private final Logger LOGGER = LoggerFactory.getLogger(UserRegistrationServiceImpl.class);
 
     protected UserRegistrationServiceImpl(
         UserRepository userRepository,
         PasswordHasher passwordHasher,
         UserMapper userMapper,
-        RegistrationValidatorImpl validator
+        AuthFieldValidatorImpl validator
     ) {
         this.userRepository = userRepository;
         this.passwordHasher = passwordHasher;

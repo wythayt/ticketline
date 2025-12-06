@@ -1,11 +1,12 @@
-package ticketline.application.auth.registration;
+package ticketline.application.auth.validation;
 
 import org.springframework.stereotype.Component;
+import ticketline.api.dto.login.LoginRequestDto;
 import ticketline.api.dto.registration.RegistrationRequestDto;
 import ticketline.infrastructure.exception.unchecked.ValidationException;
 
 @Component
-public class RegistrationValidatorImpl implements RegistrationValidator {
+public class AuthFieldValidatorImpl implements AuthFieldValidator {
 
     @Override
     public void validateName(String firstName, String lastName) {
@@ -61,5 +62,11 @@ public class RegistrationValidatorImpl implements RegistrationValidator {
         validateName(dto.getFirstName(), dto.getLastName());
         validateEmail(dto.getEmail());
         validatePassword(dto.getPassword());
+    }
+
+    @Override
+    public void validateLogin(LoginRequestDto dto) {
+        validateEmail(dto.getEmail());
+        validatePassword(dto.getPassword().toString());
     }
 }

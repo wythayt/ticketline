@@ -1,5 +1,6 @@
-package ticketline.application.auth.registration;
+package ticketline.application.auth.validation;
 
+import ticketline.api.dto.login.LoginRequestDto;
 import ticketline.api.dto.registration.RegistrationRequestDto;
 import ticketline.infrastructure.exception.unchecked.ValidationException;
 
@@ -12,7 +13,7 @@ import ticketline.infrastructure.exception.unchecked.ValidationException;
  *
  * Each method throws an IllegalArgumentException if the validation fails.
  */
-public interface RegistrationValidator {
+public interface AuthFieldValidator {
 
     /**
      * Validates the user's name.
@@ -48,4 +49,6 @@ public interface RegistrationValidator {
      * @throws ValidationException if any field fails validation
      */
     void validate(RegistrationRequestDto dto);
+
+    void validateLogin(LoginRequestDto dto);
 }

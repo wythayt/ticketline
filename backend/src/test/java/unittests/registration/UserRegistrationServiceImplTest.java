@@ -8,7 +8,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ticketline.api.dto.registration.RegistrationRequestDto;
 import ticketline.application.auth.registration.RegistrationResult;
-import ticketline.application.auth.registration.RegistrationValidatorImpl;
+import ticketline.application.auth.validation.AuthFieldValidatorImpl;
 import ticketline.application.auth.registration.UserRegistrationServiceImpl;
 
 import ticketline.domain.model.User;

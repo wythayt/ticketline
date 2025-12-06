@@ -1,4 +1,4 @@
-import {UserAuthService} from "../services/user-auth.service";
+import {UserAuthService} from "../../services/user-auth/user-auth.service";
 import {NotificationService} from "../../core/notification.service";
 import {HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest} from "@angular/common/http";
 import {Router} from "@angular/router";

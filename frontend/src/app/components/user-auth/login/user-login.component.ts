@@ -1,8 +1,8 @@
 import {Component} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {UserAuthService} from '../../services/user-auth.service';
+import {UserAuthService} from '../../../services/user-auth/user-auth.service';
 import {Router} from "@angular/router";
-import {LoginRequest} from "../../dtos";
+import {LoginRequest} from "../index";
 
 @Component({
   selector: 'app-user-login',

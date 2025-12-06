@@ -3,8 +3,8 @@ import {mapToCanActivate, RouterModule, Routes} from '@angular/router';
 import {HomeComponent} from './components/home/home.component';
 import {AuthGuard} from './guards/auth.guard';
 import {MessageComponent} from './components/message/message.component';
-import {UserLoginComponent} from './user/components/login/user-login.component';
-import {UserRegisterComponent} from './user/components/register/user-register.component';
+import {UserLoginComponent} from './components/user-auth/login/user-login.component';
+import {UserRegisterComponent} from './components/user-auth/register/user-register.component';
 
 const routes: Routes = [
   {path: '', component: HomeComponent},

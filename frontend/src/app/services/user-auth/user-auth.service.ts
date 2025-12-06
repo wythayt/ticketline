@@ -3,7 +3,7 @@ import {HttpClient} from "@angular/common/http";
 import {Router} from "@angular/router";
 import {NotificationService} from "../../core/notification.service";
 import {Globals} from "../../global/globals";
-import {LoginRequest, LoginResponse} from "../dtos";
+import {LoginRequest, LoginResponse} from "../../components/user-auth";
 import {Observable} from "rxjs";
 import {tap} from "rxjs/operators";
 

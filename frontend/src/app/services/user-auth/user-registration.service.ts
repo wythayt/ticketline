@@ -2,7 +2,7 @@ import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {Globals} from "../../global/globals";
-import {RegistrationRequest, RegistrationResponse} from '../dtos';
+import {RegistrationRequest, RegistrationResponse} from '../../components/user-auth';
 
 @Injectable({providedIn: 'root'})
 export class UserRegistrationService {

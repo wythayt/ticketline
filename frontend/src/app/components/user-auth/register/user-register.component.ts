@@ -1,6 +1,6 @@
 import {Component} from '@angular/core';
 import {AbstractControl, FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {UserRegistrationService} from '../../services/user-registration.service';
+import {UserRegistrationService} from '../../../services/user-auth/user-registration.service';
 import {NotificationService} from '../../../core/notification.service';
 import {Router} from '@angular/router';
 

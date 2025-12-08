@@ -1,29 +1,36 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark ">
-  <a class="navbar-brand ml-lg-5" href="">SE PR Group Phase</a>
-  <button class="navbar-toggler ml-5" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
-    aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-    <span class="navbar-toggler-icon"></span>
-  </button>
+<header class="header">
 
-  <div class="collapse navbar-collapse" id="navbarSupportedContent">
-    <ul class="navbar-nav mr-auto">
-      <li class="nav-item">
-        @if (authService.isLoggedIn()) {
-          <a class="nav-link" routerLink="/message" routerLinkActive="active">Message</a>
-        }
-      </li>
-    </ul>
-    <ul class="navbar-nav mr-5">
-      @if (!authService.isLoggedIn()) {
-        <a class="nav-link" routerLink="/login" routerLinkActive="active">Login</a>
-      }
-      @if (authService.isLoggedIn()) {
-        <a class="nav-link" routerLink="/" (click)="authService.logoutUser()">Logout</a>
-      }
-    </ul>
-  </div>
+  <!-- left side: links -->
+  <nav class="header-left">
+    <a routerLink="/events">EVENTS</a>
+    <a routerLink="/news">NEWS</a>
+    <a routerLink="/merch">MERCH</a>
+  </nav>
 
-  <a routerLink="/login" class="account-link" title="Sign in">
-    Account
+  <!-- logo -->
+  <a routerLink="/" class="header-logo">
+    Ticketline 4.0
   </a>
-</nav>
+
+  <!-- Right side: icons (search, wishlist, cart, profile) -->
+  <nav class="header-right">
+    <button><img src="assets/icons/search.svg"/></button>
+    <button><img src="assets/icons/star.svg"/></button>
+    <button><img src="assets/icons/cart.svg"/></button>
+    <!-- <button><img src="assets/icons/user.svg"/></button> -->
+
+    @if (!authService.isLoggedIn()) {
+      <!-- Login -->
+      <a class="icon-button" routerLink="/login" title="Login">
+        <img src="assets/icons/user.svg"/>
+      </a>
+    }
+    @if (authService.isLoggedIn()) {
+      <!-- Logout -->
+      <button class="icon-button" title="Logout" (click)="authService.logoutUser()">
+        <img src="assets/icons/user.svg"/>
+      </button>
+    }
+  </nav>
+
+</header>

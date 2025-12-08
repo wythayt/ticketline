@@ -38,10 +38,6 @@ public class User {
     @Column(nullable = false, unique = true, length = 320)
     private String email;
 
-    @Size(max = 50)
-    @Column(length = 50)
-    private String phone;
-
     @NotBlank
     @Size(min = 8, max = 100)
     @Column(name = "password_hash", nullable = false, length = 100)
@@ -115,14 +111,6 @@ public class User {
 
     public void setEmail(String email) {
         this.email = email;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
     }
 
     public String getPasswordHash() {

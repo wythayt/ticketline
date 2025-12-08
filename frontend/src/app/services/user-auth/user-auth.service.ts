@@ -6,10 +6,11 @@ import {Globals} from "../../global/globals";
 import {LoginRequest, LoginResponse} from "../../components/user-auth";
 import {Observable} from "rxjs";
 import {tap} from "rxjs/operators";
+import {environment} from "../../../environments/environment";
 
 @Injectable({providedIn: 'root'})
 export class UserAuthService {
-  private readonly apiBase = `${this.globals.backendUri}/api`;
+  private readonly apiBase = environment.apiBaseUrl;
   private readonly loginUrl = `${this.apiBase}/login`;
   private readonly TOKEN_KEY = 'auth.token';
 

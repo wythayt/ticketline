@@ -39,7 +39,7 @@ security:
   auth:
     header: Authorization
     prefix: "Bearer "
-    login-uri: /api/v1/authentication
+    login-uri: /api/login
   jwt:
     secret: ${JWT_SECRET:}
     type: JWT

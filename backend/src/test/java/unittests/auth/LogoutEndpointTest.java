@@ -5,8 +5,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import ticketline.api.LogoutEndpoint;
-import ticketline.application.logout.LogoutService;
+import ticketline.api.endpoint.LogoutEndpoint;
+import ticketline.application.auth.logout.LogoutService;
 
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.times;

@@ -129,7 +129,7 @@ class AuthIntegrationTest {
     @Test
     void login_invalidPassword_incrementsAttempts_andLocksAfterFive() throws Exception {
         String bad = """
-                {"email":"%s","password":"wrong"}
+                {"email":"%s","password":"Wrong123!"}
             """.formatted(EMAIL);
 
         for (int i = 1; i <= 5; i++) {
@@ -169,7 +169,7 @@ class AuthIntegrationTest {
     @Test
     void login_unknownUser_returns401() throws Exception {
         String body = """
-                {"email":"ghost@example.com","password":"whatever"}
+                {"email":"ghost@example.com","password":"Whatever123!"}
             """;
 
         mvc.perform(post("/api/login")

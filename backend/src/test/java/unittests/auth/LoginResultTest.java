@@ -1,7 +1,7 @@
 package unittests.auth;
 
 import org.junit.jupiter.api.Test;
-import ticketline.application.LoginResult;
+import ticketline.application.auth.login.LoginResult;
 import ticketline.api.dto.login.LoginResponseDto;
 import ticketline.domain.model.User;
 

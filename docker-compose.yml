@@ -26,8 +26,9 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       FILE_STORAGE_ROOT: /media
-      SPRING_DEVTOOLS_RESTART_POLL_INTERVAL: 2s
-      SPRING_DEVTOOLS_RESTART_QUIET_PERIOD: 1s
+      #SPRING_DEVTOOLS_RESTART_POLL_INTERVAL: 2s
+      #SPRING_DEVTOOLS_RESTART_QUIET_PERIOD: 1s
+      SPRING_DEVTOOLS_RESTART_ENABLED: "false"
     depends_on:
       db:
         condition: service_healthy
@@ -38,7 +39,8 @@ services:
     volumes:
       - ./backend:/workspace
       - maven-repo:/root/.m2
-      - media-data:/media
+      - ./media:/media
+
 
   db:
     image: postgres:16
@@ -61,6 +63,5 @@ services:
 
 volumes:
   dbdata:
-  media-data:
   maven-repo:
   node_modules:

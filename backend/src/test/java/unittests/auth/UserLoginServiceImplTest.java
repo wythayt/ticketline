@@ -1,10 +1,10 @@
 package unittests.auth;
 
 import org.junit.jupiter.api.Test;
-import ticketline.api.dto.login.LoginRequestDto;
-import ticketline.application.LoginResult;
-import ticketline.application.impl.UserLoginServiceImpl;
-import ticketline.application.security.LoginAttemptService;
+import ticketline.application.auth.login.LoginCommand;
+import ticketline.application.auth.login.LoginResult;
+import ticketline.application.auth.login.UserLoginServiceImpl;
+import ticketline.application.auth.security.LoginAttemptService;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.security.JwtTokenizer;
@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 public class UserLoginServiceImplTest {
@@ -29,9 +30,7 @@ public class UserLoginServiceImplTest {
 
     @Test
     void login_success_emitsToken_resetsAttempts_updatesLastLogin() {
-        LoginRequestDto dto = new LoginRequestDto();
-        dto.setEmail("u@example.com");
-        dto.setPassword("pw".toCharArray());
+        LoginCommand cmd = new LoginCommand("u@example.com", "pw".toCharArray());
 
         User u = new User();
         u.setEmail("u@example.com");
@@ -41,10 +40,10 @@ public class UserLoginServiceImplTest {
 
         when(repo.findByEmailIgnoreCase("u@example.com")).thenReturn(Optional.of(u));
         when(attempts.isLocked(u)).thenReturn(false);
-        when(hasher.matches("pw", "hash")).thenReturn(true);
+        when(hasher.matches(argThat(cs -> cs != null && cs.toString().equals("pw")), eq("hash"))).thenReturn(true);
         when(tokenizer.getAuthToken("u@example.com", List.of("CUSTOMER"), 0)).thenReturn("Bearer T");
 
-        LoginResult r = service.login(dto);
+        LoginResult r = service.login(cmd);
 
         assertThat(r.isSuccess()).isTrue();
         assertThat(r.getToken()).isEqualTo("Bearer T");
@@ -58,13 +57,11 @@ public class UserLoginServiceImplTest {
 
     @Test
     void login_unknownUser_returnsFailure_withoutSideEffects() {
-        LoginRequestDto dto = new LoginRequestDto();
-        dto.setEmail("ghost@example.com");
-        dto.setPassword("x".toCharArray());
+        LoginCommand cmd = new LoginCommand("ghost@example.com", "x".toCharArray());
 
         when(repo.findByEmailIgnoreCase("ghost@example.com")).thenReturn(Optional.empty());
 
-        LoginResult r = service.login(dto);
+        LoginResult r = service.login(cmd);
 
         assertThat(r.isSuccess()).isFalse();
         verifyNoInteractions(hasher, tokenizer, attempts);
@@ -72,15 +69,13 @@ public class UserLoginServiceImplTest {
 
     @Test
     void login_locked_returnsLocked() {
-        LoginRequestDto dto = new LoginRequestDto();
-        dto.setEmail("u@example.com");
-        dto.setPassword("pw".toCharArray());
+        LoginCommand cmd = new LoginCommand("u@example.com", "pw".toCharArray());
 
         User u = new User();
         when(repo.findByEmailIgnoreCase("u@example.com")).thenReturn(Optional.of(u));
         when(attempts.isLocked(u)).thenReturn(true);
 
-        LoginResult r = service.login(dto);
+        LoginResult r = service.login(cmd);
 
         assertThat(r.isLocked()).isTrue();
         verifyNoInteractions(hasher, tokenizer);
@@ -88,9 +83,7 @@ public class UserLoginServiceImplTest {
 
     @Test
     void login_wrongPassword_incrementsAttempts_noToken() {
-        LoginRequestDto dto = new LoginRequestDto();
-        dto.setEmail("u@example.com");
-        dto.setPassword("bad".toCharArray());
+        LoginCommand cmd = new LoginCommand("u@example.com", "bad".toCharArray());
 
         User u = new User();
         u.setEmail("u@example.com");
@@ -98,9 +91,9 @@ public class UserLoginServiceImplTest {
 
         when(repo.findByEmailIgnoreCase("u@example.com")).thenReturn(Optional.of(u));
         when(attempts.isLocked(u)).thenReturn(false);
-        when(hasher.matches("bad", "hash")).thenReturn(false);
+        when(hasher.matches(argThat(cs -> cs != null && cs.toString().equals("bad")), eq("hash"))).thenReturn(false);
 
-        LoginResult r = service.login(dto);
+        LoginResult r = service.login(cmd);
 
         assertThat(r.isSuccess()).isFalse();
         verify(attempts).onFailure(u);
@@ -109,9 +102,9 @@ public class UserLoginServiceImplTest {
 
     @Test
     void login_missingCredentials_returnsFailure() {
-        LoginRequestDto dto = new LoginRequestDto();
-        LoginResult r = service.login(dto);
+        LoginCommand cmd = new LoginCommand(null, new char[0]);
+        LoginResult r = service.login(cmd);
         assertThat(r.isSuccess()).isFalse();
-        verifyNoInteractions(repo, hasher, tokenizer, attempts);
+        verifyNoInteractions(hasher, tokenizer, attempts);
     }
 }

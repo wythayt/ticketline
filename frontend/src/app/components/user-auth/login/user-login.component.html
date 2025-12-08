@@ -1,0 +1,61 @@
+<div class="login-page">
+  <div class="login-grid">
+
+    <section class="hero">
+      <h1>WELCOME BACK!</h1>
+      <p>
+        Browse millions of live events, discover concerts, games,
+        theatre and much more — all with secure and effortless
+        ticketing.
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">SIGN IN</h2>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="form">
+        <label for="email" class="label">E-mail address</label>
+        <input
+          id="email"
+          type="email"
+          class="input"
+          formControlName="email"
+          [class.invalid]="f.email.invalid && (f.email.dirty || f.email.touched)"
+          autocomplete="email"
+        />
+        <div class="hint"
+             [class.visible]="f.email.invalid && (f.email.dirty || f.email.touched)"
+             aria-live="polite">
+          <span *ngIf="f.email.errors?.required">Email is required.</span>
+          <span *ngIf="f.email.errors?.email">Enter a valid email.</span>
+        </div>
+
+        <div class="field-header">
+          <label for="password" class="label">Password</label>
+          <a class="forgot-inline" routerLink="/forgot-password">Forgot password?</a>
+        </div>
+        <input
+          id="password"
+          type="password"
+          class="input"
+          formControlName="password"
+          [class.invalid]="f.password.invalid && (f.password.dirty || f.password.touched)"
+          autocomplete="current-password"
+        />
+        <div class="hint"
+             [class.visible]="f.password.invalid && (f.password.dirty || f.password.touched)"
+             aria-live="polite">
+          <span *ngIf="f.password.errors?.required">Password is required.</span>
+          <span *ngIf="f.password.errors?.minlength">At least 8 characters.</span>
+        </div>
+
+        <button class="primary" type="submit" [disabled]="form.invalid">Sign in</button>
+
+        <p class="muted small center">
+          Don’t have an account yet? <a class="forgot-inline" routerLink="/register">Create one!</a>
+        </p>
+      </form>
+    </section>
+
+  </div>
+</div>

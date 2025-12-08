@@ -10,26 +10,26 @@ import {PerformanceDto} from "../dtos/performance-event";
 })
 export class EventsService {
 
-  private apiUrl = `${environment.api}/events`;
+  private readonly base = `${environment.apiBaseUrl}/events`;
 
   constructor(private http: HttpClient) {}
 
   getAll(): Observable<EventDto[]> {
-    return this.http.get<EventDto[]>(this.apiUrl);
+    return this.http.get<EventDto[]>(this.base);
   }
 
   getHighlights(): Observable<EventDto[]> {
-    return this.http.get<EventDto[]>(this.apiUrl);
+    return this.http.get<EventDto[]>(this.base);
   }
 
   getById(id: number): Observable<EventDto> {
-    return this.http.get<EventDto>(`${this.apiUrl}/event`, {
+    return this.http.get<EventDto>(`${this.base}/event`, {
       params: { eventId: id }
     });
   }
 
   getPerformances(id: number): Observable<PerformanceDto[]> {
-    return this.http.get<PerformanceDto[]>(`${this.apiUrl}/allPerformances`, {
+    return this.http.get<PerformanceDto[]>(`${this.base}/allPerformances`, {
       params: { eventId: id }
     });
   }

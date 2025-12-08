@@ -1,31 +1,34 @@
 package ticketline.domain.repository;
-import ticketline.domain.model.ApplicationUser;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import ticketline.domain.model.User;
 
-//TODO: replace this class with a correct ApplicationUser JPARepository implementation
+import java.util.Optional;
+
 @Repository
-public class UserRepository {
+public interface UserRepository extends JpaRepository<User, Long> {
 
-    private final ApplicationUser user;
-    private final ApplicationUser admin;
+    Optional<User> findByEmailIgnoreCase(String email);
 
-    @Autowired
-    public UserRepository(PasswordEncoder passwordEncoder) {
-        user = new ApplicationUser("user@email.com", passwordEncoder.encode("password"), false);
-        admin = new ApplicationUser("admin@email.com", passwordEncoder.encode("password"), true);
-    }
+    boolean existsByEmailIgnoreCase(String email);
 
-    public ApplicationUser findUserByEmail(String email) {
-        if (email.equals(user.getEmail())) {
-            return user;
-        }
-        if (email.equals(admin.getEmail())) {
-            return admin;
-        }
-        return null; // In this case null is returned to fake Repository behavior
-    }
+    @Modifying
+    @Query("update User u set u.tokenVersion = u.tokenVersion + 1 where lower(u.email) = lower(:email)")
+    int bumpTokenVersion(@Param("email") String email);
 
+    @Modifying
+    @Query("update User u set u.failedAttempts = u.failedAttempts + 1 where lower(u.email) = lower(:email)")
+    int incrementFailedAttempts(@Param("email") String email);
 
+    @Modifying
+    @Query("update User u set u.failedAttempts = 0, u.lastLoginAt = CURRENT_TIMESTAMP where lower(u.email) = lower(:email)")
+    int resetAttemptsAndTouchLastLogin(@Param("email") String email);
+
+    @Modifying
+    @Query("update User u set u.locked = true where lower(u.email) = lower(:email)")
+    int lockUser(@Param("email") String email);
 }

@@ -14,10 +14,23 @@
 
   <!-- Right side: icons (search, wishlist, cart, profile) -->
   <nav class="header-right">
-    <button><img src="assets/icons/search.svg" /></button>
-    <button><img src="assets/icons/star.svg" /></button>
-    <button><img src="assets/icons/cart.svg" /></button>
-    <button><img src="assets/icons/user.svg" /></button>
+    <button><img src="assets/icons/search.svg"/></button>
+    <button><img src="assets/icons/star.svg"/></button>
+    <button><img src="assets/icons/cart.svg"/></button>
+    <!-- <button><img src="assets/icons/user.svg"/></button> -->
+
+    @if (!authService.isLoggedIn()) {
+      <!-- Login -->
+      <a class="icon-button" routerLink="/login" title="Login">
+        <img src="assets/icons/user.svg"/>
+      </a>
+    }
+    @if (authService.isLoggedIn()) {
+      <!-- Logout -->
+      <button class="icon-button" title="Logout" (click)="authService.logoutUser()">
+        <img src="assets/icons/user.svg"/>
+      </button>
+    }
   </nav>
 
 </header>

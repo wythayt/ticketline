@@ -11,14 +11,18 @@ file:
     root: ${FILE_STORAGE_ROOT:/media}
 
 spring:
+  mvc:
+    static-path-pattern: /media/**
   web:
     resources:
+      add-mappings: true
       static-locations: file:${file.storage.root:/media}/
   sql:
     init:
       mode: always
   datasource:
-    url:  ${SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/ticketline}
+    url:  ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/ticketline} # -> fallback
+    #url:  ${SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/ticketline} -> = is wrong
     username: ${SPRING_DATASOURCE_USERNAME:}
     password: ${SPRING_DATASOURCE_PASSWORD:}
     driver-class-name: org.postgresql.Driver
@@ -39,7 +43,7 @@ security:
   auth:
     header: Authorization
     prefix: "Bearer "
-    login-uri: /api/v1/authentication
+    login-uri: /api/login
   jwt:
     secret: ${JWT_SECRET:}
     type: JWT
@@ -84,4 +88,3 @@ spring:
     timeout-per-shutdown-phase: 30s
 server:
   shutdown: graceful
-

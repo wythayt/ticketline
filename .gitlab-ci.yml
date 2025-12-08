@@ -32,6 +32,7 @@ test-frontend:
       - frontend/dist
     expire_in: 1 hour
 
+
 gitinspector:
   stage: test
   image: registry.reset.inso-w.at/pub/docker/gitinspector:latest

@@ -11,14 +11,18 @@ file:
     root: ${FILE_STORAGE_ROOT:/media}
 
 spring:
+  mvc:
+    static-path-pattern: /media/**
   web:
     resources:
+      add-mappings: true
       static-locations: file:${file.storage.root:/media}/
   sql:
     init:
       mode: always
   datasource:
-    url:  ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/ticketline}
+    url:  ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/ticketline} # -> fallback
+    #url:  ${SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/ticketline} -> = is wrong
     username: ${SPRING_DATASOURCE_USERNAME:}
     password: ${SPRING_DATASOURCE_PASSWORD:}
     driver-class-name: org.postgresql.Driver
@@ -26,7 +30,7 @@ spring:
     # Set this property to true if you want to see the executed queries
     show-sql: false
     hibernate:
-      ddl-auto: none
+      ddl-auto: update
 
     # Allows to fetch lazy properties outside of the original transaction. Although this sounds helpful, the property
     # is disabled since it breaks the principle of least astonishment and leads to bad performance. To learn more,

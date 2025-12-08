@@ -4,7 +4,9 @@
 
 export const environment = {
   production: false,
-  apiBaseUrl: '/api'
+  apiBaseUrl: '/api',
+  //api: 'http://localhost:8080/api',
+  assetsBaseUrl: '/media'
 };
 
 /*

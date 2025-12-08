@@ -1,7 +1,7 @@
 package ticketline.api.exceptionhandler;
 
+import jakarta.validation.ConstraintViolationException;
 import org.slf4j.MDC;
-import org.springframework.web.bind.annotation.*;
 import ticketline.api.dto.error.ErrorResponseDto;
 import ticketline.api.dto.error.enums.ErrorCode;
 import ticketline.infrastructure.exception.unchecked.EmailAlreadyExistsException;
@@ -13,6 +13,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import ticketline.infrastructure.exception.unchecked.ValidationException;
@@ -33,15 +35,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-    /**
-     * Use the @ExceptionHandler annotation to write handler for custom exceptions.
-     */
+    /*
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ErrorResponseDto> handleNotFound(NotFoundException ex) {
         LOGGER.warn(ex.getMessage());
         var body = new ErrorResponseDto(ErrorCode.NOT_FOUND, ex.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
+    */
 
     /**
      * Override methods from ResponseEntityExceptionHandler to send a customized HTTP response for a know exception
@@ -100,4 +101,54 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(body);
     }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    protected ResponseEntity<Object> handleConstraintViolation(
+        ConstraintViolationException ex,
+        WebRequest request) {
+
+        Map<String, Object> body = new LinkedHashMap<>();
+
+        List<String> errors = ex.getConstraintViolations()
+            .stream()
+            .map(v -> v.getPropertyPath() + " " + v.getMessage())
+            .collect(Collectors.toList());
+
+        body.put("Validation errors", errors);
+
+        return new ResponseEntity<>(body, new HttpHeaders(), HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    protected ResponseEntity<Object> handleIllegalArgument(IllegalArgumentException ex, WebRequest request) {
+        LOGGER.warn("Illegal argument: {}", ex.getMessage());
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("error", ex.getMessage());
+
+        return handleExceptionInternal(
+            ex,
+            body,
+            new HttpHeaders(),
+            HttpStatus.BAD_REQUEST,
+            request
+        );
+    }
+
+    @ExceptionHandler(NotFoundException.class)
+    protected ResponseEntity<Object> handleNotFound(NotFoundException ex, WebRequest request) {
+        LOGGER.warn("Not found: {}", ex.getMessage());
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("error", ex.getMessage());
+
+        return handleExceptionInternal(
+            ex,
+            body,
+            new HttpHeaders(),
+            HttpStatus.NOT_FOUND,
+            request
+        );
+    }
+
 }

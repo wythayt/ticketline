@@ -1,0 +1,147 @@
+.events-container {
+  padding: 0 60px;
+}
+.events-title {
+  font-family: 'Outfit', sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 50px;
+  line-height: 110%; /* = 55px */
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #171615;
+
+  /* Отступы сверху и снизу */
+  margin-top: 60px;
+  margin-bottom: 80px;
+}
+
+.category {
+  margin-bottom: 80px;
+}
+
+.category-title {
+  font-weight: 700;
+  font-size: 20px;
+  margin-bottom: 25px;
+}
+
+.gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  row-gap: 60px;
+  margin-bottom: 40px;
+}
+
+.gallery-item {
+  flex: 1 1 300px;
+  max-width: 330px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.product-info {
+  display: flex;
+  flex-direction: column; /* vertically, one above the other*/
+  align-items: flex-start; /* left alignment */
+  text-align: left;
+  padding-left: 5px;
+}
+
+.product-info .title {
+  font-weight: 700;
+  font-size: 18px;
+  color: #2c2825;
+}
+
+.product-info .price {
+  font-weight: 600;
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.image.placeholder {
+  width: 100%;
+  height: 318px;
+  background-color: #2C2825;
+  border-radius: 30px;
+}
+
+.more-btn {
+  background-color: #4e4946;
+  color: white;
+  font-weight: 700;
+  border: none;
+  padding: 10px 25px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: block;
+  margin: 0 auto;
+}
+
+.image {
+  width: 100%;
+  height: 318px;
+  object-fit: cover;
+  border-radius: 30px;
+  background-color: #2C2825; // fallback
+}
+
+.expand-wrapper {
+  overflow: hidden; /* it is needed for smooth folding */
+}
+.image-wrapper {
+  position: relative;
+  width: 100%;
+  height: 318px;
+  border-radius: 30px;
+  overflow: hidden; // so that the gradient and the button do not go beyond the edges
+
+  /* плавность анимации */
+  transition: 0.25s ease;
+
+  /* hover + shadow */
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+  }
+}
+
+
+.hover-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(44, 40, 37, 0.3);
+  opacity: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 32px;
+  transition: opacity 0.3s ease;
+}
+
+/* animation */
+.image-wrapper:hover .hover-overlay {
+  opacity: 1;
+}
+
+
+.buy-btn {
+  background: #F7F7F7;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 20px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #2C2825;
+  cursor: pointer;
+}
+
+.buy-btn:hover {
+  opacity: 0.9;
+}

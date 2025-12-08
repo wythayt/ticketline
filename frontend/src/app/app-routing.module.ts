@@ -3,14 +3,18 @@ import {mapToCanActivate, RouterModule, Routes} from '@angular/router';
 import {HomeComponent} from './components/home/home.component';
 import {AuthGuard} from './guards/auth.guard';
 import {MessageComponent} from './components/message/message.component';
-import {UserLoginComponent} from './components/user-auth/login/user-login.component';
-import {UserRegisterComponent} from './components/user-auth/register/user-register.component';
+import {UserLoginComponent} from "./components/user-auth/login/user-login.component";
+import {UserRegisterComponent} from "./components/user-auth/register/user-register.component";
+import {EventsComponent} from "./components/events/events.component";
+import {PerformancesComponent} from "./components/performances/performances.component";
 
 const routes: Routes = [
   {path: '', component: HomeComponent},
   {path: 'login', component: UserLoginComponent},
   {path: 'register', component: UserRegisterComponent},
   {path: 'message', canActivate: mapToCanActivate([AuthGuard]), component: MessageComponent},
+  {path: 'events', component: EventsComponent},
+  {path: 'events/:id', component: PerformancesComponent},
   {path: '**', redirectTo: ''}
 ];
 

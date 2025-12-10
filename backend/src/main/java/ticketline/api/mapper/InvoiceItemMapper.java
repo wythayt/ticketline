@@ -4,9 +4,7 @@ import org.springframework.stereotype.Component;
 import ticketline.api.dto.invoice.InvoiceItemDTO;
 import ticketline.domain.model.invoice.InvoiceItem;
 
-/**
- * Maps InvoiceItem domain entities to API-facing InvoiceItemDTO objects.
- */
+
 @Component
 public class InvoiceItemMapper {
 

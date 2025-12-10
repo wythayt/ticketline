@@ -1,0 +1,41 @@
+<div class="sector-map">
+
+  <div class="sector-grid">
+    <div
+      *ngFor="let sector of sectors"
+      class="sector-tile"
+      [class.selected]="sector.sectorId === selectedSectorId"
+      (click)="selectSector(sector)"
+    >
+      <div class="sector-name">{{ sector.name }}</div>
+    </div>
+  </div>
+
+  <div class="sector-info" *ngIf="selectedSectorId">
+
+    <div class="info-box">
+      <div>
+        <strong>Sector:</strong>
+        {{ sectors?.find(s => s.sectorId === selectedSectorId)?.name }}
+      </div>
+
+      <div>
+        <strong>Price:</strong>
+        €{{ sectors?.find(s => s.sectorId === selectedSectorId)?.price }}
+      </div>
+
+      <div>
+        <strong>Available Tickets:</strong>
+        {{ sectors?.find(s => s.sectorId === selectedSectorId)?.available }}
+      </div>
+    </div>
+
+    <div class="amount-selector">
+      <button (click)="updateAmount(-1)">-</button>
+      <span>{{ selectedAmount }}</span>
+      <button (click)="updateAmount(1)">+</button>
+    </div>
+
+  </div>
+
+</div>

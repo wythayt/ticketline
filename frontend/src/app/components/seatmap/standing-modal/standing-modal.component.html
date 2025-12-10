@@ -1,0 +1,18 @@
+<div class="overlay" (click)="close()"></div>
+
+<div class="modal">
+  <h2>Standing Tickets</h2>
+
+  <p>Available: <strong>{{ available }}</strong></p>
+
+  <div class="amount-box">
+    <button (click)="decrease()">-</button>
+    <span>{{ amount }}</span>
+    <button (click)="increase()">+</button>
+  </div>
+
+  <div class="actions">
+    <button class="cancel" (click)="close()">Cancel</button>
+    <button class="confirm" (click)="submit()">Add to Cart</button>
+  </div>
+</div>

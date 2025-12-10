@@ -18,11 +18,12 @@ public class SeatmapEndpoint {
     public String ping() {
         return "pong";
     }
+
     /**
      * Returns seatmap for a given performance.
      */
     @GetMapping
-    public SeatMapDto getSeatmap(@RequestParam long performanceId) {
+    public SeatMapDto getSeatmap(@RequestParam("performanceId") long performanceId) {
         return seatmapService.getSeatmap(performanceId);
     }
 
@@ -31,9 +32,9 @@ public class SeatmapEndpoint {
      */
     @PostMapping("/reserve-seat")
     public void reserveSeat(
-        @RequestParam long userId,
-        @RequestParam long performanceId,
-        @RequestParam long seatId
+        @RequestParam("userId") long userId,
+        @RequestParam("performanceId") long performanceId,
+        @RequestParam("seatId") long seatId
     ) {
         seatmapService.reserveSeat(userId, performanceId, seatId);
     }
@@ -43,9 +44,9 @@ public class SeatmapEndpoint {
      */
     @PostMapping("/release-seat")
     public void releaseSeat(
-        @RequestParam long userId,
-        @RequestParam long performanceId,
-        @RequestParam long seatId
+        @RequestParam("userId") long userId,
+        @RequestParam("performanceId") long performanceId,
+        @RequestParam("seatId") long seatId
     ) {
         seatmapService.releaseSeat(userId, performanceId, seatId);
     }
@@ -55,10 +56,10 @@ public class SeatmapEndpoint {
      */
     @PostMapping("/reserve-sector")
     public void reserveSector(
-        @RequestParam long userId,
-        @RequestParam long performanceId,
-        @RequestParam long sectorId,
-        @RequestParam int quantity
+        @RequestParam("userId") long userId,
+        @RequestParam("performanceId") long performanceId,
+        @RequestParam("sectorId") long sectorId,
+        @RequestParam("quantity") int quantity
     ) {
         seatmapService.reserveSector(userId, performanceId, sectorId, quantity);
     }
@@ -68,28 +69,28 @@ public class SeatmapEndpoint {
      */
     @PostMapping("/buy-standing")
     public void buyStanding(
-        @RequestParam long userId,
-        @RequestParam long performanceId,
-        @RequestParam int quantity
+        @RequestParam("userId") long userId,
+        @RequestParam("performanceId") long performanceId,
+        @RequestParam("quantity") int quantity
     ) {
         seatmapService.buyStanding(userId, performanceId, quantity);
     }
 
     @PostMapping("/buy-seat")
     public void buySeat(
-        @RequestParam long userId,
-        @RequestParam long performanceId,
-        @RequestParam long seatId
+        @RequestParam("userId") long userId,
+        @RequestParam("performanceId") long performanceId,
+        @RequestParam("seatId") long seatId
     ) {
         seatmapService.buySeat(userId, performanceId, seatId);
     }
 
     @PostMapping("/buy-sector")
     public void buySector(
-        @RequestParam long userId,
-        @RequestParam long performanceId,
-        @RequestParam long sectorId,
-        @RequestParam int quantity
+        @RequestParam("userId") long userId,
+        @RequestParam("performanceId") long performanceId,
+        @RequestParam("sectorId") long sectorId,
+        @RequestParam("quantity") int quantity
     ) {
         seatmapService.buySector(userId, performanceId, sectorId, quantity);
     }

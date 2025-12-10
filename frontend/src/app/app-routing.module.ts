@@ -7,6 +7,7 @@ import {UserLoginComponent} from "./components/user-auth/login/user-login.compon
 import {UserRegisterComponent} from "./components/user-auth/register/user-register.component";
 import {EventsComponent} from "./components/events/events.component";
 import {PerformancesComponent} from "./components/performances/performances.component";
+import {CartComponent} from "./components/cart/cart.component";
 
 const routes: Routes = [
   {path: '', component: HomeComponent},
@@ -15,6 +16,7 @@ const routes: Routes = [
   {path: 'message', canActivate: mapToCanActivate([AuthGuard]), component: MessageComponent},
   {path: 'events', component: EventsComponent},
   {path: 'events/:id', component: PerformancesComponent},
+  { path: 'cart', component: CartComponent },
   {path: '**', redirectTo: ''}
 ];
 

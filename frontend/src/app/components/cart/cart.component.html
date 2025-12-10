@@ -1,0 +1,16 @@
+<div class="cart-page">
+
+  <h1>Cart</h1>
+
+  <div class="cart-items">
+    @for (item of items; track item.id) {
+      <app-ticket [item]="item"></app-ticket>
+    }
+  </div>
+
+  <div class="total-row">
+    <div class="total">Total: {{ total }} €</div>
+    <button class="checkout-btn">CHECKOUT</button>
+  </div>
+
+</div>

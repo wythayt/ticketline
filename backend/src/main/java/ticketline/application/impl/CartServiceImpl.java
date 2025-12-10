@@ -12,10 +12,11 @@ import ticketline.domain.model.User;
 import ticketline.domain.repository.CartItemRepository;
 import ticketline.domain.repository.CartRepository;
 import ticketline.domain.repository.PerformanceRepository;
-import ticketline.infrastructure.exception.NotFoundException;
+import ticketline.infrastructure.exception.unchecked.NotFoundException;
 import ticketline.api.mapper.CartMapper;
 
 import java.lang.invoke.MethodHandles;
+import java.util.List;
 import java.util.stream.Stream;
 
 @Service
@@ -133,5 +134,20 @@ public class CartServiceImpl implements CartService {
 
         cartRepository.delete(cart);
         LOG.info("Deleted cart and all tickets for userId={}", userId);
+    }
+
+    @Override
+    public void checkout(long userId) {
+
+    }
+
+    @Override
+    public double getTotal(long userId) {
+        return 0;
+    }
+
+    @Override
+    public List<String> checkThatAllTicketsAreAvailable(long userId) {
+        return List.of();
     }
 }

@@ -1,7 +1,9 @@
 package ticketline.application;
 
-import org.springframework.web.bind.annotation.RequestParam;
 import ticketline.api.dto.CartItemInfoDto;
+import ticketline.infrastructure.exception.unchecked.NotFoundException;
+
+import java.util.List;
 import java.util.stream.Stream;
 
 public interface CartService {
@@ -11,8 +13,9 @@ public interface CartService {
      *
      * @param userId id of the user whose cart should be retrieved
      * @return Stream of CartItemInfoDto representing the user's cart contents
+     * @throws NotFoundException if the user with the specified id does not exist
      */
-    Stream<CartItemInfoDto> getCartByUserId(@RequestParam long userId);
+    Stream<CartItemInfoDto> getCartByUserId(long userId);
 
     /**
      * Add tickets for a performance to the user's cart.
@@ -20,8 +23,9 @@ public interface CartService {
      * @param userId id of the user to whose cart the tickets will be added
      * @param performanceId id of the performance for which tickets are requested
      * @param quantity number of tickets to add
+     * @throws NotFoundException if the user or performance with the specified id does not exist
      */
-    void addTicketToCart(@RequestParam long userId, @RequestParam long performanceId, @RequestParam int quantity);
+    void addTicketToCart(long userId, long performanceId, int quantity);
 
     /**
      * Change the ticket quantity for a given performance in the user's cart.
@@ -29,21 +33,53 @@ public interface CartService {
      * @param userId id of the user whose cart will be updated
      * @param performanceId id of the performance whose ticket quantity will be changed
      * @param quantity by this much the quantity of tickets will change
+     * @throws NotFoundException if the user or performance with the specified id does not exist
+     * @throws IllegalArgumentException if there are not enough tickets available for the requested change
      */
-    void changeTicketQuantity(@RequestParam long userId, @RequestParam long performanceId, @RequestParam int quantity);
+    void changeTicketQuantity(long userId, long performanceId, int quantity);
 
     /**
      * Remove a specific performance entry from the user's cart.
      *
      * @param userId id of the user whose cart will be modified
      * @param performanceId id of the performance to remove from the cart
+     * @throws NotFoundException if the user or performance with the specified id does not exist
+     *
      */
-    void deleteTicket(@RequestParam long userId, @RequestParam long performanceId);
+    void deleteTicket(long userId, long performanceId);
 
     /**
      * This operation clears the cart contents for the given user.
      *
      * @param userId id of the user whose cart will be cleared
+     * @throws NotFoundException if the user with the specified id does not exist
      */
-    void deleteAllTickets(@RequestParam long userId);
+    void deleteAllTickets(long userId);
+
+
+    /**
+     * This operation performs the checkout for the given user.
+     *
+     * @param userId id of the user whose cart will be checked out
+     * @throws NotFoundException if the user with the specified id does not exist
+     */
+    void checkout(long userId);
+
+
+    /**
+     * This operation calculates the total price of the tickets in the user's cart.
+     *
+     * @param userId id of the user whose cart total will be calculated
+     * @throws NotFoundException if the user with the specified id does not exist
+     */
+    double getTotal(long userId);
+
+    /**
+     * This operation checks that all tickets in the user's cart are still available.
+     *
+     * @param userId id of the user whose cart will be checked
+     * @return List of Strings indicating any tickets that are no longer available
+     * @throws NotFoundException if the user with the specified id does not exist
+     */
+    List<String> checkThatAllTicketsAreAvailable(long userId);
 }

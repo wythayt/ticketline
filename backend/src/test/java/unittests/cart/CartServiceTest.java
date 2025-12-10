@@ -3,6 +3,7 @@ package unittests.cart;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
 import ticketline.api.mapper.CartMapper;
 import ticketline.application.impl.CartServiceImpl;
 import ticketline.domain.model.Cart;
@@ -12,6 +13,7 @@ import ticketline.domain.model.User;
 import ticketline.domain.repository.CartItemRepository;
 import ticketline.domain.repository.CartRepository;
 import ticketline.domain.repository.PerformanceRepository;
+import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 
 import java.time.LocalDate;
@@ -28,6 +30,7 @@ public class CartServiceTest {
     private PerformanceRepository performanceRepository;
     private CartMapper cartMapper;
     private CartServiceImpl service;
+    private UserRepository userRepository;
 
     /**
      * Initializes fresh Mockito mocks and a new CartServiceImpl
@@ -39,7 +42,8 @@ public class CartServiceTest {
         cartItemRepository = mock(CartItemRepository.class);
         performanceRepository = mock(PerformanceRepository.class);
         cartMapper = mock(CartMapper.class);
-        service = new CartServiceImpl(cartRepository, cartItemRepository, performanceRepository, cartMapper);
+        userRepository = mock(UserRepository.class);
+        service = new CartServiceImpl(cartRepository, cartItemRepository, performanceRepository, cartMapper, userRepository);
     }
 
     /**

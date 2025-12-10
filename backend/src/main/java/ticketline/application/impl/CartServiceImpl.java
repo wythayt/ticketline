@@ -3,7 +3,6 @@ package ticketline.application.impl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import ticketline.api.dto.CartItemDto;
 import ticketline.api.dto.CartItemInfoDto;
 import ticketline.application.CartService;
 import ticketline.domain.model.Cart;
@@ -13,6 +12,7 @@ import ticketline.domain.model.User;
 import ticketline.domain.repository.CartItemRepository;
 import ticketline.domain.repository.CartRepository;
 import ticketline.domain.repository.PerformanceRepository;
+import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 import ticketline.api.mapper.CartMapper;
 
@@ -27,26 +27,21 @@ public class CartServiceImpl implements CartService {
     private final CartItemRepository cartItemRepository;
     private final PerformanceRepository performanceRepository;
     private final CartMapper cartMapper;
+    private final  UserRepository userRepository;
 
     public CartServiceImpl(CartRepository cartRepository, CartItemRepository cartItemRepository, PerformanceRepository performanceRepository,
-                           CartMapper cartMapper) {
+                           CartMapper cartMapper, UserRepository userRepository) {
         this.cartRepository = cartRepository;
         this.cartItemRepository = cartItemRepository;
         this.performanceRepository = performanceRepository;
         this.cartMapper = cartMapper;
+        this.userRepository = userRepository;
     }
 
     @Override
     public Stream<CartItemInfoDto> getCartByUserId(long userId){
         LOG.debug("getCartByUserId called with userId={}", userId);
-        //todo get user by userId when user repository is available
-        User user = new User();
-        Cart cart = cartRepository.findCartByUser(user);
-
-        if (cart == null) {
-            LOG.info("No cart found for userId={}", userId);
-            throw new NotFoundException("No cart for user");
-        }
+        Cart cart = getCart(userId);
 
         List<CartItem> cartItems = cart.getCartItems();
 
@@ -64,12 +59,14 @@ public class CartServiceImpl implements CartService {
     @Override
     public void addTicketToCart(long userId, long performanceId, int quantity){
         LOG.debug("addTicketToCart called with userId={}, performanceId={}, quantity={}", userId, performanceId, quantity);
-        Performance performance = performanceRepository.findByPerformanceId(performanceId);
-        //todo get user by userId when user repository is available
-        User user = new User();
+        Performance performance = getPerformance(performanceId);
+        User user = getUser(userId);
 
-        Cart cart = cartRepository.findCartByUser(user);
-        if (cart == null) {
+        Cart cart;
+        try {
+            cart = getCart(userId);
+        }
+        catch (NotFoundException e) {
             LOG.info("No cart found for userId={}, creating new cart", userId);
             cart = new Cart(user);
         }
@@ -87,15 +84,8 @@ public class CartServiceImpl implements CartService {
     @Override
     public void changeTicketQuantity(long userId, long performanceId, int quantity) {
         LOG.debug("changeTicketQuantity called with userId={}, performanceId={}, quantity={}", userId, performanceId, quantity);
-        //todo get user by userId when user repository is available
-        User user = new User();
-        Performance performance = performanceRepository.findByPerformanceId(performanceId);
-
-        Cart cart = cartRepository.findCartByUser(user);
-        if (cart == null) {
-            LOG.warn("No cart for userId={}", userId);
-            throw new NotFoundException("No cart for user");
-        }
+        Performance performance = getPerformance(performanceId);
+        Cart cart = getCart(userId);
 
         CartItem currentItem = cartItemRepository.findByCartAndPerformance(cart, performance);
         if (currentItem == null) {
@@ -112,16 +102,9 @@ public class CartServiceImpl implements CartService {
     @Override
     public void deleteTicket(long userId, long performanceId) {
         LOG.debug("deleteTicket called with userId={}, performanceId={}", userId, performanceId);
-        //todo get user by userId when user repository is available
-        User user = new User();
+        Performance performance = getPerformance(performanceId);
 
-        Performance performance = performanceRepository.findByPerformanceId(performanceId);
-        if (performance == null) {
-            LOG.warn("Performance not found for performanceId={}", performanceId);
-            throw new NotFoundException("No such performance");
-        }
-
-        Cart cart = cartRepository.findCartByUser(user);
+        Cart cart = getCart(userId);
         if (cart == null) {
             LOG.warn("No cart for userId={}", userId);
             throw new NotFoundException("No cart for user");
@@ -137,14 +120,8 @@ public class CartServiceImpl implements CartService {
     @Override
     public void deleteAllTickets(long userId) {
         LOG.debug("deleteAllTickets called with userId={}", userId);
-        //todo get user by userId when user repository is available
-        User user = new User();
 
-        Cart cart = cartRepository.findCartByUser(user);
-        if (cart == null) {
-            LOG.warn("No cart for userId={}", userId);
-            throw new NotFoundException("No cart for user");
-        }
+        Cart cart = getCart(userId);
 
         cartRepository.delete(cart);
         LOG.info("Deleted cart and all tickets for userId={}", userId);
@@ -162,7 +139,9 @@ public class CartServiceImpl implements CartService {
 
         List<CartItemInfoDto> cartItems = getCartByUserId(userId).toList();
         for( CartItemInfoDto item : cartItems) {
-            total = total + item.performanceDto().price() + item.quantity();
+            if(!item.unavailable()) {
+                total = total + (item.performanceDto().price() * item.quantity());
+            }
         }
 
         return total;
@@ -171,5 +150,33 @@ public class CartServiceImpl implements CartService {
     @Override
     public boolean checkThatCartItemIsAvailable(CartItem cartItem) {
         return false;
+    }
+
+    private User getUser(long userId){
+        User user = userRepository.findByUserId(userId);
+        if (user == null) {
+            LOG.warn("User not found for userId={}", userId);
+            throw new NotFoundException("No such user");
+        }
+        return user;
+    }
+
+    private Performance getPerformance(long performanceId){
+        Performance performance = performanceRepository.findByPerformanceId(performanceId);
+        if (performance == null) {
+            LOG.warn("Performance not found for performanceId={}", performanceId);
+            throw new NotFoundException("No such performance");
+        }
+        return performance;
+    }
+
+    private  Cart getCart(long userId){
+        User user = getUser(userId);
+        Cart cart = cartRepository.findCartByUser(user);
+        if (cart == null) {
+            LOG.warn("No cart for userId={}", userId);
+            throw new NotFoundException("No cart for user");
+        }
+        return cart;
     }
 }

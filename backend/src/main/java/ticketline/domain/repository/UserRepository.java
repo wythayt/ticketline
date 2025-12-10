@@ -16,6 +16,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmailIgnoreCase(String email);
 
+    User findByUserId(long userId);
+
     @Modifying
     @Query("update User u set u.tokenVersion = u.tokenVersion + 1 where lower(u.email) = lower(:email)")
     int bumpTokenVersion(@Param("email") String email);

@@ -1,4 +1,4 @@
-package ticketline.api;
+package ticketline.api.endpoint;
 
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;

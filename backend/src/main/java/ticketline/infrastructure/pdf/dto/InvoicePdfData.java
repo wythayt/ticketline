@@ -18,8 +18,12 @@ public class InvoicePdfData {
     private double vatAmount;
     private List<InvoicePdfItemData> items;
     private String originalInvoiceNumber;
+    private boolean cancellation;
 
 
+    public boolean isCancellation() {
+        return cancellation;
+    }
     public String getInvoiceNumber() {
         return invoiceNumber;
     }
@@ -82,5 +86,8 @@ public class InvoicePdfData {
 
     public void setOriginalInvoiceNumber(String originalInvoiceNumber) {
         this.originalInvoiceNumber = originalInvoiceNumber;
+    }
+    public void setCancellation(boolean cancellation) {
+        this.cancellation = cancellation;
     }
 }

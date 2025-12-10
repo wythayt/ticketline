@@ -3,14 +3,19 @@ package ticketline.application.impl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ticketline.api.dto.invoice.CancellationInvoiceDTO;
 import ticketline.api.dto.invoice.InvoiceDTO;
+import ticketline.api.mapper.CancellationInvoiceMapper;
 import ticketline.api.mapper.InvoiceMapper;
 import ticketline.api.mapper.InvoicePdfMapper;
 
 import ticketline.application.InvoiceService;
 import ticketline.application.PdfGeneratorService;
 
+import ticketline.domain.model.invoice.CancellationInvoice;
+import ticketline.domain.model.invoice.CancellationInvoiceItem;
 import ticketline.domain.model.invoice.Invoice;
+import ticketline.domain.repository.CancellationInvoiceRepository;
 import ticketline.domain.repository.InvoiceRepository;
 
 import ticketline.infrastructure.persistence.InvoiceNumberGeneratorService;
@@ -29,24 +34,28 @@ public class InvoiceServiceImpl implements InvoiceService {
     private final InvoiceMapper invoiceMapper;
     private final InvoicePdfMapper invoicePdfMapper;
 
+    private final CancellationInvoiceRepository cancellationInvoiceRepo;
+    private final CancellationInvoiceMapper cancellationInvoiceMapper;
+
     public InvoiceServiceImpl(
         InvoiceRepository invoiceRepo,
         InvoiceNumberGeneratorService invoiceNumberGenerator,
         PdfGeneratorService pdfGenerator,
         InvoiceMapper invoiceMapper,
-        InvoicePdfMapper invoicePdfMapper
+        InvoicePdfMapper invoicePdfMapper,
+        CancellationInvoiceRepository cancellationInvoiceRepo,
+        CancellationInvoiceMapper cancellationInvoiceMapper
     ) {
         this.invoiceRepo = invoiceRepo;
         this.invoiceNumberGenerator = invoiceNumberGenerator;
         this.pdfGenerator = pdfGenerator;
         this.invoiceMapper = invoiceMapper;
         this.invoicePdfMapper = invoicePdfMapper;
+        this.cancellationInvoiceRepo = cancellationInvoiceRepo;
+        this.cancellationInvoiceMapper = cancellationInvoiceMapper;
     }
 
-    /**
-     * Creates a new invoice for the given order.
-     * If an invoice already exists, reuse it as required.
-     */
+
     @Override
     @Transactional
     public InvoiceDTO createInvoice(Long orderId, String customerInfo) {
@@ -104,4 +113,63 @@ public class InvoiceServiceImpl implements InvoiceService {
     public void checkRightfulOwner(Long userId, Long invoiceId) {
         // TODO (Issue 5): validate invoice belongs to the requesting user
     }
+
+    @Override
+    @Transactional
+    public CancellationInvoiceDTO createCancellationInvoice(Long invoiceId) {
+
+        Invoice original = invoiceRepo.findById(invoiceId)
+            .orElseThrow(() -> new RuntimeException("Invoice not found"));
+
+        // check if already cancelled
+        var existing = cancellationInvoiceRepo.findFirstByOriginalInvoiceId(invoiceId);
+        if (existing.isPresent()) {
+            return cancellationInvoiceMapper.toDto(existing.get());
+        }
+
+        CancellationInvoice ci = new CancellationInvoice();
+        ci.setCreatedAt(Instant.now());
+        ci.setOriginalInvoiceId(original.getInvoiceId());
+        ci.setOriginalInvoiceNumber(original.getInvoiceNumber());
+        ci.setCustomerInfo(original.getCustomerInfo());
+        ci.setSellerInfo(original.getSellerInfo());
+
+        // generate cancellation number
+        ci.setCancellationInvoiceNumber(
+            invoiceNumberGenerator.generateCancellationInvoiceNumber()
+        );
+
+        // reverse items
+        List<CancellationInvoiceItem> items = original.getItems().stream().map(item -> {
+            CancellationInvoiceItem ciItem = new CancellationInvoiceItem();
+            ciItem.setCancellationInvoice(ci);
+
+            ciItem.setItemName(item.getItemName());
+            ciItem.setPerformanceDate(item.getPerformanceDate());
+            ciItem.setVenue(item.getVenue());
+            ciItem.setCity(item.getCity());
+            ciItem.setSector(item.getSector());
+            ciItem.setSeat(item.getSeat());
+
+            ciItem.setPriceNet(-item.getPriceNet());
+            ciItem.setPriceVat(-item.getPriceVat());
+            ciItem.setPriceGross(-item.getPriceGross());
+
+            return ciItem;
+        }).toList();
+
+        ci.setItems(items);
+
+        // totals
+        double refundGross = items.stream().mapToDouble(i -> i.getPriceGross()).sum();
+        double refundVat   = items.stream().mapToDouble(i -> i.getPriceVat()).sum();
+
+        ci.setTotalRefundAmount(refundGross);
+        ci.setVatRefundAmount(refundVat);
+
+        cancellationInvoiceRepo.save(ci);
+
+        return cancellationInvoiceMapper.toDto(ci);
+    }
+
 }

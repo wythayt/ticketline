@@ -1,5 +1,6 @@
 package ticketline.application;
 
+import ticketline.api.dto.invoice.CancellationInvoiceDTO;
 import ticketline.api.dto.invoice.InvoiceDTO;
 import java.util.List;
 
@@ -51,4 +52,15 @@ public interface InvoiceService {
      * @param invoiceId the invoice id
      */
     void checkRightfulOwner(Long userId, Long invoiceId);
+
+    /**
+     * Creates a cancellation (storno) invoice for the given invoice.
+     * The cancellation invoice contains reversed amounts and references
+     * the original invoice.
+     *
+     * @param invoiceId the original invoice to cancel
+     * @return created cancellation invoice as InvoiceDTO
+     */
+    CancellationInvoiceDTO createCancellationInvoice(Long invoiceId);
+
 }

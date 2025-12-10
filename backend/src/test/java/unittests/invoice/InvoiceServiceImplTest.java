@@ -5,11 +5,13 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import ticketline.api.dto.invoice.InvoiceDTO;
+import ticketline.api.mapper.CancellationInvoiceMapper;
 import ticketline.api.mapper.InvoiceMapper;
 import ticketline.api.mapper.InvoicePdfMapper;
 import ticketline.application.PdfGeneratorService;
 import ticketline.application.impl.InvoiceServiceImpl;
 import ticketline.domain.model.invoice.Invoice;
+import ticketline.domain.repository.CancellationInvoiceRepository;
 import ticketline.domain.repository.InvoiceRepository;
 import ticketline.infrastructure.pdf.dto.InvoicePdfData;
 import ticketline.infrastructure.persistence.InvoiceNumberGeneratorService;
@@ -35,22 +37,34 @@ public class InvoiceServiceImplTest {
 
     private InvoiceServiceImpl service;
 
+    private CancellationInvoiceRepository cancellationRepo;
+    private CancellationInvoiceMapper cancellationMapper;
+    private InvoiceNumberGeneratorService cancellationNumberGenerator;
+
     @BeforeEach
     void setup() {
         invoiceRepo = mock(InvoiceRepository.class);
         numberGenerator = mock(InvoiceNumberGeneratorService.class);
+
         pdfGenerator = mock(PdfGeneratorService.class);
         invoiceMapper = mock(InvoiceMapper.class);
         pdfMapper = mock(InvoicePdfMapper.class);
+
+        cancellationRepo = mock(CancellationInvoiceRepository.class);
+        cancellationMapper = mock(CancellationInvoiceMapper.class);
 
         service = new InvoiceServiceImpl(
             invoiceRepo,
             numberGenerator,
             pdfGenerator,
             invoiceMapper,
-            pdfMapper
+            pdfMapper,
+            cancellationRepo,
+            cancellationMapper
         );
     }
+
+
 
     @Test
     void createInvoice_createsNewInvoiceWhenNoneExists() {

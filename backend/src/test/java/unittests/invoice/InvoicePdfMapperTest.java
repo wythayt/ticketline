@@ -2,6 +2,8 @@ package unittests.invoice;
 
 import org.junit.jupiter.api.Test;
 import ticketline.api.mapper.InvoicePdfMapper;
+import ticketline.domain.model.invoice.CancellationInvoice;
+import ticketline.domain.model.invoice.CancellationInvoiceItem;
 import ticketline.domain.model.invoice.Invoice;
 import ticketline.domain.model.invoice.InvoiceItem;
 import ticketline.infrastructure.pdf.dto.InvoicePdfData;
@@ -97,6 +99,57 @@ public class InvoicePdfMapperTest {
         assertEquals("B", data.getItems().get(1).getItemName());
     }
 
+    @Test
+    void toCancellationPdfData_mapsCancellationInvoiceCorrectly() {
+        // Given
+        CancellationInvoice ci = new CancellationInvoice();
+        ci.setCancellationInvoiceNumber("CIN-2025-000777");
+        ci.setOriginalInvoiceNumber("INV-2025-000100");
+        ci.setCreatedAt(Instant.now());
+        ci.setCustomerInfo("Jane Smith");
+        ci.setSellerInfo("TicketLine GmbH");
+        ci.setTotalRefundAmount(-80.0);
+        ci.setVatRefundAmount(-20.0);
+
+        CancellationInvoiceItem item = new CancellationInvoiceItem();
+        item.setItemName("Test Event");
+        item.setPerformanceDate("2025-03-15T19:00Z");
+        item.setVenue("Arena");
+        item.setCity("Vienna");
+        item.setSector("B");
+        item.setSeat("10");
+        item.setPriceNet(-60.0);
+        item.setPriceVat(-20.0);
+        item.setPriceGross(-80.0);
+        item.setCancellationInvoice(ci);
+
+        ci.setItems(List.of(item));
+
+        // When
+        InvoicePdfData data = mapper.toCancellationPdfData(ci);
+
+        // Then
+        assertTrue(data.isCancellation());
+        assertEquals("CIN-2025-000777", data.getInvoiceNumber());
+        assertEquals("INV-2025-000100", data.getOriginalInvoiceNumber());
+        assertEquals(-80.0, data.getTotalAmount());
+        assertEquals(-20.0, data.getVatAmount());
+        assertEquals("Jane Smith", data.getCustomerInfo());
+        assertEquals("TicketLine GmbH", data.getSellerInfo());
+
+        assertEquals(1, data.getItems().size());
+        InvoicePdfItemData mapped = data.getItems().get(0);
+
+        assertEquals("Test Event", mapped.getItemName());
+        assertEquals("2025-03-15T19:00Z", mapped.getPerformanceDate());
+        assertEquals("Arena", mapped.getVenue());
+        assertEquals("Vienna", mapped.getCity());
+        assertEquals("B", mapped.getSector());
+        assertEquals("10", mapped.getSeat());
+        assertEquals(-60.0, mapped.getPriceNet());
+        assertEquals(-20.0, mapped.getPriceVat());
+        assertEquals(-80.0, mapped.getPriceGross());
+    }
     // Helper to access private method toPdfItem()
     private InvoicePdfItemData invokeToPdfItem(InvoiceItem item) {
         try {

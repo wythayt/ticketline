@@ -31,18 +31,14 @@ public class InvoiceNumberGeneratorService {
     public String generateInvoiceNumber() {
         int year = Year.now().getValue();
 
-        // Try to lock existing sequence
+        // Lock row or create new without saving yet
         InvoiceNumberSequence seq = repo.lockByYear(year)
-            .orElseGet(() -> {
-                // Create initial sequence for this year
-                InvoiceNumberSequence s = new InvoiceNumberSequence(year, 0);
-                return repo.save(s);
-            });
+            .orElseGet(() -> new InvoiceNumberSequence(year, 0));
 
         long next = seq.getCounter() + 1;
         seq.setCounter(next);
 
-        // save update
+        // One single save
         repo.save(seq);
 
         return String.format("INV-%d-%06d", year, next);

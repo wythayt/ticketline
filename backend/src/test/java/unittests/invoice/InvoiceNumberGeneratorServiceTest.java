@@ -10,6 +10,7 @@ import ticketline.infrastructure.persistence.InvoiceNumberSequenceRepository;
 import java.time.Year;
 import java.util.Optional;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -75,5 +76,17 @@ class InvoiceNumberGeneratorServiceTest {
 
         assertEquals("INV-" + year + "-000124", result);
     }
+
+    @Test
+    void generateCancellationInvoiceNumber_shouldIncrementSequence() {
+        var year = Year.now().getValue();
+
+        when(repo.lockByYear(year)).thenReturn(Optional.of(new InvoiceNumberSequence(year, 5L)));
+
+        String result = service.generateCancellationInvoiceNumber();
+
+        assertThat(result).isEqualTo("CIN-" + year + "-000006");
+    }
+
 }
 

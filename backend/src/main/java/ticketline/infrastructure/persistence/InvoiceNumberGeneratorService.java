@@ -43,4 +43,24 @@ public class InvoiceNumberGeneratorService {
 
         return String.format("INV-%d-%06d", year, next);
     }
+
+    /**
+     * Generates the next cancellation invoice number for the current year.
+     * Uses the same yearly counter as regular invoices but applies a CIN prefix.
+     */
+    @Transactional
+    public String generateCancellationInvoiceNumber() {
+        int year = Year.now().getValue();
+
+        // Same sequence as regular invoices
+        InvoiceNumberSequence seq = repo.lockByYear(year)
+            .orElseGet(() -> new InvoiceNumberSequence(year, 0));
+
+        long next = seq.getCounter() + 1;
+        seq.setCounter(next);
+
+        repo.save(seq);
+
+        return String.format("CIN-%d-%06d", year, next);
+    }
 }

@@ -14,5 +14,19 @@ public class VenueLayout {
     @Column(nullable = false)
     private VenueType type;
 
-    // Getters / Setters
+    public Long getLayoutId() {
+        return layoutId;
+    }
+
+    public void setLayoutId(Long layoutId) {
+        this.layoutId = layoutId;
+    }
+
+    public VenueType getType() {
+        return type;
+    }
+
+    public void setType(VenueType type) {
+        this.type = type;
+    }
 }

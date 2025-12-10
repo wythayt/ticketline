@@ -9,6 +9,7 @@ import ticketline.api.dto.CartItemInfoDto;
 import ticketline.application.CartService;
 import java.util.stream.Stream;
 
+//todo delete @RequestParam from addTicketToCart, after test
 @RestController
 @RequestMapping("/api/cart")
 public class CartEndpoint {
@@ -70,7 +71,28 @@ public class CartEndpoint {
      * @param userId id of the user whose cart will be cleared
      */
     @PostMapping("/deleteAll")
-    public void deleteAllTickets(@RequestParam("performanceId") long userId) {
+    public void deleteAllTickets(@RequestParam("userId") long userId) {
         cartService.deleteAllTickets(userId);
-    };
+    }
+
+    /**
+     * Checkout all items in the user's cart.
+     *
+     * @param userId id of the user who checks out
+     */
+    @PostMapping("/checkout")
+    public void checkout(@RequestParam("userId") long userId) {
+        cartService.checkout(userId);
+    }
+
+    /**
+     * Get total price of all tickets in the user's cart.
+     *
+     * @param userId id of the user
+     * @return total price
+     */
+    @GetMapping("/total")
+    public double getTotal(@RequestParam("userId") long userId) {
+        return cartService.getTotal(userId);
+    }
 }

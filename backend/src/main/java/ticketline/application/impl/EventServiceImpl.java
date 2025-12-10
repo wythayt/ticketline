@@ -1,20 +1,18 @@
 package ticketline.application.impl;
 
 import jakarta.transaction.Transactional;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import ticketline.api.dto.EventDto;
 import ticketline.api.dto.PerformanceDto;
+import ticketline.api.mapper.EventMapper;
 import ticketline.application.CartService;
 import ticketline.application.EventService;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.repository.EventRepository;
 import ticketline.domain.repository.PerformanceRepository;
-import ticketline.infrastructure.exception.NotFoundException;
-import ticketline.api.mapper.EventMapper;
+import ticketline.infrastructure.exception.unchecked.NotFoundException;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -47,11 +45,11 @@ public class EventServiceImpl implements EventService {
     @Override
     public EventDto getEventById(long id) {
         LOG.debug("getEventById called with id={}", id);
-            Event event = eventRepository.findByEventId(id);
-            if (event == null) {
-                LOG.warn("Event not found: id={}", id);
-                throw new NotFoundException("Event with id " + id + " not found.");
-            }
+        Event event = eventRepository.findByEventId(id);
+        if (event == null) {
+            LOG.warn("Event not found: id={}", id);
+            throw new NotFoundException("Event with id " + id + " not found.");
+        }
         EventDto dto = eventMapper.eventToDto(event);
         LOG.debug("getEventById returning EventDto for id={}", id);
         return dto;
@@ -65,6 +63,12 @@ public class EventServiceImpl implements EventService {
         if (performance == null) {
             LOG.warn("Performance not found: id={}", performanceId);
             throw new NotFoundException("Performance with id " + performanceId + " not found.");
+        }
+
+        // validate ticket quantity: must be > 0
+        if (ticketQuantity <= 0) {
+            LOG.warn("Invalid ticket quantity: {} for performanceId={}", ticketQuantity, performanceId);
+            throw new IllegalArgumentException("ticketQuantity must be > 0");
         }
 
         if (performance.getAvailableTickets() < ticketQuantity) {

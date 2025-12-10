@@ -3,6 +3,7 @@ package ticketline.application.impl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import ticketline.api.dto.CartItemDto;
 import ticketline.api.dto.CartItemInfoDto;
 import ticketline.application.CartService;
 import ticketline.domain.model.Cart;
@@ -41,6 +42,19 @@ public class CartServiceImpl implements CartService {
         //todo get user by userId when user repository is available
         User user = new User();
         Cart cart = cartRepository.findCartByUser(user);
+
+        if (cart == null) {
+            LOG.info("No cart found for userId={}", userId);
+            throw new NotFoundException("No cart for user");
+        }
+
+        List<CartItem> cartItems = cart.getCartItems();
+
+        for (CartItem item : cartItems) {
+            if(!checkThatCartItemIsAvailable(item)){
+                item.unavailable(true);
+            }
+        }
 
         return cart.getCartItems()
             .stream()
@@ -138,16 +152,24 @@ public class CartServiceImpl implements CartService {
 
     @Override
     public void checkout(long userId) {
-
+        deleteAllTickets(userId);
+        //todo connect with payment service
     }
 
     @Override
     public double getTotal(long userId) {
-        return 0;
+        double total = 0.0;
+
+        List<CartItemInfoDto> cartItems = getCartByUserId(userId).toList();
+        for( CartItemInfoDto item : cartItems) {
+            total = total + item.performanceDto().price() + item.quantity();
+        }
+
+        return total;
     }
 
     @Override
-    public List<String> checkThatAllTicketsAreAvailable(long userId) {
-        return List.of();
+    public boolean checkThatCartItemIsAvailable(CartItem cartItem) {
+        return false;
     }
 }

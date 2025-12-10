@@ -13,6 +13,6 @@ public class CartMapper {
     }
 
     public CartItemInfoDto cartToCartInfoDto(CartItem cartItem) {
-       return new CartItemInfoDto(eventMapper.performanceToDto(cartItem.getPerformance()), cartItem.getQuantity());
+        return new CartItemInfoDto(eventMapper.performanceToDto(cartItem.getPerformance()), cartItem.getQuantity(), cartItem.isUnavailable());
     }
 }

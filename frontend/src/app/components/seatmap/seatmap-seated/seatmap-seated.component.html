@@ -1,0 +1,27 @@
+<div class="seatmap-container">
+
+  <div class="screen">Screen</div>
+
+  <div class="rows">
+    <div class="row" *ngFor="let row of rows">
+
+      <div class="row-number">{{ row[0] }}</div>
+
+      <div class="seats">
+        <div
+          class="seat"
+          *ngFor="let seat of row[1]"
+          [class.booked]="seat.booked"
+          [class.selected]="isSelected(seat.id)"
+          [class.category-a]="seat.category === 'A'"
+          [class.category-b]="seat.category === 'B'"
+          [class.category-c]="seat.category === 'C'"
+          (click)="toggleSeat(seat)"
+        >
+          {{ seat.number }}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

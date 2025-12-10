@@ -38,7 +38,7 @@ public class InvoiceEndpoint {
      * TODO: Accept UserInvoiceDTO from the request once user profile exists
      */
     @PostMapping("/{orderId}")
-    public InvoiceDTO createInvoice(@PathVariable Long orderId) {
+    public InvoiceDTO createInvoice(@PathVariable("orderId") Long orderId) {
         return invoiceService.createInvoice(orderId, "TEMP CUSTOMER");
     }
 
@@ -51,7 +51,7 @@ public class InvoiceEndpoint {
      * TODO: Add access check: allow only invoice owner
      */
     @GetMapping("/{invoiceId}")
-    public InvoiceDTO getInvoice(@PathVariable Long invoiceId) {
+    public InvoiceDTO getInvoice(@PathVariable("invoiceId") Long invoiceId) {
         return invoiceService.getInvoice(invoiceId);
     }
 
@@ -64,10 +64,8 @@ public class InvoiceEndpoint {
      * TODO: Verify user ownership before returning PDF
      */
     @GetMapping("/{invoiceId}/pdf")
-    public ResponseEntity<byte[]> getInvoicePdf(@PathVariable Long invoiceId) {
-
+    public ResponseEntity<byte[]> getInvoicePdf(@PathVariable("invoiceId") Long invoiceId) {
         byte[] pdf = invoiceService.getInvoicePdf(invoiceId);
-
         return ResponseEntity.ok()
             .contentType(MediaType.APPLICATION_PDF)
             .body(pdf);

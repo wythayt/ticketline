@@ -1,0 +1,68 @@
+.cart-page {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* ---------- HEADER ---------- */
+
+h1 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 110%;
+  letter-spacing: -0.025em;
+  margin-top: 20px;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+/* ---------- TICKET LIST BLOCK ---------- */
+
+.cart-items {
+  width: 100%;
+  border-top: 1px solid #dcdcdc;
+  border-bottom: 1px solid #dcdcdc;
+  margin-top: 20px;
+  margin-bottom: 40px;
+}
+
+/* ---------- TOTAL + CHECKOUT ---------- */
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-top: 32px;
+}
+
+.total {
+  font-family: 'Outfit', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 110%;
+  letter-spacing: -0.025em;
+  color: #333;
+}
+
+/* ---------- CHECKOUT BUTTON ---------- */
+
+.checkout-btn {
+  background: #111;
+  color: white;
+  border: none;
+  padding: 8px 24px;
+  font-size: 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  font-weight: 700;
+  text-transform: uppercase;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: #000;
+  }
+}

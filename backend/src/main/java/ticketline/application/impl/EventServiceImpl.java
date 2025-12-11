@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import ticketline.api.dto.EventDto;
 import ticketline.api.dto.PerformanceDto;
+import ticketline.api.mapper.EventMapper;
 import ticketline.application.CartService;
 import ticketline.application.EventService;
 import ticketline.domain.model.Event;
@@ -14,10 +15,9 @@ import ticketline.domain.model.Performance;
 import ticketline.domain.model.seatmap.PerformanceSector;
 import ticketline.domain.repository.EventRepository;
 import ticketline.domain.repository.PerformanceRepository;
+import ticketline.infrastructure.exception.unchecked.NotFoundException;
 import ticketline.domain.repository.SeatmapSectorJpaRepository;
 import ticketline.infrastructure.Types.VenueType;
-import ticketline.infrastructure.exception.NotFoundException;
-import ticketline.api.mapper.EventMapper;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -54,11 +54,11 @@ public class EventServiceImpl implements EventService {
     @Override
     public EventDto getEventById(long id) {
         LOG.debug("getEventById called with id={}", id);
-            Event event = eventRepository.findByEventId(id);
-            if (event == null) {
-                LOG.warn("Event not found: id={}", id);
-                throw new NotFoundException("Event with id " + id + " not found.");
-            }
+        Event event = eventRepository.findByEventId(id);
+        if (event == null) {
+            LOG.warn("Event not found: id={}", id);
+            throw new NotFoundException("Event with id " + id + " not found.");
+        }
         EventDto dto = eventMapper.eventToDto(event);
         LOG.debug("getEventById returning EventDto for id={}", id);
         return dto;

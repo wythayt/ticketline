@@ -121,6 +121,11 @@ public class InvoiceServiceImpl implements InvoiceService {
         Invoice original = invoiceRepo.findById(invoiceId)
             .orElseThrow(() -> new RuntimeException("Invoice not found"));
 
+        if (original.getInvoiceNumber() == null) {
+            throw new IllegalStateException(
+                "Cannot create cancellation invoice: original invoice has no invoiceNumber"
+            );
+        }
         // check if already cancelled
         var existing = cancellationInvoiceRepo.findFirstByOriginalInvoiceId(invoiceId);
         if (existing.isPresent()) {

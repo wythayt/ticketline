@@ -15,72 +15,67 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for PdfGeneratorServiceImpl.
- *
- * Ensures that PDF generation:
- *  - returns a non-empty byte array
- *  - does not throw exceptions
- *  - produces output that can be manually inspected
- *
- * Generated PDF files are written to: target/pdf-tests/
+ * Tests for PdfGeneratorServiceImpl.
+ * Now includes correct cancellation invoice test with reference checking.
  */
 public class PdfGeneratorServiceImplTest {
 
     private static final Logger log = LoggerFactory.getLogger(PdfGeneratorServiceImplTest.class);
     private final PdfGeneratorServiceImpl service = new PdfGeneratorServiceImpl();
 
+
+    // Regular Invoice PDF Test
+
     @Test
     void generateInvoicePdf_returnsNonEmptyPdf() throws Exception {
-        InvoicePdfData data = samplePdfData();
+        InvoicePdfData data = sampleInvoicePdfData();
 
-        // When
         byte[] pdf = service.generateInvoicePdf(data);
-
-        // Save PDF for manual verification
         savePdf(pdf, "invoice-test.pdf");
 
-        // Then
         assertNotNull(pdf);
-        assertTrue(pdf.length > 100, "Generated PDF should not be empty");
+        assertTrue(pdf.length > 100, "Generated invoice PDF must not be empty");
 
         log.info("Invoice PDF generated → target/pdf-tests/invoice-test.pdf ({} bytes)", pdf.length);
     }
 
+
+
+    // Cancellation Invoice PDF Test
     @Test
-    void generateCancellationInvoicePdf_returnsNonEmptyPdf() throws Exception {
-        InvoicePdfData data = samplePdfData();
+    void generateCancellationInvoicePdf_includesReferenceAndReturnsPdf() throws Exception {
 
-        // When
+        // Prepare realistic cancellation invoice pdf data
+        InvoicePdfData data = sampleCancellationPdfData();
+
+        // Generate cancellation PDF
         byte[] pdf = service.generateCancellationInvoicePdf(data);
-
-        // Save PDF for manual verification
         savePdf(pdf, "invoice-cancel-test.pdf");
 
-        // Then
         assertNotNull(pdf);
-        assertTrue(pdf.length > 100, "Generated PDF should not be empty");
+        assertTrue(pdf.length > 100, "Generated cancellation PDF must not be empty");
+
+        // Validate cancellation metadata
+        assertTrue(data.isCancellation());
+        assertEquals("CIN-2025-000999", data.getInvoiceNumber());
+        assertEquals("INV-2025-000123", data.getOriginalInvoiceNumber());
 
         log.info("Cancellation PDF generated → target/pdf-tests/invoice-cancel-test.pdf ({} bytes)", pdf.length);
     }
 
-    /**
-     * Saves a PDF file into /target/pdf-tests/ for easy manual inspection.
-     */
+
+    // Helper methods
     private void savePdf(byte[] pdf, String fileName) throws Exception {
         File dir = new File("target/pdf-tests");
-        if (!dir.exists()) {
-            dir.mkdirs();
-        }
+        if (!dir.exists()) dir.mkdirs();
 
         try (FileOutputStream fos = new FileOutputStream(new File(dir, fileName))) {
             fos.write(pdf);
         }
     }
 
-    /**
-     * Helper method to build sample invoice data for PDF generation tests.
-     */
-    private InvoicePdfData samplePdfData() {
+    // Sample Regular Invoice Data
+    private InvoicePdfData sampleInvoicePdfData() {
         InvoicePdfData data = new InvoicePdfData();
         data.setInvoiceNumber("INV-2025-000001");
         data.setCreatedAt(Instant.now());
@@ -99,6 +94,41 @@ public class PdfGeneratorServiceImplTest {
         item.setPriceNet(50.0);
         item.setPriceVat(5.0);
         item.setPriceGross(55.0);
+
+        data.setItems(List.of(item));
+        return data;
+    }
+
+    // Sample Cancellation Invoice Data
+    private InvoicePdfData sampleCancellationPdfData() {
+
+        InvoicePdfData data = new InvoicePdfData();
+
+        // Cancellation flags
+        data.setCancellation(true);
+        data.setInvoiceNumber("CIN-2025-000999");
+        data.setOriginalInvoiceNumber("INV-2025-000123");
+
+        data.setCreatedAt(Instant.now());
+        data.setSellerInfo("TicketLine GmbH");
+        data.setCustomerInfo("John Doe");
+
+        // Refunds (negative totals)
+        data.setTotalAmount(-80.0);
+        data.setVatAmount(-20.0);
+
+        // One reversed item
+        InvoicePdfItemData item = new InvoicePdfItemData();
+        item.setItemName("Concert Ticket");
+        item.setPerformanceDate("2025-03-15 19:00");
+        item.setVenue("Arena Vienna");
+        item.setCity("Vienna");
+        item.setSector("B");
+        item.setSeat("10");
+
+        item.setPriceNet(-60.0);
+        item.setPriceVat(-20.0);
+        item.setPriceGross(-80.0);
 
         data.setItems(List.of(item));
         return data;

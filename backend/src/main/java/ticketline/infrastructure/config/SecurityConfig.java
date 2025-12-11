@@ -43,6 +43,7 @@ public class SecurityConfig {
                     "/api/register"
                 ).permitAll()
                 .requestMatchers("/api/events", "/api/events/**", "/api/performances/", "/api/events/performances/**").permitAll()
+                .requestMatchers("/api/seatmap", "/api/seatmap/**").permitAll()
                 .requestMatchers("/media/**").permitAll()
                 .anyRequest().authenticated()
             )

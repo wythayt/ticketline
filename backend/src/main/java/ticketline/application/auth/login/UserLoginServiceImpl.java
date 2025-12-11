@@ -63,7 +63,7 @@ public class UserLoginServiceImpl implements UserLoginService {
         }
 
         List<String> roles = List.of(user.getRole());
-        String token = jwtTokenizer.getAuthToken(user.getEmail(), roles, user.getTokenVersion());
+        String token = jwtTokenizer.getAuthToken(user.getEmail(), roles, user.getTokenVersion(), user.getId());
 
         attempts.onSuccess(user);
         user.setLastLoginAt(OffsetDateTime.now());

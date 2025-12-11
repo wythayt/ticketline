@@ -61,6 +61,24 @@ export class AuthService {
     return 'UNDEFINED';
   }
 
+  /**
+   * Extracts the userId from the JWT token stored in localStorage.
+   * @returns The userId if present, otherwise null.
+   */
+  getUserId(): string | null {
+    const token = this.getToken();
+    if (!token) {
+      return null;
+    }
+    try {
+      const decoded: any = jwtDecode(token);
+      return decoded.userId || null;
+    } catch (error) {
+      console.error('Failed to decode token:', error);
+      return null;
+    }
+  }
+
   private setToken(authResponse: string) {
     localStorage.setItem('authToken', authResponse);
   }

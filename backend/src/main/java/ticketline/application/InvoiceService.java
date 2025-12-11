@@ -63,4 +63,13 @@ public interface InvoiceService {
      */
     CancellationInvoiceDTO createCancellationInvoice(Long invoiceId);
 
+    /**
+     * Returns the PDF of a cancellation (storno) invoice.
+     *
+     * @param cancellationInvoiceId the cancellation invoice identifier
+     * @return PDF bytes
+     */
+    byte[] getCancellationInvoicePdf(Long cancellationInvoiceId);
+
+
 }

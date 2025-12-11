@@ -172,4 +172,16 @@ public class InvoiceServiceImpl implements InvoiceService {
         return cancellationInvoiceMapper.toDto(ci);
     }
 
+    @Override
+    public byte[] getCancellationInvoicePdf(Long cancellationInvoiceId) {
+
+        CancellationInvoice ci = cancellationInvoiceRepo.findById(cancellationInvoiceId)
+            .orElseThrow(() -> new RuntimeException("Cancellation invoice not found"));
+
+        InvoicePdfData data = invoicePdfMapper.toCancellationPdfData(ci);
+
+        return pdfGenerator.generateCancellationInvoicePdf(data);
+    }
+
+
 }

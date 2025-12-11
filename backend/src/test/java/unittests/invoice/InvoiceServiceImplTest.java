@@ -4,12 +4,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+import org.springframework.test.util.ReflectionTestUtils;
+import ticketline.api.dto.invoice.CancellationInvoiceDTO;
 import ticketline.api.dto.invoice.InvoiceDTO;
 import ticketline.api.mapper.CancellationInvoiceMapper;
 import ticketline.api.mapper.InvoiceMapper;
 import ticketline.api.mapper.InvoicePdfMapper;
 import ticketline.application.PdfGeneratorService;
 import ticketline.application.impl.InvoiceServiceImpl;
+import ticketline.domain.model.invoice.CancellationInvoice;
 import ticketline.domain.model.invoice.Invoice;
 import ticketline.domain.repository.CancellationInvoiceRepository;
 import ticketline.domain.repository.InvoiceRepository;
@@ -183,4 +186,51 @@ public class InvoiceServiceImplTest {
         verify(invoiceMapper).toDto(invoice);
     }
 
+    @Test
+    void createCancellationInvoice_createsNewCancellationInvoice() {
+        long invoiceId = 50L;
+
+        Invoice original = new Invoice();
+        original.setInvoiceNumber("INV-2025-000050");
+        original.setCustomerInfo("John");
+        original.setSellerInfo("TicketLine");
+        original.setItems(List.of());
+
+        ReflectionTestUtils.setField(original, "invoiceId", invoiceId);
+
+        when(invoiceRepo.findById(invoiceId)).thenReturn(Optional.of(original));
+        when(cancellationRepo.findFirstByOriginalInvoiceId(invoiceId)).thenReturn(Optional.empty());
+
+        when(numberGenerator.generateCancellationInvoiceNumber())
+            .thenReturn("CIN-2025-000001");
+
+        CancellationInvoiceDTO dto = new CancellationInvoiceDTO();
+        dto.cancellationInvoiceNumber = "CIN-2025-000001";
+
+        when(cancellationMapper.toDto(any())).thenReturn(dto);
+
+        CancellationInvoiceDTO result = service.createCancellationInvoice(invoiceId);
+
+        assertEquals("CIN-2025-000001", result.cancellationInvoiceNumber);
+        verify(cancellationRepo).save(any());
+    }
+
+    @Test
+    void getCancellationPdf_generatesPdfCorrectly() {
+        long id = 90L;
+
+        CancellationInvoice ci = new CancellationInvoice();
+        when(cancellationRepo.findById(id)).thenReturn(Optional.of(ci));
+
+        InvoicePdfData data = new InvoicePdfData();
+        when(pdfMapper.toCancellationPdfData(ci)).thenReturn(data);
+
+        byte[] pdf = new byte[]{9,9,9};
+        when(pdfGenerator.generateCancellationInvoicePdf(data)).thenReturn(pdf);
+
+        byte[] result = service.getCancellationInvoicePdf(id);
+
+        assertArrayEquals(pdf, result);
+        verify(pdfGenerator).generateCancellationInvoicePdf(data);
+    }
 }

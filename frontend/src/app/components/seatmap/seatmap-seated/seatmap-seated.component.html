@@ -2,26 +2,35 @@
 
   <div class="screen">Screen</div>
 
-  <div class="rows">
-    <div class="row" *ngFor="let row of rows">
+  <div class="seatmap-container">
 
-      <div class="row-number">{{ row[0] }}</div>
+    <div class="screen">Screen</div>
 
-      <div class="seats">
-        <div
-          class="seat"
-          *ngFor="let seat of row[1]"
-          [class.booked]="seat.booked"
-          [class.selected]="isSelected(seat.id)"
-          [class.category-a]="seat.category === 'A'"
-          [class.category-b]="seat.category === 'B'"
-          [class.category-c]="seat.category === 'C'"
-          (click)="toggleSeat(seat)"
-        >
-          {{ seat.number }}
-        </div>
-      </div>
+    <svg class="seatmap-svg" [attr.viewBox]="viewBox">
 
-    </div>
+      <ng-container *ngFor="let row of rows; let rowIndex = index">
+        <ng-container *ngFor="let seat of row[1]; let seatIndex = index">
+
+          <rect
+            [attr.x]="seatIndex * seatSize"
+            [attr.y]="rowIndex * seatSize"
+            [attr.width]="seatSize - seatGap"
+            [attr.height]="seatSize - seatGap"
+            [ngClass]="{
+            'booked': seat.booked,
+            'selected': isSelected(seat.id),
+            'category-a': seat.category === 'A',
+            'category-b': seat.category === 'B',
+            'category-c': seat.category === 'C'
+          }"
+            (click)="toggleSeat(seat)"
+          ></rect>
+
+        </ng-container>
+      </ng-container>
+
+    </svg>
+
   </div>
+
 </div>

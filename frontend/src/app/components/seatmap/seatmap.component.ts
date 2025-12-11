@@ -1,47 +1,29 @@
+import { Component, OnInit } from "@angular/core";
+import { ActivatedRoute } from "@angular/router";
+import { NgSwitch, NgSwitchCase, NgIf } from "@angular/common";
+import { SeatmapService } from "../../services/seatmap.service";
+import { SeatMapDto } from "../../dtos/seatmap/SeatMapDto";
 
-import {Component, OnInit} from "@angular/core";
-import {ActivatedRoute} from "@angular/router";
-import {SeatmapService} from "../../services/seatmap.service";
-import {NgSwitch} from "@angular/common";
-import {SeatMapDto} from "../../dtos/seatmap/SeatMapDto";
-import {SeatmapSectorComponent} from "./seatmap-sector/seatmap-sector.component";
+import { SeatmapSeatedComponent } from "./seatmap-seated/seatmap-seated.component";
+import { SeatmapSectorComponent } from "./seatmap-sector/seatmap-sector.component";
+import { StandingModalComponent } from "./standing-modal/standing-modal.component";
 
-
-function SeatmapSeatedComponent() {
-
-}
-
-// @ts-ignore
 @Component({
   selector: 'app-seatmap',
+  standalone: true,
   imports: [
     NgSwitch,
+    NgSwitchCase,
+    NgIf,
     SeatmapSeatedComponent,
-    SeatmapSectorComponent
+    SeatmapSectorComponent,
+    StandingModalComponent
   ],
-  template: `
-    <ng-container [ngSwitch]="seatmap?.type">
-      <app-seatmap-seated
-        *ngSwitchCase="'SEATED'"
-        [seats]="seatmap?.seats"
-        (seatSelected)="onSeatSelected($event)"
-      />
-
-      <app-seatmap-sector
-        *ngSwitchCase="'SECTOR'"
-        [sectors]="seatmap?.sectors"
-        (sectorSelected)="onSectorSelected($event)"
-      />
-
-      <app-seatmap-standing
-        *ngSwitchCase="'STANDING'"
-        [available]="seatmap?.standingAvailable"
-        (buyStanding)="onStandingSelected($event)"
-      />
-    </ng-container>
-  `
+  templateUrl: './seatmap.component.html',
+  styleUrls: ['./seatmap.component.scss']
 })
 export class SeatmapComponent implements OnInit {
+
   seatmap?: SeatMapDto;
 
   constructor(
@@ -50,12 +32,27 @@ export class SeatmapComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    const performanceId = Number(this.route.snapshot.paramMap.get('id'));
+    const performanceId = Number(this.route.snapshot.paramMap.get('performanceId'));
     this.seatmapService.getSeatmap(performanceId)
       .subscribe(dto => this.seatmap = dto);
   }
 
-  onSeatSelected(seatId: number) { … }
-  onSectorSelected(data: { sectorId: number, amount: number }) { … }
-  onStandingSelected(amount: number) { … }
+  onSeatSelected(seatIds: number[]) {
+    console.log('Selected seats: ', seatIds);
+    // next buySeat / reserveSeat
+  }
+
+  onSectorSelected(data: { sectorId: number; amount: number }) {
+    console.log('Selected sector: ', data);
+    // seatmapService.buySector(...)
+  }
+
+  onStandingSelected(amount: number) {
+    console.log('Standing amount: ', amount);
+    // seatmapService.buyStanding(...)
+  }
+
+  onStandingClose() {
+    // could use navigateBack() or just close modal
+  }
 }

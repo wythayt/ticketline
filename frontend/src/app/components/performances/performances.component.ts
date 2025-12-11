@@ -52,20 +52,6 @@ export class PerformancesComponent implements OnInit {
 
 
   goToTickets(performanceId: number) {
-    this.seatmapService.getSeatmap(performanceId).subscribe(seatmap => {
-      console.log("SEATMAP:", seatmap);
-
-      switch (seatmap.type) {
-        case 'SEATED':
-          this.router.navigate(['/tickets', performanceId, 'seated']);
-          break;
-        case 'SECTOR':
-          this.router.navigate(['/tickets', performanceId, 'sector']);
-          break;
-        case 'STANDING':
-          this.router.navigate(['/tickets', performanceId, 'standing']);
-          break;
-      }
-    });
+    this.router.navigate(['/seatmap', performanceId]);
   }
 }

@@ -1,10 +1,14 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 // @ts-ignore
 import { SeatDto } from '../../../models/seat.dto';
+import {NgClass} from "@angular/common";
 
 @Component({
   selector: 'app-seatmap-seated',
   templateUrl: './seatmap-seated.component.html',
+  imports: [
+    NgClass
+  ],
   styleUrls: ['./seatmap-seated.component.scss']
 })
 export class SeatmapSeatedComponent {
@@ -14,6 +18,16 @@ export class SeatmapSeatedComponent {
   @Output() seatSelected = new EventEmitter<number[]>();
 
   selectedSeatIds: number[] = [];
+  seatSize = 20;
+  seatGap = 4;
+
+
+  get viewBox() {
+    const rows = this.rows.length;
+    const cols = this.rows[0]?.[1]?.length ?? 0;
+    return `0 0 ${cols * this.seatSize} ${rows * this.seatSize}`;
+  }
+
 
   // group seats in rows
   get rows() {

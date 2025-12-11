@@ -1,6 +1,8 @@
 package ticketline.application.impl;
 
 import jakarta.transaction.Transactional;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import ticketline.api.dto.EventDto;
@@ -10,15 +12,20 @@ import ticketline.application.CartService;
 import ticketline.application.EventService;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
+import ticketline.domain.model.seatmap.PerformanceSector;
 import ticketline.domain.repository.EventRepository;
 import ticketline.domain.repository.PerformanceRepository;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
+import ticketline.domain.repository.SeatmapSectorJpaRepository;
+import ticketline.infrastructure.Types.VenueType;
 
 import java.util.List;
 import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.lang.invoke.MethodHandles;
+
+import static ticketline.infrastructure.Types.VenueType.*;
 
 @Service
 @Validated
@@ -28,12 +35,14 @@ public class EventServiceImpl implements EventService {
     private final PerformanceRepository performanceRepository;
     private final EventMapper eventMapper;
     private final CartService cartService;
+    private final SeatmapSectorJpaRepository seatmapSectorJpaRepository;
 
-    public EventServiceImpl(EventRepository eventRepository, PerformanceRepository performanceRepository, EventMapper eventMapper, CartService cartService) {
+    public EventServiceImpl(EventRepository eventRepository, PerformanceRepository performanceRepository, EventMapper eventMapper, CartService cartService, SeatmapSectorJpaRepository seatmapSectorJpaRepository) {
         this.eventRepository = eventRepository;
         this.performanceRepository = performanceRepository;
         this.eventMapper = eventMapper;
         this.cartService = cartService;
+        this.seatmapSectorJpaRepository = seatmapSectorJpaRepository;
     }
 
     @Override
@@ -57,31 +66,59 @@ public class EventServiceImpl implements EventService {
 
     @Transactional
     @Override
-    public void reserveTickets(long userId, long performanceId, int ticketQuantity) {
-        LOG.debug("reserveTickets called with userId={}, performanceId={}, ticketQuantity={}", userId, performanceId, ticketQuantity);
+    public void reserveTickets(long userId, long performanceId, int quantity) {
+        LOG.debug("reserveTickets called userId={}, perfId={}, quantity={}", userId, performanceId, quantity);
+
         Performance performance = performanceRepository.findByPerformanceId(performanceId);
         if (performance == null) {
-            LOG.warn("Performance not found: id={}", performanceId);
             throw new NotFoundException("Performance with id " + performanceId + " not found.");
         }
 
-        // validate ticket quantity: must be > 0
-        if (ticketQuantity <= 0) {
-            LOG.warn("Invalid ticket quantity: {} for performanceId={}", ticketQuantity, performanceId);
-            throw new IllegalArgumentException("ticketQuantity must be > 0");
+        VenueType type = performance.getVenueLayout().getType();
+
+        // --- SEATED vorbidden ---
+        if (type == VenueType.SEATED) {
+            throw new IllegalArgumentException("SEATED events require seatIds. Quantity cannot be used.");
         }
 
-        if (performance.getAvailableTickets() < ticketQuantity) {
-            LOG.warn("Not enough tickets: performanceId={}, available={}, requested={}", performanceId, performance.getAvailableTickets(), ticketQuantity);
-            throw new IllegalArgumentException("Not enough available tickets for performance with id " + performanceId + ".");
+        // --- SECTOR ---
+        if (type == VenueType.SECTOR) {
+            List<PerformanceSector> sectors =
+                seatmapSectorJpaRepository.findSectorsByPerformance(performanceId);
+
+            PerformanceSector chosen = sectors.stream()
+                .filter(s -> s.getAvailable() >= quantity)
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("No sector has enough available tickets."));
+
+            chosen.setAvailable(chosen.getAvailable() - quantity);
+            seatmapSectorJpaRepository.save(chosen);
+
+            // Temporal — without sectorId
+            cartService.addTicketToCart(userId, performanceId, quantity);
+
+            LOG.info("Reserved {} sector tickets in performance {}", quantity, performanceId);
+            return;
         }
 
-        performance.setAvailableTickets(performance.getAvailableTickets() - ticketQuantity);
-        performanceRepository.save(performance);
-        LOG.info("Reserved {} tickets for performanceId={} (remaining={})", ticketQuantity, performanceId, performance.getAvailableTickets());
-        cartService.addTicketToCart(userId, performanceId, ticketQuantity);
-        LOG.debug("reserveTickets completed for userId={}, performanceId={}, ticketQuantity={}", userId, performanceId, ticketQuantity);
+        // --- STANDING ---
+        if (type == VenueType.STANDING) {
+            int available = performance.getStandingAvailability();
+            if (available < quantity) {
+                throw new IllegalArgumentException("Not enough standing tickets available.");
+            }
+
+            performance.setStandingAvailability(available - quantity);
+            performanceRepository.save(performance);
+
+            // Temporal — without standing info
+            cartService.addTicketToCart(userId, performanceId, quantity);
+
+            LOG.info("Reserved {} standing tickets in performance {}", quantity, performanceId);
+        }
     }
+
+
 
     @Override
     @Transactional

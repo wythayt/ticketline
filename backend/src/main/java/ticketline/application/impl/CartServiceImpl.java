@@ -69,6 +69,7 @@ public class CartServiceImpl implements CartService {
         catch (NotFoundException e) {
             LOG.info("No cart found for userId={}, creating new cart", userId);
             cart = new Cart(user);
+            cart = cartRepository.save(cart);
         }
 
         try {
@@ -149,11 +150,11 @@ public class CartServiceImpl implements CartService {
 
     @Override
     public boolean checkThatCartItemIsAvailable(CartItem cartItem) {
-        return false;
+        return true;
     }
 
     private User getUser(long userId){
-        User user = userRepository.findByUserId(userId);
+        User user = userRepository.findById(userId);
         if (user == null) {
             LOG.warn("User not found for userId={}", userId);
             throw new NotFoundException("No such user");

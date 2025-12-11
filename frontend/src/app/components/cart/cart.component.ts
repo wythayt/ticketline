@@ -2,11 +2,13 @@ import { Component, OnInit } from '@angular/core';
 import { CartService } from '../../services/cart.service';
 import { CartItemDto } from '../../dtos/cart-item';
 import {TicketComponent} from "./ticket/ticket.component";
+import {AuthService} from "../../services/auth.service";
 
 @Component({
   selector: 'app-cart',
   templateUrl: './cart.component.html',
   styleUrls: ['./cart.component.scss'],
+  standalone: true,
   imports: [
     TicketComponent
   ]
@@ -14,7 +16,9 @@ import {TicketComponent} from "./ticket/ticket.component";
 export class CartComponent implements OnInit {
   items: CartItemDto[] = [];
   total = 0;
-  userId = 1; // TODO: Replace with current user's id from auth service
+  userId = this.authService.getUserId();
+
+
 
   // TEST DATA
   private testTickets: CartItemDto[] = [
@@ -47,13 +51,17 @@ export class CartComponent implements OnInit {
     }
   ];
 
-  constructor(private cartService: CartService) {}
+  constructor(private cartService: CartService, private authService: AuthService) {
+    if(this.userId === null) {
+      this.userId = -1; //todo change it in the future
+    }
+  }
 
   ngOnInit() {
     // Only hardcoded test data and hardcoded total used
-    this.items = this.testTickets;
-    this.total = 471.5;
-    //this.loadCart();
+    //this.items = this.testTickets;
+    //this.total = 471.5;
+    this.loadCart();
   }
 
   onDeleteItem(performanceId: number) {

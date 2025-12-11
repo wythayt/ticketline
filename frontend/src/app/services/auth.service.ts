@@ -63,16 +63,16 @@ export class AuthService {
 
   /**
    * Extracts the userId from the JWT token stored in localStorage.
-   * @returns The userId if present, otherwise null.
+   * @returns The userId as a long if present, otherwise null.
    */
-  getUserId(): string | null {
+  getUserId(): number | null {
     const token = this.getToken();
     if (!token) {
       return null;
     }
     try {
       const decoded: any = jwtDecode(token);
-      return decoded.userId || null;
+      return decoded.userId ? Number(decoded.userId) : null;
     } catch (error) {
       console.error('Failed to decode token:', error);
       return null;

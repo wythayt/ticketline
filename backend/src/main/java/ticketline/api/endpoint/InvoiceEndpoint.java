@@ -3,6 +3,7 @@ package ticketline.api.endpoint;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import ticketline.api.dto.invoice.CancellationInvoiceDTO;
 import ticketline.api.dto.invoice.InvoiceDTO;
 import ticketline.application.InvoiceService;
 
@@ -70,4 +71,36 @@ public class InvoiceEndpoint {
             .contentType(MediaType.APPLICATION_PDF)
             .body(pdf);
     }
+
+    /**
+     * Creates a cancellation (storno) invoice for the given invoice.
+     *
+     * @param invoiceId the original invoice id
+     * @return created CancellationInvoiceDTO
+     *
+     * TODO: Add access check: allow only invoice owner
+     */
+    @PostMapping("/{invoiceId}/cancel")
+    public CancellationInvoiceDTO createCancellationInvoice(
+        @PathVariable("invoiceId") Long invoiceId) {
+        return invoiceService.createCancellationInvoice(invoiceId);
+    }
+
+    /**
+     * Returns the cancellation invoice PDF as a binary stream.
+     *
+     * @param id the cancellation invoice id
+     * @return PDF file as ResponseEntity<byte[]>
+     *
+     * TODO: Add ownership verification
+     */
+    @GetMapping("/cancellation/{id}/pdf")
+    public ResponseEntity<byte[]> getCancellationPdf(
+        @PathVariable("id") Long id) {
+        byte[] pdf = invoiceService.getCancellationInvoicePdf(id);
+        return ResponseEntity.ok()
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(pdf);
+    }
+
 }

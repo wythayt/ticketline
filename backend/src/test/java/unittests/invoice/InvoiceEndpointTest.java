@@ -6,6 +6,7 @@ import org.mockito.Mockito;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import ticketline.api.dto.invoice.CancellationInvoiceDTO;
 import ticketline.api.dto.invoice.InvoiceDTO;
 import ticketline.api.endpoint.InvoiceEndpoint;
 import ticketline.application.InvoiceService;
@@ -84,4 +85,42 @@ class InvoiceEndpointTest {
 
         verify(invoiceService, times(1)).getInvoicePdf(5L);
     }
+
+    // POST /api/invoice/{invoiceId}/cancel
+    @Test
+    void createCancellationInvoice_returnsDto_and_callsService() throws Exception {
+
+        CancellationInvoiceDTO dto = new CancellationInvoiceDTO();
+        dto.cancellationInvoiceId = 99L;
+        dto.cancellationInvoiceNumber = "CIN-2025-000003";
+
+        when(invoiceService.createCancellationInvoice(10L))
+            .thenReturn(dto);
+
+        mockMvc.perform(post("/api/invoice/10/cancel"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.cancellationInvoiceId").value(99))
+            .andExpect(jsonPath("$.cancellationInvoiceNumber").value("CIN-2025-000003"));
+
+        verify(invoiceService, times(1)).createCancellationInvoice(10L);
+    }
+
+    // GET /api/invoice/cancellation/{id}/pdf
+    @Test
+    void getCancellationPdf_returnsPdfBytes_and_callsService() throws Exception {
+
+        byte[] pdfBytes = new byte[]{9, 9, 9};
+
+        when(invoiceService.getCancellationInvoicePdf(55L))
+            .thenReturn(pdfBytes);
+
+        mockMvc.perform(get("/api/invoice/cancellation/55/pdf"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+            .andExpect(content().bytes(pdfBytes));
+
+        verify(invoiceService, times(1)).getCancellationInvoicePdf(55L);
+    }
+
+
 }

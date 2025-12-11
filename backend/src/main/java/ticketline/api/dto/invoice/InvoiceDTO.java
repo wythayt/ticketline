@@ -12,6 +12,5 @@ public class InvoiceDTO {
     public double vatAmount;
     public String customerInfo;
     public String sellerInfo;
-    public boolean isCancelled;
     public List<InvoiceItemDTO> items;
 }

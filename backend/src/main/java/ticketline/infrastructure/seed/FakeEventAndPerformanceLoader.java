@@ -2,6 +2,7 @@ package ticketline.infrastructure.seed;
 
 import com.github.javafaker.Faker;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
@@ -22,6 +23,7 @@ import java.util.Map;
 import java.util.Random;
 
 @Component
+@ConditionalOnProperty(name = "fake-data.enabled", havingValue = "true", matchIfMissing = true)
 public class FakeEventAndPerformanceLoader implements CommandLineRunner {
 
 
@@ -81,30 +83,28 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
     @Override
     public void run(String... args) {
 
+        // CLEAN START: если что-то есть — удаляем всё
         if (eventRepository.count() > 0) {
             return;
         }
 
-        List<Event> events = new ArrayList<>();
         EventCategory[] categories = EventCategory.values();
-
         List<String> cities = new ArrayList<>(venuesByCity.keySet());
 
         for (int i = 0; i < 20; i++) {
 
             Event event = new Event();
             event.setTitle(faker.artist().name() + " Live");
-            event.setDescription(faker.lorem().sentence(15));
+            event.setDescription(faker.lorem().sentence(20));
             event.setCategory(categories[random.nextInt(categories.length)]);
-            event.setDuration(faker.number().numberBetween(30, 240));
+            event.setDuration(faker.number().numberBetween(60, 200));
             event.setOrganizationName(faker.company().name());
             event.setImage(images.get(random.nextInt(images.size())));
+            eventRepository.save(event);
 
-            eventRepository.save(event); // ← сохраняем сразу
+            int perfCount = random.nextInt(5) + 1;
 
-            int countPerformances = random.nextInt(5) + 1;
-
-            for (int p = 0; p < countPerformances; p++) {
+            for (int p = 0; p < perfCount; p++) {
 
                 String city = cities.get(random.nextInt(cities.size()));
                 List<String> venues = venuesByCity.get(city);
@@ -112,44 +112,39 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
 
                 Performance perf = new Performance();
                 perf.setEvent(event);
-                perf.setDate(LocalDate.now().plusDays(random.nextInt(365)));
-                perf.setTime(concertTimes.get(random.nextInt(concertTimes.size())));
-
                 perf.setCity(city);
                 perf.setVenue(venue);
+                perf.setDate(LocalDate.now().plusDays(random.nextInt(300)));
+                perf.setTime(concertTimes.get(random.nextInt(concertTimes.size())));
 
-                // ---------------------
-                // 1. CREATE LAYOUT
-                // ---------------------
-
+                // LAYOUT
                 VenueLayout layout = new VenueLayout();
                 VenueType type = VenueType.values()[random.nextInt(VenueType.values().length)];
                 layout.setType(type);
                 venueLayoutRepository.save(layout);
 
                 perf.setVenueLayout(layout);
+                performanceRepository.save(perf);
 
-                performanceRepository.save(perf); // PERF MUST BE SAVED HERE
-
-                // ---------------------
-                // 2. CREATE SEATMAP DATA
-                // ---------------------
-
+                // SEATMAP
                 if (type == VenueType.SEATED) {
 
-                    for (int row = 1; row <= 10; row++) {
-                        for (int num = 1; num <= 15; num++) {
+                    int rows = 10 + random.nextInt(5);
+                    int seats = 12 + random.nextInt(6);
 
-                            VenueSeat vs = new VenueSeat();
-                            vs.setLayout(layout);
-                            vs.setRow(row);
-                            vs.setSeatNumber(num);
-                            vs.setCategory("REGULAR");
-                            venueSeatRepository.save(vs);
+                    for (int r = 1; r <= rows; r++) {
+                        for (int s = 1; s <= seats; s++) {
+
+                            VenueSeat seat = new VenueSeat();
+                            seat.setLayout(layout);
+                            seat.setRow(r);
+                            seat.setSeatNumber(s);
+                            seat.setCategory("REGULAR");
+                            venueSeatRepository.save(seat);
 
                             PerformanceSeat ps = new PerformanceSeat();
                             ps.setPerformance(perf);
-                            ps.setSeat(vs);
+                            ps.setSeat(seat);
                             ps.setBooked(false);
                             ps.setPrice(faker.number().randomDouble(2, 20, 120));
 
@@ -159,30 +154,42 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
                 }
 
                 if (type == VenueType.SECTOR) {
+                    int sectors = 3 + random.nextInt(3); // 3–5 секторов
 
-                    for (int s = 1; s <= 3; s++) {
+                    for (int s = 1; s <= sectors; s++) {
 
-                        VenueSector sector = new VenueSector();
-                        sector.setLayout(layout);
-                        sector.setName("Sector " + s);
-                        sector.setCategory("STANDARD");
-                        sector.setCapacity(random.nextInt(80) + 20);
-                        venueSectorRepository.save(sector);
+                        VenueSector sec = new VenueSector();
+                        sec.setLayout(layout);
+                        sec.setName("Sector " + s);
+                        sec.setCategory("STANDARD");
+                        sec.setCapacity(random.nextInt(150) + 50);
+                        venueSectorRepository.save(sec);
 
-                        PerformanceSector perfSector = new PerformanceSector();
-                        perfSector.setPerformance(perf);
-                        perfSector.setSector(sector);
-                        perfSector.setAvailable(sector.getCapacity());
-                        perfSector.setPrice(faker.number().randomDouble(2, 15, 80));
+                        PerformanceSector ps = new PerformanceSector();
+                        ps.setPerformance(perf);
+                        ps.setSector(sec);
+                        ps.setAvailable(sec.getCapacity());
+                        ps.setPrice(faker.number().randomDouble(2, 25, 100));
 
-                        performanceSectorRepository.save(perfSector);
+                        performanceSectorRepository.save(ps);
                     }
                 }
 
                 if (type == VenueType.STANDING) {
-                    // standing = simplest type
-                    // add virtual capacity
-                    // we will handle via PerformanceSector or new PerfStanding model later
+                    // просто делаем один виртуальный сектор
+                    VenueSector sector = new VenueSector();
+                    sector.setLayout(layout);
+                    sector.setName("Standing Area");
+                    sector.setCapacity(500 + random.nextInt(800));
+                    sector.setCategory("GENERAL");
+                    venueSectorRepository.save(sector);
+
+                    PerformanceSector ps = new PerformanceSector();
+                    ps.setPerformance(perf);
+                    ps.setSector(sector);
+                    ps.setAvailable(sector.getCapacity());
+                    ps.setPrice(faker.number().randomDouble(2, 20, 90));
+                    performanceSectorRepository.save(ps);
                 }
             }
         }

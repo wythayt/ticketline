@@ -38,6 +38,9 @@ public class Performance {
 
     private String venue;
 
+    @Positive
+    private int standingAvailability = 0;
+
     public Long getPerformanceId() {
         return performanceId;
     }
@@ -92,5 +95,13 @@ public class Performance {
 
     public void setVenue(String venue) {
         this.venue = venue;
+    }
+
+    public int getStandingAvailability() {
+        return standingAvailability;
+    }
+
+    public void setStandingAvailability(int standingAvailability) {
+        this.standingAvailability = standingAvailability;
     }
 }

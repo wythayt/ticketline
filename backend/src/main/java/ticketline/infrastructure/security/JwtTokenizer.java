@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class JwtTokenizer {
@@ -52,5 +53,37 @@ public class JwtTokenizer {
             .signWith(key, Jwts.SIG.HS512)
             .compact();
         return securityProperties.getAuthTokenPrefix() + token;
+    }
+
+    public Map<String, Object> parse(String tokenOrBearer) {
+        String token = stripBearer(tokenOrBearer);
+        byte[] signingKey = securityProperties.getJwtSecret().getBytes();
+        SecretKey key = Keys.hmacShaKeyFor(signingKey);
+
+        return Jwts.parser()
+            .verifyWith(key)
+            .build()
+            .parseSignedClaims(token)
+            .getPayload();
+    }
+
+    public String sign(Map<String, Object> claims) {
+        byte[] signingKey = securityProperties.getJwtSecret().getBytes();
+        SecretKey key = Keys.hmacShaKeyFor(signingKey);
+
+        return Jwts.builder()
+            .claims(claims)
+            .issuedAt(new Date())
+            .signWith(key)
+            .compact();
+    }
+
+    private static String stripBearer(String value) {
+        if (value == null) return null;
+        return value.startsWith("Bearer ") ? value.substring(7) : value;
+    }
+
+    private static boolean isBase64(String s) {
+        return s != null && s.matches("^[A-Za-z0-9+/=]+$") && s.length() >= 40;
     }
 }

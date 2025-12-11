@@ -333,7 +333,7 @@ public class SeatmapServiceTest {
     void testReserveSector_NotEnoughAvailable() {
 
         PerformanceSector perfSector = new PerformanceSector();
-        perfSector.setAvailable(3); // меньше, чем пытаемся зарезервировать
+        perfSector.setAvailable(3); // less than trying to be reserved
 
         when(seatmapRepository.findPerformanceSector(20L, 3L))
             .thenReturn(perfSector);

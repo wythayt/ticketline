@@ -86,9 +86,9 @@ public class SeatmapEndpointTest {
             .andExpect(status().isUnprocessableEntity());
     }
 
-    // -----------------------------------
+
     // POST /api/seatmap/release-seat
-    // -----------------------------------
+
     @Test
     void releaseSeat_success_returns200() throws Exception {
 

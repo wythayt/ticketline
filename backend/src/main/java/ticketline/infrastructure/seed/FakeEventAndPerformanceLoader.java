@@ -83,7 +83,7 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
     @Override
     public void run(String... args) {
 
-        // CLEAN START: если что-то есть — удаляем всё
+        // CLEAN START
         if (eventRepository.count() > 0) {
             return;
         }
@@ -176,7 +176,6 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
                 }
 
                 if (type == VenueType.STANDING) {
-                    // просто делаем один виртуальный сектор
                     VenueSector sector = new VenueSector();
                     sector.setLayout(layout);
                     sector.setName("Standing Area");

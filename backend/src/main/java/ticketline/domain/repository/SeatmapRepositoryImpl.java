@@ -57,12 +57,12 @@ public class SeatmapRepositoryImpl implements SeatmapRepository {
     public int getStandingAvailability(long performanceId) {
         // STANDING is stored in Performance.availableTickets
         // so read directly from performance?
-        return 0; // TODO — если нужно
+        return 0; // TODO — if needed
     }
 
     @Override
     public void updateStandingAvailability(long performanceId, int newValue) {
-        // TODO — если нужно
+        // TODO — if needed
     }
 
     @Override

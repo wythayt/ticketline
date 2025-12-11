@@ -14,6 +14,7 @@ public class SeatmapEndpoint {
         this.seatmapService = seatmapService;
     }
 
+    //test that backend gets data
     @GetMapping("/ping")
     public String ping() {
         return "pong";

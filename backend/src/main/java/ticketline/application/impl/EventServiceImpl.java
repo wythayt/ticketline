@@ -76,7 +76,7 @@ public class EventServiceImpl implements EventService {
 
         VenueType type = performance.getVenueLayout().getType();
 
-        // --- SEATED запрещён ---
+        // --- SEATED vorbidden ---
         if (type == VenueType.SEATED) {
             throw new IllegalArgumentException("SEATED events require seatIds. Quantity cannot be used.");
         }
@@ -94,7 +94,7 @@ public class EventServiceImpl implements EventService {
             chosen.setAvailable(chosen.getAvailable() - quantity);
             seatmapSectorJpaRepository.save(chosen);
 
-            // ВРЕМЕННО — без sectorId
+            // Temporal — without sectorId
             cartService.addTicketToCart(userId, performanceId, quantity);
 
             LOG.info("Reserved {} sector tickets in performance {}", quantity, performanceId);
@@ -111,7 +111,7 @@ public class EventServiceImpl implements EventService {
             performance.setStandingAvailability(available - quantity);
             performanceRepository.save(performance);
 
-            // ВРЕМЕННО — без standing info
+            // Temporal — without standing info
             cartService.addTicketToCart(userId, performanceId, quantity);
 
             LOG.info("Reserved {} standing tickets in performance {}", quantity, performanceId);

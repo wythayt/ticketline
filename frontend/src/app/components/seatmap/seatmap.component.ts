@@ -3,12 +3,15 @@ import {Component, OnInit} from "@angular/core";
 import {ActivatedRoute} from "@angular/router";
 import {SeatmapService} from "../../services/seatmap.service";
 import {NgSwitch} from "@angular/common";
+import {SeatMapDto} from "../../dtos/seatmap/SeatMapDto";
+import {SeatmapSectorComponent} from "./seatmap-sector/seatmap-sector.component";
 
 
 function SeatmapSeatedComponent() {
 
 }
 
+// @ts-ignore
 @Component({
   selector: 'app-seatmap',
   imports: [

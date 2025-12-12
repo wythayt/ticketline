@@ -5,7 +5,7 @@ import ticketline.api.dto.user_account.ProfileUpdateRequestDto;
 import ticketline.domain.model.User;
 
 public interface UserAccountService {
-    User getProfile();
+    User getCurrentUser();
 
     User updateProfile(ProfileUpdateRequestDto req);
 

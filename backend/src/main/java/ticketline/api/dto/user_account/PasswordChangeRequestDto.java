@@ -12,17 +12,12 @@ public class PasswordChangeRequestDto {
     @Size(min = 8, max = 256)
     private String newPassword;
 
-    @NotBlank
-    @Size(min = 8, max = 256)
-    private String confirmPassword;
-
     public PasswordChangeRequestDto() {
     }
 
-    public PasswordChangeRequestDto(String currentPassword, String newPassword, String confirmPassword) {
+    public PasswordChangeRequestDto(String currentPassword, String newPassword) {
         this.currentPassword = currentPassword;
         this.newPassword = newPassword;
-        this.confirmPassword = confirmPassword;
     }
 
     public String getCurrentPassword() {
@@ -39,13 +34,5 @@ public class PasswordChangeRequestDto {
 
     public void setNewPassword(String newPassword) {
         this.newPassword = newPassword;
-    }
-
-    public String getConfirmPassword() {
-        return confirmPassword;
-    }
-
-    public void setConfirmPassword(String confirmPassword) {
-        this.confirmPassword = confirmPassword;
     }
 }

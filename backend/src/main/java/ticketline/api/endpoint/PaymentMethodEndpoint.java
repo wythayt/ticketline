@@ -14,7 +14,7 @@ import ticketline.domain.model.User;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/account/payments")
+@RequestMapping("/api/account")
 public class PaymentMethodEndpoint {
 
     private final PaymentMethodService paymentMethodService;

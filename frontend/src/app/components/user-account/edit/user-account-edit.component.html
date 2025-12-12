@@ -1,0 +1,66 @@
+<section class="edit-wrap">
+
+  <a class="back" [routerLink]="['/account']">‹ Back</a>
+
+  <h1 class="title">Edit profile</h1>
+
+  <h3 class="section-title">Details</h3>
+  <form class="grid-2" [formGroup]="profileForm">
+    <mat-form-field appearance="outline">
+      <mat-label>First name</mat-label>
+      <input matInput formControlName="firstName" placeholder="Placeholder">
+      <mat-error *ngIf="fc.firstName.touched && fc.firstName.invalid">Required</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Last name</mat-label>
+      <input matInput formControlName="lastName" placeholder="Placeholder">
+      <mat-error *ngIf="fc.lastName.touched && fc.lastName.invalid">Required</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>E-mail address</mat-label>
+      <input matInput type="email" formControlName="email" placeholder="placeholder@example.com">
+      <mat-error *ngIf="fc.email.touched && fc.email.invalid">Valid email required</mat-error>
+    </mat-form-field>
+  </form>
+
+  <h3 class="section-title mt">Password</h3>
+  <form class="grid-2" [formGroup]="passwordForm">
+    <mat-form-field appearance="outline">
+      <mat-label>Current password</mat-label>
+      <input matInput type="password" formControlName="currentPassword">
+      <mat-error *ngIf="pf.currentPassword.touched && pf.currentPassword.invalid">Required</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Repeat current password</mat-label>
+      <input matInput type="password" formControlName="confirmCurrentPassword">
+      <mat-error *ngIf="pf.confirmCurrentPassword.touched && passwordForm.hasError('currentMismatch')">
+        Passwords do not match
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>New password</mat-label>
+      <input matInput type="password" formControlName="newPassword">
+      <mat-error *ngIf="pf.newPassword.touched && pf.newPassword.invalid">Min 8 characters</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Repeat new password</mat-label>
+      <input matInput type="password" formControlName="confirmNewPassword">
+      <mat-error *ngIf="pf.confirmNewPassword.touched && passwordForm.hasError('newMismatch')">
+        Passwords do not match
+      </mat-error>
+    </mat-form-field>
+  </form>
+
+  <div class="actions">
+    <button mat-stroked-button type="button" (click)="onCancel()">CANCEL</button>
+    <button mat-raised-button color="primary" type="button" (click)="onSave()"
+            [disabled]="profileForm.invalid || passwordFormInvalid">
+      SAVE CHANGES
+    </button>
+  </div>
+</section>

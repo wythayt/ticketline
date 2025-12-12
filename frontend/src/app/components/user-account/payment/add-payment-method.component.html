@@ -1,0 +1,57 @@
+<section class="add-wrap">
+
+  <!-- Back -->
+  <a class="back" [routerLink]="['/account']">‹ Back</a>
+
+  <h1 class="title">Add new payment method</h1>
+
+  <form class="form" [formGroup]="paymentForm" (ngSubmit)="submit()">
+    <!-- CARD NUMBER -->
+    <mat-form-field appearance="outline" class="full">
+      <mat-label>Card number</mat-label>
+      <input matInput formControlName="cardNumber" placeholder="1234 1234 1234 1234" inputmode="numeric">
+      <mat-error *ngIf="p.cardNumber.touched && p.cardNumber.invalid">Enter a valid card number</mat-error>
+    </mat-form-field>
+
+    <!-- EXPIRY -->
+    <mat-form-field appearance="outline">
+      <mat-label>Expiry</mat-label>
+      <input matInput formControlName="exp" placeholder="MM / YY" inputmode="numeric">
+      <mat-error *ngIf="p.exp.touched && p.exp.invalid">Format MM/YY</mat-error>
+    </mat-form-field>
+
+    <!-- CVC -->
+    <mat-form-field appearance="outline">
+      <mat-label>CVC</mat-label>
+      <input matInput formControlName="cvc" placeholder="CVC" maxlength="4" inputmode="numeric">
+      <mat-error *ngIf="p.cvc.touched && p.cvc.invalid">3–4 digits</mat-error>
+    </mat-form-field>
+
+    <!-- COUNTRY -->
+    <mat-form-field appearance="outline">
+      <mat-label>Country</mat-label>
+      <mat-select formControlName="country">
+        <mat-option *ngFor="let c of countries" [value]="c.code">{{ c.name }}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="p.country.touched && p.country.invalid">Required</mat-error>
+    </mat-form-field>
+
+    <!-- POSTAL -->
+    <mat-form-field appearance="outline">
+      <mat-label>Postal code</mat-label>
+      <input matInput formControlName="postalCode" placeholder="90210">
+      <mat-error *ngIf="p.postalCode.touched && p.postalCode.invalid">Required</mat-error>
+    </mat-form-field>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button mat-stroked-button type="button" class="cancel" [routerLink]="['/account']">
+        CANCEL
+      </button>
+
+      <button mat-raised-button color="primary" type="submit" [disabled]="paymentForm.invalid">
+        SAVE CHANGES
+      </button>
+    </div>
+  </form>
+</section>

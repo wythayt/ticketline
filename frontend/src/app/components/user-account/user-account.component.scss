@@ -1,0 +1,116 @@
+.account-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-lg);
+  font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  color: var(--text-main);
+}
+
+.page-head {
+  margin-bottom: var(--space-lg);
+
+  .greeting {
+    font-size: var(--title-md);
+    font-weight: 800;
+    letter-spacing: .01em;
+    margin: 0 0 var(--space-sm);
+  }
+
+  .subtitle {
+    margin: 0;
+    font-size: var(--text-md);
+    opacity: .85;
+  }
+}
+
+.section {
+  margin-bottom: var(--space-lg);
+  border: 0;
+  padding: 0;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-md);
+
+  h2 {
+    margin: 0;
+    font-size: var(--title-md);
+    font-weight: 700;
+  }
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-sm);
+
+  > div {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+  }
+
+  label {
+    min-width: 160px;
+    font-weight: 600;
+    opacity: .9;
+  }
+
+  span {
+    font-size: var(--text-md);
+  }
+}
+
+.muted {
+  color: #5f6368;
+  margin: var(--space-sm) 0;
+}
+
+.page-actions {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
+
+.account-page button,
+.account-page a[mat-raised-button],
+.account-page a[mat-stroked-button] {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.3px;
+  padding: 14px 32px;
+  border-radius: 4px !important;
+  text-transform: none;
+  min-width: 160px;
+}
+
+.payment-item button.small-remove {
+  padding: 4px 8px !important;
+  min-width: unset !important;
+  border-radius: 4px !important;
+  font-size: 13px !important;
+}
+
+.account-page button[color="primary"],
+.account-page a[color="primary"] {
+  background-color: #1A56DB !important;
+  color: #fff !important;
+  border: none !important;
+}
+
+.account-page button[color="warn"] {
+  background-color: #D64545 !important;
+  color: #fff !important;
+  border: none !important;
+}
+
+.page-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 100px;
+}
+

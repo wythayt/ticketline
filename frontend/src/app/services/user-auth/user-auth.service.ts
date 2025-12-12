@@ -36,7 +36,7 @@ export class UserAuthService {
         }
       });
     localStorage.removeItem(this.TOKEN_KEY);
-    this.router.navigate(['/login']);
+    this.router.navigate(['/'], {replaceUrl: true});
     this.notify.info('You have been signed out.');
   }
 

@@ -25,7 +25,7 @@ public class AccountEndpoint {
         this.userMapper = userMapper;
     }
 
-    @GetMapping("/profile")
+    @GetMapping("")
     public AccountOverviewDto getAccountOverview() {
         User user = userAccountService.getCurrentUser();
         var profile = userMapper.toProfileResponse(user);

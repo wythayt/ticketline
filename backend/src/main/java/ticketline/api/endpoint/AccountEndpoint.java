@@ -1,34 +1,47 @@
 package ticketline.api.endpoint;
 
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import ticketline.api.dto.user_account.AccountOverviewDto;
+import ticketline.api.dto.user_account.PasswordChangeRequestDto;
 import ticketline.api.dto.user_account.ProfileResponseDto;
 import ticketline.api.dto.user_account.ProfileUpdateRequestDto;
 import ticketline.api.mapper.UserMapper;
+import ticketline.application.user_account.PaymentMethodService;
 import ticketline.application.user_account.UserAccountService;
 import ticketline.domain.model.User;
 
 @RestController
 @RequestMapping("/api/account")
 public class AccountEndpoint {
-
     private final UserAccountService userAccountService;
+    private final PaymentMethodService paymentMethodService;
     private final UserMapper userMapper;
 
-    public AccountEndpoint(UserAccountService userAccountService, UserMapper userMapper) {
+    public AccountEndpoint(UserAccountService userAccountService, PaymentMethodService paymentMethodService, UserMapper userMapper) {
         this.userAccountService = userAccountService;
+        this.paymentMethodService = paymentMethodService;
         this.userMapper = userMapper;
     }
 
     @GetMapping("/profile")
-    public ProfileResponseDto getProfile() {
-        User user = userAccountService.getProfile();
-        return userMapper.toProfileResponse(user);
+    public AccountOverviewDto getAccountOverview() {
+        User user = userAccountService.getCurrentUser();
+        var profile = userMapper.toProfileResponse(user);
+        var paymentMethods = paymentMethodService.list(user.getId());
+        return new AccountOverviewDto(profile, paymentMethods);
     }
 
-    @PutMapping("/profile")
-    public ProfileResponseDto updateProfile(@RequestBody @Valid ProfileUpdateRequestDto dto) {
+    @PutMapping("/edit")
+    public ProfileResponseDto updateProfile(@Valid @RequestBody ProfileUpdateRequestDto dto) {
         User updated = userAccountService.updateProfile(dto);
         return userMapper.toProfileResponse(updated);
+    }
+
+    @PostMapping("/edit")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(@Valid @RequestBody PasswordChangeRequestDto dto) {
+        userAccountService.changePassword(dto);
     }
 }

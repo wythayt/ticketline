@@ -3,6 +3,7 @@ package ticketline.application.user_account;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ticketline.api.dto.user_account.CreatePaymentMethodRequestDto;
+import ticketline.api.dto.user_account.PaymentMethodDto;
 import ticketline.application.security.CurrentUserProvider;
 import ticketline.application.user_account.validation.AddPaymentMethodValidator;
 import ticketline.domain.model.PaymentMethod;
@@ -33,7 +34,7 @@ public class PaymentMethodServiceImpl implements PaymentMethodService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<PaymentMethod> list() {
+    public List<PaymentMethodDto> list(Long userId) {
         return Collections.emptyList();
     }
 

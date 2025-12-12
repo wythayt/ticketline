@@ -7,27 +7,31 @@ import ticketline.api.dto.user_account.CreatePaymentMethodRequestDto;
 import ticketline.api.dto.user_account.PaymentMethodDto;
 import ticketline.api.mapper.PaymentMethodMapper;
 import ticketline.application.user_account.PaymentMethodService;
+import ticketline.application.user_account.UserAccountService;
 import ticketline.domain.model.PaymentMethod;
+import ticketline.domain.model.User;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/account/payment-methods")
+@RequestMapping("/api/account/payments")
 public class PaymentMethodEndpoint {
 
     private final PaymentMethodService paymentMethodService;
+    private final UserAccountService userAccountService;
     private final PaymentMethodMapper paymentMethodMapper;
 
-    public PaymentMethodEndpoint(PaymentMethodService paymentMethodService,
+    public PaymentMethodEndpoint(PaymentMethodService paymentMethodService, UserAccountService userAccountService,
                                  PaymentMethodMapper paymentMethodMapper) {
         this.paymentMethodService = paymentMethodService;
+        this.userAccountService = userAccountService;
         this.paymentMethodMapper = paymentMethodMapper;
     }
 
     @GetMapping
     public List<PaymentMethodDto> list() {
-        List<PaymentMethod> methods = paymentMethodService.list();
-        return methods.stream().map(paymentMethodMapper::toDto).toList();
+        User user = userAccountService.getCurrentUser();
+        return paymentMethodService.list(user.getId());
     }
 
     @PostMapping

@@ -1,0 +1,35 @@
+<section class="account-page">
+
+  <header class="page-head">
+    <h1 class="greeting">{{ greeting }}, {{ user?.firstName || 'Placeholder' }}</h1>
+    <p class="subtitle">Manage your personal info and payment methods</p>
+  </header>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Personal Info</h2>
+      <a mat-raised-button color="primary" [routerLink]="['/account/edit']">EDIT</a>
+    </div>
+
+    <div class="rows">
+      <div><label>First name</label><span>{{ user?.firstName || 'Placeholder' }}</span></div>
+      <div><label>Last name</label><span>{{ user?.lastName || 'Placeholder' }}</span></div>
+      <div><label>Email</label><span>{{ user?.email || 'placeholder@example.com' }}</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Payment Methods</h2>
+      <a mat-raised-button color="primary" [routerLink]="['/account/payments']">ADD NEW PAYMENT</a>
+    </div>
+
+    <p class="muted">No payment methods saved.</p>
+  </section>
+
+  <footer class="page-actions">
+    <button mat-stroked-button color="warn" (click)="deleteAccount()">DELETE ACCOUNT</button>
+    <button mat-raised-button color="primary" (click)="logout()">SIGN OUT</button>
+  </footer>
+
+</section>

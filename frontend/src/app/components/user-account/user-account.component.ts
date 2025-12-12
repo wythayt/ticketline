@@ -1,31 +1,42 @@
-import {Component} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
+import {MatButtonModule} from '@angular/material/button';
+import {RouterLink} from '@angular/router';
+
 import {UserAuthService} from '../../services/user-auth/user-auth.service';
-import {ProfileDto} from "../../dtos/user-account/profile.dto";
-import {PaymentMethodDto} from "../../dtos/user-account/payment-method.dto";
-import {UserAccountService} from "../../services/user-account/user-account.service";
-import {UserPaymentService} from "../../services/user-account/user-payment.service";
+import {UserAccountService} from '../../services/user-account/user-account.service';
+import {ProfileDto} from '../../dtos/user-account/profile.dto';
+import {PaymentMethodDto} from '../../dtos/user-account/payment-method.dto';
 
 @Component({
   selector: 'app-user-account',
   templateUrl: './user-account.component.html',
-  styleUrls: ['./user-account.component.scss']
+  styleUrls: ['./user-account.component.scss'],
+  standalone: true,
+  imports: [MatButtonModule, RouterLink]
 })
-export class UserAccountComponent {
+export class UserAccountComponent implements OnInit {
   user!: ProfileDto;
-  editing = false;
   loading = false;
-
   paymentMethods: PaymentMethodDto[] = [];
-  loadingPayments = false;
 
   constructor(
     private account: UserAccountService,
-    private payments: UserPaymentService,
     private auth: UserAuthService
   ) {
   }
 
-  load(): void {
+  get greeting(): string {
+    const h = new Date().getHours();
+    if (h < 12) return 'Good morning';
+    if (h < 18) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  ngOnInit(): void {
+    this.loadProfile();
+  }
+
+  private loadProfile(): void {
     this.loading = true;
     this.account.getProfile().subscribe({
       next: p => {
@@ -39,32 +50,10 @@ export class UserAccountComponent {
   }
 
   deleteAccount(): void {
-    this.account.deleteAccount().subscribe();
+    console.warn('Delete Account clicked (design only)');
   }
 
   logout(): void {
     this.auth.logout();
-  }
-
-  loadPayments(): void {
-    this.loadingPayments = true;
-    this.payments.list().subscribe({
-      next: items => {
-        this.paymentMethods = items;
-        this.loadingPayments = false;
-      },
-      error: () => {
-        this.loadingPayments = false;
-      }
-    });
-  }
-
-  removePayment(paymentRef: string): void {
-    this.payments.delete(paymentRef).subscribe({
-      next: () => this.loadPayments()
-    });
-  }
-
-  openAddPaymentForm(): void {
   }
 }

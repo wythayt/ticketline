@@ -28,9 +28,32 @@ public class JwtCurrentUserProvider implements CurrentUserProvider {
         Map<String, Object> claims = jwtTokenizer.parse(token);
 
         String email = (String) claims.get("email");
-        List<String> roles = (List<String>) claims.get("roles");
-        Integer tokenVersion = (Integer) claims.get("tokenVersion");
+        if (email == null || email.isBlank()) {
+            Object sub = claims.get("sub");
+            if (sub instanceof String s && !s.isBlank()) {
+                email = s;
+            } else {
+                Object principal = auth.getPrincipal();
+                if (principal instanceof String p && !p.isBlank()) {
+                    email = p;
+                }
+            }
+        }
+
+        @SuppressWarnings("unchecked")
+        List<String> roles =
+            (List<String>) claims.getOrDefault("roles",
+                claims.getOrDefault("rol", List.of()));
+
+        Integer tokenVersion = null;
+        Object ver = claims.containsKey("tokenVersion") ? claims.get("tokenVersion") : claims.get("ver");
+        if (ver instanceof Number n) tokenVersion = n.intValue();
+
+        if (email == null || email.isBlank()) {
+            throw new IllegalStateException("Authenticated token contains no email/subject");
+        }
 
         return new AuthenticatedUser(email, roles, tokenVersion);
     }
+
 }

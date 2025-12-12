@@ -32,11 +32,9 @@ export class UserAuthInterceptor implements HttpInterceptor {
 
         if (status === 401) {
           this.notify.error('Invalid or expired session. Please log in again.');
-          if (this.auth.isAuthenticated()) {
-            this.auth.logout();
-          } else {
-            this.router.navigate(['/login']);
-          }
+          const returnUrl = this.router.url || '/account';
+          this.auth.logout(); // clear token and subjects
+          this.router.navigate(['/login'], {queryParams: {returnUrl}});
         } else if (status === 403) {
           this.notify.error('Forbidden. You do not have access.');
         } else if (status >= 500) {

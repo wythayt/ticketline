@@ -42,9 +42,9 @@ public class UserAccountServiceImpl implements UserAccountService {
 
     @Override
     public User updateProfile(ProfileUpdateRequestDto req) {
-        updateProfileValidator.validate(req);
-
         User user = getCurrentUser();
+        var existing = userRepository.findByEmailIgnoreCase(req.getEmail());
+        updateProfileValidator.validate(req, user, existing);
 
         user.setFirstName(req.getFirstName());
         user.setLastName(req.getLastName());
@@ -55,8 +55,8 @@ public class UserAccountServiceImpl implements UserAccountService {
 
     @Override
     public void changePassword(PasswordChangeRequestDto req) {
-        changePasswordValidator.validate(req);
         User user = getCurrentUser();
+        changePasswordValidator.validate(req, user.getPasswordHash());
         user.setPasswordHash(passwordHasher.hash(req.getNewPassword()));
         userRepository.save(user);
     }

@@ -2,6 +2,7 @@ package ticketline.api.exceptionhandler;
 
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.MDC;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import ticketline.api.dto.error.ErrorResponseDto;
 import ticketline.api.dto.error.enums.ErrorCode;
 import ticketline.infrastructure.exception.unchecked.EmailAlreadyExistsException;
@@ -17,6 +18,8 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import ticketline.infrastructure.exception.unchecked.PasswordMissmatchException;
+import ticketline.infrastructure.exception.unchecked.ProfileEmailAlreadyUsedException;
 import ticketline.infrastructure.exception.unchecked.ValidationException;
 
 import java.lang.invoke.MethodHandles;
@@ -151,4 +154,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         );
     }
 
+    @ExceptionHandler(PasswordMissmatchException.class)
+    public ResponseEntity<ErrorResponseDto> handlePasswordMismatch(PasswordMissmatchException ex) {
+        LOGGER.warn("Invalid current password: {} r={}", ex.getMessage(), MDC.get("r"));
+        var body = new ErrorResponseDto(ErrorCode.INVALID_CREDENTIALS, ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    @ExceptionHandler(ProfileEmailAlreadyUsedException.class)
+    public ResponseEntity<ErrorResponseDto> handleProfileEmailConflict(ProfileEmailAlreadyUsedException ex) {
+        var body = new ErrorResponseDto(
+            ErrorCode.CONFLICT,
+            ex.getMessage(),
+            ex.getField()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
 }

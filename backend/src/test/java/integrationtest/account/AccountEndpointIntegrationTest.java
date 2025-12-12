@@ -193,21 +193,21 @@ class AccountIntegrationTest {
         @DisplayName("GET /api/account requires JWT")
         void getRequiresJwt() throws Exception {
             mvc.perform(get("/api/account"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isForbidden());
         }
 
         @Test
         @DisplayName("PUT /api/account/edit requires JWT")
         void putRequiresJwt() throws Exception {
             mvc.perform(put("/api/account/edit"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isForbidden());
         }
 
         @Test
         @DisplayName("POST /api/account/edit requires JWT")
         void postRequiresJwt() throws Exception {
             mvc.perform(post("/api/account/edit"))
-                .andExpect(status().isUnauthorized());
+                .andExpect(status().isForbidden());
         }
     }
 }

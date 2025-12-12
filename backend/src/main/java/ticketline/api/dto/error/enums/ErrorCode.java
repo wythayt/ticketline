@@ -5,5 +5,7 @@ public enum ErrorCode {
     AUTH_FAILED,
     EMAIL_EXISTS,
     NOT_FOUND,
-    INTERNAL_ERROR
+    INTERNAL_ERROR,
+    INVALID_CREDENTIALS,
+    CONFLICT
 }

@@ -14,7 +14,7 @@ import ticketline.domain.model.User;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/account")
+@RequestMapping("/api/account/payments")
 public class PaymentMethodEndpoint {
 
     private final PaymentMethodService paymentMethodService;
@@ -28,7 +28,7 @@ public class PaymentMethodEndpoint {
         this.paymentMethodMapper = paymentMethodMapper;
     }
 
-    @GetMapping
+    @GetMapping("")
     public List<PaymentMethodDto> list() {
         User user = userAccountService.getCurrentUser();
         return paymentMethodService.list(user.getId());

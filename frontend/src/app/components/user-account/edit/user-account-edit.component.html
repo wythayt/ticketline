@@ -1,5 +1,4 @@
 <section class="edit-wrap">
-
   <a class="back" [routerLink]="['/account']">‹ Back</a>
 
   <h1 class="title">Edit profile</h1>
@@ -8,22 +7,30 @@
   <form class="grid-2" [formGroup]="profileForm">
     <mat-form-field appearance="outline">
       <mat-label>First name</mat-label>
-      <input matInput formControlName="firstName" placeholder="Placeholder">
+      <input matInput formControlName="firstName" placeholder="Placeholder"/>
       <mat-error *ngIf="fc.firstName.touched && fc.firstName.invalid">Required</mat-error>
     </mat-form-field>
 
     <mat-form-field appearance="outline">
       <mat-label>Last name</mat-label>
-      <input matInput formControlName="lastName" placeholder="Placeholder">
+      <input matInput formControlName="lastName" placeholder="Placeholder"/>
       <mat-error *ngIf="fc.lastName.touched && fc.lastName.invalid">Required</mat-error>
     </mat-form-field>
 
     <mat-form-field appearance="outline">
       <mat-label>E-mail address</mat-label>
-      <input matInput type="email" formControlName="email" placeholder="placeholder@example.com">
+      <input matInput type="email" formControlName="email" placeholder="placeholder@example.com"/>
       <mat-error *ngIf="fc.email.touched && fc.email.invalid">Valid email required</mat-error>
     </mat-form-field>
   </form>
+
+  <div class="actions right">
+    <button mat-stroked-button type="button" (click)="onCancel()">CANCEL</button>
+    <button mat-raised-button color="primary" type="button"
+            (click)="onSaveDetails()" [disabled]="detailsDisabled">
+      SAVE DETAILS
+    </button>
+  </div>
 
   <h3 class="section-title mt">Password</h3>
   <form class="grid-2" [formGroup]="passwordForm">
@@ -56,11 +63,17 @@
     </mat-form-field>
   </form>
 
-  <div class="actions">
-    <button mat-stroked-button type="button" (click)="onCancel()">CANCEL</button>
-    <button mat-raised-button color="primary" type="button" (click)="onSave()"
-            [disabled]="profileForm.invalid || passwordFormInvalid">
-      SAVE CHANGES
-    </button>
+  <div class="actions between">
+    <div>
+      <button mat-stroked-button type="button" (click)="passwordForm.reset()" [disabled]="changingPassword">
+        CLEAR
+      </button>
+    </div>
+    <div>
+      <button mat-raised-button color="primary" type="button"
+              (click)="onChangePassword()" [disabled]="passwordDisabled">
+        CHANGE PASSWORD
+      </button>
+    </div>
   </div>
 </section>

@@ -1,7 +1,9 @@
 package ticketline.api.endpoint;
 
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ticketline.api.dto.user_account.AccountOverviewDto;
 import ticketline.api.dto.user_account.PasswordChangeRequestDto;
@@ -11,6 +13,9 @@ import ticketline.api.mapper.UserMapper;
 import ticketline.application.user_account.PaymentMethodService;
 import ticketline.application.user_account.UserAccountService;
 import ticketline.domain.model.User;
+import ticketline.infrastructure.security.JwtTokenizer;
+
+import java.util.Collections;
 
 @RestController
 @RequestMapping("/api/account")
@@ -18,11 +23,13 @@ public class AccountEndpoint {
     private final UserAccountService userAccountService;
     private final PaymentMethodService paymentMethodService;
     private final UserMapper userMapper;
+    private final JwtTokenizer jwtTokenizer;
 
-    public AccountEndpoint(UserAccountService userAccountService, PaymentMethodService paymentMethodService, UserMapper userMapper) {
+    public AccountEndpoint(UserAccountService userAccountService, PaymentMethodService paymentMethodService, UserMapper userMapper, JwtTokenizer jwtTokenizer) {
         this.userAccountService = userAccountService;
         this.paymentMethodService = paymentMethodService;
         this.userMapper = userMapper;
+        this.jwtTokenizer = jwtTokenizer;
     }
 
     @GetMapping("")
@@ -34,9 +41,18 @@ public class AccountEndpoint {
     }
 
     @PutMapping("/edit")
-    public ProfileResponseDto updateProfile(@Valid @RequestBody ProfileUpdateRequestDto dto) {
+    public ResponseEntity<ProfileResponseDto> updateProfile(@Valid @RequestBody ProfileUpdateRequestDto dto) {
         User updated = userAccountService.updateProfile(dto);
-        return userMapper.toProfileResponse(updated);
+
+        String jwt = jwtTokenizer.getAuthToken(
+            updated.getEmail(),
+            Collections.singletonList(updated.getRole())
+        );
+
+        return ResponseEntity
+            .ok()
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwt)
+            .body(userMapper.toProfileResponse(updated));
     }
 
     @PostMapping("/edit")

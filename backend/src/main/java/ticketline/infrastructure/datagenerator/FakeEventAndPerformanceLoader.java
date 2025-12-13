@@ -1,4 +1,4 @@
-package ticketline.infrastructure.seed;
+package ticketline.infrastructure.datagenerator;
 
 import com.github.javafaker.Faker;
 import org.springframework.boot.CommandLineRunner;

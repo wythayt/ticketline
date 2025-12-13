@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { CartService } from '../../services/cart.service';
 import { CartItemDto } from '../../dtos/cart-item';
 import {TicketComponent} from "./ticket/ticket.component";
-import {AuthService} from "../../services/auth.service";
 
 @Component({
   selector: 'app-cart',
@@ -16,9 +15,6 @@ import {AuthService} from "../../services/auth.service";
 export class CartComponent implements OnInit {
   items: CartItemDto[] = [];
   total = 0;
-  userId = this.authService.getUserId();
-
-
 
   // TEST DATA
   private testTickets: CartItemDto[] = [
@@ -51,38 +47,36 @@ export class CartComponent implements OnInit {
     }
   ];
 
-  constructor(private cartService: CartService, private authService: AuthService) {
-    if(this.userId === null) {
-      this.userId = -1; //todo change it in the future
-    }
+  constructor(private cartService: CartService) {
   }
 
   ngOnInit() {
     // Only hardcoded test data and hardcoded total used
     //this.items = this.testTickets;
     //this.total = 471.5;
+
     this.loadCart();
   }
 
   onDeleteItem(performanceId: number) {
-    this.cartService.deleteItem(this.userId, performanceId).subscribe(() => this.loadCart());
+    this.cartService.deleteItem(performanceId).subscribe(() => this.loadCart());
   }
 
   loadCart() {
-    this.cartService.getItems(this.userId).subscribe(items => {
+    this.cartService.getItems().subscribe(items => {
       this.items = items;
       this.loadTotal();
     });
   }
 
   checkout() {
-    this.cartService.checkout(this.userId).subscribe(() => {
+    this.cartService.checkout().subscribe(() => {
       this.loadCart();
       alert('Checkout successful!');
     });
   }
 
   loadTotal() {
-    this.cartService.getTotal(this.userId).subscribe(total => this.total = total);
+    this.cartService.getTotal().subscribe(total => this.total = total);
   }
 }

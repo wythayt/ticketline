@@ -1,9 +1,12 @@
 package ticketline.application.impl;
 
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ticketline.api.dto.CartItemInfoDto;
+import ticketline.api.mapper.CartMapper;
 import ticketline.application.CartService;
 import ticketline.domain.model.Cart;
 import ticketline.domain.model.CartItem;
@@ -13,8 +16,8 @@ import ticketline.domain.repository.CartItemRepository;
 import ticketline.domain.repository.CartRepository;
 import ticketline.domain.repository.PerformanceRepository;
 import ticketline.domain.repository.UserRepository;
+import ticketline.infrastructure.Types.VenueType;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
-import ticketline.api.mapper.CartMapper;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
@@ -37,7 +40,7 @@ public class CartServiceImpl implements CartService {
         this.cartMapper = cartMapper;
         this.userRepository = userRepository;
     }
-
+    @Transactional
     @Override
     public Stream<CartItemInfoDto> getCartByUserId(long userId){
         LOG.debug("getCartByUserId called with userId={}", userId);
@@ -134,15 +137,27 @@ public class CartServiceImpl implements CartService {
         //todo connect with payment service
     }
 
+    @Transactional
     @Override
     public double getTotal(long userId) {
         double total = 0.0;
 
-        List<CartItemInfoDto> cartItems = getCartByUserId(userId).toList();
-        for( CartItemInfoDto item : cartItems) {
-            if(!item.unavailable()) {
-                total = total + (item.performanceDto().price() * item.quantity());
+        List<CartItem> cartItems = getCart(userId).getCartItems();
+        for( CartItem item : cartItems) {
+            VenueType type = item.getPerformance().getVenueLayout().getType();
+            switch (type) {
+                case STANDING:
+                    if(!item.isUnavailable()) {
+                        total = total + item.getQuantity() * item.getPerformance().getStandingPrice();
+                    }
+                    break;
+
+                default:
+                    continue;
+                    //todo implement for SECTOR and SEATED
             }
+
+
         }
 
         return total;
@@ -171,7 +186,7 @@ public class CartServiceImpl implements CartService {
         return performance;
     }
 
-    private  Cart getCart(long userId){
+    private Cart getCart(long userId){
         User user = getUser(userId);
         Cart cart = cartRepository.findCartByUser(user);
         if (cart == null) {

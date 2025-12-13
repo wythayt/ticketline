@@ -1,42 +1,53 @@
-import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
+import {Component, Input, OnChanges, OnInit, SimpleChanges} from '@angular/core';
 import {FormBuilder, FormGroup, Validators, AbstractControl, ReactiveFormsModule} from '@angular/forms';
 import {RouterLink} from '@angular/router';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
 import {MatButtonModule} from '@angular/material/button';
-import {ProfileDto} from '../../../dtos/user-account/profile.dto';
+import {UserAccountService} from '../../../services/user-account/user-account.service';
+import {NotificationService} from '../../../core/notification.service';
+import {ProfileDto} from "../../../dtos/user-account/account-overview.dto";
 
 @Component({
   selector: 'app-user-account-edit',
   templateUrl: './user-account-edit.component.html',
   styleUrls: ['./user-account-edit.component.scss'],
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule]
+  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule],
 })
-export class UserAccountEditComponent implements OnChanges {
+export class UserAccountEditComponent implements OnChanges, OnInit {
   @Input() profile: ProfileDto | null = null;
+  private originalProfile?: ProfileDto;
 
   profileForm: FormGroup;
   passwordForm: FormGroup;
 
-  constructor(private fb: FormBuilder) {
+  savingDetails = false;
+  changingPassword = false;
+
+  constructor(
+    private fb: FormBuilder,
+    private account: UserAccountService,
+    private notify: NotificationService
+  ) {
     this.profileForm = this.fb.group({
-      firstName: [''],
-      lastName: [''],
-      email: ['', [Validators.email]],
-      phone: ['']
+      firstName: ['', Validators.required],
+      lastName: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
     });
 
     this.passwordForm = this.fb.group(
       {
         currentPassword: ['', Validators.required],
         confirmCurrentPassword: ['', Validators.required],
-        newPassword: ['', [Validators.minLength(8)]],
-        confirmNewPassword: ['']
+        newPassword: ['', [Validators.required, Validators.minLength(8)]],
+        confirmNewPassword: ['', Validators.required],
       },
       {
-        validators: [this.matchPair('currentPassword', 'confirmCurrentPassword', 'currentMismatch'),
-          this.matchPair('newPassword', 'confirmNewPassword', 'newMismatch')]
+        validators: [
+          this.matchPair('currentPassword', 'confirmCurrentPassword', 'currentMismatch'),
+          this.matchPair('newPassword', 'confirmNewPassword', 'newMismatch'),
+        ],
       }
     );
   }
@@ -50,20 +61,35 @@ export class UserAccountEditComponent implements OnChanges {
   }
 
   get passwordFormInvalid(): boolean {
-    return this.passwordForm.invalid &&
-      (this.pf.currentPassword.touched || this.pf.confirmCurrentPassword.touched ||
-        this.pf.newPassword.touched || this.pf.confirmNewPassword.touched);
+    return (
+      this.passwordForm.invalid &&
+      (this.pf.currentPassword.touched ||
+        this.pf.confirmCurrentPassword.touched ||
+        this.pf.newPassword.touched ||
+        this.pf.confirmNewPassword.touched)
+    );
+  }
+
+  get detailsDisabled(): boolean {
+    return this.profileForm.invalid || this.profileForm.pristine || this.savingDetails;
+  }
+
+  get passwordDisabled(): boolean {
+    return this.passwordForm.invalid || this.passwordForm.pristine || this.changingPassword;
   }
 
   ngOnChanges(ch: SimpleChanges): void {
     if (ch['profile']?.currentValue) {
+      this.originalProfile = ch['profile'].currentValue as ProfileDto;
       this.profileForm.patchValue({
         firstName: this.profile?.firstName ?? '',
         lastName: this.profile?.lastName ?? '',
-        email: this.profile?.email ?? ''
+        email: this.profile?.email ?? '',
       });
+      this.profileForm.markAsPristine();
     }
   }
+
 
   private matchPair(a: string, b: string, errorKey: string) {
     return (group: AbstractControl) => {
@@ -77,7 +103,71 @@ export class UserAccountEditComponent implements OnChanges {
     history.back();
   }
 
-  onSave(): void {
-    console.log('Save clicked', this.profileForm.value, this.passwordForm.value);
+  onSaveDetails(): void {
+    if (this.profileForm.invalid) {
+      this.profileForm.markAllAsTouched();
+      return;
+    }
+    this.savingDetails = true;
+
+    const req = {
+      firstName: this.fc.firstName.value,
+      lastName: this.fc.lastName.value,
+      email: this.fc.email.value,
+    };
+
+    this.account.updateProfile(req).subscribe({
+      next: updated => {
+        this.notify.success('Profile updated.');
+        this.profileForm.markAsPristine();
+        this.profile = updated;
+        this.savingDetails = false;
+      },
+      error: err => {
+        this.savingDetails = false;
+      },
+    });
   }
+
+  onChangePassword(): void {
+    if (this.passwordForm.invalid) {
+      this.passwordForm.markAllAsTouched();
+      return;
+    }
+    this.changingPassword = true;
+
+    const req = {
+      currentPassword: this.pf.currentPassword.value,
+      newPassword: this.pf.newPassword.value,
+    };
+
+    this.account.changePassword(req).subscribe({
+      next: () => {
+        this.notify.success('Password changed.');
+        this.passwordForm.reset();
+        this.changingPassword = false;
+      },
+      error: err => {
+        this.changingPassword = false;
+      },
+    });
+  }
+
+  ngOnInit(): void {
+    if (!this.profile) {
+      this.account.getAccountOverview().subscribe({
+        next: (ov) => {
+          this.profile = ov.profile;
+          this.originalProfile = ov.profile;
+          this.profileForm.reset({
+            firstName: ov.profile.firstName ?? '',
+            lastName: ov.profile.lastName ?? '',
+            email: ov.profile.email ?? '',
+          });
+          this.profileForm.markAsPristine();
+        }
+      });
+    }
+  }
+
 }

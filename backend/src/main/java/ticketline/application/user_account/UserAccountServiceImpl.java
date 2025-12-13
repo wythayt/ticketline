@@ -63,7 +63,9 @@ public class UserAccountServiceImpl implements UserAccountService {
 
     @Override
     public void deleteAccount() {
-        User user = getCurrentUser();
-        userRepository.delete(user);
+        var auth = currentUser.get();
+        var email = auth.getEmail();
+        // TODO: cleanup sub-resources
+        userRepository.findByEmailIgnoreCase(email).ifPresent(userRepository::delete);
     }
 }

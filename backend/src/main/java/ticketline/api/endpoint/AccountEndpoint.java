@@ -60,4 +60,10 @@ public class AccountEndpoint {
     public void changePassword(@Valid @RequestBody PasswordChangeRequestDto dto) {
         userAccountService.changePassword(dto);
     }
+
+    @DeleteMapping("")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAccount() {
+        userAccountService.deleteAccount();
+    }
 }

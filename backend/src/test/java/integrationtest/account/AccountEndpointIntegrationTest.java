@@ -210,4 +210,43 @@ class AccountIntegrationTest {
                 .andExpect(status().isForbidden());
         }
     }
+
+    @Nested
+    class DeleteAccountTests {
+
+        @Test
+        @DisplayName("DELETE /api/account deletes current user and returns 204")
+        void deleteAccount_success() throws Exception {
+            // user exists before deletion
+            assertThat(users.findByEmailIgnoreCase("john@example.com")).isPresent();
+
+            mvc.perform(delete("/api/account")
+                    .header("Authorization", userToken))
+                .andExpect(status().isNoContent());
+
+            // user is gone after deletion
+            assertThat(users.findByEmailIgnoreCase("john@example.com")).isNotPresent();
+        }
+
+        @Test
+        @DisplayName("DELETE /api/account is idempotent — calling twice is still 204")
+        void deleteAccount_idempotent() throws Exception {
+            mvc.perform(delete("/api/account")
+                    .header("Authorization", userToken))
+                .andExpect(status().isNoContent());
+
+            // second deletion should NOT 404
+            mvc.perform(delete("/api/account")
+                    .header("Authorization", userToken))
+                .andExpect(status().isNoContent());
+        }
+
+        @Test
+        @DisplayName("DELETE /api/account requires JWT")
+        void deleteRequiresJwt() throws Exception {
+            mvc.perform(delete("/api/account"))
+                .andExpect(status().isForbidden());
+        }
+    }
+
 }

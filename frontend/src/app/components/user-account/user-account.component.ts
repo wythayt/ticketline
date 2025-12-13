@@ -4,7 +4,7 @@ import {RouterLink} from '@angular/router';
 
 import {UserAuthService} from '../../services/user-auth/user-auth.service';
 import {UserAccountService} from '../../services/user-account/user-account.service';
-import {ProfileDto} from '../../dtos/user-account/profile.dto';
+import {AccountOverviewDto, ProfileDto} from '../../dtos/user-account/account-overview.dto';
 import {PaymentMethodDto} from '../../dtos/user-account/payment-method.dto';
 
 @Component({
@@ -33,19 +33,18 @@ export class UserAccountComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadProfile();
+    this.loadOverview();
   }
 
-  private loadProfile(): void {
+  private loadOverview(): void {
     this.loading = true;
-    this.account.getProfile().subscribe({
-      next: p => {
-        this.user = p;
+    this.account.getAccountOverview().subscribe({
+      next: (ov: AccountOverviewDto) => {
+        this.user = ov.profile;
+        this.paymentMethods = ov.paymentMethods ?? [];
         this.loading = false;
       },
-      error: () => {
-        this.loading = false;
-      }
+      error: () => (this.loading = false),
     });
   }
 

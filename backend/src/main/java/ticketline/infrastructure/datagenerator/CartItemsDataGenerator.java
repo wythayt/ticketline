@@ -1,9 +1,11 @@
 package ticketline.infrastructure.datagenerator;
 
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 import ticketline.application.CartService;
+import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.User;
 import ticketline.domain.model.seatmap.VenueLayout;
@@ -17,6 +19,7 @@ import ticketline.domain.repository.VenueLayoutRepository;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+@Order(2)
 @Component
 public class CartItemsDataGenerator implements CommandLineRunner {
     private final CartService cartService;
@@ -62,10 +65,7 @@ public class CartItemsDataGenerator implements CommandLineRunner {
 
     public void addPerformanceToTestUserCart() {
         User testUser = userRepository.findByEmail("testcart@example.com");
-        if (testUser == null) {
-            System.err.println("Test user not found. Please ensure the user exists.");
-            return;
-        }
+
 
         VenueLayout venueLayout = new VenueLayout();
         venueLayout.setType(VenueType.STANDING);
@@ -79,8 +79,14 @@ public class CartItemsDataGenerator implements CommandLineRunner {
             performance.setCity("Example City");
             performance.setVenue("Example Venue");
             performance.setVenueLayout(venueLayout);
-            performance.setEvent(eventRepository.findByEventId(eventId));
 
+            System.out.println("EVENT COUNT = " + eventRepository.count());
+            Event event = eventRepository.findByEventId(eventId);
+            if (event == null) {
+                continue;
+            }
+
+            performance.setEvent(event);
             performanceRepository.save(performance);
 
             cartService.addTicketToCart(testUser.getId(), performance.getPerformanceId(), 1);

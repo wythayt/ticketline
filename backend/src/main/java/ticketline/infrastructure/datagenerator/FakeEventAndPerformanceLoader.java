@@ -3,6 +3,7 @@ package ticketline.infrastructure.datagenerator;
 import com.github.javafaker.Faker;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
@@ -22,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+@Order(1)
 @Component
 @ConditionalOnProperty(name = "fake-data.enabled", havingValue = "true", matchIfMissing = true)
 public class FakeEventAndPerformanceLoader implements CommandLineRunner {

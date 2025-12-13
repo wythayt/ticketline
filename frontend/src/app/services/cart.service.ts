@@ -14,7 +14,13 @@ export class CartService {
   }
 
   deleteItem(performanceId: number): Observable<void> {
-    return this.http.post<void>(`/api/cart/delete`, { performanceId });
+    return this.http.post<void>(
+      '/api/cart/delete',
+      null,
+      {
+        params: { performanceId: performanceId.toString() }
+      }
+    );
   }
 
   checkout(): Observable<void> {

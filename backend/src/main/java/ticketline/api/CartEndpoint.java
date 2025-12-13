@@ -96,7 +96,6 @@ public class CartEndpoint {
     /**
      * Remove all tickets from the user's cart.
      */
-    @PostMapping("/deleteAll")
     public void deleteAllTickets(Authentication authentication) {
         Long userId = resolveUserId(authentication);
         if (userId == null) {

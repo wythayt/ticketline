@@ -119,6 +119,10 @@ public class CartServiceImpl implements CartService {
             LOG.warn("No such ticket in cart for userId={} and performanceId={}", userId, performanceId);
             throw new NotFoundException("No such ticket in cart");
         }
+
+        cartItemRepository.delete(currentItem);
+        LOG.info("Deleted cart item for userId={}, performanceId={}", userId, performanceId);
+
     }
 
     @Override

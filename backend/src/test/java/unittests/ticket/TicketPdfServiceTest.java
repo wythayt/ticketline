@@ -1,4 +1,4 @@
-package unittests.invoice;
+package unittests.ticket;
 
 import org.junit.jupiter.api.Test;
 import ticketline.application.pdf.TicketPdfModel;

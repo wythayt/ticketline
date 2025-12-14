@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import ticketline.application.pdf.TicketPdfModel;
 import ticketline.application.pdf.TicketPdfRenderer;
 import ticketline.application.pdf.TicketPdfService;
-import ticketline.infrastructure.pdf.OpenPdfTicketPdfRenderer;
+import ticketline.infrastructure.pdf.OpenPdfTicketRenderer;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -50,7 +50,7 @@ class TicketPdfServiceTest {
     @Test
     void generate_real_ticket_pdf_and_save() throws Exception {
 
-        TicketPdfRenderer renderer = new OpenPdfTicketPdfRenderer();
+        TicketPdfRenderer renderer = new OpenPdfTicketRenderer();
         TicketPdfService service = new TicketPdfService(renderer);
 
         byte[] pdf = service.generate(UUID.randomUUID());

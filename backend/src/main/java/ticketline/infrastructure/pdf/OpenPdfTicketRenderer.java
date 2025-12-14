@@ -10,12 +10,11 @@ import org.springframework.stereotype.Component;
 import ticketline.application.pdf.TicketPdfModel;
 import ticketline.application.pdf.TicketPdfRenderer;
 
-import java.awt.*;
 import java.io.ByteArrayOutputStream;
 import java.time.format.DateTimeFormatter;
 
 @Component
-public class OpenPdfTicketPdfRenderer implements TicketPdfRenderer {
+public class OpenPdfTicketRenderer implements TicketPdfRenderer {
 
     private static final Font TITLE_FONT =
         new Font(Font.HELVETICA, 16, Font.BOLD);

@@ -14,7 +14,7 @@ public class TicketPdfService {
     }
 
     public byte[] generate(UUID purchaseId) {
-        // ВРЕМЕННО: фейковая модель, чтобы проверить PDF
+        //fake model to test pdf
         TicketPdfModel model = new TicketPdfModel(
             "Test Event",
             java.time.LocalDateTime.now(),

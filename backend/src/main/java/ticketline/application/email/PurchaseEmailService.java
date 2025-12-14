@@ -1,4 +1,4 @@
-package ticketline.application;
+package ticketline.application.email;
 
 public interface PurchaseEmailService {
 

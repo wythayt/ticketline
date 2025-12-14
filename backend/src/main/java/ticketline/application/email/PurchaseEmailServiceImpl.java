@@ -1,11 +1,20 @@
 package ticketline.application.email;
 
 import org.springframework.stereotype.Service;
-import ticketline.application.PurchaseEmailService;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Application-level service responsible for sending purchase confirmation emails.
+ *
+ * This service assembles email content and attachments for a completed purchase
+ * and delegates the actual sending to {@link EmailService}.
+ *
+ * Depending on the purchase context, the email may contain:
+ * - a receipt PDF only
+ * - a receipt PDF together with one or more ticket PDFs
+ */
 @Service
 public class PurchaseEmailServiceImpl implements PurchaseEmailService {
 

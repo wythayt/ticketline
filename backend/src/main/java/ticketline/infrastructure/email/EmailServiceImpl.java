@@ -14,6 +14,13 @@ import ticketline.application.email.EmailService;
 
 import java.util.List;
 
+/**
+ * Infrastructure-level email service implementation.
+ *
+ * Sends emails via SMTP using Jakarta Mail.
+ * Supports plain-text messages with optional file attachments
+ * such as tickets and invoices.
+ */
 @Service
 public class EmailServiceImpl implements EmailService {
 

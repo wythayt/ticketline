@@ -1,3 +1,4 @@
+<>
 <div class="login-page">
   <div class="login-grid">
 
@@ -20,10 +21,19 @@
               type="text"
               class="input"
               formControlName="firstName"
-                   [class.invalid]="f.firstName.invalid && (f.firstName.dirty || f.firstName.touched)">
-            <div class="hint" [class.visible]="f.firstName.invalid && (f.firstName.dirty || f.firstName.touched)">
+              [class.invalid]="f.firstName.invalid && (f.firstName.dirty || f.firstName.touched)">
+            <div class="hint"
+                 [class.visible]="f.firstName.invalid && (f.firstName.dirty || f.firstName.touched)"
+                 aria-live="polite">
+
               <span *ngIf="f.firstName.errors?.required">First name is required.</span>
-              <span *ngIf="f.firstName.errors?.pattern">First name can contain only letters.</span>
+              <span *ngIf="f.firstName.errors?.nameTooShort">Must be at least 2 characters long.</span>
+              <span *ngIf="f.firstName.errors?.nameHasEdgeSpaces">Remove leading or trailing spaces.</span>
+              <span *ngIf="f.firstName.errors?.nameInvalidChars">Allowed: letters, hyphens (-), apostrophes ('), and spaces.</span>
+              <span *ngIf="f.firstName.errors?.nameDoubleSpace">No consecutive spaces.</span>
+              <span *ngIf="f.firstName.errors?.nameDoubleHyphen">No consecutive hyphens (--).</span>
+              <span *ngIf="f.firstName.errors?.nameDoubleApostrophe">No consecutive apostrophes ('').</span>
+
             </div>
           </div>
 
@@ -34,28 +44,50 @@
               type="text"
               class="input"
               formControlName="lastName"
-                   [class.invalid]="f.lastName.invalid && (f.lastName.dirty || f.lastName.touched)">
-            <div class="hint" [class.visible]="f.lastName.invalid && (f.lastName.dirty || f.lastName.touched)">
+              [class.invalid]="f.lastName.invalid && (f.lastName.dirty || f.lastName.touched)">
+            <div class="hint"
+                 [class.visible]="f.lastName.invalid && (f.lastName.dirty || f.lastName.touched)"
+                 aria-live="polite">
+
               <span *ngIf="f.lastName.errors?.required">Last name is required.</span>
-              <span *ngIf="f.lastName.errors?.pattern">Last name can contain only letters.</span>
+              <span *ngIf="f.lastName.errors?.nameTooShort">Must be at least 2 characters long.</span>
+              <span *ngIf="f.lastName.errors?.nameHasEdgeSpaces">Remove leading or trailing spaces.</span>
+              <span *ngIf="f.lastName.errors?.nameInvalidChars">Allowed: letters, hyphens (-), apostrophes ('), and spaces.</span>
+              <span *ngIf="f.lastName.errors?.nameDoubleSpace">No consecutive spaces.</span>
+              <span *ngIf="f.lastName.errors?.nameDoubleHyphen">No consecutive hyphens (--).</span>
+              <span *ngIf="f.lastName.errors?.nameDoubleApostrophe">No consecutive apostrophes ('').</span>
+
             </div>
           </div>
         </div>
 
-        <label class="label" for="email">E-mail address</label>
+        <label for="email" class="label">E-mail address</label>
         <input
           id="email"
           type="email"
           class="input"
           formControlName="email"
+          [class.invalid]="f.email.invalid && (f.email.dirty || f.email.touched)"
           autocomplete="email"
-               [class.invalid]="f.email.invalid && (f.email.dirty || f.email.touched)">
-        <div class="hint" [class.visible]="f.email.invalid && (f.email.dirty || f.email.touched)">
+        />
+        <div class="hint"
+             [class.visible]="f.email.invalid && (f.email.dirty || f.email.touched)"
+             aria-live="polite">
           <span *ngIf="f.email.errors?.required">Email is required.</span>
-          <span *ngIf="f.email.errors?.email">Enter a valid email.</span>
+
+          <span *ngIf="f.email.errors?.emailMissingAt">Email must contain “&#64;”.</span>
+          <span *ngIf="f.email.errors?.emailMissingLocal">Missing the part before “&#64;”.</span>
+          <span *ngIf="f.email.errors?.emailMissingDomain">Missing the domain after “&#64;”.</span>
+          <span *ngIf="f.email.errors?.emailMissingTld">Domain must include a TLD (e.g., “.com”).</span>
+          <span *ngIf="f.email.errors?.emailIpDomainNotAllowed">IP address domains are not allowed.</span>
+          <span *ngIf="f.email.errors?.emailHasSpaces">Email cannot contain spaces.</span>
+          <span *ngIf="f.email.errors?.emailDotAtEdgeLocal">Local part cannot start/end with “.”</span>
+          <span *ngIf="f.email.errors?.emailDoubleDotLocal">Local part cannot contain “..”.</span>
+          <span *ngIf="f.email.errors?.emailDoubleDotDomain">Domain cannot contain “..”.</span>
+          <span *ngIf="f.email.errors?.emailHyphenAtEdgeDomain">Domain labels cannot start/end with “-”.</span>
+
+          <span *ngIf="f.email.errors?.emailInvalid">Enter a valid email.</span>
         </div>
-
-
 
         <label class="label" for="password">Password</label>
         <input
@@ -64,11 +96,19 @@
           class="input"
           formControlName="password"
           autocomplete="new-password"
-               [class.invalid]="f.password.invalid && (f.password.dirty || f.password.touched)">
-        <div class="hint" [class.visible]="f.password.invalid && (f.password.dirty || f.password.touched)">
+          [class.invalid]="f.password.invalid && (f.password.dirty || f.password.touched)">
+        <div class="hint"
+             [class.visible]="f.password.invalid && (f.password.dirty || f.password.touched)"
+             aria-live="polite">
           <span *ngIf="f.password.errors?.required">Password is required.</span>
-          <span *ngIf="f.password.errors?.minlength">At least 8 characters.</span>
-          <span *ngIf="f.password.errors?.pattern">Must contain uppercase, lowercase, number, and special character.</span>
+          <span *ngIf="f.password.errors?.passwordTooShort">At least 8 characters.</span>
+          <span *ngIf="f.password.errors?.passwordHasSpaces">No spaces allowed.</span>
+          <span *ngIf="f.password.errors?.passwordMissingLower">Include at least one lowercase letter.</span>
+          <span *ngIf="f.password.errors?.passwordMissingUpper">Include at least one uppercase letter.</span>
+          <span *ngIf="f.password.errors?.passwordMissingDigit">Include at least one number.</span>
+          <span *ngIf="f.password.errors?.passwordMissingSpecial">Include at least one special character (&#64; $ ! % * ? &).</span>
+          <span *ngIf="f.password.errors?.passwordInvalidChars">Only letters, numbers and &#64;
+            $ ! % * ? & are allowed.</span>
         </div>
 
         <label class="label" for="repeatPassword">Repeat your password</label>
@@ -77,8 +117,8 @@
           type="password"
           class="input"
           formControlName="repeatPassword"
-               autocomplete="new-password"
-               [class.invalid]="form.errors?.passwordMismatch">
+          autocomplete="new-password"
+          [class.invalid]="form.errors?.passwordMismatch">
         <div class="hint" [class.visible]="form.errors?.passwordMismatch">
           <span>Passwords do not match.</span>
         </div>

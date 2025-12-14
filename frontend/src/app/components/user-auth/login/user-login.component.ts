@@ -3,6 +3,8 @@ import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {UserAuthService} from '../../../services/user-auth/user-auth.service';
 import {Router} from "@angular/router";
 import {LoginRequest} from "../index";
+import {emailValidator} from "../validators/email.validator";
+import {passwordValidator} from "../validators/password.validator";
 
 @Component({
   selector: 'app-user-login',
@@ -13,8 +15,8 @@ import {LoginRequest} from "../index";
 export class UserLoginComponent {
 
   form: FormGroup = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]]
+    email: ['', [Validators.required, emailValidator]],
+    password: ['', [Validators.required, passwordValidator]]
   }, {updateOn: 'change'});
 
   submitted = false;

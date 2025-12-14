@@ -1,0 +1,139 @@
+package ticketline.infrastructure.pdf;
+
+import com.lowagie.text.*;
+import com.lowagie.text.Font;
+import com.lowagie.text.Rectangle;
+import com.lowagie.text.pdf.PdfPCell;
+import com.lowagie.text.pdf.PdfPTable;
+import com.lowagie.text.pdf.PdfWriter;
+import org.springframework.stereotype.Component;
+import ticketline.application.pdf.TicketPdfModel;
+import ticketline.application.pdf.TicketPdfRenderer;
+
+import java.awt.*;
+import java.io.ByteArrayOutputStream;
+import java.time.format.DateTimeFormatter;
+
+@Component
+public class OpenPdfTicketPdfRenderer implements TicketPdfRenderer {
+
+    private static final Font TITLE_FONT =
+        new Font(Font.HELVETICA, 16, Font.BOLD);
+
+    private static final Font LABEL_FONT =
+        new Font(Font.HELVETICA, 11, Font.BOLD);
+
+    private static final Font VALUE_FONT =
+        new Font(Font.HELVETICA, 11);
+
+    private static final Font FOOTER_FONT =
+        new Font(Font.HELVETICA, 9);
+
+    private static final DateTimeFormatter DATE_FMT =
+        DateTimeFormatter.ofPattern("dd.MM.yyyy");
+
+    private static final DateTimeFormatter TIME_FMT =
+        DateTimeFormatter.ofPattern("HH:mm");
+
+    @Override
+    public byte[] render(TicketPdfModel model) {
+        try {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            Document document = new Document();
+            PdfWriter.getInstance(document, out);
+
+            document.open();
+
+            // 2 columns: left = content, right = QR placeholder
+            PdfPTable layout = new PdfPTable(2);
+            layout.setWidthPercentage(100);
+            layout.setWidths(new float[]{3, 1});
+
+            // LEFT COLUMN
+            PdfPTable content = new PdfPTable(1);
+            content.setWidthPercentage(100);
+
+            content.addCell(noBorder("Ticket 1 of 1", TITLE_FONT));
+            content.addCell(spacer());
+
+            content.addCell(labelValue("Event", model.eventName()));
+            content.addCell(labelValue(
+                "Date",
+                model.performanceDateTime().format(DATE_FMT)
+            ));
+            content.addCell(labelValue(
+                "Time",
+                model.performanceDateTime().format(TIME_FMT)
+            ));
+            content.addCell(labelValue("Venue", model.venueName()));
+
+            content.addCell(spacer());
+
+            // IMPORTANT: row / sector swapped already in model
+            var t = model.tickets().getFirst();
+
+            content.addCell(labelValue("Seat", t.seatOrSector()));
+            content.addCell(labelValue("Quantity", String.valueOf(t.quantity())));
+            content.addCell(labelValue("Price", t.price() + " €"));
+
+            content.addCell(spacer());
+
+            content.addCell(noBorder(
+                "Please present this ticket at the entrance.\n" +
+                    "Valid only for the specified performance.",
+                FOOTER_FONT
+            ));
+
+            // RIGHT COLUMN (QR placeholder)
+            PdfPCell qrPlaceholder = new PdfPCell(new Phrase(" "));
+            qrPlaceholder.setBorder(Rectangle.BOX);
+            qrPlaceholder.setFixedHeight(120);
+            qrPlaceholder.setHorizontalAlignment(Element.ALIGN_CENTER);
+            qrPlaceholder.setVerticalAlignment(Element.ALIGN_MIDDLE);
+
+            layout.addCell(wrap(content));
+            layout.addCell(qrPlaceholder);
+
+            document.add(layout);
+            document.close();
+
+            return out.toByteArray();
+
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to generate ticket PDF", e);
+        }
+    }
+
+    // ---------- helpers ----------
+
+    private PdfPCell labelValue(String label, String value) {
+        Phrase p = new Phrase();
+        p.add(new Chunk(label + ": ", LABEL_FONT));
+        p.add(new Chunk(value, VALUE_FONT));
+
+        PdfPCell cell = new PdfPCell(p);
+        cell.setBorder(Rectangle.NO_BORDER);
+        cell.setPadding(4);
+        return cell;
+    }
+
+    private PdfPCell noBorder(String text, Font font) {
+        PdfPCell cell = new PdfPCell(new Phrase(text, font));
+        cell.setBorder(Rectangle.NO_BORDER);
+        cell.setPadding(4);
+        return cell;
+    }
+
+    private PdfPCell spacer() {
+        PdfPCell cell = new PdfPCell(new Phrase(" "));
+        cell.setBorder(Rectangle.NO_BORDER);
+        cell.setFixedHeight(8);
+        return cell;
+    }
+
+    private PdfPCell wrap(PdfPTable table) {
+        PdfPCell cell = new PdfPCell(table);
+        cell.setBorder(Rectangle.NO_BORDER);
+        return cell;
+    }
+}

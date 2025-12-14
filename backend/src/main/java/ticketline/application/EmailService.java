@@ -8,24 +8,17 @@ import java.util.List;
 public interface EmailService {
 
     /**
-     * Sends a plain-text email.
-     */
-    void sendEmail(String to, String subject, String text);
-
-    /**
-     * Sends an email with multiple attachments.
+     * Sends an email with optional attachments.
      *
-     * @param to          recipient
+     * @param to          recipient email address
      * @param subject     email subject
-     * @param text        email body text
-     * @param attachments list of attachment objects
+     * @param text        email body text (plain text)
+     * @param attachments list of attachments; may be empty if no attachments are required
      */
-    /*void sendEmailWithAttachments(
+    void sendEmail(
         String to,
         String subject,
         String text,
         List<EmailAttachment> attachments
     );
-
-     */
 }

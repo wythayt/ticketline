@@ -201,12 +201,36 @@ public class CartServiceImpl implements CartService {
                 }
                 break;
 
-            default:
-                //todo implement for SECTOR and SEATED
+            case SECTOR:
+                Long sectorId = cartItem.getSectorId();
+                PerformanceSector performanceSector = performanceSectorRepository.findSector(cartItem.getPerformance().getPerformanceId(), sectorId);
+                if (performanceSector == null || cartItem.getQuantity() > performanceSector.getAvailable()) {
+                    LOG.info("Not enough sector tickets available for performanceId={}, sectorId={}. Requested={}, Available={}",
+                        cartItem.getPerformance().getPerformanceId(),
+                        sectorId,
+                        cartItem.getQuantity(),
+                        performanceSector != null ? performanceSector.getAvailable() : 0);
+                    return false;
+                }
                 break;
+
+            case SEATED:
+                List<Long> seatIds = cartItem.getSeatIds();
+                for (Long seatId : seatIds) {
+                    PerformanceSeat seat = performanceSeatRepository.findSeat(cartItem.getPerformance().getPerformanceId(), seatId);
+                    if (seat == null || seat.isBooked()) {
+                        LOG.info("Seat not available for performanceId={}, seatId={}",
+                            cartItem.getPerformance().getPerformanceId(),
+                            seatId);
+                        return false;
+                    }
+                }
+                break;
+
         }
         return true;
     }
+
 
     private User getUser(long userId) {
         User user = userRepository.findById(userId);

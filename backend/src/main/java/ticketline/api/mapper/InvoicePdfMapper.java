@@ -10,7 +10,7 @@ import ticketline.infrastructure.pdf.dto.InvoicePdfItemData;
 
 /**
  * Maps invoice domain entities into PDF-specific data structures
- * used by PdfGeneratorService.
+ * used by InvoicePdfGeneratorService.
  */
 @Component
 public class InvoicePdfMapper {

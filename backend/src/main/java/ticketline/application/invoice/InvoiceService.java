@@ -1,4 +1,4 @@
-package ticketline.application.email;
+package ticketline.application.invoice;
 
 import ticketline.api.dto.invoice.CancellationInvoiceDTO;
 import ticketline.api.dto.invoice.InvoiceDTO;

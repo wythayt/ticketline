@@ -1,4 +1,4 @@
-package ticketline.application.email;
+package ticketline.application.invoice;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,7 +26,7 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     private final InvoiceRepository invoiceRepo;
     private final InvoiceNumberGeneratorService invoiceNumberGenerator;
-    private final PdfGeneratorService pdfGenerator;
+    private final InvoicePdfGeneratorService pdfGenerator;
 
     private final InvoiceMapper invoiceMapper;
     private final InvoicePdfMapper invoicePdfMapper;
@@ -37,7 +37,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     public InvoiceServiceImpl(
         InvoiceRepository invoiceRepo,
         InvoiceNumberGeneratorService invoiceNumberGenerator,
-        PdfGeneratorService pdfGenerator,
+        InvoicePdfGeneratorService pdfGenerator,
         InvoiceMapper invoiceMapper,
         InvoicePdfMapper invoicePdfMapper,
         CancellationInvoiceRepository cancellationInvoiceRepo,

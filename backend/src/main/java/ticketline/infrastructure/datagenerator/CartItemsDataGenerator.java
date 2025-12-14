@@ -79,6 +79,7 @@ public class CartItemsDataGenerator implements CommandLineRunner {
             performance.setCity("Example City");
             performance.setVenue("Example Venue");
             performance.setVenueLayout(venueLayout);
+            performance.setStandingAvailability(20);
 
             System.out.println("EVENT COUNT = " + eventRepository.count());
             Event event = eventRepository.findByEventId(eventId);
@@ -90,6 +91,11 @@ public class CartItemsDataGenerator implements CommandLineRunner {
             performanceRepository.save(performance);
 
             cartService.addTicketToCart(testUser.getId(), performance.getPerformanceId(), 1);
+
+            if(eventId == 3) {
+                performance.setStandingAvailability(0);
+                performanceRepository.save(performance);
+            }
         }
     }
 

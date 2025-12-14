@@ -12,9 +12,13 @@ import ticketline.domain.model.Cart;
 import ticketline.domain.model.CartItem;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.User;
+import ticketline.domain.model.seatmap.PerformanceSeat;
+import ticketline.domain.model.seatmap.PerformanceSector;
 import ticketline.domain.repository.CartItemRepository;
 import ticketline.domain.repository.CartRepository;
 import ticketline.domain.repository.PerformanceRepository;
+import ticketline.domain.repository.SeatmapSeatJpaRepository;
+import ticketline.domain.repository.SeatmapSectorJpaRepository;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.Types.VenueType;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
@@ -30,26 +34,31 @@ public class CartServiceImpl implements CartService {
     private final CartItemRepository cartItemRepository;
     private final PerformanceRepository performanceRepository;
     private final CartMapper cartMapper;
-    private final  UserRepository userRepository;
+    private final UserRepository userRepository;
+    private final SeatmapSectorJpaRepository performanceSectorRepository;
+    private final SeatmapSeatJpaRepository performanceSeatRepository;
 
     public CartServiceImpl(CartRepository cartRepository, CartItemRepository cartItemRepository, PerformanceRepository performanceRepository,
-                           CartMapper cartMapper, UserRepository userRepository) {
+                           CartMapper cartMapper, UserRepository userRepository, SeatmapSectorJpaRepository performanceSectorRepository, SeatmapSeatJpaRepository performanceSeatRepository) {
         this.cartRepository = cartRepository;
         this.cartItemRepository = cartItemRepository;
         this.performanceRepository = performanceRepository;
         this.cartMapper = cartMapper;
         this.userRepository = userRepository;
+        this.performanceSectorRepository = performanceSectorRepository;
+        this.performanceSeatRepository = performanceSeatRepository;
     }
+
     @Transactional
     @Override
-    public Stream<CartItemInfoDto> getCartByUserId(long userId){
+    public Stream<CartItemInfoDto> getCartByUserId(long userId) {
         LOG.debug("getCartByUserId called with userId={}", userId);
         Cart cart = getCart(userId);
 
         List<CartItem> cartItems = cart.getCartItems();
 
         for (CartItem item : cartItems) {
-            if(!checkThatCartItemIsAvailable(item)){
+            if (!checkThatCartItemIsAvailable(item)) {
                 item.unavailable(true);
             }
         }
@@ -60,7 +69,7 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
-    public void addTicketToCart(long userId, long performanceId, int quantity){
+    public void addTicketToCart(long userId, long performanceId, int quantity) {
         LOG.debug("addTicketToCart called with userId={}, performanceId={}, quantity={}", userId, performanceId, quantity);
         Performance performance = getPerformance(performanceId);
         User user = getUser(userId);
@@ -68,8 +77,7 @@ public class CartServiceImpl implements CartService {
         Cart cart;
         try {
             cart = getCart(userId);
-        }
-        catch (NotFoundException e) {
+        } catch (NotFoundException e) {
             LOG.info("No cart found for userId={}, creating new cart", userId);
             cart = new Cart(user);
             cart = cartRepository.save(cart);
@@ -147,21 +155,32 @@ public class CartServiceImpl implements CartService {
         double total = 0.0;
 
         List<CartItem> cartItems = getCart(userId).getCartItems();
-        for( CartItem item : cartItems) {
+        for (CartItem item : cartItems) {
             VenueType type = item.getPerformance().getVenueLayout().getType();
-            switch (type) {
-                case STANDING:
-                    if(!item.isUnavailable()) {
-                        total = total + item.getQuantity() * item.getPerformance().getStandingPrice();
-                    }
-                    break;
-
-                default:
-                    continue;
-                    //todo implement for SECTOR and SEATED
+            if (item.isUnavailable()) {
+                continue;
             }
 
+            switch (type) {
+                case STANDING:
+                    total = total + item.getQuantity() * item.getPerformance().getStandingPrice();
+                    break;
 
+                case SECTOR:
+                    Long sectorId = item.getSectorId();
+                    PerformanceSector performanceSector = performanceSectorRepository.findSector(item.getPerformance().getPerformanceId(), sectorId);
+                    total += item.getQuantity() * performanceSector.getPrice();
+                    break;
+
+                case SEATED:
+                    List<Long> seatIds = item.getSeatIds();
+
+                    for (Long seatId : seatIds) {
+                        PerformanceSeat seat = performanceSeatRepository.findSeat(item.getPerformance().getPerformanceId(), seatId);
+                        total += seat.getPrice();
+                    }
+                    break;
+            }
         }
 
         return total;
@@ -169,10 +188,27 @@ public class CartServiceImpl implements CartService {
 
     @Override
     public boolean checkThatCartItemIsAvailable(CartItem cartItem) {
+        VenueType type = cartItem.getPerformance().getVenueLayout().getType();
+        switch (type) {
+            case STANDING:
+                int availableTickets = cartItem.getPerformance().getStandingAvailability();
+                if (cartItem.getQuantity() > availableTickets) {
+                    LOG.info("Not enough standing tickets available for performanceId={}. Requested={}, Available={}",
+                        cartItem.getPerformance().getPerformanceId(),
+                        cartItem.getQuantity(),
+                        availableTickets);
+                    return false;
+                }
+                break;
+
+            default:
+                //todo implement for SECTOR and SEATED
+                break;
+        }
         return true;
     }
 
-    private User getUser(long userId){
+    private User getUser(long userId) {
         User user = userRepository.findById(userId);
         if (user == null) {
             LOG.warn("User not found for userId={}", userId);
@@ -181,7 +217,7 @@ public class CartServiceImpl implements CartService {
         return user;
     }
 
-    private Performance getPerformance(long performanceId){
+    private Performance getPerformance(long performanceId) {
         Performance performance = performanceRepository.findByPerformanceId(performanceId);
         if (performance == null) {
             LOG.warn("Performance not found for performanceId={}", performanceId);
@@ -190,7 +226,7 @@ public class CartServiceImpl implements CartService {
         return performance;
     }
 
-    private Cart getCart(long userId){
+    private Cart getCart(long userId) {
         User user = getUser(userId);
         Cart cart = cartRepository.findCartByUser(user);
         if (cart == null) {

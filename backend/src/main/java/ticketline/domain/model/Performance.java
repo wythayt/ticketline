@@ -7,6 +7,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import ticketline.domain.model.seatmap.VenueLayout;
 
@@ -103,6 +104,7 @@ public class Performance {
         return standingAvailability;
     }
 
+    @Positive
     public Double getStandingPrice() {
         return standingPrice;
     }

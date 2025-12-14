@@ -136,8 +136,14 @@ public class CartEndpoint {
     }
 
     /**
-     * Resolve the Long userId from the provided Authentication.
-     * Returns null if authentication is missing or user not found.
+     * Resolves the user ID from the given Authentication.
+     * Takes the authenticated user's email from Spring Security
+     * and finds the corresponding user in the database.
+     * Returns null if the user is not authenticated
+     * or if the user does not exist.
+     *
+     * @param authentication the current authentication
+     * @return the user ID or null
      */
     private Long resolveUserId(Authentication authentication) {
         String authName = (authentication == null) ? null : authentication.getName();

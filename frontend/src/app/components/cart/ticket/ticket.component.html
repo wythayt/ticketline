@@ -1,0 +1,29 @@
+<div class="ticket" [class.unavailable]="item.unavailable">
+  <!-- DATE -->
+  <div class="date-block">
+    <div class="month">{{ month }}</div>
+    <div class="day">{{ day }}</div>
+  </div>
+
+  <!-- INFO -->
+  <div class="info">
+    <div class="title">{{ item.title }}</div>
+    <div class="place">{{ formattedDateTime }} - {{ item.place }}</div>
+  </div>
+
+  <!-- UNAVAILABLE TEXT -->
+  <div class="unavailable-text" [class.hidden]="!item.unavailable">
+    No longer available
+  </div>
+
+  <!-- PRICE -->
+  <div class="price">
+    {{ formattedPrice }} €
+  </div>
+
+  <!-- QUANTITY -->
+  <input type="number" class="qty" [value]="item.quantity" readonly />
+
+  <!-- DELETE ICON -->
+  <div class="delete" (click)="onDelete()"></div>
+</div>

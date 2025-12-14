@@ -1,0 +1,114 @@
+.ticket {
+  width: 100%;
+  display: grid;
+
+  grid-template-columns:
+    120px
+    1fr
+    minmax(180px, auto)
+    100px
+    60px
+    40px;
+
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid #dcdcdc;
+  background-color: white;
+  gap: 16px;
+
+  &.unavailable {
+    background-color: #e4e4e4;
+  }
+}
+
+.date-block {
+  text-align: center;
+  font-weight: 700;
+  color: #333;
+
+  .month {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+
+  .day {
+    font-size: 26px;
+    line-height: 1.2;
+  }
+}
+
+.info {
+  .title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 4px;
+  }
+
+  .place {
+    font-size: 14px;
+    color: #666;
+    opacity: 0.8;
+  }
+}
+
+.unavailable-text {
+  min-width: 180px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #333;
+
+  &.hidden {
+    visibility: hidden;
+  }
+}
+
+.price {
+  font-size: 20px;
+  font-weight: 700;
+  color: #333;
+  text-align: right;
+}
+
+.qty {
+  width: 100%;
+  background: white;
+  border: 1px solid #dcdcdc;
+  padding: 6px 12px;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 16px;
+  color: #333;
+  -moz-appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: #999;
+  }
+}
+
+.delete {
+  width: 22px;
+  height: 22px;
+  background-image: url('/assets/icons/delete.svg');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  cursor: pointer;
+  opacity: 0.7;
+  justify-self: end;
+  margin-right: 8px;
+
+  &:hover {
+    opacity: 1;
+  }
+}

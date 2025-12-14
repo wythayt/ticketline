@@ -1,13 +1,9 @@
 package ticketline.domain.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.Positive;
+
+import java.util.List;
 
 @Table
 @Entity
@@ -33,6 +29,14 @@ public class CartItem {
     @JoinColumn
     private Performance performance;
 
+    /** NEW: for SECTOR selection */
+    private Long sectorId;
+
+    /** NEW: for SEATED selected seats */
+    @ElementCollection
+    private List<Long> seatIds;
+
+    /** for SECTOR and STANDING */
     @Positive
     private int quantity;
 
@@ -40,12 +44,40 @@ public class CartItem {
         return cartItemId;
     }
 
+    public void setCartItemId(Long cartItemId) {
+        this.cartItemId = cartItemId;
+    }
+
     public Cart getCart() {
         return cart;
     }
 
+    public void setCart(Cart cart) {
+        this.cart = cart;
+    }
+
     public Performance getPerformance() {
         return performance;
+    }
+
+    public void setPerformance(Performance performance) {
+        this.performance = performance;
+    }
+
+    public Long getSectorId() {
+        return sectorId;
+    }
+
+    public void setSectorId(Long sectorId) {
+        this.sectorId = sectorId;
+    }
+
+    public List<Long> getSeatIds() {
+        return seatIds;
+    }
+
+    public void setSeatIds(List<Long> seatIds) {
+        this.seatIds = seatIds;
     }
 
     public int getQuantity() {

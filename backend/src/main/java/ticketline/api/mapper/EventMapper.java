@@ -14,10 +14,8 @@ public class EventMapper {
             performance.getPerformanceId(),
             performance.getDate(),
             performance.getTime(),
-            performance.getPrice(),
             performance.getCity(),
-            performance.getVenue(),
-            performance.getAvailableTickets()
+            performance.getVenue()
         );
     }
 

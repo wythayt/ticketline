@@ -11,6 +11,7 @@ import {SeatmapSeatedComponent} from "./components/seatmap/seatmap-seated/seatma
 import {SeatmapSectorComponent} from "./components/seatmap/seatmap-sector/seatmap-sector.component";
 import {StandingModalComponent} from "./components/seatmap/standing-modal/standing-modal.component";
 import {SeatmapComponent} from "./components/seatmap/seatmap.component";
+import {CartComponent} from "./components/cart/cart.component";
 
 const routes: Routes = [
   {path: '', component: HomeComponent},
@@ -25,6 +26,7 @@ const routes: Routes = [
   { path: 'tickets/:performanceId/standing', component: StandingModalComponent },
 
   { path: 'seatmap/:performanceId', component: SeatmapComponent },
+  { path: 'cart', component: CartComponent },
   {path: '**', redirectTo: ''}
 ];
 

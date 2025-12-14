@@ -1,4 +1,4 @@
-package ticketline.application.impl;
+package ticketline.application.email;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -8,9 +8,6 @@ import ticketline.api.dto.invoice.InvoiceDTO;
 import ticketline.api.mapper.CancellationInvoiceMapper;
 import ticketline.api.mapper.InvoiceMapper;
 import ticketline.api.mapper.InvoicePdfMapper;
-
-import ticketline.application.InvoiceService;
-import ticketline.application.PdfGeneratorService;
 
 import ticketline.domain.model.invoice.CancellationInvoice;
 import ticketline.domain.model.invoice.CancellationInvoiceItem;

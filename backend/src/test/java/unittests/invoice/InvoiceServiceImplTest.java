@@ -2,7 +2,6 @@ package unittests.invoice;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 import org.springframework.test.util.ReflectionTestUtils;
 import ticketline.api.dto.invoice.CancellationInvoiceDTO;
@@ -10,8 +9,8 @@ import ticketline.api.dto.invoice.InvoiceDTO;
 import ticketline.api.mapper.CancellationInvoiceMapper;
 import ticketline.api.mapper.InvoiceMapper;
 import ticketline.api.mapper.InvoicePdfMapper;
-import ticketline.application.PdfGeneratorService;
-import ticketline.application.impl.InvoiceServiceImpl;
+import ticketline.application.email.PdfGeneratorService;
+import ticketline.application.email.InvoiceServiceImpl;
 import ticketline.domain.model.invoice.CancellationInvoice;
 import ticketline.domain.model.invoice.Invoice;
 import ticketline.domain.repository.CancellationInvoiceRepository;

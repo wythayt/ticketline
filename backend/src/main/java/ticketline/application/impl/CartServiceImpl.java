@@ -51,7 +51,7 @@ public class CartServiceImpl implements CartService {
 
     @Transactional
     @Override
-    public Stream<CartItemInfoDto> getCartByUserId(long userId) {
+    public List<CartItemInfoDto> getCartByUserId(long userId) {
         LOG.debug("getCartByUserId called with userId={}", userId);
         Cart cart = getCart(userId);
 
@@ -65,7 +65,7 @@ public class CartServiceImpl implements CartService {
 
         return cart.getCartItems()
             .stream()
-            .map(cartMapper::cartToCartInfoDto);
+            .map(cartMapper::cartToCartInfoDto).toList();
     }
 
     @Override

@@ -11,9 +11,32 @@
     <div class="place">{{ formattedDateTime }} - {{ item.place }}</div>
   </div>
 
-  <!-- UNAVAILABLE TEXT -->
-  <div class="unavailable-text" [class.hidden]="!item.unavailable">
+  <!-- STATUS / CATEGORY / SEATS -->
+  <div class="unavailable-text">
+
+    <!-- UNAVAILABLE -->
+    <span *ngIf="item.unavailable">
     No longer available
+  </span>
+
+    <!-- AVAILABLE -->
+    <ng-container *ngIf="!item.unavailable">
+
+      <!-- CATEGORY -->
+      <span *ngIf="item.category && item.category !== ''">
+      {{ item.category }}
+    </span>
+
+      <!-- SEATS -->
+      <span *ngIf="!item.category && item.seats?.length"
+            [title]="item.seats.join(', ')">
+      Seats:
+        {{ item.seats.slice(0, 3).join(', ') }}
+        <span *ngIf="item.seats.length > 3">…</span>
+    </span>
+
+    </ng-container>
+
   </div>
 
   <!-- PRICE -->

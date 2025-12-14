@@ -14,6 +14,7 @@ import ticketline.domain.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 //todo delete @RequestParam from addTicketToCart, after test
@@ -37,11 +38,11 @@ public class CartEndpoint {
      * @return a stream of CartItemDto representing items in the user's cart
      */
     @GetMapping
-    public Stream<CartItemInfoDto> getCartByUserId(Authentication authentication) {
+    public List<CartItemInfoDto> getCartByUserId(Authentication authentication) {
         //todo get userId from service layer
         Long userId = resolveUserId(authentication);
         if (userId == null) {
-            return Stream.empty();
+            return List.of();
         }
         return cartService.getCartByUserId(userId);
     }

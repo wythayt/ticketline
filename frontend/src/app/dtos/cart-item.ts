@@ -6,4 +6,6 @@ export interface CartItemDto {
   price: number;
   quantity: number;
   unavailable: boolean;
+  seats?: string[];
+  category?: string;
 }

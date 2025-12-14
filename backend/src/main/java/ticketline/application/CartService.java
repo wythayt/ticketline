@@ -13,10 +13,10 @@ public interface CartService {
      * Retrieve all cart items for a given user.
      *
      * @param userId id of the user whose cart should be retrieved
-     * @return Stream of CartItemInfoDto representing the user's cart contents
+     * @return List of CartItemInfoDto representing the user's cart contents
      * @throws NotFoundException if the user with the specified id does not exist
      */
-    Stream<CartItemInfoDto> getCartByUserId(long userId);
+    List<CartItemInfoDto> getCartByUserId(long userId);
 
     /**
      * Add tickets for a performance to the user's cart.

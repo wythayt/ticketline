@@ -1,5 +1,7 @@
 package ticketline.api.dto;
 
+import java.util.List;
+
 public record CartItemInfoDto(
     Long id,
     String title,
@@ -7,5 +9,8 @@ public record CartItemInfoDto(
     String date,
     double price,
     int quantity,
-    boolean unavailable
-) {}
+    boolean unavailable,
+    List<String> seats,     //only for SEATED
+    String category         //only for SECTOR
+) {
+}

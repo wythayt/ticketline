@@ -1,34 +1,31 @@
 package ticketline.application.pdf;
 
 import org.springframework.stereotype.Service;
+import ticketline.api.mapper.TicketPdfMapper;
+import ticketline.domain.model.Performance;
+import ticketline.domain.model.Ticket;
 
-import java.util.UUID;
+import java.util.List;
 
 @Service
 public class TicketPdfService {
 
     private final TicketPdfRenderer renderer;
+    private final TicketPdfMapper mapper;
 
-    public TicketPdfService(TicketPdfRenderer renderer) {
+    public TicketPdfService(
+        TicketPdfRenderer renderer,
+        TicketPdfMapper mapper
+    ) {
         this.renderer = renderer;
+        this.mapper = mapper;
     }
 
-    public byte[] generate(UUID purchaseId) {
-        //fake model to test pdf
-        TicketPdfModel model = new TicketPdfModel(
-            "Test Event",
-            java.time.LocalDateTime.now(),
-            "Test Venue",
-            java.util.List.of(
-                new TicketPdfModel.TicketLine(
-                    "TICKET-123",
-                    "Row A Seat 10",
-                    1,
-                    new java.math.BigDecimal("49.90")
-                )
-            )
-        );
-
+    public byte[] generate(
+        Performance performance,
+        List<Ticket> tickets
+    ) {
+        TicketPdfModel model = mapper.fromTickets(performance, tickets);
         return renderer.render(model);
     }
 }

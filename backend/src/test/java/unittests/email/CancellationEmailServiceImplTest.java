@@ -1,10 +1,7 @@
 package unittests.email;
 
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import ticketline.application.email.EmailAttachment;
-import ticketline.application.email.EmailService;
-import ticketline.application.email.CancellationEmailServiceImpl;
+import ticketline.application.email.*;
 
 import java.util.List;
 
@@ -13,36 +10,34 @@ import static org.mockito.Mockito.*;
 
 class CancellationEmailServiceImplTest {
 
+    private final EmailService emailService = mock(EmailService.class);
+
+    private final CancellationEmailServiceImpl service =
+        new CancellationEmailServiceImpl(emailService);
+
     @Test
-    void sendCancellationEmail_shouldSendEmailWithCancellationPdfOnly() {
-        // given
-        EmailService emailService = mock(EmailService.class);
-        CancellationEmailServiceImpl service =
-            new CancellationEmailServiceImpl(emailService);
+    void sendCancellationEmail_attachesCancellationInvoice() {
 
-        byte[] cancellationPdf = new byte[] {9, 9, 9};
+        byte[] cancellationPdf = new byte[]{9, 9, 9};
 
-        // when
         service.sendCancellationEmail(
             "user@test.com",
             cancellationPdf
         );
 
-        // then
-        ArgumentCaptor<List<EmailAttachment>> attachmentsCaptor =
-            ArgumentCaptor.forClass(List.class);
-
         verify(emailService).sendEmail(
             eq("user@test.com"),
-            anyString(),
-            anyString(),
-            attachmentsCaptor.capture()
+            eq("Your ticket cancellation"),
+            contains("cancelled"),
+            argThat(attachments -> {
+                List<EmailAttachment> list = (List<EmailAttachment>) attachments;
+
+                assertThat(list).hasSize(1);
+                assertThat(list.getFirst().getFilename())
+                    .isEqualTo("cancellation.pdf");
+
+                return true;
+            })
         );
-
-        List<EmailAttachment> attachments = attachmentsCaptor.getValue();
-
-        assertThat(attachments).hasSize(1);
-        assertThat(attachments.get(0).getFilename())
-            .isEqualTo("cancellation.pdf");
     }
 }

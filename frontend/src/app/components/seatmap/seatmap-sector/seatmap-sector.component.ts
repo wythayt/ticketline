@@ -44,4 +44,8 @@ export class SeatmapSectorComponent {
       });
     }
   }
+
+  get selectedSector() {
+    return this.sectors?.find(s => s.sectorId === this.selectedSectorId) ?? null;
+  }
 }

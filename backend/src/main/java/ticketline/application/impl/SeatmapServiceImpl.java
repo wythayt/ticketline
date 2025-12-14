@@ -1,5 +1,6 @@
 package ticketline.application.impl;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import ticketline.api.dto.seatmap.SeatDto;
 import ticketline.api.dto.seatmap.SeatMapDto;
@@ -9,7 +10,7 @@ import ticketline.domain.model.seatmap.PerformanceSector;
 import ticketline.domain.model.seatmap.VenueSeat;
 import ticketline.domain.repository.SeatmapRepository;
 import ticketline.infrastructure.Types.VenueType;
-
+@PreAuthorize("permitAll()")
 @Service
 public class SeatmapServiceImpl implements SeatMapService {
 

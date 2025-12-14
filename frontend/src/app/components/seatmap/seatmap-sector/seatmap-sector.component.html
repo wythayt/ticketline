@@ -16,17 +16,17 @@
     <div class="info-box">
       <div>
         <strong>Sector:</strong>
-        {{ sectors?.find(s => s.sectorId === selectedSectorId)?.name }}
+        {{ selectedSector?.name }}
       </div>
 
       <div>
         <strong>Price:</strong>
-        €{{ sectors?.find(s => s.sectorId === selectedSectorId)?.price }}
+        €{{ selectedSector?.price }}
       </div>
 
       <div>
         <strong>Available Tickets:</strong>
-        {{ sectors?.find(s => s.sectorId === selectedSectorId)?.available }}
+        {{ selectedSector?.available }}
       </div>
     </div>
 

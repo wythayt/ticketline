@@ -25,4 +25,8 @@ export class StandingModalComponent {
   submit() {
     this.confirm.emit(this.amount);
   }
+
+  closeModal() {
+    this.close.emit();
+  }
 }

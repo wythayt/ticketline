@@ -1,6 +1,8 @@
 import { Component, OnInit } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
-import { NgSwitch, NgSwitchCase, NgIf } from "@angular/common";
+import { NgIf } from '@angular/common';
+import { NgSwitch } from '@angular/common';
+import { NgSwitchCase } from '@angular/common';
 import { SeatmapService } from "../../services/seatmap.service";
 import { SeatMapDto } from "../../dtos/seatmap/SeatMapDto";
 

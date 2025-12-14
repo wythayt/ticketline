@@ -1,5 +1,7 @@
 package ticketline.application.email;
 
+import org.springframework.stereotype.Service;
+
 import java.util.List;
 
 /**
@@ -7,6 +9,7 @@ import java.util.List;
  *
  * Sends a cancellation confirmation email with the cancellation document attached.
  */
+@Service
 public class CancellationEmailServiceImpl implements CancellationEmailService {
 
     private final EmailService emailService;

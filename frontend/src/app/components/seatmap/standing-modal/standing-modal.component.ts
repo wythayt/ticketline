@@ -1,10 +1,12 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {CommonModule, NgForOf, NgIf} from "@angular/common";
 
 @Component({
   selector: 'app-standing-modal',
   standalone: true,
   templateUrl: './standing-modal.component.html',
-  styleUrls: ['./standing-modal.component.scss']
+  styleUrls: ['./standing-modal.component.scss'],
+  imports: [CommonModule, NgIf, NgForOf]
 })
 export class StandingModalComponent {
 

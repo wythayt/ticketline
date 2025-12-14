@@ -37,3 +37,34 @@ body {
   margin: 0;
   font-family: Roboto, "Helvetica Neue", sans-serif;
 }
+
+.tl-dialog-surface .mdc-dialog__surface {
+  border-radius: 12px !important;
+  overflow: visible !important;
+}
+
+.tl-dialog-surface .mdc-dialog__content {
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+.tl-dialog-surface .mdc-dialog__title {
+  display: none !important;
+}
+
+.tl-dialog-surface .mdc-dialog__surface > * {
+  overflow: visible !important;
+}
+
+.tl-dialog-surface .mdc-dialog__surface:focus,
+.tl-dialog-surface .mdc-dialog__surface:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.tl-dialog-surface .mdc-dialog__content:focus,
+.tl-dialog-surface .mdc-dialog__content:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}

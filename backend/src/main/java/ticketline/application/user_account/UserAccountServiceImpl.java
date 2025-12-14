@@ -10,6 +10,7 @@ import ticketline.application.user_account.validation.UpdateProfileValidator;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.security.registration.PasswordHasher;
+import ticketline.infrastructure.stripe.StripeService;
 
 @Service
 @Transactional
@@ -19,17 +20,20 @@ public class UserAccountServiceImpl implements UserAccountService {
     private final UpdateProfileValidator updateProfileValidator;
     private final ChangePasswordValidator changePasswordValidator;
     private final CurrentUserProvider currentUser;
+    private final StripeService stripeService;
 
     public UserAccountServiceImpl(UserRepository userRepository,
                                   PasswordHasher passwordHasher,
                                   UpdateProfileValidator updateProfileValidator,
                                   ChangePasswordValidator changePasswordValidator,
-                                  CurrentUserProvider currentUser) {
+                                  CurrentUserProvider currentUser,
+                                  StripeService stripeService) {
         this.userRepository = userRepository;
         this.passwordHasher = passwordHasher;
         this.updateProfileValidator = updateProfileValidator;
         this.changePasswordValidator = changePasswordValidator;
         this.currentUser = currentUser;
+        this.stripeService = stripeService;
     }
 
     @Override
@@ -65,5 +69,24 @@ public class UserAccountServiceImpl implements UserAccountService {
     public void deleteAccount() {
         User user = getCurrentUser();
         userRepository.delete(user);
+    }
+
+    @Transactional
+    public String createStripeCustomer(User user) {
+
+        if (user.getStripeCustomerId() != null) {
+            return user.getStripeCustomerId();
+        }
+
+        var customer = stripeService.createCustomer(
+            user.getEmail(),
+            user.getFirstName(),
+            user.getLastName()
+        );
+
+        user.setStripeCustomerId(customer.getId());
+        userRepository.save(user);
+
+        return customer.getId();
     }
 }

@@ -12,4 +12,6 @@ public interface UserAccountService {
     void changePassword(PasswordChangeRequestDto req);
 
     void deleteAccount();
+
+    String createStripeCustomer(User user);
 }

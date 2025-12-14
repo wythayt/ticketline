@@ -7,4 +7,6 @@ import ticketline.domain.model.BillingAddress;
 @Mapper(componentModel = "spring")
 public interface BillingAddressMapper {
     BillingAddressDto toDto(BillingAddress address);
+
+    BillingAddress toEntity(BillingAddressDto dto);
 }

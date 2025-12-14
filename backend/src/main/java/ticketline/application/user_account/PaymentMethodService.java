@@ -9,7 +9,7 @@ import java.util.List;
 public interface PaymentMethodService {
     List<PaymentMethodDto> list(Long userId);
 
-    PaymentMethod add(CreatePaymentMethodRequestDto req);
+    PaymentMethodDto add(CreatePaymentMethodRequestDto req);
 
     void delete(String paymentRef);
 }

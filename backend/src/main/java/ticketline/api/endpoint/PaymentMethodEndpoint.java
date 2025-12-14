@@ -1,15 +1,19 @@
 package ticketline.api.endpoint;
 
+
+import com.stripe.model.SetupIntent;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ticketline.api.dto.user_account.CreatePaymentMethodRequestDto;
 import ticketline.api.dto.user_account.PaymentMethodDto;
-import ticketline.api.mapper.PaymentMethodMapper;
+import ticketline.api.dto.user_account.SetupIntentResponseDto;
+
 import ticketline.application.user_account.PaymentMethodService;
 import ticketline.application.user_account.UserAccountService;
-import ticketline.domain.model.PaymentMethod;
+
 import ticketline.domain.model.User;
+import ticketline.infrastructure.stripe.StripeService;
 
 import java.util.List;
 
@@ -19,13 +23,13 @@ public class PaymentMethodEndpoint {
 
     private final PaymentMethodService paymentMethodService;
     private final UserAccountService userAccountService;
-    private final PaymentMethodMapper paymentMethodMapper;
+    private final StripeService stripeService;
 
     public PaymentMethodEndpoint(PaymentMethodService paymentMethodService, UserAccountService userAccountService,
-                                 PaymentMethodMapper paymentMethodMapper) {
+                                 StripeService stripeService) {
         this.paymentMethodService = paymentMethodService;
         this.userAccountService = userAccountService;
-        this.paymentMethodMapper = paymentMethodMapper;
+        this.stripeService = stripeService;
     }
 
     @GetMapping("")
@@ -37,13 +41,25 @@ public class PaymentMethodEndpoint {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public PaymentMethodDto add(@RequestBody @Valid CreatePaymentMethodRequestDto dto) {
-        PaymentMethod saved = paymentMethodService.add(dto);
-        return paymentMethodMapper.toDto(saved);
+        return paymentMethodService.add(dto);
     }
 
     @DeleteMapping("/{paymentRef}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable String paymentRef) {
+    public void delete(@PathVariable("paymentRef") String paymentRef) {
         paymentMethodService.delete(paymentRef);
+    }
+
+    @PostMapping("/setup-intent")
+    public SetupIntentResponseDto setupIntent() {
+        User user = userAccountService.getCurrentUser();
+
+        String customerId = user.getStripeCustomerId();
+        if (customerId == null) {
+            customerId = userAccountService.createStripeCustomer(user);
+        }
+
+        SetupIntent intent = stripeService.createSetupIntent(customerId);
+        return new SetupIntentResponseDto(intent.getClientSecret());
     }
 }

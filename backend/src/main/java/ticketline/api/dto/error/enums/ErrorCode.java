@@ -7,5 +7,6 @@ public enum ErrorCode {
     NOT_FOUND,
     INTERNAL_ERROR,
     INVALID_CREDENTIALS,
-    CONFLICT
+    CONFLICT,
+    EXTERNAL_SERVICE_ERROR
 }

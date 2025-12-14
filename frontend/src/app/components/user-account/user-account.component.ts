@@ -6,6 +6,9 @@ import {UserAuthService} from '../../services/user-auth/user-auth.service';
 import {UserAccountService} from '../../services/user-account/user-account.service';
 import {AccountOverviewDto, ProfileDto} from '../../dtos/user-account/account-overview.dto';
 import {PaymentMethodDto} from '../../dtos/user-account/payment-method.dto';
+import {ConfirmDeleteDialogComponent} from "./edit/delete/confirm-delete-dialog.component";
+import {NotificationService} from "../../core/notification.service";
+import {MatDialog} from "@angular/material/dialog";
 
 @Component({
   selector: 'app-user-account',
@@ -21,7 +24,9 @@ export class UserAccountComponent implements OnInit {
 
   constructor(
     private account: UserAccountService,
-    private auth: UserAuthService
+    private auth: UserAuthService,
+    private notify: NotificationService,
+    private dialog: MatDialog
   ) {
   }
 
@@ -48,11 +53,31 @@ export class UserAccountComponent implements OnInit {
     });
   }
 
-  deleteAccount(): void {
-    console.warn('Delete Account clicked (design only)');
-  }
-
   logout(): void {
     this.auth.logout();
+  }
+
+  onDeleteAccount(): void {
+    const ref = this.dialog.open(ConfirmDeleteDialogComponent, {
+      width: '600px',
+      autoFocus: false,
+      restoreFocus: true,
+      disableClose: true,
+      panelClass: 'tl-dialog-surface'
+    });
+
+    ref.afterClosed().subscribe(ok => {
+      if (!ok) return;
+
+      this.account.deleteAccount().subscribe({
+        next: () => {
+          this.notify.success('Your account has been deleted.');
+          this.auth.logout?.();
+        },
+        error: () => {
+          this.notify.error?.('Failed to delete account. Please try again.');
+        }
+      });
+    });
   }
 }

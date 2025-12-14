@@ -1,7 +1,7 @@
 package ticketline.application.impl;
 
-import ticketline.application.EmailAttachment;
-import ticketline.application.EmailService;
+import ticketline.application.email.EmailAttachment;
+import ticketline.application.email.EmailService;
 import ticketline.application.PurchaseEmailService;
 
 import java.util.List;

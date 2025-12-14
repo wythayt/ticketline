@@ -9,8 +9,8 @@ import jakarta.mail.internet.MimeBodyPart;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.mail.internet.MimeMultipart;
 import org.springframework.stereotype.Service;
-import ticketline.application.EmailAttachment;
-import ticketline.application.EmailService;
+import ticketline.application.email.EmailAttachment;
+import ticketline.application.email.EmailService;
 
 import java.util.List;
 

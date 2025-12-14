@@ -2,9 +2,9 @@ package unittests.email;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import ticketline.application.EmailAttachment;
-import ticketline.application.EmailService;
-import ticketline.application.impl.CancellationEmailServiceImpl;
+import ticketline.application.email.EmailAttachment;
+import ticketline.application.email.EmailService;
+import ticketline.application.email.CancellationEmailServiceImpl;
 
 import java.util.List;
 

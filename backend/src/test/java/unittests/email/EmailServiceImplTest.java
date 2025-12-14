@@ -6,7 +6,7 @@ import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
-import ticketline.application.EmailAttachment;
+import ticketline.application.email.EmailAttachment;
 import ticketline.infrastructure.email.EmailServiceImpl;
 import ticketline.infrastructure.email.MailProperties;
 

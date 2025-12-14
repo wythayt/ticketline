@@ -1,8 +1,4 @@
-package ticketline.application.impl;
-
-import ticketline.application.CancellationEmailService;
-import ticketline.application.EmailAttachment;
-import ticketline.application.EmailService;
+package ticketline.application.email;
 
 import java.util.List;
 

@@ -5,7 +5,7 @@ import com.lowagie.text.Font;
 import com.lowagie.text.Rectangle;
 import com.lowagie.text.pdf.*;
 import org.springframework.stereotype.Service;
-import ticketline.application.PdfGeneratorService;
+import ticketline.application.email.PdfGeneratorService;
 import ticketline.infrastructure.pdf.dto.InvoicePdfData;
 import ticketline.infrastructure.pdf.dto.InvoicePdfItemData;
 

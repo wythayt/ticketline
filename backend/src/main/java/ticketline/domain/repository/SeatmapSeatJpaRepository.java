@@ -2,6 +2,7 @@ package ticketline.domain.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import ticketline.domain.model.seatmap.PerformanceSeat;
 
@@ -11,5 +12,5 @@ import java.util.List;
 public interface SeatmapSeatJpaRepository extends JpaRepository<PerformanceSeat, Long> {
 
     @Query("select ps from PerformanceSeat ps where ps.performance.performanceId = :performanceId")
-    List<PerformanceSeat> findSeatsByPerformance(long performanceId);
+    List<PerformanceSeat> findSeatsByPerformance(@Param("performanceId") long performanceId);
 }

@@ -1,6 +1,6 @@
 import { Component, OnInit } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
-import { NgIf } from '@angular/common';
+import {NgIf, NgForOf, CommonModule} from '@angular/common';
 import { NgSwitch } from '@angular/common';
 import { NgSwitchCase } from '@angular/common';
 import { SeatmapService } from "../../services/seatmap.service";
@@ -17,9 +17,11 @@ import { StandingModalComponent } from "./standing-modal/standing-modal.componen
     NgSwitch,
     NgSwitchCase,
     NgIf,
+    NgForOf,
+    CommonModule,
     SeatmapSeatedComponent,
     SeatmapSectorComponent,
-    StandingModalComponent
+    StandingModalComponent,
   ],
   templateUrl: './seatmap.component.html',
   styleUrls: ['./seatmap.component.scss']

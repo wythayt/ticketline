@@ -1,11 +1,13 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 // @ts-ignore
 import { SectorDto } from '../../../models/sector.dto';
+import {CommonModule, NgForOf, NgIf} from "@angular/common";
 
 @Component({
   selector: 'app-seatmap-sector',
   templateUrl: './seatmap-sector.component.html',
-  styleUrls: ['./seatmap-sector.component.scss']
+  styleUrls: ['./seatmap-sector.component.scss'],
+  imports: [CommonModule, NgIf, NgForOf]
 })
 export class SeatmapSectorComponent {
 

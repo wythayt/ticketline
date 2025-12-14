@@ -1,10 +1,11 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CartItemDto } from '../../../dtos/cart-item';
+import {CommonModule} from "@angular/common";
 
 @Component({
   selector: 'app-ticket',
   standalone: true,
-  imports: [],
+  imports: [CommonModule],
   templateUrl: './ticket.component.html',
   styleUrl: './ticket.component.scss',
 })

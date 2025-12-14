@@ -1,6 +1,7 @@
 package ticketline.application;
 
 import ticketline.api.dto.CartItemInfoDto;
+import ticketline.domain.model.CartItem;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 
 import java.util.List;
@@ -12,10 +13,10 @@ public interface CartService {
      * Retrieve all cart items for a given user.
      *
      * @param userId id of the user whose cart should be retrieved
-     * @return Stream of CartItemInfoDto representing the user's cart contents
+     * @return List of CartItemInfoDto representing the user's cart contents
      * @throws NotFoundException if the user with the specified id does not exist
      */
-    Stream<CartItemInfoDto> getCartByUserId(long userId);
+    List<CartItemInfoDto> getCartByUserId(long userId);
 
     /**
      * Add tickets for a performance to the user's cart.
@@ -74,12 +75,13 @@ public interface CartService {
      */
     double getTotal(long userId);
 
+
     /**
-     * This operation checks that all tickets in the user's cart are still available.
+     * Check whether the specified CartItem can be fulfilled with current availability.
      *
-     * @param userId id of the user whose cart will be checked
-     * @return List of Strings indicating any tickets that are no longer available
-     * @throws NotFoundException if the user with the specified id does not exist
+     * @param cartItem CartItem to verify
+     * @return true if sufficient tickets are available for the cart item, false otherwise
+     * @throws NotFoundException if the referenced cartItem does not exist
      */
-    List<String> checkThatAllTicketsAreAvailable(long userId);
+    boolean checkThatCartItemIsAvailable(CartItem cartItem);
 }

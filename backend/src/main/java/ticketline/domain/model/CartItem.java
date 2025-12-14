@@ -15,6 +15,7 @@ public class CartItem {
         this.cart = cart;
         this.performance = performance;
         this.quantity = quantity;
+        this.unavailable = false;
     }
 
     @Id
@@ -37,6 +38,8 @@ public class CartItem {
     private List<Long> seatIds;
 
     /** for SECTOR and STANDING */
+    private boolean unavailable;
+
     @Positive
     private int quantity;
 
@@ -86,5 +89,15 @@ public class CartItem {
 
     public void setQuantity(int quantity) {
         this.quantity = quantity;
+    }
+
+    public void unavailable(boolean unavailable) {
+        this.unavailable = unavailable;
+    }
+
+    public boolean isUnavailable() {
+        return unavailable;
+
+
     }
 }

@@ -39,6 +39,8 @@ public class Performance {
 
     private String venue;
 
+    private Double standingPrice;
+
     @PositiveOrZero
     private int standingAvailability = 0;
 
@@ -100,6 +102,15 @@ public class Performance {
 
     public int getStandingAvailability() {
         return standingAvailability;
+    }
+
+    @Positive
+    public Double getStandingPrice() {
+        return standingPrice;
+    }
+
+    public void setStandingPrice(Double standingPrice) {
+        this.standingPrice = standingPrice;
     }
 
     public void setStandingAvailability(int standingAvailability) {

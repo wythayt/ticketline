@@ -70,7 +70,6 @@ import {FormsModule} from '@angular/forms';
       font-size: 25px;
       letter-spacing: -0.02em;
       line-height: 1.1;
-      #text-transform: uppercase;
       color: #171615;
     }
 

@@ -10,6 +10,9 @@ file:
   storage:
     root: ${FILE_STORAGE_ROOT:/media}
 
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY:}
+
 spring:
   mvc:
     static-path-pattern: /media/**

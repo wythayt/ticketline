@@ -2,11 +2,10 @@ package ticketline.api.exceptionhandler;
 
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.MDC;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import ticketline.api.dto.error.ErrorResponseDto;
 import ticketline.api.dto.error.enums.ErrorCode;
-import ticketline.infrastructure.exception.unchecked.EmailAlreadyExistsException;
-import ticketline.infrastructure.exception.unchecked.NotFoundException;
+import ticketline.infrastructure.exception.unchecked.*;
+import ticketline.infrastructure.exception.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -18,9 +17,6 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
-import ticketline.infrastructure.exception.unchecked.PasswordMissmatchException;
-import ticketline.infrastructure.exception.unchecked.ProfileEmailAlreadyUsedException;
-import ticketline.infrastructure.exception.unchecked.ValidationException;
 
 import java.lang.invoke.MethodHandles;
 import java.util.LinkedHashMap;
@@ -169,5 +165,30 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             ex.getField()
         );
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
+    @ExceptionHandler(DuplicatePaymentMethodException.class)
+    public ResponseEntity<ErrorResponseDto> handleDuplicatePaymentMethod(DuplicatePaymentMethodException ex) {
+        LOGGER.warn("Duplicate payment method: {} r={}", ex.getPaymentRef(), MDC.get("r"));
+
+        var body = new ErrorResponseDto(
+            ErrorCode.CONFLICT,
+            ex.getMessage(),
+            "paymentRef"
+        );
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
+    @ExceptionHandler(StripeServiceException.class)
+    public ResponseEntity<ErrorResponseDto> handleStripeService(StripeServiceException ex) {
+        LOGGER.error("Stripe service error r={}", MDC.get("r"), ex);
+
+        var body = new ErrorResponseDto(
+            ErrorCode.EXTERNAL_SERVICE_ERROR,
+            "Payment service is currently unavailable"
+        );
+
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(body);
     }
 }

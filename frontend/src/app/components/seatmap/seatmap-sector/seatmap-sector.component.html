@@ -20,7 +20,7 @@
       class="sector-tile fan"
       [class.selected]="centerFanZone.sectorId === selectedSectorId"
       (click)="selectSector(centerFanZone)">
-      <div class="sector-letter">K</div>
+      <div class="sector-letter">F</div>
       <div class="sector-subtitle">FAN ZONE</div>
     </div>
 
@@ -29,7 +29,7 @@
       class="sector-tile bottom"
       [class.selected]="centerBottom.sectorId === selectedSectorId"
       (click)="selectSector(centerBottom)">
-      L
+      G
     </div>
   </div>
 
@@ -40,7 +40,7 @@
       class="sector-tile"
       [class.selected]="sector.sectorId === selectedSectorId"
       (click)="selectSector(sector)">
-      {{ getSectorLabel(i + 5) }}
+      {{ getSectorLabel(i + 7) }}
     </div>
   </div>
 
@@ -48,7 +48,7 @@
 
 <!-- INFO -->
 <div class="sector-info" *ngIf="selectedSector">
-  <!-- ⬇️ ОСТАВЛЕНО КАК БЫЛО -->
+
   <div class="info-box">
     <div>
       <strong>Sector:</strong>

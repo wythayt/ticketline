@@ -48,7 +48,7 @@ export class SeatmapSectorComponent implements OnChanges {
     }
     const ordered: SectorDto[] = [];
 
-    const order = ['A','B','C','D','E','K','L','F','G','H','I','J'];
+    const order = ['A','B','C','D','E','F','G','H','I','J','K','L'];
 
     for (let i = 0; i < order.length; i++) {
       for (let j = 0; j < this.sectors.length; j++) {
@@ -59,9 +59,9 @@ export class SeatmapSectorComponent implements OnChanges {
       }
     }
     this.leftSectors = this.sectors.slice(0, 5);   // A B C D E
-    this.centerFanZone = this.sectors[5];          // K
-    this.centerBottom = this.sectors[6];           // L
-    this.rightSectors = this.sectors.slice(7, 12); // F G H I J
+    this.centerFanZone = this.sectors[5];
+    this.centerBottom = this.sectors[6];
+    this.rightSectors = this.sectors.slice(7, 12);
   }
 
   private resetLayout(): void {

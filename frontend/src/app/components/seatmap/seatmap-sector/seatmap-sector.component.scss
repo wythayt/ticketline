@@ -108,7 +108,6 @@
   gap: 16px;
 }
 
-/* INFO BOX — ОСТАВЛЕНО ЛОГИЧЕСКИ КАК БЫЛО */
 
 .info-box {
   width: 247px; /* Rectangle 776 */
@@ -177,3 +176,27 @@
     opacity: 0.9;
   }
 }
+
+/* === FAN ZONE TEXT (K) === */
+
+.sector-tile.fan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.sector-tile.fan .sector-letter {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.sector-tile.fan .sector-subtitle {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+

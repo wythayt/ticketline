@@ -154,22 +154,41 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
                 }
 
                 if (type == VenueType.SECTOR) {
-                    int sectors = 3 + random.nextInt(3); // 3–5 секторов
 
-                    for (int s = 1; s <= sectors; s++) {
+                    List<String> sectorNames = List.of(
+                        "A", "B", "C", "D", "E",
+                        "F", "G", "H", "I", "J",
+                        "K", "L"
+                    );
+
+                    for (String name : sectorNames) {
 
                         VenueSector sec = new VenueSector();
                         sec.setLayout(layout);
-                        sec.setName("Sector " + s);
-                        sec.setCategory("STANDARD");
-                        sec.setCapacity(random.nextInt(150) + 50);
+                        sec.setName(name);
+
+                        // Категория и вместимость
+                        if (name.equals("K")) {
+                            sec.setCategory("FAN_ZONE");
+                            sec.setCapacity(800);
+                        } else {
+                            sec.setCategory("STANDARD");
+                            sec.setCapacity(150);
+                        }
+
                         venueSectorRepository.save(sec);
 
                         PerformanceSector ps = new PerformanceSector();
                         ps.setPerformance(perf);
                         ps.setSector(sec);
                         ps.setAvailable(sec.getCapacity());
-                        ps.setPrice(faker.number().randomDouble(2, 25, 100));
+
+                        // Цена
+                        if (name.equals("K")) {
+                            ps.setPrice(faker.number().randomDouble(2, 20, 60));
+                        } else {
+                            ps.setPrice(faker.number().randomDouble(2, 50, 120));
+                        }
 
                         performanceSectorRepository.save(ps);
                     }

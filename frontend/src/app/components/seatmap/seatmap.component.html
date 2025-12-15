@@ -1,3 +1,23 @@
+<!-- PERFORMANCE HEADER -->
+<div class="performance-header" *ngIf="performance">
+  <div class="performance-title">
+    {{ performance.city }}
+  </div>
+
+  <div class="performance-meta">
+    {{ performance.date | date:'dd MMM' }} · {{ performance.time }}<br />
+    {{ performance.venue }}
+  </div>
+
+  <hr class="performance-divider" />
+</div>
+
+<h2 class="choose-title">Please choose your tickets:</h2>
+
+<button class="back-button" (click)="goBack()">
+  BACK
+</button>
+
 <ng-container *ngIf="seatmap as sm">
   <ng-container [ngSwitch]="sm.type">
 
@@ -22,3 +42,19 @@
 
   </ng-container>
 </ng-container>
+
+<div class="legend-panel">
+
+  <div class="legend">
+    <div class="legend-item">
+      <span class="legend-box booked"></span>
+      <span class="legend-text">Booked</span>
+    </div>
+
+    <div class="legend-item">
+      <span class="legend-box available"></span>
+      <span class="legend-text">Available</span>
+    </div>
+  </div>
+
+</div>

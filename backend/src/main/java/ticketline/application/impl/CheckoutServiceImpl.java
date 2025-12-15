@@ -5,10 +5,13 @@ import ticketline.api.dto.CheckoutDto;
 import ticketline.api.mapper.CheckoutMapper;
 import ticketline.application.CartService;
 import ticketline.application.CheckoutService;
+import ticketline.application.SeatMapService;
+import ticketline.domain.model.CartItem;
 import ticketline.domain.model.CheckoutSession;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.CheckoutSessionRepository;
 import ticketline.infrastructure.Types.CheckoutStatus;
+import ticketline.infrastructure.Types.VenueType;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 
 import java.time.LocalDateTime;
@@ -19,20 +22,22 @@ public class CheckoutServiceImpl implements CheckoutService {
     private final CheckoutSessionRepository checkoutSessionRepository;
     private final CartService cartService;
     private final CheckoutMapper checkoutMapper;
+    private final SeatMapService seatMapService;
 
     public CheckoutServiceImpl(CheckoutSessionRepository checkoutSessionRepository,
                                CartService cartService,
-                               CheckoutMapper checkoutMapper) {
+                               CheckoutMapper checkoutMapper,
+                               SeatMapService seatMapService) {
         this.checkoutSessionRepository = checkoutSessionRepository;
         this.cartService = cartService;
         this.checkoutMapper = checkoutMapper;
+        this.seatMapService = seatMapService;
     }
 
     @Override
     public long startCheckout(User user) {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime expiresAt = now.plusMinutes(10);
-
         CheckoutSession checkoutSession = new CheckoutSession(
             user,
             now,
@@ -43,6 +48,7 @@ public class CheckoutServiceImpl implements CheckoutService {
 
         CheckoutSession saved = checkoutSessionRepository.save(checkoutSession);
 
+        buyTickets(user.getId());
         return saved.getId();
     }
 
@@ -78,6 +84,7 @@ public class CheckoutServiceImpl implements CheckoutService {
 
         cartService.deleteAllTickets(userId);
 
+
         //todo generate tickets and send email
     }
 
@@ -98,7 +105,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         checkoutSession.setStatus(CheckoutStatus.CANCELLED);
         checkoutSessionRepository.save(checkoutSession);
 
-        cartService.deleteAllTickets(userId);
+        releaseTickets(userId);
     }
 
     @Override
@@ -122,5 +129,52 @@ public class CheckoutServiceImpl implements CheckoutService {
         }
     }
 
-    //todo reserve and release tickets in cart during checkout lifecycle
+    private void releaseTickets(long userId) {
+        List<CartItem> cartItems = cartService.getCartItemsByUserId(userId);
+        for (CartItem cartItem : cartItems) {
+            VenueType type = cartItem.getPerformance().getVenueLayout().getType();
+
+            switch (type) {
+                case STANDING:
+                    seatMapService.releaseStanding(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getQuantity());
+                    break;
+
+                case SEATED:
+                    for (Long seatId : cartItem.getSeatIds()) {
+                        seatMapService.releaseSeat(userId, cartItem.getPerformance().getPerformanceId(), seatId);
+                    }
+                    break;
+
+                case SECTOR:
+                    seatMapService.releaseSector(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getSectorId(), cartItem.getQuantity());
+                    break;
+            }
+
+        }
+    }
+
+    private void buyTickets(long userId) {
+        List<CartItem> cartItems = cartService.getCartItemsByUserId(userId);
+        for (CartItem cartItem : cartItems) {
+            VenueType type = cartItem.getPerformance().getVenueLayout().getType();
+
+            switch (type) {
+                case STANDING:
+                    seatMapService.buyStanding(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getQuantity());
+                    break;
+
+                case SEATED:
+                    for (Long seatId : cartItem.getSeatIds()) {
+                        seatMapService.buySeat(userId, cartItem.getPerformance().getPerformanceId(), seatId);
+                    }
+                    break;
+
+                case SECTOR:
+                    seatMapService.buySector(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getSectorId(), cartItem.getQuantity());
+                    break;
+            }
+
+        }
+    }
+
 }

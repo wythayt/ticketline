@@ -25,7 +25,6 @@ import ticketline.infrastructure.exception.unchecked.NotFoundException;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
-import java.util.stream.Stream;
 
 @Service
 public class CartServiceImpl implements CartService {
@@ -66,6 +65,14 @@ public class CartServiceImpl implements CartService {
         return cart.getCartItems()
             .stream()
             .map(cartMapper::cartToCartInfoDto).toList();
+    }
+
+    @Override
+    public List<CartItem> getCartItemsByUserId(Long userId) {
+        LOG.debug("getCartItemsByUserId called with userId={}", userId);
+        Cart cart = getCart(userId);
+
+        return cart.getCartItems();
     }
 
     @Override

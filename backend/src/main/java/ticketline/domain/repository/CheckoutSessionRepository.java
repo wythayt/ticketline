@@ -2,6 +2,7 @@ package ticketline.domain.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import ticketline.domain.model.CheckoutSession;
 
 import java.time.LocalDateTime;
@@ -10,19 +11,22 @@ import java.util.List;
 public interface CheckoutSessionRepository extends JpaRepository<CheckoutSession, Long> {
 
     /**
-     * Returns all checkout sessions that should be considered for cleanup.
+     * Finds all checkout sessions that are still open but whose expiration time
+     * has already passed.
      * <p>
-     * The exact semantics are not important for the current application logic;
-     * we just need a valid repository method so that Spring Data can start
-     * without failing query derivation. We therefore implement it with an
-     * explicit native query that simply returns all rows while still consuming
-     * the timestamp parameter.
+     * These checkout sessions are no longer valid and should be transitioned
+     * to the {@code EXPIRED} state by the cleanup logic.
+     *
+     * @param now the current timestamp used to determine expiration
+     * @return a list of open checkout sessions that have expired
      */
-    @Query(
-        value = "SELECT * FROM checkout_session cs WHERE ?1 IS NULL OR 1 = 1",
-        nativeQuery = true
-    )
-    List<CheckoutSession> findAllOpenExpired(LocalDateTime now);
+    @Query("""
+    select cs
+    from CheckoutSession cs
+    where cs.status = ticketline.infrastructure.Types.CheckoutStatus.OPEN
+      and cs.expiresAt < :now
+""")
+    List<CheckoutSession> findAllOpenExpired(@Param("now") LocalDateTime now);
 
     CheckoutSession findCheckoutSessionById(Long id);
 }

@@ -7,13 +7,17 @@ import {MatButtonModule} from '@angular/material/button';
 import {UserAccountService} from '../../../services/user-account/user-account.service';
 import {NotificationService} from '../../../core/notification.service';
 import {ProfileDto} from "../../../dtos/user-account/account-overview.dto";
+import {emailValidator} from "../../user-auth/validators/email.validator";
+import {nameValidator} from "../../user-auth/validators/name.validator";
+import {passwordValidator} from "../../user-auth/validators/password.validator";
+import {NgIf} from "@angular/common";
 
 @Component({
   selector: 'app-user-account-edit',
   templateUrl: './user-account-edit.component.html',
   styleUrls: ['./user-account-edit.component.scss'],
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule],
+  imports: [ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule, MatButtonModule, NgIf],
 })
 export class UserAccountEditComponent implements OnChanges, OnInit {
   @Input() profile: ProfileDto | null = null;
@@ -31,17 +35,17 @@ export class UserAccountEditComponent implements OnChanges, OnInit {
     private notify: NotificationService
   ) {
     this.profileForm = this.fb.group({
-      firstName: ['', Validators.required],
-      lastName: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
+      firstName: ['', [Validators.required, nameValidator]],
+      lastName: ['', [Validators.required, nameValidator]],
+      email: ['', [Validators.required, emailValidator]],
     });
 
     this.passwordForm = this.fb.group(
       {
-        currentPassword: ['', Validators.required],
-        confirmCurrentPassword: ['', Validators.required],
-        newPassword: ['', [Validators.required, Validators.minLength(8)]],
-        confirmNewPassword: ['', Validators.required],
+        currentPassword: ['', [Validators.required, passwordValidator]],
+        confirmCurrentPassword: ['', [Validators.required, passwordValidator]],
+        newPassword: ['', [Validators.required, passwordValidator]],
+        confirmNewPassword: ['', [Validators.required, passwordValidator]],
       },
       {
         validators: [

@@ -1,8 +1,15 @@
-import {Component} from '@angular/core';
-import {MatDialogModule, MatDialogRef} from '@angular/material/dialog';
+import {Component, Inject} from '@angular/core';
+import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
 import {MatCheckboxModule} from '@angular/material/checkbox';
 import {MatButtonModule} from '@angular/material/button';
 import {FormsModule} from '@angular/forms';
+
+export interface ConfirmDeleteDialogData {
+  title: string;
+  message: string;
+
+}
+
 
 @Component({
   selector: 'app-confirm-delete-dialog',
@@ -17,14 +24,13 @@ import {FormsModule} from '@angular/forms';
           <rect x="11" y="17" width="2" height="2" fill="#fff"/>
         </svg>
       </div>
-      <h2 class="title">Delete Account</h2>
+      <h2 class="title">{{ data.title }}</h2>
     </header>
 
     <button class="close-btn" (click)="close(false)" aria-label="Close dialog">×</button>
 
     <div class="message">
-      This will permanently delete your account and all associated data.
-      This action cannot be undone.
+      {{ data.message }}
     </div>
 
     <label class="ack">
@@ -178,7 +184,9 @@ import {FormsModule} from '@angular/forms';
 export class ConfirmDeleteDialogComponent {
   ack = false;
 
-  constructor(private ref: MatDialogRef<ConfirmDeleteDialogComponent>) {
+  constructor(
+    private ref: MatDialogRef<ConfirmDeleteDialogComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: ConfirmDeleteDialogData) {
   }
 
   close(result: boolean) {

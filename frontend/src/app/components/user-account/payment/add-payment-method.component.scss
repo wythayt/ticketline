@@ -32,6 +32,34 @@
   grid-column: 1 / -1;
 }
 
+.stripe-box {
+  padding: 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+  margin-bottom: 32px;
+}
+
+.stripe-container {
+  position: relative;
+  margin-top: 24px;
+}
+
+.page-loading {
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f3f4f6;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.stripe-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
 .actions {
   grid-column: 2 / 3; /* right column */
   display: flex;

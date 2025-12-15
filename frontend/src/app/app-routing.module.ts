@@ -8,6 +8,8 @@ import {UserRegisterComponent} from "./components/user-auth/register/user-regist
 import {EventsComponent} from "./components/events/events.component";
 import {PerformancesComponent} from "./components/performances/performances.component";
 import {CartComponent} from "./components/cart/cart.component";
+import { CheckoutComponent } from "./components/checkout/checkout.component";
+
 
 const routes: Routes = [
   {path: '', component: HomeComponent},
@@ -17,6 +19,10 @@ const routes: Routes = [
   {path: 'events', component: EventsComponent},
   {path: 'events/:id', component: PerformancesComponent},
   { path: 'cart', component: CartComponent },
+  {
+    path: 'checkout',
+    component: CheckoutComponent
+  },
   {path: '**', redirectTo: ''}
 ];
 

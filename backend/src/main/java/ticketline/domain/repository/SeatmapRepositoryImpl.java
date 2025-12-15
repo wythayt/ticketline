@@ -54,6 +54,13 @@ public class SeatmapRepositoryImpl implements SeatmapRepository {
     }
 
     @Override
+    public void releaseSector(long performanceSectorId, int quantity) {
+        PerformanceSector ps = sectorRepo.findById(performanceSectorId).orElseThrow();
+        ps.setAvailable(ps.getAvailable() + quantity);
+        sectorRepo.save(ps);
+    }
+
+    @Override
     public int getStandingAvailability(long performanceId) {
         // STANDING is stored in Performance.availableTickets
         // so read directly from performance?

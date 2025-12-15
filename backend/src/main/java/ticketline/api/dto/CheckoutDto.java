@@ -1,4 +1,14 @@
 package ticketline.api.dto;
 
-public record CheckoutDto() {
+import ticketline.infrastructure.Types.CheckoutStatus;
+
+import java.time.LocalDateTime;
+
+public record CheckoutDto(
+    long checkoutId,
+    CheckoutStatus status,
+    LocalDateTime expiresAt,
+    long secondsLeft,
+    double totalPrice
+) {
 }

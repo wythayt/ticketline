@@ -1,6 +1,7 @@
 package ticketline.application;
 
 import ticketline.api.dto.CheckoutDto;
+import ticketline.domain.model.User;
 
 /**
  * Application service for managing the checkout lifecycle.
@@ -12,10 +13,10 @@ public interface CheckoutService {
      * Starts a new checkout session or returns an existing open checkout
      * for the given user.
      *
-     * @param userId identifier of the user
+     * @param user identifier of the user
      * @return identifier of the checkout session
      */
-    long startCheckout(Long userId);
+    long startCheckout(User user);
 
     /**
      * Returns the current status of a checkout session.

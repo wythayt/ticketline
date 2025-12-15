@@ -5,7 +5,6 @@ import ticketline.domain.model.CartItem;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 
 import java.util.List;
-import java.util.stream.Stream;
 
 public interface CartService {
 
@@ -84,4 +83,12 @@ public interface CartService {
      * @throws NotFoundException if the referenced cartItem does not exist
      */
     boolean checkThatCartItemIsAvailable(CartItem cartItem);
+
+    /**
+     * Retrieves the cart items for a specific user by their user ID.
+     *
+     * @param userId the ID of the user whose cart items are to be retrieved
+     * @return a list of cart items associated with the specified user
+     */
+    public List<CartItem> getCartItemsByUserId(Long userId);
 }

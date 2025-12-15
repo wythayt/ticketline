@@ -55,6 +55,17 @@ public interface SeatMapService {
     void reserveSector(long userId, long performanceId, long sectorId, int quantity);
 
     /**
+     * Releases a number of reserved places within a sector.
+     * The sector must have enough reserved places to fulfill the release request.
+     *
+     * @param userId ID of the user releasing sector tickets.
+     * @param performanceId ID of the performance.
+     * @param sectorId ID of the sector to release places from.
+     * @param quantity number of places to release.
+     */
+    void releaseSector(long userId, long performanceId, long sectorId, int quantity);
+
+    /**
      * Purchases a number of standing tickets for a performance.
      * The performance must support standing availability and have enough capacity.
      *
@@ -63,6 +74,15 @@ public interface SeatMapService {
      * @param quantity number of standing tickets to purchase.
      */
     void buyStanding(long userId, long performanceId, int quantity);
+
+    /**
+     * Releases a number of standing tickets previously reserved by the user.
+     *
+     * @param userId ID of the user releasing standing tickets.
+     * @param performanceId ID of the performance.
+     * @param quantity number of standing tickets to release.
+     */
+    void releaseStanding(long userId, long performanceId, int quantity);
 
     /**
      * Purchases a specific seat (immediately without prior reservation or converting one).

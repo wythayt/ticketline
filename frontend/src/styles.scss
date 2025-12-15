@@ -1,4 +1,5 @@
 @use '@angular/material' as mat;
+@use 'styles/theme.scss' as *;
 
 // Include Angular Material theme
 html {
@@ -67,4 +68,24 @@ body {
   outline: none !important;
   box-shadow: none !important;
   background: transparent !important;
+}
+
+.mat-mdc-snack-bar-container.snack-success {
+  --mdc-snackbar-container-color: var(--success);
+  --mdc-snackbar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #fff;
+  --mdc-snackbar-container-shape: var(--radius-md);
+
+  font-family: 'Outfit', sans-serif;
+  font-size: var(--text-md);
+}
+
+.mat-mdc-snack-bar-container.snack-error {
+  --mdc-snackbar-container-color: var(--error);
+  --mdc-snackbar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #fff;
+  --mdc-snackbar-container-shape: var(--radius-md);
+
+  font-family: 'Outfit', sans-serif;
+  font-size: var(--text-md);
 }

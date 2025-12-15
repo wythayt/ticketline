@@ -69,7 +69,7 @@ export class AddPaymentMethodComponent implements OnInit{
         Validators.maxLength(50),
         Validators.pattern(/^[A-Za-zÀ-ž\s\-']+$/)]],
       country: ['AT', Validators.required],
-      postalCode: ['', Validators.required, Validators.pattern(/^\d{4,5}(-\d{2,4})?$/)]
+      postalCode: ['', [Validators.required, Validators.pattern(/^\d{4,5}(-\d{2,4})?$/)]]
     });
   }
 

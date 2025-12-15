@@ -68,7 +68,11 @@ export class UserAccountComponent implements OnInit {
       autoFocus: false,
       restoreFocus: true,
       disableClose: true,
-      panelClass: 'tl-dialog-surface'
+      panelClass: 'tl-dialog-surface',
+      data: {
+        title: 'Delete account',
+        message: 'This will permanently delete your account and all associated data. This action cannot be undone.',
+      }
     });
 
     ref.afterClosed().subscribe(ok => {
@@ -87,16 +91,30 @@ export class UserAccountComponent implements OnInit {
   }
 
   deletePaymentMethod(paymentRef: string): void {
-    if (!confirm('Remove this payment method?')) return;
-
-    this.payments.delete(paymentRef).subscribe({
-      next: () => {
-        // обновляем локальный список
-        this.methods = this.methods.filter(m => m.paymentRef !== paymentRef);
-      },
-      error: () => {
-        this.error = 'Failed to delete payment method';
+    const ref = this.dialog.open(ConfirmDeleteDialogComponent, {
+      width: '520px',
+      autoFocus: false,
+      restoreFocus: true,
+      disableClose: true,
+      panelClass: 'tl-dialog-surface',
+      data: {
+        title: 'Delete payment method',
+        message: 'Are you sure you want to remove this payment method?',
       }
+    });
+
+    ref.afterClosed().subscribe(ok => {
+      if (!ok) return;
+
+      this.payments.delete(paymentRef).subscribe({
+        next: () => {
+          this.methods = this.methods.filter(m => m.paymentRef !== paymentRef);
+          this.notify.success('Payment method removed.');
+        },
+        error: () => {
+          this.notify.error?.('Failed to remove payment method.');
+        }
+      });
     });
   }
 }

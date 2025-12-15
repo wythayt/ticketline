@@ -19,10 +19,16 @@ public class EmailConfig {
     @Bean
     public Session mailSession(MailProperties props) {
         Properties p = new Properties();
+        // In test profile or when mail properties are not configured, fall back to
+        // a no-op Session so that the application context can start without NPEs.
+        if (props.getHost() == null || props.getUsername() == null) {
+            return Session.getInstance(p);
+        }
+
         p.put("mail.smtp.auth", "true");
-        p.put("mail.smtp.starttls.enable", props.isTls());
+        p.put("mail.smtp.starttls.enable", String.valueOf(props.isTls()));
         p.put("mail.smtp.host", props.getHost());
-        p.put("mail.smtp.port", props.getPort());
+        p.put("mail.smtp.port", String.valueOf(props.getPort()));
 
         return Session.getInstance(p, new jakarta.mail.Authenticator() {
             @Override

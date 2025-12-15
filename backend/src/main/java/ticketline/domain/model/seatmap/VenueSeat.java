@@ -13,6 +13,7 @@ public class VenueSeat {
     @JoinColumn(name = "layout_id")
     private VenueLayout layout;
 
+    @Column(name = "seat_row")
     private int row;
     private int seatNumber;
 

@@ -132,6 +132,9 @@ public class CheckoutServiceImpl implements CheckoutService {
     private void releaseTickets(long userId) {
         List<CartItem> cartItems = cartService.getCartItemsByUserId(userId);
         for (CartItem cartItem : cartItems) {
+            if(cartItem.isUnavailable()){
+                continue;
+            }
             VenueType type = cartItem.getPerformance().getVenueLayout().getType();
 
             switch (type) {
@@ -156,6 +159,9 @@ public class CheckoutServiceImpl implements CheckoutService {
     private void buyTickets(long userId) {
         List<CartItem> cartItems = cartService.getCartItemsByUserId(userId);
         for (CartItem cartItem : cartItems) {
+            if(cartItem.isUnavailable()){
+                continue;
+            }
             VenueType type = cartItem.getPerformance().getVenueLayout().getType();
 
             switch (type) {

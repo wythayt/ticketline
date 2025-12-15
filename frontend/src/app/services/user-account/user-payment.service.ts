@@ -22,7 +22,7 @@ export interface CreatePaymentMethodRequest {
 
 @Injectable({providedIn: 'root'})
 export class UserPaymentService {
-  private readonly base = `${this.globals.backendUri}/api/account/payment-methods`;
+  private readonly base = `${this.globals.backendUri}/api/account/payments`;
 
   constructor(private http: HttpClient, private globals: Globals) {
   }

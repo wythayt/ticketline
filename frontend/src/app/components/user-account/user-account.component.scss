@@ -114,3 +114,38 @@
   margin-top: 100px;
 }
 
+.payment-method {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.payment-info {
+  font-size: 16px;
+}
+.payment-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+.payment-row button[mat-icon-button] {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+
+  padding: 0 !important;
+  border-radius: 8px !important;
+  background: #c84d4d !important;
+  color: white !important;
+
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+}
+

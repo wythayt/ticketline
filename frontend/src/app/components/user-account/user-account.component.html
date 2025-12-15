@@ -26,15 +26,16 @@
 
     <p class="muted" *ngIf="methods?.length === 0">No payment methods saved.</p>
 
-    <div *ngFor="let m of methods" class="payment-row">
-      <div>
+    <div class="payment-row" *ngFor="let m of methods" >
+      <div class="payment-info">
         {{ m.brand?.toUpperCase() }} **** {{ m.last4 }} ({{ m.expiryMonth }}/{{ m.expiryYear }})
       </div>
       <button
-        mat-button
+        mat-icon-button
         color="warn"
+        aria-label="Delete payment method"
         (click)="deletePaymentMethod(m.paymentRef)">
-        Delete
+        <mat-icon>delete</mat-icon>
       </button>
     </div>
   </section>

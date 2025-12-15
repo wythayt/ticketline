@@ -58,11 +58,18 @@ export class AddPaymentMethodComponent implements OnInit{
 
   constructor(private fb: FormBuilder , private payments: UserPaymentService, private router: Router) {
     this.paymentForm = this.fb.group({
-      line1: ['', [Validators.required]],
-      line2: [''],
-      city: ['', [Validators.required]],
+      line1: ['', [Validators.required,
+        Validators.minLength(3),
+        Validators.maxLength(100),
+        Validators.pattern(/^[A-Za-z0-9À-ž\s.,'\/-]+$/)]],
+      line2: ['', [Validators.maxLength(100),
+        Validators.pattern(/^[A-Za-z0-9À-ž\s.,'\/-]*$/)]],
+      city: ['', [Validators.required,
+        Validators.minLength(2),
+        Validators.maxLength(50),
+        Validators.pattern(/^[A-Za-zÀ-ž\s\-']+$/)]],
       country: ['AT', Validators.required],
-      postalCode: ['', Validators.required],
+      postalCode: ['', Validators.required, Validators.pattern(/^\d{4,5}(-\d{2,4})?$/)]
     });
   }
 
@@ -83,11 +90,21 @@ export class AddPaymentMethodComponent implements OnInit{
     // 2) mount Payment Element
     this.elements = this.stripe.elements({
       clientSecret,
-      appearance: { theme: 'stripe' }
+      appearance: {
+        theme: 'stripe',
+        labels: 'floating'
+      },
+      locale: 'en'
     });
-    this.paymentElement = this.elements.create('payment');
+    this.paymentElement = this.elements.create('payment', {
+      wallets: {
+        link: 'never'
+      }
+    });
     this.paymentElement.mount('#payment-element');
-    this.stripeReady = true;
+    setTimeout(() => {
+      this.stripeReady = true;
+    });
   }
 
 
@@ -158,6 +175,9 @@ export class AddPaymentMethodComponent implements OnInit{
 
   ngOnDestroy() {
     this.paymentElement?.unmount();
+    this.paymentElement = null;
+    this.elements = null;
+    this.stripe = null;
   }
 
   cancel(): void {

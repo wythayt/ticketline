@@ -1,4 +1,5 @@
 import {Component, OnInit} from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
 import {MatButtonModule} from '@angular/material/button';
 import {RouterLink} from '@angular/router';
 
@@ -14,7 +15,7 @@ import { CommonModule } from '@angular/common';
   templateUrl: './user-account.component.html',
   styleUrls: ['./user-account.component.scss'],
   standalone: true,
-  imports: [MatButtonModule, RouterLink, CommonModule]
+  imports: [MatIconModule, MatButtonModule, RouterLink, CommonModule]
 })
 export class UserAccountComponent implements OnInit {
   user!: ProfileDto;

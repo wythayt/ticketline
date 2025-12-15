@@ -1,4 +1,5 @@
 @use '@angular/material' as mat;
+@use 'styles/theme.scss' as *;
 
 // Include Angular Material theme
 html {
@@ -36,4 +37,55 @@ html, body {
 body {
   margin: 0;
   font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+.tl-dialog-surface .mdc-dialog__surface {
+  border-radius: 12px !important;
+  overflow: visible !important;
+}
+
+.tl-dialog-surface .mdc-dialog__content {
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+.tl-dialog-surface .mdc-dialog__title {
+  display: none !important;
+}
+
+.tl-dialog-surface .mdc-dialog__surface > * {
+  overflow: visible !important;
+}
+
+.tl-dialog-surface .mdc-dialog__surface:focus,
+.tl-dialog-surface .mdc-dialog__surface:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.tl-dialog-surface .mdc-dialog__content:focus,
+.tl-dialog-surface .mdc-dialog__content:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.mat-mdc-snack-bar-container.snack-success {
+  --mdc-snackbar-container-color: var(--success);
+  --mdc-snackbar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #fff;
+  --mdc-snackbar-container-shape: var(--radius-md);
+
+  font-family: 'Outfit', sans-serif;
+  font-size: var(--text-md);
+}
+
+.mat-mdc-snack-bar-container.snack-error {
+  --mdc-snackbar-container-color: var(--error);
+  --mdc-snackbar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: #fff;
+  --mdc-snackbar-container-shape: var(--radius-md);
+
+  font-family: 'Outfit', sans-serif;
+  font-size: var(--text-md);
 }

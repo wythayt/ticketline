@@ -3,6 +3,9 @@ import {AbstractControl, FormBuilder, FormGroup, Validators} from '@angular/form
 import {UserRegistrationService} from '../../../services/user-auth/user-registration.service';
 import {NotificationService} from '../../../core/notification.service';
 import {Router} from '@angular/router';
+import {emailValidator} from "../validators/email.validator";
+import {passwordValidator} from "../validators/password.validator";
+import {nameValidator} from "../validators/name.validator";
 
 @Component({
   selector: 'app-user-register',
@@ -12,11 +15,10 @@ import {Router} from '@angular/router';
 })
 export class UserRegisterComponent {
   form: FormGroup = this.fb.group({
-    firstName: ['', [Validators.required, Validators.pattern(/^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/)]],
-    lastName: ['', [Validators.required, Validators.pattern(/^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/)]],
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8),
-      Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/)]],
+    firstName: ['', [Validators.required, nameValidator]],
+    lastName: ['', [Validators.required, nameValidator]],
+    email: ['', [Validators.required, emailValidator]],
+    password: ['', [Validators.required, passwordValidator]],
     repeatPassword: ['', Validators.required]
   }, {validators: this.passwordMatch, updateOn: 'change'});
 

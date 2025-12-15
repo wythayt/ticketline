@@ -1,10 +1,7 @@
 package unittests.email;
 
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import ticketline.application.email.EmailAttachment;
-import ticketline.application.email.EmailService;
-import ticketline.application.impl.PurchaseEmailServiceImpl;
+import ticketline.application.email.*;
 
 import java.util.List;
 
@@ -13,39 +10,62 @@ import static org.mockito.Mockito.*;
 
 class PurchaseEmailServiceImplTest {
 
+    private final EmailService emailService = mock(EmailService.class);
+
+    private final PurchaseEmailServiceImpl service =
+        new PurchaseEmailServiceImpl(emailService);
+
     @Test
-    void sendPurchaseEmail_shouldSendEmailWithReceiptAndTicket() {
-        // given
-        EmailService emailService = mock(EmailService.class);
-        PurchaseEmailServiceImpl service =
-            new PurchaseEmailServiceImpl(emailService);
+    void sendPurchaseEmail_withTicket_attachesReceiptAndTicket() {
 
-        byte[] receiptPdf = new byte[] {1, 2, 3};
-        byte[] ticketPdf = new byte[] {4, 5, 6};
+        byte[] receiptPdf = new byte[]{1, 2, 3};
+        byte[] ticketPdf = new byte[]{4, 5, 6};
 
-        // when
         service.sendPurchaseEmail(
             "user@test.com",
             receiptPdf,
             ticketPdf
         );
 
-        // then
-        ArgumentCaptor<List<EmailAttachment>> attachmentsCaptor =
-            ArgumentCaptor.forClass(List.class);
+        verify(emailService).sendEmail(
+            eq("user@test.com"),
+            eq("Your tickets and receipt"),
+            contains("ticket"),
+            argThat(attachments -> {
+                List<EmailAttachment> list = (List<EmailAttachment>) attachments;
+
+                assertThat(list).hasSize(2);
+                assertThat(list.get(0).getFilename()).isEqualTo("receipt.pdf");
+                assertThat(list.get(1).getFilename()).isEqualTo("ticket.pdf");
+
+                return true;
+            })
+        );
+    }
+
+    @Test
+    void sendPurchaseEmail_withoutTicket_attachesOnlyReceipt() {
+
+        byte[] receiptPdf = new byte[]{1, 2, 3};
+
+        service.sendPurchaseEmail(
+            "user@test.com",
+            receiptPdf,
+            null
+        );
 
         verify(emailService).sendEmail(
             eq("user@test.com"),
-            anyString(),
-            anyString(),
-            attachmentsCaptor.capture()
+            eq("Your receipt"),
+            contains("receipt"),
+            argThat(attachments -> {
+                List<EmailAttachment> list = (List<EmailAttachment>) attachments;
+
+                assertThat(list).hasSize(1);
+                assertThat(list.getFirst().getFilename()).isEqualTo("receipt.pdf");
+
+                return true;
+            })
         );
-
-        List<EmailAttachment> attachments = attachmentsCaptor.getValue();
-
-        assertThat(attachments).hasSize(2);
-        assertThat(attachments)
-            .extracting(EmailAttachment::getFilename)
-            .containsExactlyInAnyOrder("receipt.pdf", "ticket.pdf");
     }
 }

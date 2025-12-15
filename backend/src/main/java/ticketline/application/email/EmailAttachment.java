@@ -1,5 +1,11 @@
 package ticketline.application.email;
 
+/**
+ * Represents a file attachment for an outgoing email.
+ *
+ * Used by application-level email services to attach generated
+ * documents such as ticket PDFs or invoice PDFs.
+ */
 public class EmailAttachment {
 
     private final String filename;

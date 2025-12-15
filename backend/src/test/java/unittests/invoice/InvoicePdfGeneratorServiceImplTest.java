@@ -3,7 +3,7 @@ package unittests.invoice;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import ticketline.infrastructure.pdf.PdfGeneratorServiceImpl;
+import ticketline.infrastructure.pdf.InvoicePdfGeneratorServiceImpl;
 import ticketline.infrastructure.pdf.dto.InvoicePdfData;
 import ticketline.infrastructure.pdf.dto.InvoicePdfItemData;
 
@@ -15,13 +15,13 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Tests for PdfGeneratorServiceImpl.
+ * Tests for InvoicePdfGeneratorServiceImpl.
  * Now includes correct cancellation invoice test with reference checking.
  */
-public class PdfGeneratorServiceImplTest {
+public class InvoicePdfGeneratorServiceImplTest {
 
-    private static final Logger log = LoggerFactory.getLogger(PdfGeneratorServiceImplTest.class);
-    private final PdfGeneratorServiceImpl service = new PdfGeneratorServiceImpl();
+    private static final Logger log = LoggerFactory.getLogger(InvoicePdfGeneratorServiceImplTest.class);
+    private final InvoicePdfGeneratorServiceImpl service = new InvoicePdfGeneratorServiceImpl();
 
 
     // Regular Invoice PDF Test

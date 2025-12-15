@@ -24,7 +24,19 @@
       <a mat-raised-button color="primary" [routerLink]="['/account/payments']">ADD NEW PAYMENT</a>
     </div>
 
-    <p class="muted">No payment methods saved.</p>
+    <p class="muted" *ngIf="methods?.length === 0">No payment methods saved.</p>
+
+    <div *ngFor="let m of methods" class="payment-row">
+      <div>
+        {{ m.brand?.toUpperCase() }} **** {{ m.last4 }} ({{ m.expiryMonth }}/{{ m.expiryYear }})
+      </div>
+      <button
+        mat-button
+        color="warn"
+        (click)="deletePaymentMethod(m.paymentRef)">
+        Delete
+      </button>
+    </div>
   </section>
 
   <footer class="page-actions">

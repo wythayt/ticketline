@@ -23,6 +23,7 @@
     "@angular/router": "20.3.10",
     "@ng-bootstrap/ng-bootstrap": "19.0.1",
     "@popperjs/core": "2.11.8",
+    "@stripe/stripe-js": "^8.5.3",
     "bootstrap": "5.3.8",
     "core-js": "3.46.0",
     "jquery": "3.7.1",

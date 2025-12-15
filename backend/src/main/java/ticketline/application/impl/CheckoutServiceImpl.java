@@ -8,6 +8,8 @@ import ticketline.application.CheckoutService;
 public class CheckoutServiceImpl implements CheckoutService {
     @Override
     public long startCheckout(Long userId) {
+
+
         return 0;
     }
 

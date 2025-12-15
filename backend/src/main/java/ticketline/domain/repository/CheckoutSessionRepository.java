@@ -23,4 +23,6 @@ public interface CheckoutSessionRepository extends JpaRepository<CheckoutSession
         nativeQuery = true
     )
     List<CheckoutSession> findAllOpenExpired(LocalDateTime now);
+
+    CheckoutSession findCheckoutSessionById(Long id);
 }

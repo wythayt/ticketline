@@ -34,7 +34,8 @@ public class CheckoutEndpoint {
     @PostMapping
     public long startCheckout(Authentication authentication) {
         Long userId = resolveUserId(authentication);
-        return checkoutService.startCheckout(userId);
+        String authName = (authentication == null) ? null : authentication.getName();
+        return checkoutService.startCheckout(userRepository.findByEmail(authName));
     }
 
     /**

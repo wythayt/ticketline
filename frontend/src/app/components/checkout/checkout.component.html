@@ -1,0 +1,72 @@
+<div class="checkout-container" *ngIf="checkout; else loading">
+
+  <div class="checkout-menu">
+    <h2>Checkout</h2>
+  </div>
+
+  <div class="checkout-content">
+
+    <div class="timer" *ngIf="checkout.status === 'ACTIVE'">
+      Time left to pay:
+      <span class="time">{{ formattedTimeLeft }}</span>
+    </div>
+
+    <div class="success-message" *ngIf="checkout.status === 'COMPLETED'">
+      <h3>Payment successful! :)</h3>
+      <p>Your tickets and receipt have been sent to your email.</p>
+    </div>
+
+    <div class="order-summary">
+      <div class="total">
+        <span>Total:</span>
+        <span>{{ checkout.totalPrice }} €</span>
+      </div>
+    </div>
+
+    <form
+      class="checkout-form"
+      *ngIf="checkout.status === 'ACTIVE'"
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+    >
+
+      <label>Email</label>
+      <mat-form-field appearance="outline">
+        <input matInput formControlName="email" placeholder="you@example.com" />
+        <mat-error *ngIf="form.get('email')?.hasError('email')">
+          Invalid email
+        </mat-error>
+      </mat-form-field>
+
+      <label>Card number</label>
+      <mat-form-field appearance="outline">
+        <input matInput formControlName="cardNumber" placeholder="1234 1234 1234 1234" />
+      </mat-form-field>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <input matInput formControlName="expiry" placeholder="MM/YY" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <input matInput formControlName="cvc" placeholder="123" />
+        </mat-form-field>
+      </div>
+
+      <button
+        mat-raised-button
+        color="primary"
+        class="pay-button"
+        type="submit"
+        [disabled]="form.invalid"
+      >
+        Pay {{ checkout.totalPrice }} €
+      </button>
+
+    </form>
+  </div>
+</div>
+
+<ng-template #loading>
+  <div class="loading">Starting checkout...</div>
+</ng-template>

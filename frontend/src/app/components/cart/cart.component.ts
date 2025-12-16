@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CartService } from '../../services/cart.service';
 import { CartItemDto } from '../../dtos/cart-item';
-import {TicketComponent} from "./ticket/ticket.component";
+import { TicketComponent } from "./ticket/ticket.component";
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-cart',
@@ -9,22 +10,17 @@ import {TicketComponent} from "./ticket/ticket.component";
   styleUrls: ['./cart.component.scss'],
   standalone: true,
   imports: [
-    TicketComponent
+    TicketComponent,
+    RouterLink
   ]
 })
 export class CartComponent implements OnInit {
   items: CartItemDto[] = [];
   total = 0;
 
-
-  constructor(private cartService: CartService) {
-  }
+  constructor(private cartService: CartService) {}
 
   ngOnInit() {
-    // Only hardcoded test data and hardcoded total used
-    //this.items = this.testTickets;
-    //this.total = 471.5;
-
     this.loadCart();
   }
 
@@ -36,13 +32,6 @@ export class CartComponent implements OnInit {
     this.cartService.getItems().subscribe(items => {
       this.items = items;
       this.loadTotal();
-    });
-  }
-
-  checkout() {
-    this.cartService.checkout().subscribe(() => {
-      this.loadCart();
-      alert('Checkout successful!');
     });
   }
 

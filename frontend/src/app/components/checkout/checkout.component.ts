@@ -1,6 +1,10 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  ReactiveFormsModule,
+  Validators,
+  FormBuilder
+} from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, interval, switchMap, takeUntil } from 'rxjs';
 
@@ -8,7 +12,6 @@ import { CheckoutService } from '../../services/checkout.service';
 import { CardValidationService } from '../../services/card-validation.service';
 import { CheckoutDto } from '../../dtos/checkout';
 
-// Angular Material
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -34,9 +37,22 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   form = this.fb.group({
-    cardNumber: ['', Validators.required],
-    expiry: ['', Validators.required],
-    cvc: ['', Validators.required]
+    cardNumber: [
+      '',
+      [Validators.required, Validators.pattern(/^[0-9 ]+$/)]
+    ],
+    expiry: [
+      '',
+      [Validators.required, Validators.pattern(/^\d{2}\/\d{2}$/)]
+    ],
+    cvc: [
+      '',
+      [Validators.required, Validators.pattern(/^\d{3}$/)]
+    ],
+    email: [
+      '',
+      [Validators.required, Validators.email]
+    ]
   });
 
   constructor(
@@ -55,8 +71,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  // ─────────────────────────────────────
-
   private startCheckout(): void {
     this.checkoutService.startCheckout().subscribe({
       next: id => {
@@ -73,10 +87,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
     this.checkoutService.getCheckout(this.checkoutId).subscribe(dto => {
       this.checkout = dto;
-
-      if (dto.status === 'EXPIRED') {
-        this.handleExpired();
-      }
+      if (dto.status === 'EXPIRED') this.handleExpired();
     });
   }
 
@@ -90,61 +101,42 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       )
       .subscribe(dto => {
         this.checkout = dto;
-
-        if (dto.status === 'EXPIRED') {
-          this.handleExpired();
-        }
-
-        if (dto.status === 'PAID') {
-          this.destroy$.next();
-        }
+        if (dto.status === 'EXPIRED') this.handleExpired();
+        if (dto.status === 'PAID') this.destroy$.next();
       });
   }
 
-  // ─────────────────────────────────────
-
   submit(): void {
-    if (!this.checkout || this.checkout.status !== 'OPEN') {
+    if (!this.checkout || this.checkout.status !== 'OPEN') return;
+
+    this.form.markAllAsTouched();
+    if (this.form.invalid) return;
+
+    const { cardNumber, expiry, cvc } = this.form.getRawValue();
+
+    if (!this.cardValidator.isValidCardNumber(cardNumber)) {
+      this.form.controls.cardNumber.setErrors({ invalid: true });
       return;
     }
 
-    const { cardNumber, expiry, cvc } = this.form.value;
-
-    if (!this.cardValidator.isValidCardNumber(cardNumber!)) {
-      this.form.get('cardNumber')?.setErrors({ invalid: true });
+    if (!this.cardValidator.isValidExpiry(expiry)) {
+      this.form.controls.expiry.setErrors({ invalid: true });
       return;
     }
 
-    if (!this.cardValidator.isValidExpiry(expiry!)) {
-      this.form.get('expiry')?.setErrors({ invalid: true });
-      return;
-    }
-
-    if (!this.cardValidator.isValidCvc(cvc!)) {
-      this.form.get('cvc')?.setErrors({ invalid: true });
+    if (!this.cardValidator.isValidCvc(cvc)) {
+      this.form.controls.cvc.setErrors({ invalid: true });
       return;
     }
 
     this.checkoutService.pay(this.checkoutId!).subscribe({
       next: () => {
-        if (this.checkout) {
-          this.checkout.status = 'PAID';
-        }
+        if (this.checkout) this.checkout.status = 'PAID';
         this.destroy$.next();
       },
       error: () => alert('Payment failed')
     });
   }
-
-  cancel(): void {
-    if (!this.checkoutId) return;
-
-    this.checkoutService.cancel(this.checkoutId).subscribe(() => {
-      this.router.navigate(['/cart']);
-    });
-  }
-
-  // ─────────────────────────────────────
 
   handleExpired(): void {
     alert('Checkout expired. Returning to cart.');
@@ -152,11 +144,30 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   get formattedTimeLeft(): string {
-    if (!this.checkout || this.checkout.status !== 'OPEN') {
-      return '00:00';
-    }
-
+    if (!this.checkout || this.checkout.status !== 'OPEN') return '00:00';
     const s = this.checkout.secondsLeft;
     return `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
+  }
+
+  get f() {
+    return this.form.controls;
+  }
+
+  onCardNumberInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    let value = input.value.replace(/\D+/g, '').slice(0, 16);
+    const formatted = value.replace(/(.{4})/g, '$1 ').trim();
+    this.form.controls.cardNumber.setValue(formatted, { emitEvent: false });
+  }
+
+  onExpiryInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    let value = input.value.replace(/\D+/g, '').slice(0, 4);
+
+    if (value.length >= 3) {
+      value = `${value.slice(0, 2)}/${value.slice(2)}`;
+    }
+
+    this.form.controls.expiry.setValue(value, { emitEvent: false });
   }
 }

@@ -1,114 +1,151 @@
-/* Root */
-.checkout-container {
-  width: 829px;
-  margin: 40px auto;
-  border: 1px solid #E0E0E0;
-  background: #FFFFFF;
+/* Wrapper */
+.checkout-wrapper {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f5f5f4;
+  padding: 16px;
+}
+
+/* Card */
+.checkout-card {
+  width: 440px;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
   font-family: 'SF Pro Display', sans-serif;
 }
 
-/* Top menu */
-.checkout-menu {
-  height: 44px;
-  border-bottom: 1px solid #E0E0E0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #FFFFFF;
+/* Title */
+.checkout-title {
+  font-family: 'Caprasimo', serif;
+  font-size: 28px;
+  text-align: center;
+  margin-bottom: 12px;
 }
 
-/* Payment switcher */
-.payment-methods {
-  display: flex;
-  gap: 15px;
-}
-
-/* Payment toggle */
-.method {
-  width: 127px;
-  height: 64px;
-  padding: 10px 12px;
-  background: #FFFFFF;
-  border: 2px solid #E0E0E0;
-  border-radius: 6px;
-  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.07);
-
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-
+/* Timer */
+.timer {
+  text-align: center;
   font-size: 13px;
-  font-weight: 600;
-  color: #727F96;
-
-  cursor: pointer;
-  transition: border 0.2s ease, color 0.2s ease;
-
-  &.active {
-    border-color: #0570DE;
-    color: #0570DE;
-  }
-
-  &.more {
-    width: 40px;
-    align-items: center;
-    justify-content: center;
-  }
+  color: #6b7280;
+  margin-bottom: 8px;
 }
 
-/* Content */
-.checkout-content {
-  background: #F7F7F7;
-  padding: 32px;
+.timer .time {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+/* Order summary */
+.order-summary {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 20px;
 }
 
 /* Form */
 .checkout-form {
-  width: 466px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
+}
+
+/* Field */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 /* Labels */
 label {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  color: #4F5B76;
+  color: #374151;
 }
 
 /* Inputs */
 mat-form-field {
   width: 100%;
+}
 
-  .mat-mdc-text-field-wrapper {
-    background: #FFFFFF;
-    border-radius: 6px;
-  }
+.mat-mdc-text-field-wrapper {
+  background: #ffffff;
+  border-radius: 8px;
+}
+
+/* Card input with icons */
+.card-input {
+  position: relative;
+}
+
+.card-icons {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.card-icons img {
+  height: 18px;
 }
 
 /* Row */
-.form-row {
+.row {
   display: flex;
-  gap: 10px;
+  gap: 12px;
 }
 
-/* Buttons */
+/* Email */
+.email-field {
+  margin-top: 4px;
+}
+
+/* Button */
 .pay-button {
   margin-top: 16px;
   height: 44px;
+  border-radius: 10px;
+  font-weight: 600;
+  text-transform: none;
+}
+
+/* Privacy */
+.privacy-note {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #6b7280;
+  text-align: center;
+}
+
+/* Status messages */
+.status-message {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 14px;
   font-weight: 600;
 }
 
-/* Timer */
-.timer {
-  margin-bottom: 12px;
-  font-size: 13px;
-  color: #697386;
+.status-message.success {
+  color: #16a34a;
+}
 
-  .time {
-    color: #5469D4;
-    font-weight: 600;
-  }
+.status-message.error {
+  color: #dc2626;
+}
+
+/* Loading */
+.loading {
+  text-align: center;
+  padding: 40px;
+  font-size: 14px;
+  color: #6b7280;
 }

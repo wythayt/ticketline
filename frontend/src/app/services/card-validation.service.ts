@@ -6,53 +6,69 @@ import { Injectable } from '@angular/core';
 export class CardValidationService {
 
   isValidCardNumber(value: string): boolean {
-    if (!value) {
-      return false;
-    }
+    if (!value) return false;
 
     const digits = value.replace(/\s+/g, '');
 
-    // Только цифры
-    if (!/^\d{13,19}$/.test(digits)) {
+    if (!/^\d{16}$/.test(digits)) return false;
+
+    if (!this.isVisa(digits) && !this.isMasterCard(digits)) {
       return false;
     }
 
+    return this.luhnCheck(digits);
+  }
+
+  private isVisa(num: string): boolean {
+    return num.startsWith('4');
+  }
+
+  private isMasterCard(num: string): boolean {
+    const firstTwo = Number(num.slice(0, 2));
+    const firstFour = Number(num.slice(0, 4));
+
+    return (
+      (firstTwo >= 51 && firstTwo <= 55) ||
+      (firstFour >= 2221 && firstFour <= 2720)
+    );
+  }
+
+  private luhnCheck(num: string): boolean {
     let sum = 0;
-    let alternate = false;
+    let alt = false;
 
-    for (let i = digits.length - 1; i >= 0; i--) {
-      let n = Number(digits[i]);
+    for (let i = num.length - 1; i >= 0; i--) {
+      let n = Number(num[i]);
 
-      if (alternate) {
+      if (alt) {
         n *= 2;
         if (n > 9) n -= 9;
       }
 
       sum += n;
-      alternate = !alternate;
+      alt = !alt;
     }
 
     return sum % 10 === 0;
   }
 
   isValidExpiry(value: string): boolean {
-    if (!/^\d{2}\/\d{2}$/.test(value)) {
-      return false;
-    }
+    if (!/^\d{2}\/\d{2}$/.test(value)) return false;
 
     const [mm, yy] = value.split('/').map(Number);
-
-    if (mm < 1 || mm > 12) {
-      return false;
-    }
+    if (mm < 1 || mm > 12) return false;
 
     const now = new Date();
-    const expiry = new Date(2000 + yy, mm, 0, 23, 59, 59);
+    const currentYear = now.getFullYear() % 100;
+    const currentMonth = now.getMonth() + 1;
 
-    return expiry >= now;
+    if (yy < currentYear) return false;
+    if (yy === currentYear && mm < currentMonth) return false;
+
+    return true;
   }
 
   isValidCvc(value: string): boolean {
-    return /^[0-9]{3,4}$/.test(value);
+    return /^\d{3}$/.test(value);
   }
 }

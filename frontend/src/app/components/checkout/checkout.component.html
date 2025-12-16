@@ -1,77 +1,134 @@
-<div class="checkout-container" *ngIf="checkout; else loading">
+<div class="checkout-wrapper" *ngIf="checkout; else loading">
+  <div class="checkout-card">
 
-  <div class="checkout-menu">
-    <h2>Checkout</h2>
-  </div>
+    <h1 class="checkout-title">Checkout</h1>
 
-  <div class="checkout-content">
-
-    <!-- TIMER -->
     <div class="timer" *ngIf="checkout.status === 'OPEN'">
-      Time left to pay:
-      <span class="time">{{ formattedTimeLeft }}</span>
+      Time left to pay <span class="time">{{ formattedTimeLeft }}</span>
     </div>
 
-    <!-- SUCCESS -->
-    <div class="success-message" *ngIf="checkout.status === 'PAID'">
-      <h3>Payment successful! :)</h3>
-      <p>Your tickets have been successfully purchased.</p>
-    </div>
-
-    <!-- EXPIRED -->
-    <div class="expired-message" *ngIf="checkout.status === 'EXPIRED'">
-      <h3>Checkout expired</h3>
-      <p>Please return to your cart and try again.</p>
-    </div>
-
-    <!-- ORDER SUMMARY -->
     <div class="order-summary">
-      <div class="total">
-        <span>Total:</span>
-        <span>{{ checkout.totalPrice }} €</span>
-      </div>
+      <span>Total</span>
+      <span>{{ checkout.totalPrice }} €</span>
     </div>
 
-    <!-- PAYMENT FORM -->
     <form
-      class="checkout-form"
       *ngIf="checkout.status === 'OPEN'"
+      class="checkout-form"
       [formGroup]="form"
       (ngSubmit)="submit()"
     >
 
-      <label>Card number</label>
-      <mat-form-field appearance="outline">
-        <input
-          matInput
-          formControlName="cardNumber"
-          placeholder="1234 1234 1234 1234"
-        />
-        <mat-error *ngIf="form.get('cardNumber')?.hasError('invalid')">
-          Invalid card number
-        </mat-error>
-      </mat-form-field>
+      <!-- CARD NUMBER -->
+      <div class="field">
+        <label>Card number</label>
 
-      <div class="form-row">
+        <div class="card-input">
+          <mat-form-field appearance="outline">
+            <input
+              matInput
+              formControlName="cardNumber"
+              placeholder="1234 1234 1234 1234"
+              autocomplete="cc-number"
+              inputmode="numeric"
+              (input)="onCardNumberInput($event)"
+            />
+
+            <mat-error *ngIf="f.cardNumber.hasError('required')">
+              Card number is required
+            </mat-error>
+
+            <mat-error *ngIf="f.cardNumber.hasError('pattern')">
+              Only digits are allowed
+            </mat-error>
+
+            <mat-error *ngIf="f.cardNumber.hasError('invalid')">
+              Invalid card number (Visa / MasterCard only)
+            </mat-error>
+          </mat-form-field>
+
+          <div class="card-icons">
+            <img src="assets/icons/visa.svg" />
+            <img src="assets/icons/mastercard.svg" />
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPIRY -->
+      <div class="field">
+        <label>Expiry</label>
         <mat-form-field appearance="outline">
           <input
             matInput
             formControlName="expiry"
-            placeholder="MM/YY"
+            placeholder="MM / YY"
+            autocomplete="cc-exp"
+            inputmode="numeric"
+            (input)="onExpiryInput($event)"
           />
-          <mat-error *ngIf="form.get('expiry')?.hasError('invalid')">
+
+          <mat-error *ngIf="f.expiry.hasError('required')">
+            Expiry date is required
+          </mat-error>
+
+          <mat-error *ngIf="f.expiry.hasError('pattern')">
+            Format must be MM / YY
+          </mat-error>
+
+          <mat-error *ngIf="f.expiry.hasError('invalid')">
             Invalid expiry date
           </mat-error>
         </mat-form-field>
+      </div>
 
+      <!-- CVC -->
+      <div class="field">
+        <label>CVC</label>
         <mat-form-field appearance="outline">
           <input
             matInput
             formControlName="cvc"
-            placeholder="123"
+            placeholder="CVC"
+            autocomplete="cc-csc"
+            inputmode="numeric"
           />
-          <mat-error *ngIf="form.get('cvc')?.hasError('invalid')">
+
+          <mat-error *ngIf="f.cvc.hasError('required')">
+            CVC is required
+          </mat-error>
+
+          <mat-error *ngIf="f.cvc.hasError('pattern')">
+            CVC must be 3 digits
+          </mat-error>
+
+          <mat-error *ngIf="f.cvc.hasError('invalid')">
             Invalid CVC
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- EMAIL -->
+      <div class="field">
+        <label>E-mail address</label>
+        <mat-form-field appearance="outline">
+          <input
+            matInput
+            type="email"
+            formControlName="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+          />
+
+          <mat-hint>
+            Receipt and payment confirmation will be sent to this email
+          </mat-hint>
+
+          <mat-error *ngIf="f.email.hasError('required')">
+            Email is required
+          </mat-error>
+
+          <mat-error *ngIf="f.email.hasError('email')">
+            Invalid email address
           </mat-error>
         </mat-form-field>
       </div>
@@ -86,13 +143,27 @@
         Pay {{ checkout.totalPrice }} €
       </button>
 
+      <p class="privacy-note">
+        By confirming your payment, you agree to receive transactional emails.
+      </p>
+
     </form>
+
+    <div *ngIf="checkout.status === 'PAID'" class="status-message success">
+      Payment successful. Receipt has been sent to your email.
+    </div>
+
+    <div *ngIf="checkout.status === 'EXPIRED'" class="status-message error">
+      This checkout has expired. Please start again.
+    </div>
+
+    <div *ngIf="checkout.status === 'CANCELLED'" class="status-message error">
+      This checkout was cancelled.
+    </div>
+
   </div>
 </div>
 
-<!-- LOADING -->
 <ng-template #loading>
-  <div class="loading">
-    Starting checkout...
-  </div>
+  <div class="loading">Starting checkout…</div>
 </ng-template>

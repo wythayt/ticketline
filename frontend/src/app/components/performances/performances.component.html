@@ -48,9 +48,10 @@
 
     </div>
 
-    <!-- BUTTON -->
-    <button class="perf-btn"
-            (click)="goToTickets(perf.performanceId)">
+    <button
+      class="perf-btn"
+      type="button"
+      (click)="goToTickets(perf); $event.stopPropagation(); $event.preventDefault()">
       BUY TICKETS
     </button>
 
@@ -61,3 +62,12 @@
 <ng-template #loading>
   <p>Loading...</p>
 </ng-template>
+
+
+<app-standing-modal
+  *ngIf="showStandingModal"
+  [available]="standingAvailable"
+  [price]="standingPrice"
+  (confirm)="onStandingConfirm($event)"
+  (close)="showStandingModal = false">
+</app-standing-modal>

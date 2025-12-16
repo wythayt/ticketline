@@ -19,8 +19,53 @@
 </button>
 
 <ng-container *ngIf="seatmap as sm">
-  <ng-container [ngSwitch]="sm.type">
 
+  <!-- ================= STANDING (INLINE) ================= -->
+  <div *ngIf="isStanding" class="standing-layout">
+
+    <div class="info-box">
+
+      <div class="info-title">Standing tickets</div>
+
+      <div class="info-line">
+        Available: {{ standingAvailable }}
+      </div>
+
+      <div class="info-line">
+        Price per ticket: {{ standingPrice }} €
+      </div>
+
+      <div class="amount-selector">
+        <button
+          (click)="standingAmount = standingAmount - 1"
+          [disabled]="standingAmount <= 1">
+          −
+        </button>
+
+        <span>{{ standingAmount }}</span>
+
+        <button
+          (click)="standingAmount = standingAmount + 1"
+          [disabled]="standingAmount >= standingAvailable">
+          +
+        </button>
+      </div>
+
+      <div class="price">
+        Total: {{ (standingAmount * standingPrice).toFixed(2) }} €
+      </div>
+
+      <button
+        class="add-to-cart"
+        (click)="onStandingSelected(standingAmount)">
+        ADD TO CART
+      </button>
+
+    </div>
+  </div>
+
+  <ng-container *ngIf="!isStanding">
+  <ng-container [ngSwitch]="sm.type">
     <div *ngSwitchCase="'SEATED'" class="seated-layout">
 
       <!-- CENTER: SEATMAP -->
@@ -65,18 +110,11 @@
       (sectorSelected)="onSectorSelected($event)">
     </app-seatmap-sector>
 
-    <app-standing-modal
-      *ngSwitchCase="'STANDING'"
-      [available]="sm.standingAvailable"
-      (confirm)="onStandingSelected($event)"
-      (close)="onStandingClose()">
-    </app-standing-modal>
-
   </ng-container>
 </ng-container>
+</ng-container>
 
-<div class="legend-panel">
-
+<div class="legend-panel" *ngIf="!isStanding">
   <div class="legend">
     <div class="legend-item">
       <span class="legend-box booked"></span>
@@ -88,5 +126,4 @@
       <span class="legend-text">Available</span>
     </div>
   </div>
-
 </div>

@@ -5,6 +5,7 @@ import { CommonModule, DatePipe, NgFor, NgIf } from "@angular/common";
 import { EventDto } from "../../dtos/event";
 import { PerformanceDto } from "../../dtos/performance-event";
 import {SeatmapService} from "../../services/seatmap.service";
+import {StandingModalComponent} from "../seatmap/standing-modal/standing-modal.component";
 
 @Component({
   selector: 'app-performances',
@@ -12,7 +13,8 @@ import {SeatmapService} from "../../services/seatmap.service";
   imports: [
     DatePipe,
     CommonModule,
-    NgFor
+    NgFor,
+    StandingModalComponent
   ],
   styleUrls: ['./performances.component.scss']
 })
@@ -21,6 +23,11 @@ export class PerformancesComponent implements OnInit {
   event?: EventDto;
   performances: PerformanceDto[] = [];
   loading = true;
+  showStandingModal = false;
+  standingAvailable = 0;
+  standingPrice = 0;
+  standingPerformanceId!: number;
+
 
   constructor(
     private route: ActivatedRoute,
@@ -51,7 +58,34 @@ export class PerformancesComponent implements OnInit {
   }
 
 
-  goToTickets(performanceId: number) {
-    this.router.navigate(['/seatmap', performanceId]);
+  goToTickets(perf: PerformanceDto) {
+    this.seatmapService.getSeatmap(perf.performanceId)
+      .subscribe(sm => {
+        if (sm.type === 'STANDING') {
+          this.openStandingModal(sm, perf.performanceId);
+        } else {
+          this.router.navigate(['/seatmap', perf.performanceId]);
+        }
+      });
+  }
+
+  openStandingModal(sm: any, performanceId: number) {
+    this.standingPerformanceId = performanceId;
+    this.standingAvailable = sm.sectors[0].available;
+    this.standingPrice = sm.sectors[0].price;
+    this.showStandingModal = true;
+  }
+
+  onStandingConfirm(amount: number) {
+    console.log('Standing tickets amount:', amount);
+
+    // TODO:  cartService.addStanding(...)
+    // cartService.addStanding(performanceId, amount)
+
+    this.showStandingModal = false;
+  }
+
+  closeStandingModal() {
+    this.showStandingModal = false;
   }
 }

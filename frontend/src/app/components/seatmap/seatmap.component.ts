@@ -33,7 +33,9 @@ export class SeatmapComponent implements OnInit {
   seatmap?: SeatMapDto;
   @Input() performance!: PerformanceDto;
   selectedSeatIds: number[] = [];
-
+  standingAvailable = 0;
+  standingPrice = 0;
+  standingAmount = 1;
 
   constructor(
     private route: ActivatedRoute,
@@ -44,11 +46,24 @@ export class SeatmapComponent implements OnInit {
 
   ngOnInit() {
     const performanceId = Number(this.route.snapshot.paramMap.get('performanceId'));
+
     this.seatmapService.getSeatmap(performanceId)
-      .subscribe(dto => this.seatmap = dto);
+      .subscribe(dto => {
+        this.seatmap = dto;
+
+        if (
+          dto.type === 'SECTOR' &&
+          dto.sectors?.length === 1 &&
+          dto.sectors[0].name === 'Standing Area'
+        ) {
+          this.standingAvailable = dto.sectors[0].available;
+          this.standingPrice = dto.sectors[0].price;
+        }
+      });
 
     this.loadPerformance(performanceId);
   }
+
 
   private loadPerformance(performanceId: number): void {
     this.eventsService.getAll().subscribe(events => {
@@ -110,4 +125,16 @@ export class SeatmapComponent implements OnInit {
     console.log('Add seats to cart:', this.selectedSeats);
     // seatmapService.buySeat(...) or reserveSeat(...)
   }
+
+  get isStanding(): boolean {
+    return (
+      this.seatmap?.type === 'STANDING' ||
+      (
+        this.seatmap?.type === 'SECTOR' &&
+        this.seatmap?.sectors?.length === 1 &&
+        this.seatmap.sectors[0].name === 'Standing Area'
+      )
+    );
+  }
+
 }

@@ -118,10 +118,10 @@ public class SeatmapServiceImpl implements SeatMapService {
         }
 
         if (perfSector.getAvailable() < quantity) {
-            throw new IllegalStateException("Not enough seats in sector"); // ← тип ИСКЛЮЧЕНИЯ исправлен
+            throw new IllegalStateException("Not enough seats in sector");
         }
 
-        seatmapRepository.reserveSector(sectorId, quantity); // ← вызов исправлен
+        seatmapRepository.reserveSector(sectorId, quantity);
     }
 
 

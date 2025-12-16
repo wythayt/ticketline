@@ -44,4 +44,19 @@ export class CartService {
       }
     );
   }
+
+  addSeats(performanceId: number, seatIds: number[]) {
+    return this.http.post<void>(
+      '/api/cart/addSeats',
+      null,
+      {
+        params: {
+          performanceId: performanceId.toString(),
+          seatIds: seatIds.map(id => id.toString())
+        }
+      }
+    );
+  }
+
+
 }

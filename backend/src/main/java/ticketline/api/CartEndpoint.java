@@ -1,5 +1,7 @@
 package ticketline.api;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -11,11 +13,7 @@ import ticketline.application.CartService;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.util.List;
-import java.util.stream.Stream;
 
 //todo delete @RequestParam from addTicketToCart, after test
 @RestController
@@ -61,6 +59,22 @@ public class CartEndpoint {
         }
         LOG.info("POST /api/cart/add - userId={}, performanceId={}, quantity={}", userId, performanceId, quantity);
         cartService.addTicketToCart(userId, performanceId, quantity);
+    }
+
+    /**
+     * Add specific seats for a performance to the user's cart.
+     *f
+     * @param performanceId id of the performance to add
+     * @param seatIds       list of seat ids to add
+     */
+    @PostMapping("/addSeats")
+    public void addSeatsToCart(Authentication authentication, @RequestParam("performanceId") long performanceId, @RequestParam("seatIds") List<Long> seatIds) {
+        Long userId = resolveUserId(authentication);
+        if (userId == null) {
+            return;
+        }
+        LOG.info("POST /api/cart/addSeats - userId={}, performanceId={}, seatIds={}", userId, performanceId, seatIds);
+        cartService.addSeatsToCart(userId, performanceId, seatIds);
     }
 
     /**

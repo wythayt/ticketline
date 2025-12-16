@@ -139,7 +139,7 @@ export class SeatmapComponent implements OnInit {
     if (!this.performance || this.selectedSeatIds.length === 0) return;
 
     this.cartService
-      .addTicket(this.performance.performanceId, this.selectedSeatIds.length)
+      .addSeats(this.performance.performanceId, this.selectedSeatIds)
       .subscribe(() => {
         this.selectedSeatIds = [];
         this.router.navigate(['/cart']);

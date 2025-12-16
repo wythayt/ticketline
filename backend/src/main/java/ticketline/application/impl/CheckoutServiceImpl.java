@@ -120,7 +120,6 @@ public class CheckoutServiceImpl implements CheckoutService {
         releaseTickets(userId);
     }
 
-    @Transactional
     @Override
     public void expireExpiredCheckouts() {
         LocalDateTime now = LocalDateTime.now();

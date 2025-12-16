@@ -46,6 +46,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/events", "/api/events/**", "/api/performances/", "/api/events/performances/**").permitAll()
                 .requestMatchers("/media/**").permitAll()
                 .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                .requestMatchers("/health", "/health/**").permitAll()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)

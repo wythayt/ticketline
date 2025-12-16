@@ -1,6 +1,7 @@
 package ticketline.application.impl;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ticketline.api.dto.CheckoutDto;
 import ticketline.api.mapper.CheckoutMapper;
 import ticketline.application.CartService;
@@ -35,7 +36,7 @@ public class CheckoutServiceImpl implements CheckoutService {
     }
 
     @Override
-    public long startCheckout(User user) {
+    public Long startCheckout(User user) {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime expiresAt = now.plusMinutes(10);
         CheckoutSession checkoutSession = new CheckoutSession(
@@ -108,6 +109,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         releaseTickets(userId);
     }
 
+    @Transactional
     @Override
     public void expireExpiredCheckouts() {
         LocalDateTime now = LocalDateTime.now();

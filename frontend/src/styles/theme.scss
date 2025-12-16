@@ -25,21 +25,7 @@
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: clamp(8px, 1vh, 20px);
+  --space-ld: clamp(20px, 1vh, 25px);
+  --space-ll: clamp(24px, 3vw, 48px);
   --space-lg: clamp(40px, 5vw, 72px);
-
-  .snack-success {
-    background: var(--success);
-    color: #fff;
-    border-radius: var(--radius-md);
-    font-family: 'Inter', sans-serif;
-    font-size: var(--text-md);
-  }
-
-  .snack-error {
-    background: var(--error);
-    color: #fff;
-    border-radius: var(--radius-md);
-    font-family: 'Inter', sans-serif;
-    font-size: var(--text-md);
-  }
 }

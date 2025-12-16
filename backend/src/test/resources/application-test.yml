@@ -1,3 +1,6 @@
+stripe:
+  secret-key: sk_test_dummy
+
 spring:
   sql:
     init:

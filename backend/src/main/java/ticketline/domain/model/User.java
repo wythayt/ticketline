@@ -77,6 +77,9 @@ public class User {
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt = OffsetDateTime.now();
 
+    @Column(name = "stripe_customer_id", unique = true)
+    private String stripeCustomerId;
+
     @PreUpdate
     protected void onUpdate() {
         this.updatedAt = OffsetDateTime.now();
@@ -184,4 +187,8 @@ public class User {
     public OffsetDateTime getUpdatedAt() {
         return updatedAt;
     }
+
+    public String getStripeCustomerId() {return stripeCustomerId;}
+
+    public void setStripeCustomerId(String stripeCustomerId) {this.stripeCustomerId = stripeCustomerId;}
 }

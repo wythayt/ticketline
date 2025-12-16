@@ -16,30 +16,30 @@ export class UserAuthInterceptor implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const url = req.url;
-    const isPublic = url.endsWith('/api/login') || url.endsWith('/api/register');
+    const isAuthEndpoint = /\/api\/(login|register|logout)\b/.test(url);
+    const isPreflight = req.method === 'OPTIONS';
 
     let request = req;
     const token = this.auth.getToken();
-
-    if (!isPublic && token) {
+    if (!isAuthEndpoint && !isPreflight && token) {
       const header = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
       request = req.clone({setHeaders: {Authorization: header}});
     }
 
     return next.handle(request).pipe(
       catchError((err: HttpErrorResponse) => {
-        const status = err.status;
+        if (isAuthEndpoint || isPreflight) {
+          return throwError(() => err);
+        }
 
-        if (status === 401) {
-          this.notify.error('Invalid or expired session. Please log in again.');
-          if (this.auth.isAuthenticated()) {
-            this.auth.logout();
-          } else {
-            this.router.navigate(['/login']);
-          }
-        } else if (status === 403) {
+        if (err.status === 401) {
+          this.notify.error('Your session expired. Please sign in again.');
+          const returnUrl = this.router.url || '/account';
+          this.auth.logout();
+          this.router.navigate(['/login'], {queryParams: {returnUrl}});
+        } else if (err.status === 403) {
           this.notify.error('Forbidden. You do not have access.');
-        } else if (status >= 500) {
+        } else if (err.status >= 500) {
           this.notify.error('Server error. Please try again later.');
         }
 

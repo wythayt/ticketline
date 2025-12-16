@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS app_user
     last_login_at   TIMESTAMPTZ,
     created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    stripe_customer_id VARCHAR(255),
 
     CONSTRAINT ux_app_user_email UNIQUE (email)
 );

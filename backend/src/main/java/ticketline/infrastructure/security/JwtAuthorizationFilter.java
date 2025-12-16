@@ -91,6 +91,6 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         MDC.put("u", username);
 
-        return new UsernamePasswordAuthenticationToken(username, null, authorities);
+        return new UsernamePasswordAuthenticationToken(username, rawToken, authorities);
     }
 }

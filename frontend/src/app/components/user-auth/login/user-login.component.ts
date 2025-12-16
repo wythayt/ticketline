@@ -2,7 +2,10 @@ import {Component} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {UserAuthService} from '../../../services/user-auth/user-auth.service';
 import {Router} from "@angular/router";
-import {LoginRequest} from "../index";
+import {ErrorResponse, LoginRequest, normalizeHttpError} from "../index";
+import {emailValidator} from "../validators/email.validator";
+import {passwordValidator} from "../validators/password.validator";
+import {NotificationService} from "../../../core/notification.service";
 
 @Component({
   selector: 'app-user-login',
@@ -13,8 +16,8 @@ import {LoginRequest} from "../index";
 export class UserLoginComponent {
 
   form: FormGroup = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]]
+    email: ['', [Validators.required, emailValidator]],
+    password: ['', [Validators.required, passwordValidator]]
   }, {updateOn: 'change'});
 
   submitted = false;
@@ -23,7 +26,8 @@ export class UserLoginComponent {
   constructor(
     private fb: FormBuilder,
     private auth: UserAuthService,
-    private router: Router
+    private router: Router,
+    private notify: NotificationService
   ) {
   }
 
@@ -44,10 +48,13 @@ export class UserLoginComponent {
     this.auth.login(dto).subscribe({
       next: () => {
         this.loading = false;
+        this.notify.success('Welcome back!');
         this.router.navigate(['/']);
       },
-      error: () => {
+      error: (rawErr) => {
         this.loading = false;
+        const err = normalizeHttpError(rawErr);
+        this.notify.error(err.message);
       }
     });
   }

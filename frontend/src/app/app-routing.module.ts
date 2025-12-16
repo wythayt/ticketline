@@ -20,9 +20,10 @@ const routes: Routes = [
   {path: 'events/:id', component: PerformancesComponent},
   { path: 'cart', component: CartComponent },
   {
-    path: 'checkout',
+    path: 'checkout/:checkoutId',
     component: CheckoutComponent
   },
+
   {path: '**', redirectTo: ''}
 ];
 

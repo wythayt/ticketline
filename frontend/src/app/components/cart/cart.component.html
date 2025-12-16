@@ -13,9 +13,10 @@
 
   <div class="total-row">
     <div class="total">Total: {{ total }} €</div>
-    <button class="checkout-btn" routerLink="/checkout">
+    <button class="checkout-btn" (click)="goToCheckout()">
       CHECKOUT
     </button>
+
   </div>
 
 </div>

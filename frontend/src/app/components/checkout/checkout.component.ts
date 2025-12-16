@@ -28,16 +28,15 @@ import { MatButtonModule } from '@angular/material/button';
 })
 export class CheckoutComponent implements OnInit, OnDestroy {
 
-  checkout!: CheckoutDto;
-  checkoutId!: number;
+  checkout?: CheckoutDto;
+  checkoutId?: number;
 
   private destroy$ = new Subject<void>();
 
   form = this.fb.group({
     cardNumber: ['', Validators.required],
     expiry: ['', Validators.required],
-    cvc: ['', Validators.required],
-    email: ['', [Validators.required, Validators.email]]
+    cvc: ['', Validators.required]
   });
 
   constructor(
@@ -56,6 +55,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  // ─────────────────────────────────────
+
   private startCheckout(): void {
     this.checkoutService.startCheckout().subscribe({
       next: id => {
@@ -68,8 +69,11 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   private loadCheckout(): void {
+    if (!this.checkoutId) return;
+
     this.checkoutService.getCheckout(this.checkoutId).subscribe(dto => {
       this.checkout = dto;
+
       if (dto.status === 'EXPIRED') {
         this.handleExpired();
       }
@@ -77,10 +81,12 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   private startPolling(): void {
+    if (!this.checkoutId) return;
+
     interval(5000)
       .pipe(
         takeUntil(this.destroy$),
-        switchMap(() => this.checkoutService.getCheckout(this.checkoutId))
+        switchMap(() => this.checkoutService.getCheckout(this.checkoutId!))
       )
       .subscribe(dto => {
         this.checkout = dto;
@@ -89,18 +95,20 @@ export class CheckoutComponent implements OnInit, OnDestroy {
           this.handleExpired();
         }
 
-        if (dto.status === 'COMPLETED') {
+        if (dto.status === 'PAID') {
           this.destroy$.next();
         }
       });
   }
 
+  // ─────────────────────────────────────
+
   submit(): void {
-    if (!this.checkout || this.checkout.status !== 'ACTIVE') {
+    if (!this.checkout || this.checkout.status !== 'OPEN') {
       return;
     }
 
-    const { cardNumber, expiry, cvc, email } = this.form.value;
+    const { cardNumber, expiry, cvc } = this.form.value;
 
     if (!this.cardValidator.isValidCardNumber(cardNumber!)) {
       this.form.get('cardNumber')?.setErrors({ invalid: true });
@@ -117,14 +125,26 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.checkoutService.pay(this.checkoutId, email!).subscribe({
+    this.checkoutService.pay(this.checkoutId!).subscribe({
       next: () => {
-        this.checkout.status = 'COMPLETED';
+        if (this.checkout) {
+          this.checkout.status = 'PAID';
+        }
         this.destroy$.next();
       },
       error: () => alert('Payment failed')
     });
   }
+
+  cancel(): void {
+    if (!this.checkoutId) return;
+
+    this.checkoutService.cancel(this.checkoutId).subscribe(() => {
+      this.router.navigate(['/cart']);
+    });
+  }
+
+  // ─────────────────────────────────────
 
   handleExpired(): void {
     alert('Checkout expired. Returning to cart.');
@@ -132,7 +152,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   get formattedTimeLeft(): string {
-    if (!this.checkout || this.checkout.status !== 'ACTIVE') {
+    if (!this.checkout || this.checkout.status !== 'OPEN') {
       return '00:00';
     }
 

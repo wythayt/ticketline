@@ -25,8 +25,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     int incrementFailedAttempts(@Param("email") String email);
 
     @Modifying
-    @Query("update User u set u.failedAttempts = 0, u.lastLoginAt = CURRENT_TIMESTAMP where lower(u.email) = lower(:email)")
-    int resetAttemptsAndTouchLastLogin(@Param("email") String email);
+    @Query("update User u set u.failedAttempts = 0, u.lastLoginAt = :now where lower(u.email) = lower(:email)")
+    int resetAttemptsAndTouchLastLogin(@Param("email") String email, @Param("now") java.time.OffsetDateTime now);
 
     @Modifying
     @Query("update User u set u.locked = true where lower(u.email) = lower(:email)")

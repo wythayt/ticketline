@@ -2,7 +2,6 @@ package unittests.invoice;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 import org.springframework.test.util.ReflectionTestUtils;
 import ticketline.api.dto.invoice.CancellationInvoiceDTO;
@@ -10,8 +9,8 @@ import ticketline.api.dto.invoice.InvoiceDTO;
 import ticketline.api.mapper.CancellationInvoiceMapper;
 import ticketline.api.mapper.InvoiceMapper;
 import ticketline.api.mapper.InvoicePdfMapper;
-import ticketline.application.PdfGeneratorService;
-import ticketline.application.impl.InvoiceServiceImpl;
+import ticketline.application.invoice.InvoicePdfGeneratorService;
+import ticketline.application.invoice.InvoiceServiceImpl;
 import ticketline.domain.model.invoice.CancellationInvoice;
 import ticketline.domain.model.invoice.Invoice;
 import ticketline.domain.repository.CancellationInvoiceRepository;
@@ -34,7 +33,7 @@ public class InvoiceServiceImplTest {
 
     private InvoiceRepository invoiceRepo;
     private InvoiceNumberGeneratorService numberGenerator;
-    private PdfGeneratorService pdfGenerator;
+    private InvoicePdfGeneratorService pdfGenerator;
     private InvoiceMapper invoiceMapper;
     private InvoicePdfMapper pdfMapper;
 
@@ -49,7 +48,7 @@ public class InvoiceServiceImplTest {
         invoiceRepo = mock(InvoiceRepository.class);
         numberGenerator = mock(InvoiceNumberGeneratorService.class);
 
-        pdfGenerator = mock(PdfGeneratorService.class);
+        pdfGenerator = mock(InvoicePdfGeneratorService.class);
         invoiceMapper = mock(InvoiceMapper.class);
         pdfMapper = mock(InvoicePdfMapper.class);
 

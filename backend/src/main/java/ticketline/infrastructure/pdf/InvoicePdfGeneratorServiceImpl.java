@@ -5,7 +5,7 @@ import com.lowagie.text.Font;
 import com.lowagie.text.Rectangle;
 import com.lowagie.text.pdf.*;
 import org.springframework.stereotype.Service;
-import ticketline.application.PdfGeneratorService;
+import ticketline.application.invoice.InvoicePdfGeneratorService;
 import ticketline.infrastructure.pdf.dto.InvoicePdfData;
 import ticketline.infrastructure.pdf.dto.InvoicePdfItemData;
 
@@ -14,7 +14,7 @@ import java.io.ByteArrayOutputStream;
 import java.time.format.DateTimeFormatter;
 
 @Service
-public class PdfGeneratorServiceImpl implements PdfGeneratorService {
+public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorService {
 
     private static final DateTimeFormatter DATE_FORMAT =
         DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");

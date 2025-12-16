@@ -4,7 +4,10 @@
 
   <div class="cart-items">
     @for (item of items; track item.id) {
-      <app-ticket [item]="item"></app-ticket>
+      <app-ticket
+        [item]="item"
+        (delete)="onDeleteItem($event)">
+      </app-ticket>
     }
   </div>
 

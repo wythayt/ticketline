@@ -9,19 +9,25 @@ import { CartItemDto } from '../dtos/cart-item';
 export class CartService {
   constructor(private http: HttpClient) {}
 
-  getItems(userId: number): Observable<CartItemDto[]> {
-    return this.http.get<CartItemDto[]>(`/api/cart?userId=${userId}`);
+  getItems(): Observable<CartItemDto[]> {
+    return this.http.get<CartItemDto[]>(`/api/cart`);
   }
 
-  deleteItem(userId: number, performanceId: number): Observable<void> {
-    return this.http.post<void>(`/api/cart/delete`, { userId, performanceId });
+  deleteItem(performanceId: number): Observable<void> {
+    return this.http.post<void>(
+      '/api/cart/delete',
+      null,
+      {
+        params: { performanceId: performanceId.toString() }
+      }
+    );
   }
 
-  checkout(userId: number): Observable<void> {
-    return this.http.post<void>(`/api/cart/checkout?userId=${userId}`, {});
+  checkout(): Observable<void> {
+    return this.http.post<void>(`/api/cart/checkout`, {});
   }
 
-  getTotal(userId: number): Observable<number> {
-    return this.http.get<number>(`/api/cart/total?userId=${userId}`);
+  getTotal(): Observable<number> {
+    return this.http.get<number>(`/api/cart/total`);
   }
 }

@@ -13,6 +13,9 @@ import ticketline.domain.model.User;
 import ticketline.domain.repository.CartItemRepository;
 import ticketline.domain.repository.CartRepository;
 import ticketline.domain.repository.PerformanceRepository;
+import ticketline.domain.repository.SeatmapSeatJpaRepository;
+import ticketline.domain.repository.SeatmapSectorJpaRepository;
+import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 
 import java.time.LocalDate;
@@ -20,7 +23,13 @@ import java.time.LocalTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 //todo fix this test class
 @Disabled
@@ -31,6 +40,10 @@ public class CartServiceTest {
     private PerformanceRepository performanceRepository;
     private CartMapper cartMapper;
     private CartServiceImpl service;
+    private UserRepository userRepository;
+    private SeatmapSectorJpaRepository performanceSectorRepository;
+    private SeatmapSeatJpaRepository performanceSeatRepository;
+
 
     /**
      * Initializes fresh Mockito mocks and a new CartServiceImpl
@@ -42,7 +55,11 @@ public class CartServiceTest {
         cartItemRepository = mock(CartItemRepository.class);
         performanceRepository = mock(PerformanceRepository.class);
         cartMapper = mock(CartMapper.class);
-        service = new CartServiceImpl(cartRepository, cartItemRepository, performanceRepository, cartMapper);
+        userRepository = mock(UserRepository.class);
+        performanceSectorRepository = mock(SeatmapSectorJpaRepository.class);
+        performanceSeatRepository = mock(SeatmapSeatJpaRepository.class);
+
+        service = new CartServiceImpl(cartRepository, cartItemRepository, performanceRepository, cartMapper, userRepository, performanceSectorRepository, performanceSeatRepository);
     }
 
     /**
@@ -58,6 +75,9 @@ public class CartServiceTest {
 
         User user = spy(new User());
         when(user.getId()).thenReturn(userId);
+        // ensure getUser() returns the same spy user
+        when(userRepository.findById(userId)).thenReturn(user);
+
         Cart cart = new Cart(user);
         Performance performance = new Performance();
         performance.setDate(LocalDate.now());
@@ -103,6 +123,9 @@ public class CartServiceTest {
 
         User user = spy(new User());
         when(user.getId()).thenReturn(userId);
+        // ensure getUser() returns the same spy user
+        when(userRepository.findById(userId)).thenReturn(user);
+
         Cart cart = new Cart(user);
 
         Performance performance = new Performance();
@@ -136,6 +159,9 @@ public class CartServiceTest {
 
         User user = spy(new User());
         when(user.getId()).thenReturn(userId);
+        // ensure getUser() returns the same spy user
+        when(userRepository.findById(userId)).thenReturn(user);
+
         Cart cart = new Cart(user);
 
         Performance performance = new Performance();
@@ -162,6 +188,9 @@ public class CartServiceTest {
         long userId = 10L;
         User user = spy(new User());
         when(user.getId()).thenReturn(userId);
+        // ensure getUser() returns the same spy user
+        when(userRepository.findById(userId)).thenReturn(user);
+
         Cart cart = new Cart(user);
 
         Performance perf1 = new Performance();

@@ -127,7 +127,7 @@ public class SeatmapServiceImpl implements SeatMapService {
 
     @Override
     public void buyStanding(long userId, long performanceId, int quantity) {
-        Integer available = seatmapRepository.getStandingAvailability(performanceId);
+        int available = seatmapRepository.getStandingAvailability(performanceId);
 
         if (available < quantity) {
             throw new IllegalStateException("Not enough standing capacity");
@@ -139,8 +139,23 @@ public class SeatmapServiceImpl implements SeatMapService {
     }
 
     @Override
+    public void releaseStanding(long userId, long performanceId, int quantity) {
+        int available = seatmapRepository.getStandingAvailability(performanceId);
+        int newAmount = available + quantity;
+
+        seatmapRepository.updateStandingAvailability(performanceId, newAmount);
+    }
+
+    @Override
     public void releaseSeat(long userId, long performanceId, long seatId) {
         seatmapRepository.releaseSeat(seatId);
+    }
+
+    @Override
+    public void releaseSector(long userId, long performanceId, long sectorId, int quantity) {
+        PerformanceSector perfSector = seatmapRepository.findPerformanceSector(performanceId, sectorId);
+
+        seatmapRepository.releaseSector(sectorId, quantity);
     }
 
     @Override

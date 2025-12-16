@@ -1,4 +1,4 @@
-package ticketline.application;
+package ticketline.application.invoice;
 
 import ticketline.infrastructure.pdf.dto.InvoicePdfData;
 
@@ -9,7 +9,7 @@ import ticketline.infrastructure.pdf.dto.InvoicePdfData;
  * This component defines the high-level contract for PDF production.
  * The actual implementation (e.g., OpenPDF) lives in the infrastructure layer.
  */
-public interface PdfGeneratorService {
+public interface InvoicePdfGeneratorService {
 
     /**
      * Generates a PDF document for a regular invoice.

@@ -17,6 +17,7 @@ public interface SeatmapRepository {
     void releaseSeat(long performanceSeatId);
 
     void reserveSector(long performanceSectorId, int quantity);
+    void releaseSector(long performanceSectorId, int quantity);
 
     int getStandingAvailability(long performanceId);
     void updateStandingAvailability(long performanceId, int newValue);

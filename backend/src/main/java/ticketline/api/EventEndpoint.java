@@ -1,4 +1,6 @@
 package ticketline.api;
+
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -7,6 +9,8 @@ import org.springframework.web.bind.annotation.RestController;
 import ticketline.api.dto.EventDto;
 import ticketline.api.dto.PerformanceDto;
 import ticketline.application.EventService;
+import ticketline.domain.model.User;
+import ticketline.domain.repository.UserRepository;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -17,9 +21,11 @@ import java.util.stream.Stream;
 public class EventEndpoint {
     private final EventService eventService;
     private final String BASE_URL = "/api/events";
+    private final UserRepository userRepository;
 
-    public EventEndpoint(EventService eventService) {
+    public EventEndpoint(EventService eventService, UserRepository userRepository) {
         this.eventService = eventService;
+        this.userRepository = userRepository;
     }
 
     /**
@@ -36,12 +42,11 @@ public class EventEndpoint {
     /**
      * Returns the event identified by the given id.
      *
-     * @param eventId the id of the event; must be a positive value
      * @return the EventDto for the specified id
      */
     @GetMapping("/event")
-    public EventDto getEventById(@RequestParam("eventId") long eventId) {
-        return eventService.getEventById(eventId);
+    public EventDto getEventById(Authentication authentication) {
+        return eventService.getEventById(resolveUserId(authentication));
     }
 
     /**
@@ -52,19 +57,18 @@ public class EventEndpoint {
      * @throws IllegalArgumentException if ticketQuantity is less than or equal to zero or if not enough tickets are available
      */
     @PostMapping("/reserve")
-    public void reserveTickets(@RequestParam("userId") long userId, @RequestParam("performanceId") long performanceId, @RequestParam("ticketQuantity") int ticketQuantity) {
-        eventService.reserveTickets(userId, performanceId, ticketQuantity);
+    public void reserveTickets(Authentication authentication, @RequestParam("performanceId") long performanceId, @RequestParam("ticketQuantity") int ticketQuantity) {
+        eventService.reserveTickets(resolveUserId(authentication), performanceId, ticketQuantity);
     }
 
     /**
      * Returns all performances for a given event.
      *
-     * @param eventId the id of the event; must be a positive value
      * @return a stream of PerformanceDto for the specified event
      */
     @GetMapping("/allPerformances")
-    public List<PerformanceDto> getAllPerformancesByEventId(@RequestParam("eventId") long eventId) {
-        return eventService.getAllPerformancesByEventId(eventId);
+    public List<PerformanceDto> getAllPerformancesByEventId(Authentication authentication) {
+        return eventService.getAllPerformancesByEventId(resolveUserId(authentication));
     }
 
     /**
@@ -78,4 +82,17 @@ public class EventEndpoint {
         return eventService.getPerformanceById(performanceId);
     }
 
+    private Long resolveUserId(Authentication authentication) {
+        String authName = (authentication == null) ? null : authentication.getName();
+        if (authName == null) {
+            return null;
+        }
+
+        User user = userRepository.findByEmail(authName);
+        if (user != null) {
+            return user.getId();
+        } else {
+            return null;
+        }
+    }
 }

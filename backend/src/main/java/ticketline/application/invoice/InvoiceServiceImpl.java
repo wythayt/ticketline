@@ -1,4 +1,4 @@
-package ticketline.application.impl;
+package ticketline.application.invoice;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -8,9 +8,6 @@ import ticketline.api.dto.invoice.InvoiceDTO;
 import ticketline.api.mapper.CancellationInvoiceMapper;
 import ticketline.api.mapper.InvoiceMapper;
 import ticketline.api.mapper.InvoicePdfMapper;
-
-import ticketline.application.InvoiceService;
-import ticketline.application.PdfGeneratorService;
 
 import ticketline.domain.model.invoice.CancellationInvoice;
 import ticketline.domain.model.invoice.CancellationInvoiceItem;
@@ -29,7 +26,7 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     private final InvoiceRepository invoiceRepo;
     private final InvoiceNumberGeneratorService invoiceNumberGenerator;
-    private final PdfGeneratorService pdfGenerator;
+    private final InvoicePdfGeneratorService pdfGenerator;
 
     private final InvoiceMapper invoiceMapper;
     private final InvoicePdfMapper invoicePdfMapper;
@@ -40,7 +37,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     public InvoiceServiceImpl(
         InvoiceRepository invoiceRepo,
         InvoiceNumberGeneratorService invoiceNumberGenerator,
-        PdfGeneratorService pdfGenerator,
+        InvoicePdfGeneratorService pdfGenerator,
         InvoiceMapper invoiceMapper,
         InvoicePdfMapper invoicePdfMapper,
         CancellationInvoiceRepository cancellationInvoiceRepo,

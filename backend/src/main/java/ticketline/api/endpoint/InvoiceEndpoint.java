@@ -5,7 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ticketline.api.dto.invoice.CancellationInvoiceDTO;
 import ticketline.api.dto.invoice.InvoiceDTO;
-import ticketline.application.InvoiceService;
+import ticketline.application.invoice.InvoiceService;
 
 /**
  * REST endpoint for managing invoices.

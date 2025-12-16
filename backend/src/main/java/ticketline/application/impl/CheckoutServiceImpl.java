@@ -36,7 +36,7 @@ public class CheckoutServiceImpl implements CheckoutService {
     }
 
     @Override
-    public long startCheckout(User user) {
+    public Long startCheckout(User user) {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime expiresAt = now.plusMinutes(10);
         CheckoutSession checkoutSession = new CheckoutSession(

@@ -13,7 +13,7 @@ public class CheckoutCleanupWorker {
         this.checkoutService = checkoutService;
     }
 
-    @Scheduled(fixedRate = 60000)
+    @Scheduled(fixedRate = 5000)
     public void run() {
         checkoutService.expireExpiredCheckouts();
     }

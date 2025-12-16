@@ -16,7 +16,7 @@ public interface CheckoutService {
      * @param user identifier of the user
      * @return identifier of the checkout session
      */
-    long startCheckout(User user);
+    Long startCheckout(User user);
 
     /**
      * Returns the current status of a checkout session.

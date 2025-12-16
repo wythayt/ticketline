@@ -12,6 +12,7 @@ cache:
 stages:
   - test
   - build
+  - deploy
 
 test-backend:
   stage: test

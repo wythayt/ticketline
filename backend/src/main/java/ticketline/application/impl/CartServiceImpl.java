@@ -141,14 +141,18 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
+    @Transactional
     public void deleteAllTickets(long userId) {
         LOG.debug("deleteAllTickets called with userId={}", userId);
 
         Cart cart = getCart(userId);
 
-        cartRepository.delete(cart);
-        LOG.info("Deleted cart and all tickets for userId={}", userId);
+        cartItemRepository.deleteAll(cart.getCartItems());
+        cart.getCartItems().clear();
+
+        LOG.info("Cleared all cart items for userId={}", userId);
     }
+
 
     @Override
     public void checkout(long userId) {
@@ -259,11 +263,15 @@ public class CartServiceImpl implements CartService {
 
     private Cart getCart(long userId) {
         User user = getUser(userId);
+
         Cart cart = cartRepository.findCartByUser(user);
         if (cart == null) {
-            LOG.warn("No cart for userId={}", userId);
-            throw new NotFoundException("No cart for user");
+            LOG.info("No cart found for userId={}, creating new empty cart", userId);
+            cart = new Cart(user);
+            cart = cartRepository.save(cart);
         }
+
         return cart;
     }
+
 }

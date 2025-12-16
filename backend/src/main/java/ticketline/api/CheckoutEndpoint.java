@@ -1,7 +1,9 @@
 package ticketline.api;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
 import ticketline.api.dto.CheckoutDto;
 import ticketline.application.CheckoutService;
 import ticketline.domain.model.User;
@@ -9,7 +11,6 @@ import ticketline.domain.repository.UserRepository;
 
 /**
  * REST endpoint for managing the checkout lifecycle.
- * Handles checkout creation, status retrieval, payment confirmation and cancellation.
  */
 @RestController
 @RequestMapping("/api/checkout")
@@ -18,83 +19,78 @@ public class CheckoutEndpoint {
     private final CheckoutService checkoutService;
     private final UserRepository userRepository;
 
-    public CheckoutEndpoint(CheckoutService checkoutService,
-                            UserRepository userRepository) {
+    public CheckoutEndpoint(
+        CheckoutService checkoutService,
+        UserRepository userRepository
+    ) {
         this.checkoutService = checkoutService;
         this.userRepository = userRepository;
     }
 
+
     /**
-     * Starts a new checkout session or returns an existing open checkout
-     * for the authenticated user.
-     *
-     * @param authentication current authentication context
-     * @return the identifier of the checkout session
+     * Starts a new checkout session for the authenticated user.
      */
     @PostMapping
     public long startCheckout(Authentication authentication) {
-        Long userId = resolveUserId(authentication);
-        String authName = (authentication == null) ? null : authentication.getName();
-        return checkoutService.startCheckout(userRepository.findByEmail(authName));
+        User user = getAuthenticatedUser(authentication);
+        return checkoutService.startCheckout(user.getId());
     }
 
     /**
      * Returns the current state of a checkout session.
-     *
-     * @param checkoutId identifier of the checkout session
-     * @param authentication current authentication context
-     * @return checkout status and timing information
      */
     @GetMapping("/{checkoutId}")
-    public CheckoutDto getStaus(@PathVariable long checkoutId,
-                                   Authentication authentication) {
-        Long userId = resolveUserId(authentication);
-        return checkoutService.getStatus(checkoutId, userId);
+    public CheckoutDto getStatus(
+        @PathVariable("checkoutId") long checkoutId,
+        Authentication authentication
+    ) {
+        User user = getAuthenticatedUser(authentication);
+        return checkoutService.getStatus(checkoutId, user.getId());
     }
 
     /**
      * Confirms the payment for a checkout session.
-     *
-     * @param checkoutId identifier of the checkout session
-     * @param authentication current authentication context
      */
     @PostMapping("/{checkoutId}/pay")
-    public void pay(@PathVariable long checkoutId,
-                    Authentication authentication) {
-        Long userId = resolveUserId(authentication);
-        checkoutService.pay(checkoutId, userId);
+    public void pay(
+        @PathVariable("checkoutId") long checkoutId,
+        Authentication authentication
+    ) {
+        User user = getAuthenticatedUser(authentication);
+        checkoutService.pay(checkoutId, user.getId());
     }
 
     /**
-     * Cancels an open checkout session and releases all reserved resources.
-     *
-     * @param checkoutId identifier of the checkout session
-     * @param authentication current authentication context
+     * Cancels an open checkout session.
      */
     @PostMapping("/{checkoutId}/cancel")
-    public void cancel(@PathVariable long checkoutId,
-                       Authentication authentication) {
-        Long userId = resolveUserId(authentication);
-        checkoutService.cancel(checkoutId, userId);
+    public void cancel(
+        @PathVariable("checkoutId") long checkoutId,
+        Authentication authentication
+    ) {
+        User user = getAuthenticatedUser(authentication);
+        checkoutService.cancel(checkoutId, user.getId());
     }
 
     /**
-     * Resolves the user identifier from the authentication context.
+     * Extracts authenticated User from Spring Security context.
      *
-     * @param authentication current authentication context
-     * @return user identifier or {@code null} if not resolved
+     * JWT filter sets:
+     *   Authentication.principal = String (email)
      */
-    private Long resolveUserId(Authentication authentication) {
-        String authName = (authentication == null) ? null : authentication.getName();
-        if (authName == null) {
-            return null;
+    private User getAuthenticatedUser(Authentication authentication) {
+        if (authentication == null) {
+            throw new AccessDeniedException("User not authenticated");
         }
 
-        User user = userRepository.findByEmail(authName);
-        if (user != null) {
-            return user.getId();
-        } else {
-            return null;
-        }
+        String email = authentication.getName();
+        System.out.println("JWT EMAIL = [" + email + "]");
+
+        return userRepository.findByEmailIgnoreCase(email)
+            .orElseThrow(() ->
+                new AccessDeniedException("User not found: " + email)
+            );
     }
+
 }

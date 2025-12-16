@@ -11,6 +11,7 @@ import ticketline.domain.model.CartItem;
 import ticketline.domain.model.CheckoutSession;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.CheckoutSessionRepository;
+import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.Types.CheckoutStatus;
 import ticketline.infrastructure.Types.VenueType;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
@@ -20,38 +21,48 @@ import java.util.List;
 
 @Service
 public class CheckoutServiceImpl implements CheckoutService {
+
     private final CheckoutSessionRepository checkoutSessionRepository;
     private final CartService cartService;
     private final CheckoutMapper checkoutMapper;
     private final SeatMapService seatMapService;
+    private final UserRepository userRepository;
 
-    public CheckoutServiceImpl(CheckoutSessionRepository checkoutSessionRepository,
-                               CartService cartService,
-                               CheckoutMapper checkoutMapper,
-                               SeatMapService seatMapService) {
+    public CheckoutServiceImpl(
+        CheckoutSessionRepository checkoutSessionRepository,
+        CartService cartService,
+        CheckoutMapper checkoutMapper,
+        SeatMapService seatMapService,
+        UserRepository userRepository
+    ) {
         this.checkoutSessionRepository = checkoutSessionRepository;
         this.cartService = cartService;
         this.checkoutMapper = checkoutMapper;
         this.seatMapService = seatMapService;
+        this.userRepository = userRepository;
     }
 
     @Override
-    public Long startCheckout(User user) {
-        LocalDateTime now = LocalDateTime.now();
-        LocalDateTime expiresAt = now.plusMinutes(10);
+    @Transactional
+    public long startCheckout(long userId) {
+        User user = userRepository.findById(userId);
+        if (user == null) {
+            throw new NotFoundException("User not found");
+        }
+
         CheckoutSession checkoutSession = new CheckoutSession(
             user,
-            now,
-            expiresAt,
+            LocalDateTime.now(),
+            LocalDateTime.now().plusMinutes(10),
             CheckoutStatus.OPEN,
-            cartService.getTotal(user.getId())
-            );
+            cartService.getTotal(userId)
+        );
 
         CheckoutSession saved = checkoutSessionRepository.save(checkoutSession);
 
-        buyTickets(user.getId());
         return saved.getId();
     }
+
 
     @Override
     public CheckoutDto getStatus(long checkoutId, Long userId) {
@@ -109,7 +120,6 @@ public class CheckoutServiceImpl implements CheckoutService {
         releaseTickets(userId);
     }
 
-    @Transactional
     @Override
     public void expireExpiredCheckouts() {
         LocalDateTime now = LocalDateTime.now();

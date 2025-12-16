@@ -30,4 +30,18 @@ export class CartService {
   getTotal(): Observable<number> {
     return this.http.get<number>(`/api/cart/total`);
   }
+
+
+  addTicket(performanceId: number, quantity: number) {
+    return this.http.post<void>(
+      '/api/cart/add',
+      null,
+      {
+        params: {
+          performanceId: performanceId.toString(),
+          quantity: quantity.toString()
+        }
+      }
+    );
+  }
 }

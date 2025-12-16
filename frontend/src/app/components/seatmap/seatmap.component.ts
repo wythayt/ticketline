@@ -1,5 +1,5 @@
 import {Component, Input, OnInit} from "@angular/core";
-import { ActivatedRoute } from "@angular/router";
+import {ActivatedRoute, Router} from "@angular/router";
 import {NgIf, NgForOf, CommonModule} from '@angular/common';
 import { NgSwitch } from '@angular/common';
 import { NgSwitchCase } from '@angular/common';
@@ -12,6 +12,8 @@ import { StandingModalComponent } from "./standing-modal/standing-modal.componen
 import { PerformanceDto } from '../../dtos/performance-event';
 import {EventsService} from "../../services/events.service";
 import {SeatDto} from "../../dtos/seatmap/SeatDto";
+import {CartService} from "../../services/cart.service";
+
 
 @Component({
   selector: 'app-seatmap',
@@ -41,7 +43,9 @@ export class SeatmapComponent implements OnInit {
     private route: ActivatedRoute,
     private seatmapService: SeatmapService,
     private eventsService: EventsService,
-    private location: Location
+    private location: Location,
+    private cartService: CartService,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -90,13 +94,23 @@ export class SeatmapComponent implements OnInit {
   }
 
   onSectorSelected(data: { sectorId: number; amount: number }) {
-    console.log('Selected sector: ', data);
-    // seatmapService.buySector(...)
+    if (!this.performance) return;
+
+    this.cartService
+      .addTicket(this.performance.performanceId, data.amount)
+      .subscribe(() => {
+        console.log('Sector tickets added to cart');
+      });
   }
 
   onStandingSelected(amount: number) {
-    console.log('Standing amount: ', amount);
-    // seatmapService.buyStanding(...)
+    if (!this.performance) return;
+
+    this.cartService
+      .addTicket(this.performance.performanceId, amount)
+      .subscribe(() => {
+        this.router.navigate(['/cart']);
+      });
   }
 
   onStandingClose() {
@@ -122,8 +136,14 @@ export class SeatmapComponent implements OnInit {
 
 
   addSeatsToCart() {
-    console.log('Add seats to cart:', this.selectedSeats);
-    // seatmapService.buySeat(...) or reserveSeat(...)
+    if (!this.performance || this.selectedSeatIds.length === 0) return;
+
+    this.cartService
+      .addTicket(this.performance.performanceId, this.selectedSeatIds.length)
+      .subscribe(() => {
+        this.selectedSeatIds = [];
+        this.router.navigate(['/cart']);
+      });
   }
 
   get isStanding(): boolean {

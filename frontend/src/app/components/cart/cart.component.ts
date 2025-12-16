@@ -1,7 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+
 import { CartService } from '../../services/cart.service';
+import { CheckoutService } from '../../services/checkout.service';
+
 import { CartItemDto } from '../../dtos/cart-item';
-import {TicketComponent} from "./ticket/ticket.component";
+import { TicketComponent } from './ticket/ticket.component';
 
 @Component({
   selector: 'app-cart',
@@ -13,40 +17,65 @@ import {TicketComponent} from "./ticket/ticket.component";
   ]
 })
 export class CartComponent implements OnInit {
+
   items: CartItemDto[] = [];
   total = 0;
 
+  constructor(
+    private cartService: CartService,
+    private checkoutService: CheckoutService,
+    private router: Router
+  ) {}
 
-  constructor(private cartService: CartService) {
-  }
-
-  ngOnInit() {
-    // Only hardcoded test data and hardcoded total used
-    //this.items = this.testTickets;
-    //this.total = 471.5;
-
+  ngOnInit(): void {
     this.loadCart();
   }
 
-  onDeleteItem(performanceId: number) {
-    this.cartService.deleteItem(performanceId).subscribe(() => this.loadCart());
-  }
-
-  loadCart() {
-    this.cartService.getItems().subscribe(items => {
-      this.items = items;
-      this.loadTotal();
+  // загрузка корзины
+  loadCart(): void {
+    this.cartService.getItems().subscribe({
+      next: (items) => {
+        this.items = items;
+        this.loadTotal();
+      },
+      error: (err) => {
+        console.error('Failed to load cart items', err);
+      }
     });
   }
 
-  checkout() {
-    this.cartService.checkout().subscribe(() => {
-      this.loadCart();
-      alert('Checkout successful!');
+  // загрузка общей суммы
+  loadTotal(): void {
+    this.cartService.getTotal().subscribe({
+      next: (total) => {
+        this.total = total;
+      },
+      error: (err) => {
+        console.error('Failed to load total', err);
+      }
     });
   }
 
-  loadTotal() {
-    this.cartService.getTotal().subscribe(total => this.total = total);
+  // удаление билета
+  onDeleteItem(performanceId: number): void {
+    this.cartService.deleteItem(performanceId).subscribe({
+      next: () => this.loadCart(),
+      error: (err) => {
+        console.error('Failed to delete item', err);
+      }
+    });
+  }
+
+  // 🔥 САМОЕ ВАЖНОЕ — переход на checkout
+  goToCheckout(): void {
+    this.checkoutService.startCheckout().subscribe({
+      next: (checkoutId: number) => {
+        console.log('Checkout created with id:', checkoutId);
+        this.router.navigate(['/checkout', checkoutId]);
+      },
+      error: (err) => {
+        console.error('Checkout failed', err);
+      }
+    });
   }
 }

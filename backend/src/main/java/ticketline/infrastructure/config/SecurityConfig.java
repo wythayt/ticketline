@@ -1,4 +1,5 @@
 package ticketline.infrastructure.config;
+
 import org.springframework.http.HttpMethod;
 import ticketline.infrastructure.security.JwtAuthorizationFilter;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +45,7 @@ public class SecurityConfig {
                 ).permitAll()
                 .requestMatchers("/api/events", "/api/events/**", "/api/performances/", "/api/events/performances/**").permitAll()
                 .requestMatchers("/media/**").permitAll()
+                .requestMatchers("/actuator/health/**").permitAll()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)
@@ -56,7 +58,7 @@ public class SecurityConfig {
         public void addCorsMappings(CorsRegistry registry) {
             registry.addMapping("/**")
                 .allowedOriginPatterns("http://localhost:4200", "https://*.apps.student.inso-w.at")
-                .allowedMethods("GET","POST","PUT","PATCH","DELETE","HEAD","OPTIONS")
+                .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS")
                 .allowedHeaders("*")
                 .exposedHeaders("Authorization", "Location")
                 .allowCredentials(true);

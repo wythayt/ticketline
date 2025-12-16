@@ -31,7 +31,6 @@ spring:
     hibernate:
       ddl-auto: update
     open-in-view: false
-
   sql:
     init:
       mode: always
@@ -53,10 +52,29 @@ security:
 management:
   server:
     port: 8081
+  endpoint:
+    shutdown:
+      enabled: true
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true
+    health:
+      probes:
+        enabled: true
   endpoints:
     web:
       exposure:
-        include: [health, info, shutdown, metrics, env]
+        include:
+          - health
+          - info
+          - shutdown
+          - metrics
+          - env
+  prometheus:
+    metrics:
+      export:
+        enabled: true
 
 ---
 spring:
@@ -65,6 +83,5 @@ spring:
       on-cloud-platform: kubernetes
   lifecycle:
     timeout-per-shutdown-phase: 30s
-
 server:
   shutdown: graceful

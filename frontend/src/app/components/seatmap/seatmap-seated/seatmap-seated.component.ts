@@ -18,14 +18,19 @@ export class SeatmapSeatedComponent {
   @Output() seatSelected = new EventEmitter<number[]>();
 
   selectedSeatIds: number[] = [];
-  seatSize = 20;
-  seatGap = 4;
+  seatSize = 22;
+  seatGap = 6;
 
 
   get viewBox() {
     const rows = this.rows.length;
     const cols = this.rows[0]?.[1]?.length ?? 0;
-    return `0 0 ${cols * this.seatSize} ${rows * this.seatSize}`;
+
+    return `-30 0 ${
+      cols * (this.seatSize + this.seatGap)
+    } ${
+      rows * (this.seatSize + this.seatGap)
+    }`;
   }
 
 

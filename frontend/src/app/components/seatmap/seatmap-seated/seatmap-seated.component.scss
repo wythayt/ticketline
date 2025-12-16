@@ -1,38 +1,143 @@
+/* ===== ROOT ===== */
+
 .seatmap-container {
   display: flex;
-  justify-content: center;
-  margin-top: 20px;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 24px;
+  font-family: 'Lato', sans-serif;
 }
+
+
+/* ===== SCREEN ===== */
+
+.screen-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.screen-line {
+  width: 420px;
+  border-top: 3px solid #2c2825;
+  margin-bottom: 6px;
+}
+
+.screen-label {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 19px;
+  color: #2c2825;
+}
+
+
+/* ===== SVG ===== */
 
 .seatmap-svg {
-  width: 100%;
-  max-width: 800px;
+  width: auto;
+  max-width: 500px;
   height: auto;
+  overflow: visible;
 }
 
-rect {
+
+/* ===== ROW NUMBERS ===== */
+
+.row-label {
+  font-weight: 700;
+  font-size: 12px;
+  fill: #2c2825;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+
+/* ===== SEAT GROUP ===== */
+
+g {
   cursor: pointer;
-  fill: #999; // default available seat
-  transition: fill 0.15s ease;
+  transition: transform 0.12s ease;
 }
 
-rect.booked {
-  fill: #3c3c3c;
+g.booked {
   cursor: default;
 }
 
-rect.selected {
-  stroke: #2c2825;
-  stroke-width: 2;
-  fill: #555;
+
+/* ===== SEAT RECT ===== */
+
+rect {
+  rx: 3px;
+  ry: 3px;
+  fill: #999999;
+  transition: fill 0.15s ease, stroke 0.15s ease;
 }
 
-rect.category-a { fill: #999; }
-rect.category-b { fill: #bbb; }
-rect.category-c { fill: #ddd; }
 
-rect.booked.category-a,
-rect.booked.category-b,
-rect.booked.category-c {
-  fill: #3c3c3c; // booked always dark
+/* ===== HOVER (ТОЧНО КАК ТЫ ПРОСИЛА) ===== */
+
+g:hover:not(.booked):not(.selected) rect {
+  fill: #dddddd;
+}
+
+
+/* ===== SEAT NUMBER ===== */
+
+.seat-number {
+  font-weight: 700;
+  font-size: 12px;
+  fill: #ffffff;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+
+/* ===== CATEGORIES ===== */
+
+.category-a rect {
+  fill: #999999;
+}
+
+.category-b rect {
+  fill: #bdbdbd;
+}
+
+.category-c rect {
+  fill: #d9d9d9;
+}
+
+.category-c .seat-number {
+  fill: #2c2825;
+}
+
+
+/* ===== BOOKED ===== */
+
+.booked rect {
+  fill: #3c3c3c;
+}
+
+.booked .seat-number {
+  fill: #ffffff;
+  opacity: 0.9;
+}
+
+
+/* ===== SELECTED ===== */
+
+.selected rect {
+  fill: #6b6b6b;
+  stroke: #2c2825;
+  stroke-width: 2px;
+}
+
+
+/* ===== ACCESSIBILITY ===== */
+
+g:focus-visible rect {
+  stroke: #2c2825;
+  stroke-width: 2px;
 }

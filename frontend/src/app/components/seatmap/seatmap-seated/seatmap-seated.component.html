@@ -1,36 +1,58 @@
 <div class="seatmap-container">
 
-  <div class="screen">Screen</div>
+  <!-- SCREEN -->
+  <div class="screen-wrapper">
+    <div class="screen-line"></div>
+    <span class="screen-label">Screen</span>
+  </div>
 
-  <div class="seatmap-container">
+  <!-- SEATMAP -->
+  <svg class="seatmap-svg" [attr.viewBox]="viewBox">
 
-    <div class="screen">Screen</div>
+    <ng-container *ngFor="let row of rows; let rowIndex = index">
 
-    <svg class="seatmap-svg" [attr.viewBox]="viewBox">
+      <!-- ROW NUMBER -->
+      <text
+        class="row-label"
+        [attr.x]="-20"
+        [attr.y]="rowIndex * (seatSize + seatGap) + seatSize * 0.75">
+        {{ row[0] }}
+      </text>
 
-      <ng-container *ngFor="let row of rows; let rowIndex = index">
-        <ng-container *ngFor="let seat of row[1]; let seatIndex = index">
+      <ng-container *ngFor="let seat of row[1]; let seatIndex = index">
 
-          <rect
-            [attr.x]="seatIndex * seatSize"
-            [attr.y]="rowIndex * seatSize"
-            [attr.width]="seatSize - seatGap"
-            [attr.height]="seatSize - seatGap"
-            [ngClass]="{
-            'booked': seat.booked,
-            'selected': isSelected(seat.id),
+        <g
+          (click)="toggleSeat(seat)"
+          [ngClass]="{
+            booked: seat.booked,
+            selected: isSelected(seat.id),
             'category-a': seat.category === 'A',
             'category-b': seat.category === 'B',
             'category-c': seat.category === 'C'
-          }"
-            (click)="toggleSeat(seat)"
+          }">
+
+          <!-- SEAT -->
+          <rect
+            [attr.x]="seatIndex * (seatSize + seatGap)"
+            [attr.y]="rowIndex * (seatSize + seatGap)"
+            [attr.width]="seatSize"
+            [attr.height]="seatSize"
           ></rect>
 
-        </ng-container>
+          <!-- SEAT NUMBER -->
+          <text
+            class="seat-number"
+            [attr.x]="seatIndex * (seatSize + seatGap) + seatSize / 2"
+            [attr.y]="rowIndex * (seatSize + seatGap) + seatSize / 1.5">
+            {{ seat.number }}
+          </text>
+
+        </g>
+
       </ng-container>
 
-    </svg>
+    </ng-container>
 
-  </div>
+  </svg>
 
 </div>

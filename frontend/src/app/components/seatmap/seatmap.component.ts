@@ -11,6 +11,7 @@ import { SeatmapSectorComponent } from "./seatmap-sector/seatmap-sector.componen
 import { StandingModalComponent } from "./standing-modal/standing-modal.component";
 import { PerformanceDto } from '../../dtos/performance-event';
 import {EventsService} from "../../services/events.service";
+import {SeatDto} from "../../dtos/seatmap/SeatDto";
 
 @Component({
   selector: 'app-seatmap',
@@ -31,6 +32,8 @@ export class SeatmapComponent implements OnInit {
 
   seatmap?: SeatMapDto;
   @Input() performance!: PerformanceDto;
+  selectedSeatIds: number[] = [];
+
 
   constructor(
     private route: ActivatedRoute,
@@ -68,8 +71,7 @@ export class SeatmapComponent implements OnInit {
   }
 
   onSeatSelected(seatIds: number[]) {
-    console.log('Selected seats: ', seatIds);
-    // next buySeat / reserveSeat
+    this.selectedSeatIds = seatIds;
   }
 
   onSectorSelected(data: { sectorId: number; amount: number }) {
@@ -88,5 +90,24 @@ export class SeatmapComponent implements OnInit {
 
   goBack(): void {
     this.location.back();
+  }
+
+
+  get selectedSeats(): SeatDto[] {
+    if (!this.seatmap) return [];
+
+    return this.seatmap.seats
+      .filter(seat => this.selectedSeatIds.includes(seat.id));
+  }
+
+  get totalSeatPrice(): string {
+    const total = this.selectedSeats.reduce((sum, s) => sum + s.price, 0);
+    return total.toFixed(2);
+  }
+
+
+  addSeatsToCart() {
+    console.log('Add seats to cart:', this.selectedSeats);
+    // seatmapService.buySeat(...) or reserveSeat(...)
   }
 }

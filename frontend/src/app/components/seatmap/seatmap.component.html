@@ -21,11 +21,43 @@
 <ng-container *ngIf="seatmap as sm">
   <ng-container [ngSwitch]="sm.type">
 
-    <app-seatmap-seated
-      *ngSwitchCase="'SEATED'"
-      [seats]="sm.seats"
-      (seatSelected)="onSeatSelected($event)">
-    </app-seatmap-seated>
+    <div *ngSwitchCase="'SEATED'" class="seated-layout">
+
+      <!-- CENTER: SEATMAP -->
+      <div class="center">
+        <app-seatmap-seated
+          [seats]="sm.seats"
+          (seatSelected)="onSeatSelected($event)">
+        </app-seatmap-seated>
+      </div>
+
+      <!-- RIGHT: INFO PANEL -->
+      <div class="side right" *ngIf="selectedSeats.length > 0">
+
+        <div class="info-box">
+
+          <div class="info-title">Seats:</div>
+
+          <div
+            class="seat-line"
+            *ngFor="let seat of selectedSeats">
+            Row {{ seat.row }} Seat {{ seat.number }}
+          </div>
+
+          <div class="price">
+            Price: {{ totalSeatPrice }} €
+          </div>
+
+          <button class="add-to-cart" (click)="addSeatsToCart()">
+            ADD TO CART
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
 
     <app-seatmap-sector
       *ngSwitchCase="'SECTOR'"

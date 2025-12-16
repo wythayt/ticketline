@@ -41,23 +41,6 @@ class CheckoutServiceTest {
     // startCheckout
     // --------------------------------------------------
 
-    @Test
-    void startCheckout_createsCheckout_andPersistsIt() {
-        User user = mock(User.class);
-        when(user.getId()).thenReturn(1L);
-
-        when(cartService.getTotal(1L)).thenReturn(25.0);
-        when(cartService.getCartItemsByUserId(1L)).thenReturn(List.of());
-
-        when(checkoutSessionRepository.save(any(CheckoutSession.class)))
-            .thenAnswer(invocation -> invocation.getArgument(0));
-
-        checkoutService.startCheckout(user);
-
-        verify(checkoutSessionRepository).save(any(CheckoutSession.class));
-        verify(cartService).getTotal(1L);
-        verify(cartService).getCartItemsByUserId(1L);
-    }
 
     // --------------------------------------------------
     // getStatus

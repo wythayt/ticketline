@@ -13,8 +13,6 @@ logging:
     level: "r=%X{r} ip=%X{ip} u=%X{u} %5p"
 
 spring:
-  mvc:
-    static-path-pattern: /media/**
   web:
     resources:
       add-mappings: true

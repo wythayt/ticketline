@@ -11,6 +11,7 @@ import ticketline.infrastructure.pdf.dto.InvoicePdfItemData;
 
 import java.awt.*;
 import java.io.ByteArrayOutputStream;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
 @Service
@@ -30,31 +31,34 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
     }
 
     private byte[] generatePdf(InvoicePdfData data, boolean isCancellation) {
+
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
 
-            // Reduce margins to make layout match typical invoice design
             Document doc = new Document(PageSize.A4, 28, 28, 36, 36);
             PdfWriter.getInstance(doc, baos);
             doc.open();
 
-            // ---------- Standard fonts ----------
+            // ------------------------------------------------------------------
+            // Fonts
+            // ------------------------------------------------------------------
             Font titleFont = new Font(Font.HELVETICA, 28, Font.BOLD);
             Font headerFont = new Font(Font.HELVETICA, 14, Font.BOLD);
             Font bold = new Font(Font.HELVETICA, 11, Font.BOLD);
             Font normal = new Font(Font.HELVETICA, 11);
-            Font sellerCustomerFont = new Font(Font.HELVETICA, 12, Font.NORMAL);
+            Font sellerCustomerFont = new Font(Font.HELVETICA, 12);
             Font smallGray = new Font(Font.HELVETICA, 9, Font.NORMAL, new Color(136, 136, 136));
             Font footerFont = new Font(Font.HELVETICA, 9, Font.NORMAL, new Color(120, 120, 120));
 
-
-            // ---------- Title ----------
+            // ------------------------------------------------------------------
+            // Title
+            // ------------------------------------------------------------------
             Paragraph title = new Paragraph("Ticketline 4.0", titleFont);
-            title.setAlignment(Element.ALIGN_LEFT);
             title.setSpacingAfter(10);
             doc.add(title);
 
-
-            // ---------- Invoice header (title + date in one line) ----------
+            // ------------------------------------------------------------------
+            // Header
+            // ------------------------------------------------------------------
             PdfPTable headerTable = new PdfPTable(new float[]{70, 30});
             headerTable.setWidthPercentage(100);
 
@@ -65,7 +69,9 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
             invoiceCell.setBorder(Rectangle.NO_BORDER);
 
             PdfPCell dateCell = new PdfPCell(new Phrase(
-                "Date: " + DATE_FORMAT.format(data.getCreatedAt().atZone(java.time.ZoneId.systemDefault())),
+                "Date: " + DATE_FORMAT.format(
+                    data.getCreatedAt().atZone(ZoneId.systemDefault())
+                ),
                 normal
             ));
             dateCell.setBorder(Rectangle.NO_BORDER);
@@ -76,31 +82,47 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
             headerTable.setSpacingAfter(10);
             doc.add(headerTable);
 
-
-            doc.add(new Paragraph("This is not a ticket. This document cannot be used for entry.", smallGray));
+            doc.add(new Paragraph(
+                "This is not a ticket. This document cannot be used for entry.",
+                smallGray
+            ));
             doc.add(Chunk.NEWLINE);
 
+            // ------------------------------------------------------------------
+            // Seller / Customer
+            // ------------------------------------------------------------------
+            doc.add(new Paragraph("Seller: " + data.getSellerInfo(), sellerCustomerFont));
+            doc.add(new Paragraph("Customer: " + data.getCustomerInfo(), sellerCustomerFont));
+            doc.add(Chunk.NEWLINE);
 
-            // ---------- Seller / Customer ----------
-            Paragraph seller = new Paragraph("Seller: " + data.getSellerInfo(), sellerCustomerFont);
-            seller.setSpacingAfter(4);
-            doc.add(seller);
+            // ------------------------------------------------------------------
+            // CALCULATE TOTALS (SOURCE OF TRUTH = ITEMS)
+            // ------------------------------------------------------------------
+            double netTotal = data.getItems().stream()
+                .mapToDouble(InvoicePdfItemData::getPriceNet)
+                .sum();
 
-            Paragraph customer = new Paragraph("Customer: " + data.getCustomerInfo(), sellerCustomerFont);
-            customer.setSpacingAfter(15);
-            doc.add(customer);
+            double vatTotal = data.getItems().stream()
+                .mapToDouble(InvoicePdfItemData::getPriceVat)
+                .sum();
 
+            double grossTotal = data.getItems().stream()
+                .mapToDouble(InvoicePdfItemData::getPriceGross)
+                .sum();
 
-            // ---------- Items Title ----------
-            Paragraph itemsTitle = new Paragraph("Items:", headerFont);
-            itemsTitle.setSpacingAfter(5);
-            doc.add(itemsTitle);
+            if (isCancellation) {
+                netTotal = -netTotal;
+                vatTotal = -vatTotal;
+                grossTotal = -grossTotal;
+            }
 
+            // ------------------------------------------------------------------
+            // Items table
+            // ------------------------------------------------------------------
+            doc.add(new Paragraph("Items:", headerFont));
 
-            // ---------- Table ----------
             PdfPTable table = new PdfPTable(new float[]{110, 100, 150, 40, 55, 55});
             table.setWidthPercentage(100);
-            table.setHorizontalAlignment(Element.ALIGN_LEFT);
 
             addHeaderCell(table, "Item", bold);
             addHeaderCell(table, "Date", bold);
@@ -130,29 +152,28 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
             table.setSpacingAfter(15);
             doc.add(table);
 
+            // ------------------------------------------------------------------
+            // Totals
+            // ------------------------------------------------------------------
+            doc.add(createTwoColumn(
+                "Ticket Price (Net)",
+                String.format("%.2f €", netTotal),
+                bold,
+                normal
+            ));
 
-            // ---------- Totals ----------
-            double netTotal = data.getTotalAmount();
-            double vat = data.getVatAmount();
-            double total = netTotal + vat;
+            doc.add(createTwoColumn(
+                "incl. VAT 10%",
+                String.format("%.2f €", vatTotal),
+                bold,
+                normal
+            ));
 
-            if (isCancellation) {
-                netTotal = -netTotal;
-                vat = -vat;
-                total = -total;
-            }
-
-            doc.add(createTwoColumn("Ticket Price (Net)", String.format("%.2f €", netTotal), bold, normal));
-            doc.add(createTwoColumn("incl. VAT 10%", String.format("%.2f €", vat), bold, normal));
-
-            Paragraph vatInfo = new Paragraph(
+            doc.add(new Paragraph(
                 "VAT rate applied to cultural events according to Austrian tax law",
                 smallGray
-            );
-            vatInfo.setSpacingAfter(10);
-            doc.add(vatInfo);
+            ));
 
-            // line
             PdfPTable line = new PdfPTable(1);
             line.setWidthPercentage(100);
             PdfPCell lc = new PdfPCell();
@@ -162,12 +183,18 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
             line.addCell(lc);
             doc.add(line);
 
-            doc.add(createTwoColumn("Total Amount", String.format("%.2f €", total), bold, bold));
+            doc.add(createTwoColumn(
+                "Total Amount",
+                String.format("%.2f €", grossTotal),
+                bold,
+                bold
+            ));
 
             doc.add(Chunk.NEWLINE);
 
-
-            // ---------- Cancellation reference ----------
+            // ------------------------------------------------------------------
+            // Cancellation reference
+            // ------------------------------------------------------------------
             if (isCancellation && data.getOriginalInvoiceNumber() != null) {
                 Paragraph ref = new Paragraph(
                     "Reference to original invoice: " + data.getOriginalInvoiceNumber(),
@@ -177,8 +204,9 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
                 doc.add(ref);
             }
 
-
-            // ---------- Footer ----------
+            // ------------------------------------------------------------------
+            // Footer
+            // ------------------------------------------------------------------
             PdfPTable footer = new PdfPTable(new float[]{70, 30});
             footer.setWidthPercentage(100);
 
@@ -206,8 +234,9 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
         }
     }
 
-
-    // ---------------- helper methods ----------------
+    // ----------------------------------------------------------------------
+    // Helpers
+    // ----------------------------------------------------------------------
 
     private void addHeaderCell(PdfPTable table, String text, Font font) {
         PdfPCell cell = new PdfPCell(new Phrase(text, font));
@@ -216,7 +245,12 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
         table.addCell(cell);
     }
 
-    private PdfPTable createTwoColumn(String leftLabel, String rightValue, Font leftFont, Font rightFont) {
+    private PdfPTable createTwoColumn(
+        String leftLabel,
+        String rightValue,
+        Font leftFont,
+        Font rightFont
+    ) {
         PdfPTable t = new PdfPTable(new float[]{70, 30});
         t.setWidthPercentage(100);
 

@@ -36,7 +36,7 @@ export class UserAuthService {
         }
       });
     localStorage.removeItem(this.TOKEN_KEY);
-    this.router.navigate(['/login']);
+    this.router.navigate(['/'], {replaceUrl: true});
     this.notify.info('You have been signed out.');
   }
 
@@ -57,8 +57,13 @@ export class UserAuthService {
     return localStorage.getItem(this.TOKEN_KEY);
   }
 
-  private setToken(token: string) {
-    localStorage.setItem(this.TOKEN_KEY, token);
+  setToken(token: string) {
+    const raw =
+      token.startsWith('Bearer ')
+        ? token.substring('Bearer '.length)
+        : token;
+
+    localStorage.setItem(this.TOKEN_KEY, raw);
   }
 
   private decodeJwt(rawJwt: string): any | null {

@@ -44,7 +44,10 @@ public class SecurityConfig {
                     "/api/register"
                 ).permitAll()
                 .requestMatchers("/api/events", "/api/events/**", "/api/performances/", "/api/events/performances/**").permitAll()
+                .requestMatchers("/api/seatmap", "/api/seatmap/**").permitAll()
                 .requestMatchers("/media/**").permitAll()
+                .requestMatchers("/api/checkout/**").authenticated()
+                .requestMatchers("/api/cart", "/api/cart/**").permitAll()
                 .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                 .requestMatchers("/health", "/health/**").permitAll()
                 .requestMatchers("/", "/index.html", "/favicon.ico").permitAll()

@@ -1,5 +1,8 @@
 package ticketline.api;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -7,70 +10,171 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import ticketline.api.dto.CartItemInfoDto;
 import ticketline.application.CartService;
-import java.util.stream.Stream;
+import ticketline.domain.model.User;
+import ticketline.domain.repository.UserRepository;
 
+import java.util.List;
+
+//todo delete @RequestParam from addTicketToCart, after test
 @RestController
 @RequestMapping("/api/cart")
 public class CartEndpoint {
-    private final CartService cartService;
 
-    public CartEndpoint(CartService cartService) {
+    private static final Logger LOG = LoggerFactory.getLogger(CartEndpoint.class);
+    private final CartService cartService;
+    private final UserRepository userRepository;
+
+    public CartEndpoint(CartService cartService, UserRepository userRepository) {
         this.cartService = cartService;
+        this.userRepository = userRepository;
     }
 
     /**
      * Retrieve cart items for a given user.
      *
-     * @param userId the id of the user whose cart should be returned
+     *  the id of the user whose cart should be returned
      * @return a stream of CartItemDto representing items in the user's cart
      */
     @GetMapping
-    public Stream<CartItemInfoDto> getCartByUserId(@RequestParam("userId") long userId) {
+    public List<CartItemInfoDto> getCartByUserId(Authentication authentication) {
+        //todo get userId from service layer
+        Long userId = resolveUserId(authentication);
+        if (userId == null) {
+            return List.of();
+        }
         return cartService.getCartByUserId(userId);
     }
 
     /**
      * Add a specified quantity of tickets for a performance to the user's cart.
      *
-     * @param userId        id of the user whose cart will be modified
      * @param performanceId id of the performance to add
      * @param quantity      number of tickets to add
      */
     @PostMapping("/add")
-    public void addTicketToCart(@RequestParam("userId") long userId, @RequestParam("performanceId") long performanceId, @RequestParam("quantity") int quantity) {
+    public void addTicketToCart(Authentication authentication, @RequestParam("performanceId") long performanceId, @RequestParam("quantity") int quantity) {
+        Long userId = resolveUserId(authentication);
+        if (userId == null) {
+            return;
+        }
+        LOG.info("POST /api/cart/add - userId={}, performanceId={}, quantity={}", userId, performanceId, quantity);
         cartService.addTicketToCart(userId, performanceId, quantity);
-    };
+    }
+
+    /**
+     * Add specific seats for a performance to the user's cart.
+     *f
+     * @param performanceId id of the performance to add
+     * @param seatIds       list of seat ids to add
+     */
+    @PostMapping("/addSeats")
+    public void addSeatsToCart(Authentication authentication, @RequestParam("performanceId") long performanceId, @RequestParam("seatIds") List<Long> seatIds) {
+        Long userId = resolveUserId(authentication);
+        if (userId == null) {
+            return;
+        }
+        LOG.info("POST /api/cart/addSeats - userId={}, performanceId={}, seatIds={}", userId, performanceId, seatIds);
+        cartService.addSeatsToCart(userId, performanceId, seatIds);
+    }
 
     /**
      * Change the quantity of a specific ticket in the user's cart.
      *
-     * @param userId        id of the user whose cart will be modified
      * @param performanceId id of the performance to update
      * @param quantity      new quantity to set for the ticket
      */
     @PostMapping("/change")
-    public void changeTicketQuantity(@RequestParam("userId") long userId, @RequestParam("performanceId") long performanceId, @RequestParam("quantity") int quantity) {
+    public void changeTicketQuantity(Authentication authentication, @RequestParam("performanceId") long performanceId, @RequestParam("quantity") int quantity) {
+        Long userId = resolveUserId(authentication);
+        if (userId == null) {
+            return;
+        }
+        LOG.info("POST /api/cart/change - userId={}, performanceId={}, quantity={}", userId, performanceId, quantity);
         cartService.changeTicketQuantity(userId, performanceId, quantity);
-    };
+    }
 
     /**
      * Remove a specific ticket from the user's cart.
      *
-     * @param userId        id of the user whose cart will be modified
      * @param performanceId id of the performance to remove
      */
     @PostMapping("/delete")
-    public void deleteTicket(@RequestParam("userId") long userId, @RequestParam("performanceId") long performanceId) {
+    public void deleteTicket(Authentication authentication, @RequestParam("performanceId") long performanceId) {
+        Long userId = resolveUserId(authentication);
+        if (userId == null) {
+            return;
+        }
+        LOG.info("POST /api/cart/delete - userId={}, performanceId={}", userId, performanceId);
         cartService.deleteTicket(userId, performanceId);
-    };
+    }
 
     /**
      * Remove all tickets from the user's cart.
-     *
-     * @param userId id of the user whose cart will be cleared
      */
-    @PostMapping("/deleteAll")
-    public void deleteAllTickets(@RequestParam("performanceId") long userId) {
+    public void deleteAllTickets(Authentication authentication) {
+        Long userId = resolveUserId(authentication);
+        if (userId == null) {
+            return;
+        }
+        LOG.info("POST /api/cart/deleteAll - userId={}", userId);
         cartService.deleteAllTickets(userId);
-    };
+    }
+
+    /**
+     * Checkout all items in the user's cart.
+     */
+    @PostMapping("/checkout")
+    public void checkout(Authentication authentication) {
+        Long userId = resolveUserId(authentication);
+        if (userId == null) {
+            return;
+        }
+        LOG.info("POST /api/cart/checkout - userId={}", userId);
+        cartService.checkout(userId);
+    }
+
+    /**
+     * Get total price of all tickets in the user's cart.
+     *
+     * @return total price
+     */
+    @GetMapping("/total")
+    public double getTotal(Authentication authentication) {
+        Long userId = resolveUserId(authentication);
+        if (userId == null) {
+            return 0.0;
+        }
+        LOG.info("GET /api/cart/total - userId={}", userId);
+        double total = cartService.getTotal(userId);
+        LOG.info("GET /api/cart/total - userId={}, total={}", userId, total);
+        return total;
+    }
+
+    /**
+     * Resolves the user ID from the given Authentication.
+     * Takes the authenticated user's email from Spring Security
+     * and finds the corresponding user in the database.
+     * Returns null if the user is not authenticated
+     * or if the user does not exist.
+     *
+     * @param authentication the current authentication
+     * @return the user ID or null
+     */
+    private Long resolveUserId(Authentication authentication) {
+        String authName = (authentication == null) ? null : authentication.getName();
+        LOG.info("Resolving user id - authenticatedUser={}", authName == null ? "null" : authName);
+        if (authName == null) {
+            LOG.warn("No authenticated user available on request to /api/cart");
+            return null;
+        }
+
+        User user = userRepository.findByEmail(authName);
+        if (user != null) {
+            LOG.debug("Resolved user id={} for email={}", user.getId(), authName);
+            return user.getId();
+        } else {
+            LOG.warn("User not found for email={}", authName);
+            return null;
+        }
+    }
 }

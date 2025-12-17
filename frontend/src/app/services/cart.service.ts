@@ -1,0 +1,62 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { CartItemDto } from '../dtos/cart-item';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class CartService {
+  constructor(private http: HttpClient) {}
+
+  getItems(): Observable<CartItemDto[]> {
+    return this.http.get<CartItemDto[]>(`/api/cart`);
+  }
+
+  deleteItem(performanceId: number): Observable<void> {
+    return this.http.post<void>(
+      '/api/cart/delete',
+      null,
+      {
+        params: { performanceId: performanceId.toString() }
+      }
+    );
+  }
+
+  checkout(): Observable<void> {
+    return this.http.post<void>(`/api/cart/checkout`, {});
+  }
+
+  getTotal(): Observable<number> {
+    return this.http.get<number>(`/api/cart/total`);
+  }
+
+
+  addTicket(performanceId: number, quantity: number) {
+    return this.http.post<void>(
+      '/api/cart/add',
+      null,
+      {
+        params: {
+          performanceId: performanceId.toString(),
+          quantity: quantity.toString()
+        }
+      }
+    );
+  }
+
+  addSeats(performanceId: number, seatIds: number[]) {
+    return this.http.post<void>(
+      '/api/cart/addSeats',
+      null,
+      {
+        params: {
+          performanceId: performanceId.toString(),
+          seatIds: seatIds.map(id => id.toString())
+        }
+      }
+    );
+  }
+
+
+}

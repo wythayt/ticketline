@@ -103,7 +103,7 @@ public class EventServiceImpl implements EventService {
 
         // --- STANDING ---
         if (type == VenueType.STANDING) {
-            int available = performance.getStandingAvailability();
+            int available = performance.getStandingAvailability() == null ? 0 : performance.getStandingAvailability();
             if (available < quantity) {
                 throw new IllegalArgumentException("Not enough standing tickets available.");
             }

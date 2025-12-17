@@ -1,0 +1,39 @@
+<!-- BACKDROP -->
+<div class="overlay" (click)="closeModal()"></div>
+
+<!-- MODAL -->
+<div class="modal">
+
+  <h2>Standing Tickets</h2>
+
+  <p>
+    Available: <strong>{{ available }}</strong>
+  </p>
+
+  <p>
+    Price per ticket: <strong>{{ price }} €</strong>
+  </p>
+
+  <!-- AMOUNT SELECTOR -->
+  <div class="amount-box">
+    <button (click)="decrease()">−</button>
+    <span>{{ amount }}</span>
+    <button (click)="increase()">+</button>
+  </div>
+
+  <p class="total">
+    Total: <strong>{{ totalPrice }} €</strong>
+  </p>
+
+  <!-- ACTIONS -->
+  <div class="actions">
+    <button class="cancel" (click)="closeModal()">
+      Cancel
+    </button>
+
+    <button class="confirm" (click)="submit()">
+      Add to Cart
+    </button>
+  </div>
+
+</div>

@@ -8,6 +8,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
+import ticketline.domain.model.seatmap.VenueLayout;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -29,72 +31,89 @@ public class Performance {
 
     private LocalTime time;
 
-    @Positive
-    private double price;
-
-    @Positive
-    private int availableTickets;
+    @ManyToOne(optional = false)
+    @JoinColumn
+    private VenueLayout venueLayout; // NEW ─ FK to layout
 
     private String city;
 
     private String venue;
 
+    private Double standingPrice;
+
+    @PositiveOrZero
+    private int standingAvailability = 0;
+
     public Long getPerformanceId() {
         return performanceId;
+    }
+
+    public void setPerformanceId(Long performanceId) {
+        this.performanceId = performanceId;
     }
 
     public Event getEvent() {
         return event;
     }
 
-    public LocalDate getDate() {
-        return date;
-    }
-
-    public LocalTime getTime() {
-        return time;
-    }
-
-    public double getPrice() {
-        return price;
-    }
-
-    public int getAvailableTickets() {
-        return availableTickets;
-    }
-
-    public String getCity() {
-        return city;
-    }
-
-    public String getVenue() {
-        return venue;
-    }
-
     public void setEvent(Event event) {
         this.event = event;
+    }
+
+    public LocalDate getDate() {
+        return date;
     }
 
     public void setDate(LocalDate date) {
         this.date = date;
     }
 
+    public LocalTime getTime() {
+        return time;
+    }
+
     public void setTime(LocalTime time) {
         this.time = time;
     }
 
-    public void setPrice(double price) {
-        this.price = price;
+    public VenueLayout getVenueLayout() {
+        return venueLayout;
     }
 
-    public void setAvailableTickets(int availableTickets) {
-        this.availableTickets = availableTickets;
+    public void setVenueLayout(VenueLayout venueLayout) {
+        this.venueLayout = venueLayout;
     }
+
+    public String getCity() {
+        return city;
+    }
+
     public void setCity(String city) {
         this.city = city;
     }
 
+    public String getVenue() {
+        return venue;
+    }
+
     public void setVenue(String venue) {
         this.venue = venue;
+    }
+
+    public int getStandingAvailability() {
+        return standingAvailability;
+    }
+
+    @Positive
+    public Double getStandingPrice() {
+        return standingPrice;
+    }
+
+    public void setStandingPrice(Double standingPrice) {
+        this.standingPrice = standingPrice;
+    }
+
+    public void setStandingAvailability(int standingAvailability) {
+        this.standingAvailability = standingAvailability;
     }
 }

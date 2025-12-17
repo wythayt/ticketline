@@ -1,0 +1,21 @@
+package ticketline.application;
+
+import ticketline.api.dto.CheckoutDto;
+import ticketline.domain.model.User;
+
+/**
+ * Application service for managing the checkout lifecycle.
+ * Handles checkout creation, status retrieval, payment confirmation and cancellation.
+ */
+public interface CheckoutService {
+
+    long startCheckout(long userId);
+
+    CheckoutDto getStatus(long checkoutId, Long userId);
+
+    void pay(long checkoutId, Long userId);
+
+    void cancel(long checkoutId, Long userId);
+
+    void expireExpiredCheckouts();
+}

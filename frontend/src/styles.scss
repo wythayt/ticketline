@@ -1,7 +1,7 @@
 @use '@angular/material' as mat;
 @use 'styles/theme.scss' as *;
 
-// Include Angular Material theme
+
 html {
   @include mat.theme((
     color: (
@@ -13,22 +13,7 @@ html {
   ));
 }
 
-body {
-  color-scheme: light;
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
-  margin: 0;
-}
 
-// Fonts
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap');
-
-/* You can add global styles to this file */
-body {
-  background-color: whitesmoke;
-  font-family: 'Manrope', sans-serif;
-}
 
 html, body {
   height: 100%;
@@ -36,8 +21,24 @@ html, body {
 
 body {
   margin: 0;
+
+  /* Project base styles */
+  background-color: whitesmoke;
   font-family: Roboto, "Helvetica Neue", sans-serif;
+
+  /* Material system vars */
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+
+  color-scheme: light;
 }
+
+/* =========================
+   Fonts used in project
+   ========================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap');
 
 .tl-dialog-surface .mdc-dialog__surface {
   border-radius: 12px !important;

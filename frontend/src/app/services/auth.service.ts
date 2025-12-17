@@ -61,6 +61,7 @@ export class AuthService {
     return 'UNDEFINED';
   }
 
+
   private setToken(authResponse: string) {
     localStorage.setItem('authToken', authResponse);
   }

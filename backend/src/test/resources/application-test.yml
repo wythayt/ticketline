@@ -5,6 +5,7 @@ spring:
   sql:
     init:
       mode: never
+
   config:
     activate:
       on-profile: test
@@ -20,13 +21,17 @@ spring:
       ddl-auto: create-drop
 
 security:
-  auth:
-    header: Authorization
-    prefix: "Bearer "
-    login-uri: /api/auth/login
+  header: Authorization
+  prefix: "Bearer "
+  login-uri: /api/auth/login
+
   jwt:
     secret: "a-very-very-very-very-long-64byte-secret-for-tests-xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
     type: JWT
     issuer: ticketline
     audience: test
-    expiration-time: 900000 # 15 min
+    expiration-time: 900000
+
+
+fake-data:
+  enabled: false

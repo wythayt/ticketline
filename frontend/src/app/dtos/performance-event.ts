@@ -1,8 +1,8 @@
 
 export interface PerformanceDto {
+  performanceId: number;
   city: string;
   venue: string;
-  id: number;
   date: string;
   time: string;
 }

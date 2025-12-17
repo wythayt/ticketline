@@ -76,6 +76,37 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
+    public void addSeatsToCart(Long userId, long performanceId, List<Long> seatIds) {
+        LOG.debug("addSeatsToCart called with userId={}, performanceId={}, seatIds={}", userId, performanceId, seatIds);
+        Performance performance = getPerformance(performanceId);
+        User user = getUser(userId);
+
+        Cart cart;
+        try {
+            cart = getCart(userId);
+        } catch (NotFoundException e) {
+            LOG.info("No cart found for userId={}, creating new cart", userId);
+            cart = new Cart(user);
+            cart = cartRepository.save(cart);
+        }
+
+        try {
+            changeTicketQuantity(userId, performanceId, seatIds.size());
+            CartItem cartItem = cartItemRepository.findByCartAndPerformance(cart, performance);
+            cartItem.setSeatIds(seatIds);
+            cartItemRepository.save(cartItem);
+
+        } catch (NotFoundException e) {
+            LOG.debug("Cart item not found while changing quantity, creating new cart item: userId={}, performanceId={}", userId, performanceId);
+            CartItem cartItem = new CartItem(cart, performance, seatIds.size());
+            cartItem.setSeatIds(seatIds);
+            cartItemRepository.save(cartItem);
+
+            LOG.info("Created new cart item for userId={}, performanceId={}, quantity={}", userId, performanceId, seatIds.size());
+        }
+    }
+
+    @Override
     public void addTicketToCart(long userId, long performanceId, int quantity) {
         LOG.debug("addTicketToCart called with userId={}, performanceId={}, quantity={}", userId, performanceId, quantity);
         Performance performance = getPerformance(performanceId);

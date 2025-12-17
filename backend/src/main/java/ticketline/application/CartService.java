@@ -91,4 +91,13 @@ public interface CartService {
      * @return a list of cart items associated with the specified user
      */
     public List<CartItem> getCartItemsByUserId(Long userId);
+
+    /**
+     * Adds selected seats for a performance to the user's cart.
+     *
+     * @param userId        id of the user to whose cart the seats will be added
+     * @param performanceId id of the performance for which seats are requested
+     * @param seatIds       list of seat IDs to add to the cart
+     */
+    void addSeatsToCart(Long userId, long performanceId, List<Long> seatIds);
 }

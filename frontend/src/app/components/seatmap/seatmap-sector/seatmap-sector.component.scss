@@ -1,0 +1,202 @@
+/* === MAIN LAYOUT === */
+
+.sector-layout {
+  display: grid;
+  grid-template-columns: 136px 377px 136px; /* как в Figma */
+  gap: 32px;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+/* === SIDE COLUMNS (LEFT / RIGHT) === */
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.side.left {
+  align-items: flex-start;
+}
+
+.side.right {
+  align-items: flex-end;
+}
+
+/* === CENTER COLUMN === */
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* STAGE */
+
+.stage {
+  width: 100%;
+  height: 66px; /* Rectangle 775 */
+  background: #d9d9d9;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #2c2825;
+}
+
+/* FAN ZONE (K) */
+
+.sector-tile.fan {
+  width: 100%;
+  height: 238px; /* Rectangle 763 */
+
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* BOTTOM SECTOR (L) */
+
+.sector-tile.bottom {
+  width: 100%;
+  height: 100px; /* Rectangle 772 */
+}
+
+/* === SECTOR TILE (COMMON) === */
+
+.sector-tile {
+  width: 136px;
+  height: 80px;
+
+  background: #d9d9d9;
+  border-radius: 4px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 40px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.sector-tile.selected {
+  background: #2c2825;
+  color: #ffffff;
+}
+
+
+/* === INFO PANEL === */
+
+.sector-info {
+  margin-top: 40px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+
+.info-box {
+  width: 247px; /* Rectangle 776 */
+  padding: 12px 16px;
+
+  border: 1px solid #000;
+  border-radius: 4px;
+
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  color: #2c2825;
+}
+
+/* === AMOUNT SELECTOR === */
+
+.amount-selector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  button {
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    border: none;
+
+    background: #eee;
+    font-size: 20px;
+    cursor: pointer;
+
+    &:hover {
+      background: #ddd;
+    }
+  }
+
+  span {
+    font-size: 16px;
+    min-width: 16px;
+    text-align: center;
+  }
+}
+
+/* === ADD TO CART BUTTON === */
+
+.add-to-cart {
+  margin-top: 8px;
+
+  width: 120px;
+  height: 32px;
+
+  background: #2c2825;
+  color: #f7f7f7;
+
+  border: none;
+  border-radius: 4px;
+
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+
+  cursor: pointer;
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+/* === FAN ZONE TEXT (K) === */
+
+.sector-tile.fan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.sector-tile.fan .sector-letter {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.sector-tile.fan .sector-subtitle {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+

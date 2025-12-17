@@ -46,6 +46,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/seatmap", "/api/seatmap/**").permitAll()
                 .requestMatchers("/media/**").permitAll()
                 .requestMatchers("/api/checkout/**").authenticated()
+                .requestMatchers("/api/cart", "/api/cart/**").permitAll()
 
                 .anyRequest().authenticated()
             )

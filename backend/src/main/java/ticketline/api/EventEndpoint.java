@@ -1,11 +1,7 @@
 package ticketline.api;
 
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import ticketline.api.dto.EventDto;
 import ticketline.api.dto.PerformanceDto;
 import ticketline.application.EventService;
@@ -45,8 +41,8 @@ public class EventEndpoint {
      * @return the EventDto for the specified id
      */
     @GetMapping("/event")
-    public EventDto getEventById(Authentication authentication) {
-        return eventService.getEventById(resolveUserId(authentication));
+    public EventDto getEventById(@RequestParam("eventId") long eventId) {
+        return eventService.getEventById(eventId);
     }
 
     /**
@@ -67,8 +63,10 @@ public class EventEndpoint {
      * @return a stream of PerformanceDto for the specified event
      */
     @GetMapping("/allPerformances")
-    public List<PerformanceDto> getAllPerformancesByEventId(Authentication authentication) {
-        return eventService.getAllPerformancesByEventId(resolveUserId(authentication));
+    public List<PerformanceDto> getAllPerformancesByEventId(
+        @RequestParam("eventId") long eventId
+    ) {
+        return eventService.getAllPerformancesByEventId(eventId);
     }
 
     /**

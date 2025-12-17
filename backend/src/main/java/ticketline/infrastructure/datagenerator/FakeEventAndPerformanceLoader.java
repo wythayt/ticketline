@@ -121,7 +121,9 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
 
                 // LAYOUT
                 VenueLayout layout = new VenueLayout();
-                VenueType type = VenueType.values()[random.nextInt(VenueType.values().length)];
+                //todo change in
+                //VenueType type = VenueType.values()[random.nextInt(VenueType.values().length)];
+                VenueType type = VenueType.SEATED;
                 layout.setType(type);
                 venueLayoutRepository.save(layout);
 

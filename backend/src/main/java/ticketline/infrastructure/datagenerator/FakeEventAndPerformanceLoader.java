@@ -171,7 +171,7 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
                         sec.setLayout(layout);
                         sec.setName(name);
 
-                        // Категория и вместимость
+                        // Category and capacity
                         if (name.equals("K")) {
                             sec.setCategory("FAN_ZONE");
                             sec.setCapacity(800);
@@ -187,7 +187,7 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
                         ps.setSector(sec);
                         ps.setAvailable(sec.getCapacity());
 
-                        // Цена
+                        // Price
                         if (name.equals("K")) {
                             ps.setPrice(faker.number().randomDouble(2, 20, 60));
                         } else {

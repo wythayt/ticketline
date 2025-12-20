@@ -1,12 +1,12 @@
 package unittests.event;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import ticketline.api.dto.EventDto;
 import ticketline.api.dto.PerformanceDto;
 import ticketline.api.mapper.EventMapper;
 import ticketline.application.EventService;
+import ticketline.application.impl.EventServiceImpl;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.repository.EventRepository;
@@ -26,8 +26,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
-//todo fix this test class
-@Disabled
 public class EventServiceTest {
 
     private EventRepository eventRepository;
@@ -37,21 +35,21 @@ public class EventServiceTest {
 
     /**
      * Sets up a fresh EventServiceImpl with mocked repositories and
-     * a mocked CartService before each test, including a small in-memory
-     * data set of events and performances.
+     * a small in-memory data set of events and performances.
      */
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         eventRepository = mock(EventRepository.class);
         performanceRepository = mock(PerformanceRepository.class);
         eventMapper = new EventMapper();
-        //service = new EventServiceImpl(eventRepository, performanceRepository, eventMapper);
+        service = new EventServiceImpl(eventRepository, performanceRepository, eventMapper);
 
         // use mocked Event objects so we don't need reflection to set private fields
         Event event1 = mock(Event.class);
         when(event1.getEventId()).thenReturn(1L);
         when(event1.getTitle()).thenReturn("Concert A");
         when(event1.getDescription()).thenReturn("Desc A");
+        when(event1.getImage()).thenReturn("image-a.jpg");
         when(event1.getDuration()).thenReturn(120);
         when(event1.getOrganizationName()).thenReturn("Org A");
 
@@ -59,11 +57,13 @@ public class EventServiceTest {
         when(event2.getEventId()).thenReturn(2L);
         when(event2.getTitle()).thenReturn("Play B");
         when(event2.getDescription()).thenReturn("Desc B");
+        when(event2.getImage()).thenReturn("image-b.jpg");
         when(event2.getDuration()).thenReturn(90);
         when(event2.getOrganizationName()).thenReturn("Org B");
 
+        LocalDate baseDate = LocalDate.of(2024, 1, 15);
         Performance p100 = spy(new Performance());
-        p100.setDate(LocalDate.now());
+        p100.setDate(baseDate);
         p100.setTime(LocalTime.of(20, 0));
         //p100.setPrice(25.0);
         p100.setCity("CityX");
@@ -72,7 +72,7 @@ public class EventServiceTest {
         doReturn(100L).when(p100).getPerformanceId();
 
         Performance p101 = spy(new Performance());
-        p101.setDate(LocalDate.now().plusDays(1));
+        p101.setDate(baseDate.plusDays(1));
         p101.setTime(LocalTime.of(20, 0));
         //p101.setPrice(30.0);
         p101.setCity("CityX");
@@ -81,7 +81,7 @@ public class EventServiceTest {
         doReturn(101L).when(p101).getPerformanceId();
 
         Performance p200 = spy(new Performance());
-        p200.setDate(LocalDate.now().plusDays(2));
+        p200.setDate(baseDate.plusDays(2));
         p200.setTime(LocalTime.of(20, 0));
         //p200.setPrice(10.0);
         p200.setCity("CityY");
@@ -110,8 +110,20 @@ public class EventServiceTest {
     void getAllEvents_returnsAllEvents() {
         var events = service.getAllEvents().toList();
         assertEquals(2, events.size());
-        assertTrue(events.stream().anyMatch(e -> e.id() == 1L && "Concert A".equals(e.title())));
-        assertTrue(events.stream().anyMatch(e -> e.id() == 2L && "Play B".equals(e.title())));
+        assertTrue(events.stream().anyMatch(e ->
+            e.id() == 1L
+                && "Concert A".equals(e.title())
+                && "Desc A".equals(e.description())
+                && "image-a.jpg".equals(e.image())
+                && e.duration() == 120
+                && "Org A".equals(e.organizationName())));
+        assertTrue(events.stream().anyMatch(e ->
+            e.id() == 2L
+                && "Play B".equals(e.title())
+                && "Desc B".equals(e.description())
+                && "image-b.jpg".equals(e.image())
+                && e.duration() == 90
+                && "Org B".equals(e.organizationName())));
     }
 
     /**
@@ -122,6 +134,10 @@ public class EventServiceTest {
         EventDto e = service.getEventById(1L);
         assertEquals(1L, e.id());
         assertEquals("Concert A", e.title());
+        assertEquals("Desc A", e.description());
+        assertEquals("image-a.jpg", e.image());
+        assertEquals(120, e.duration());
+        assertEquals("Org A", e.organizationName());
     }
 
     /**
@@ -145,6 +161,21 @@ public class EventServiceTest {
     }
 
     /**
+     * Ensures that getAllPerformancesByEventId returns an empty list
+     * when the event exists but has no performances.
+     */
+    @Test
+    void getAllPerformancesByEventId_noPerformances_returnsEmptyList() {
+        Event emptyEvent = mock(Event.class);
+        when(emptyEvent.getEventId()).thenReturn(3L);
+        when(emptyEvent.getPerformances()).thenReturn(Collections.emptyList());
+        when(eventRepository.findByEventId(3L)).thenReturn(emptyEvent);
+
+        var perfs = service.getAllPerformancesByEventId(3L);
+        assertTrue(perfs.isEmpty());
+    }
+
+    /**
      * Verifies that getAllPerformancesByEventId throws NotFoundException
      * when the event does not exist.
      */
@@ -161,7 +192,10 @@ public class EventServiceTest {
     void getPerformanceById_existing_returnsPerformance() {
         PerformanceDto p = service.getPerformanceById(100L);
         assertEquals(100L, p.performanceId());
-        //assertEquals(5, p.availableTickets());
+        assertEquals(LocalDate.of(2024, 1, 15), p.date());
+        assertEquals(LocalTime.of(20, 0), p.time());
+        assertEquals("CityX", p.city());
+        assertEquals("Venue1", p.venue());
     }
 
     /**
@@ -171,6 +205,16 @@ public class EventServiceTest {
     @Test
     void getPerformanceById_missing_throwsNotFound() {
         assertThrows(NotFoundException.class, () -> service.getPerformanceById(9999L));
+    }
+
+    /**
+     * Ensures that getAllEvents returns an empty list when no events exist.
+     */
+    @Test
+    void getAllEvents_empty_returnsEmptyList() {
+        when(eventRepository.findAll()).thenReturn(Collections.emptyList());
+        var events = service.getAllEvents().toList();
+        assertTrue(events.isEmpty());
     }
 
 }

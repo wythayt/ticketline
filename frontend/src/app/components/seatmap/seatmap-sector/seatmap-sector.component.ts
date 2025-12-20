@@ -38,7 +38,7 @@ export class SeatmapSectorComponent implements OnChanges {
       return;
     }
 
-    // временно — чтобы увидеть ИМЕНА
+    // temporary: log sector names
     for (let i = 0; i < this.sectors.length; i++) {
       console.log(
         'index:', i,

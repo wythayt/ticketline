@@ -31,7 +31,7 @@ export class CartComponent implements OnInit {
     this.loadCart();
   }
 
-  // загрузка корзины
+  // load cart items
   loadCart(): void {
     this.cartService.getItems().subscribe({
       next: (items) => {
@@ -44,7 +44,7 @@ export class CartComponent implements OnInit {
     });
   }
 
-  // загрузка общей суммы
+  // load total
   loadTotal(): void {
     this.cartService.getTotal().subscribe({
       next: (total) => {
@@ -56,7 +56,7 @@ export class CartComponent implements OnInit {
     });
   }
 
-  // удаление билета
+  // delete item
   onDeleteItem(performanceId: number): void {
     this.cartService.deleteItem(performanceId).subscribe({
       next: () => this.loadCart(),
@@ -66,7 +66,7 @@ export class CartComponent implements OnInit {
     });
   }
 
-  // 🔥 САМОЕ ВАЖНОЕ — переход на checkout
+  // navigate to checkout
   goToCheckout(): void {
     this.checkoutService.startCheckout().subscribe({
       next: (checkoutId: number) => {

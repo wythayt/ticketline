@@ -15,7 +15,6 @@ import ticketline.domain.repository.UserRepository;
 
 import java.util.List;
 
-//todo delete @RequestParam from addTicketToCart, after test
 @RestController
 @RequestMapping("/api/cart")
 public class CartEndpoint {
@@ -46,19 +45,19 @@ public class CartEndpoint {
     }
 
     /**
-     * Add a specified quantity of tickets for a performance to the user's cart.
+     * Add a specified quantity of standing tickets for a performance to the user's cart.
      *
      * @param performanceId id of the performance to add
      * @param quantity      number of tickets to add
      */
-    @PostMapping("/add")
-    public void addTicketToCart(Authentication authentication, @RequestParam("performanceId") long performanceId, @RequestParam("quantity") int quantity) {
+    @PostMapping("/addStanding")
+    public void addStandingToCart(Authentication authentication, @RequestParam("performanceId") long performanceId, @RequestParam("quantity") int quantity) {
         Long userId = resolveUserId(authentication);
         if (userId == null) {
             return;
         }
         LOG.info("POST /api/cart/add - userId={}, performanceId={}, quantity={}", userId, performanceId, quantity);
-        cartService.addTicketToCart(userId, performanceId, quantity);
+        cartService.addStandingToCart(userId, performanceId, quantity);
     }
 
     /**
@@ -75,6 +74,22 @@ public class CartEndpoint {
         }
         LOG.info("POST /api/cart/addSeats - userId={}, performanceId={}, seatIds={}", userId, performanceId, seatIds);
         cartService.addSeatsToCart(userId, performanceId, seatIds);
+    }
+
+    /**
+     * Add a specified quantity of tickets from a sector to the user's cart.
+     *
+     * @param performanceId id of the performance to add
+     * @param sectorId      id of the sector to add from
+     * @param quantity      number of tickets to add
+     */
+    @PostMapping("/addSector")
+    public void addSectorToCart(Authentication authentication, @RequestParam("performanceId") long performanceId, @RequestParam("sectorId") long sectorId, @RequestParam("quantity") int quantity) {
+        Long userId = resolveUserId(authentication);
+
+
+        LOG.info("POST /api/cart/addSector - userId={}, performanceId={}, sectorId={}, quantity={}", userId, performanceId, sectorId, quantity);
+        cartService.addSectorToCart(userId, performanceId, sectorId, quantity);
     }
 
     /**

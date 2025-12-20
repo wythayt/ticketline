@@ -18,21 +18,21 @@ public interface CartService {
     List<CartItemInfoDto> getCartByUserId(long userId);
 
     /**
-     * Add tickets for a performance to the user's cart.
+     * Add standing tickets for a performance to the user's cart.
      *
      * @param userId id of the user to whose cart the tickets will be added
      * @param performanceId id of the performance for which tickets are requested
      * @param quantity number of tickets to add
      * @throws NotFoundException if the user or performance with the specified id does not exist
      */
-    void addTicketToCart(long userId, long performanceId, int quantity);
+    void addStandingToCart(long userId, long performanceId, int quantity);
 
     /**
-     * Change the ticket quantity for a given performance in the user's cart.
+     * Increase the ticket quantity for a given performance in the user's cart.
      *
      * @param userId id of the user whose cart will be updated
      * @param performanceId id of the performance whose ticket quantity will be changed
-     * @param quantity by this much the quantity of tickets will change
+     * @param quantity how many tickets to add; must be positive
      * @throws NotFoundException if the user or performance with the specified id does not exist
      * @throws IllegalArgumentException if there are not enough tickets available for the requested change
      */
@@ -100,4 +100,14 @@ public interface CartService {
      * @param seatIds       list of seat IDs to add to the cart
      */
     void addSeatsToCart(Long userId, long performanceId, List<Long> seatIds);
+
+    /**
+     * Adds tickets from a specific sector for a performance to the user's cart.
+     *
+     * @param userId        id of the user to whose cart the tickets will be added
+     * @param performanceId id of the performance for which tickets are requested
+     * @param sectorId      id of the sector from which tickets are requested
+     * @param quantity      number of tickets to add
+     */
+    void addSectorToCart(Long userId, long performanceId, long sectorId, int quantity);
 }

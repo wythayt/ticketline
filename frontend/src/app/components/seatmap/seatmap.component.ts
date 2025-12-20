@@ -97,9 +97,9 @@ export class SeatmapComponent implements OnInit {
     if (!this.performance) return;
 
     this.cartService
-      .addTicket(this.performance.performanceId, data.amount)
+      .addSector(this.performance.performanceId, data.sectorId, data.amount)
       .subscribe(() => {
-        console.log('Sector tickets added to cart');
+        this.router.navigate(['/cart']);
       });
   }
 
@@ -107,7 +107,7 @@ export class SeatmapComponent implements OnInit {
     if (!this.performance) return;
 
     this.cartService
-      .addTicket(this.performance.performanceId, amount)
+      .addStanding(this.performance.performanceId, amount)
       .subscribe(() => {
         this.router.navigate(['/cart']);
       });

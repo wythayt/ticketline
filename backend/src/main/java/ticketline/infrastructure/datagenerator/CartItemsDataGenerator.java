@@ -90,7 +90,7 @@ public class CartItemsDataGenerator implements CommandLineRunner {
             performance.setEvent(event);
             performanceRepository.save(performance);
 
-            cartService.addTicketToCart(testUser.getId(), performance.getPerformanceId(), 1);
+            cartService.addStandingToCart(testUser.getId(), performance.getPerformanceId(), 1);
 
             if(eventId == 3) {
                 performance.setStandingAvailability(0);

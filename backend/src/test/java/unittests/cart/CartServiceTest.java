@@ -63,12 +63,12 @@ public class CartServiceTest {
     }
 
     /**
-     * Verifies that addTicketToCart creates and saves a new CartItem when
+     * Verifies that addStandingToCart creates and saves a new CartItem when
      * no existing item for the given performance is present in the user's
      * cart.
      */
     @Test
-    void addTicketToCart_whenItemMissing_createsNewCartItem() {
+    void addStandingToCart_whenItemMissing_createsNewCartItem() {
         long userId = 10L;
         long perfId = 100L;
         int quantity = 2;
@@ -88,7 +88,7 @@ public class CartServiceTest {
         when(performanceRepository.findByPerformanceId(perfId)).thenReturn(performance);
         when(cartItemRepository.findByCartAndPerformance(cart, performance)).thenReturn(null);
 
-        service.addTicketToCart(userId, perfId, quantity);
+        service.addStandingToCart(userId, perfId, quantity);
 
         ArgumentCaptor<CartItem> captor = ArgumentCaptor.forClass(CartItem.class);
         verify(cartItemRepository, times(1)).save(captor.capture());

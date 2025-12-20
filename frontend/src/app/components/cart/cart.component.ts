@@ -3,6 +3,8 @@ import { Router } from '@angular/router';
 
 import { CartService } from '../../services/cart.service';
 import { CheckoutService } from '../../services/checkout.service';
+import { UserAuthService } from '../../services/user-auth/user-auth.service';
+import { NotificationService } from '../../core/notification.service';
 
 import { CartItemDto } from '../../dtos/cart-item';
 import { TicketComponent } from './ticket/ticket.component';
@@ -24,6 +26,8 @@ export class CartComponent implements OnInit {
   constructor(
     private cartService: CartService,
     private checkoutService: CheckoutService,
+    private authService: UserAuthService,
+    private notify: NotificationService,
     private router: Router
   ) {}
 
@@ -56,6 +60,10 @@ export class CartComponent implements OnInit {
     });
   }
 
+  get formattedTotal(): string {
+    return this.total.toFixed(2);
+  }
+
   // delete item
   onDeleteItem(performanceId: number): void {
     this.cartService.deleteItem(performanceId).subscribe({
@@ -68,12 +76,19 @@ export class CartComponent implements OnInit {
 
   // navigate to checkout
   goToCheckout(): void {
+    if (!this.authService.isAuthenticated()) {
+      this.router.navigate(['/login'], { queryParams: { returnUrl: '/cart' } });
+      return;
+    }
+
     this.checkoutService.startCheckout().subscribe({
       next: (checkoutId: number) => {
         console.log('Checkout created with id:', checkoutId);
         this.router.navigate(['/checkout', checkoutId]);
       },
       error: (err) => {
+        const message = err?.error?.message ?? 'Checkout failed. Please try again.';
+        this.notify.error(message);
         console.error('Checkout failed', err);
       }
     });

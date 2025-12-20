@@ -5,12 +5,14 @@ import {
   Validators,
   FormBuilder
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, interval, switchMap, takeUntil } from 'rxjs';
 
 import { CheckoutService } from '../../services/checkout.service';
 import { CardValidationService } from '../../services/card-validation.service';
 import { CheckoutDto } from '../../dtos/checkout';
+import { UserAuthService } from '../../services/user-auth/user-auth.service';
+import { NotificationService } from '../../core/notification.service';
 
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -59,11 +61,28 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     private fb: FormBuilder,
     private checkoutService: CheckoutService,
     private cardValidator: CardValidationService,
+    private authService: UserAuthService,
+    private notify: NotificationService,
+    private route: ActivatedRoute,
     private router: Router
   ) {}
 
   ngOnInit(): void {
-    this.startCheckout();
+    if (!this.authService.isAuthenticated()) {
+      this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
+      return;
+    }
+
+    const paramId = this.route.snapshot.paramMap.get('checkoutId');
+    this.checkoutId = paramId ? Number(paramId) : undefined;
+    if (!this.checkoutId) {
+      this.notify.error('Checkout session not found.');
+      this.router.navigate(['/cart']);
+      return;
+    }
+
+    this.loadCheckout();
+    this.startPolling();
   }
 
   ngOnDestroy(): void {
@@ -71,23 +90,19 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  private startCheckout(): void {
-    this.checkoutService.startCheckout().subscribe({
-      next: id => {
-        this.checkoutId = id;
-        this.loadCheckout();
-        this.startPolling();
-      },
-      error: () => this.router.navigate(['/cart'])
-    });
-  }
-
   private loadCheckout(): void {
     if (!this.checkoutId) return;
 
-    this.checkoutService.getCheckout(this.checkoutId).subscribe(dto => {
-      this.checkout = dto;
-      if (dto.status === 'EXPIRED') this.handleExpired();
+    this.checkoutService.getCheckout(this.checkoutId).subscribe({
+      next: (dto) => {
+        this.checkout = dto;
+        if (dto.status === 'EXPIRED') this.handleExpired();
+      },
+      error: (err) => {
+        const message = err?.error?.message ?? 'Checkout failed. Please try again.';
+        this.notify.error(message);
+        this.router.navigate(['/cart']);
+      }
     });
   }
 

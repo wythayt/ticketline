@@ -57,9 +57,7 @@ public class CartServiceImpl implements CartService {
         List<CartItem> cartItems = cart.getCartItems();
 
         for (CartItem item : cartItems) {
-            if (!checkThatCartItemIsAvailable(item)) {
-                item.unavailable(true);
-            }
+            item.unavailable(!checkThatCartItemIsAvailable(item));
         }
 
         return cart.getCartItems()

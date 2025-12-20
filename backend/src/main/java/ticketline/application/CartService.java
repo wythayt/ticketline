@@ -1,6 +1,6 @@
 package ticketline.application;
 
-import ticketline.api.dto.CartItemInfoDto;
+import ticketline.api.dto.CartItemDto;
 import ticketline.domain.model.CartItem;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 
@@ -15,7 +15,7 @@ public interface CartService {
      * @return List of CartItemInfoDto representing the user's cart contents
      * @throws NotFoundException if the user with the specified id does not exist
      */
-    List<CartItemInfoDto> getCartByUserId(long userId);
+    List<CartItemDto> getCartByUserId(long userId);
 
     /**
      * Add standing tickets for a performance to the user's cart.
@@ -56,16 +56,6 @@ public interface CartService {
      */
     void deleteAllTickets(long userId);
 
-
-    /**
-     * This operation performs the checkout for the given user.
-     *
-     * @param userId id of the user whose cart will be checked out
-     * @throws NotFoundException if the user with the specified id does not exist
-     */
-    void checkout(long userId);
-
-
     /**
      * This operation calculates the total price of the tickets in the user's cart.
      *
@@ -73,7 +63,6 @@ public interface CartService {
      * @throws NotFoundException if the user with the specified id does not exist
      */
     double getTotal(long userId);
-
 
     /**
      * Check whether the specified CartItem can be fulfilled with current availability.

@@ -5,7 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ticketline.api.dto.CartItemInfoDto;
+import ticketline.api.dto.CartItemDto;
 import ticketline.api.mapper.CartMapper;
 import ticketline.application.CartService;
 import ticketline.domain.model.Cart;
@@ -50,7 +50,7 @@ public class CartServiceImpl implements CartService {
 
     @Transactional
     @Override
-    public List<CartItemInfoDto> getCartByUserId(long userId) {
+    public List<CartItemDto> getCartByUserId(long userId) {
         LOG.debug("getCartByUserId called with userId={}", userId);
         Cart cart = getCart(userId);
 
@@ -193,13 +193,6 @@ public class CartServiceImpl implements CartService {
         cart.getCartItems().clear();
 
         LOG.info("Cleared all cart items for userId={}", userId);
-    }
-
-
-    @Override
-    public void checkout(long userId) {
-        deleteAllTickets(userId);
-        //todo connect with payment service
     }
 
     @Transactional

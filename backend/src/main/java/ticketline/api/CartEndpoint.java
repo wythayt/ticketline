@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import ticketline.api.dto.CartItemInfoDto;
+import ticketline.api.dto.CartItemDto;
 import ticketline.application.CartService;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
@@ -35,7 +35,7 @@ public class CartEndpoint {
      * @return a stream of CartItemDto representing items in the user's cart
      */
     @GetMapping
-    public List<CartItemInfoDto> getCartByUserId(Authentication authentication) {
+    public List<CartItemDto> getCartByUserId(Authentication authentication) {
         //todo get userId from service layer
         Long userId = resolveUserId(authentication);
         if (userId == null) {
@@ -123,30 +123,6 @@ public class CartEndpoint {
         cartService.deleteTicket(userId, performanceId);
     }
 
-    /**
-     * Remove all tickets from the user's cart.
-     */
-    public void deleteAllTickets(Authentication authentication) {
-        Long userId = resolveUserId(authentication);
-        if (userId == null) {
-            return;
-        }
-        LOG.info("POST /api/cart/deleteAll - userId={}", userId);
-        cartService.deleteAllTickets(userId);
-    }
-
-    /**
-     * Checkout all items in the user's cart.
-     */
-    @PostMapping("/checkout")
-    public void checkout(Authentication authentication) {
-        Long userId = resolveUserId(authentication);
-        if (userId == null) {
-            return;
-        }
-        LOG.info("POST /api/cart/checkout - userId={}", userId);
-        cartService.checkout(userId);
-    }
 
     /**
      * Get total price of all tickets in the user's cart.

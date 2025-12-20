@@ -1,7 +1,7 @@
 package ticketline.api.mapper;
 
 import org.springframework.stereotype.Component;
-import ticketline.api.dto.CartItemInfoDto;
+import ticketline.api.dto.CartItemDto;
 import ticketline.domain.model.CartItem;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
@@ -33,7 +33,7 @@ public class CartMapper {
         this.performanceSectorRepository = performanceSectorRepository;
     }
 
-    public CartItemInfoDto cartToCartInfoDto(CartItem cartItem) {
+    public CartItemDto cartToCartInfoDto(CartItem cartItem) {
         String category = null;
         List<String> seats = null;
 
@@ -84,6 +84,6 @@ public class CartMapper {
             price = perf.getStandingPrice();
         }
 
-        return new CartItemInfoDto(id, title, place, date, price, quantity, unavailable, seats, category);
+        return new CartItemDto(id, title, place, date, price, quantity, unavailable, seats, category);
     }
 }

@@ -6,14 +6,12 @@ import org.junit.jupiter.api.Test;
 import ticketline.api.dto.EventDto;
 import ticketline.api.dto.PerformanceDto;
 import ticketline.api.mapper.EventMapper;
-import ticketline.application.CartService;
 import ticketline.application.EventService;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.repository.EventRepository;
 import ticketline.domain.repository.PerformanceRepository;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
-import ticketline.infrastructure.exception.unchecked.ValidationException;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -23,15 +21,9 @@ import java.util.Collections;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.anyInt;
-import static org.mockito.Mockito.anyLong;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 //todo fix this test class
@@ -41,7 +33,6 @@ public class EventServiceTest {
     private EventRepository eventRepository;
     private PerformanceRepository performanceRepository;
     private EventMapper eventMapper;
-    private CartService cartService;
     private EventService service;
 
     /**
@@ -54,8 +45,7 @@ public class EventServiceTest {
         eventRepository = mock(EventRepository.class);
         performanceRepository = mock(PerformanceRepository.class);
         eventMapper = new EventMapper();
-        cartService = mock(CartService.class);
-        //service = new EventServiceImpl(eventRepository, performanceRepository, eventMapper, cartService);
+        //service = new EventServiceImpl(eventRepository, performanceRepository, eventMapper);
 
         // use mocked Event objects so we don't need reflection to set private fields
         Event event1 = mock(Event.class);
@@ -181,61 +171,6 @@ public class EventServiceTest {
     @Test
     void getPerformanceById_missing_throwsNotFound() {
         assertThrows(NotFoundException.class, () -> service.getPerformanceById(9999L));
-    }
-
-    /**
-     * Happy-path test for reserveTickets: decrements available tickets,
-     * persists the performance and adds tickets to the user's cart.
-     */
-    @Test
-    void reserveTickets_success_decrementsAvailable_and_verifiesInteractions() {
-        long userId = 10L;
-        long perfId = 100L;
-
-        Performance beforePerf = performanceRepository.findByPerformanceId(perfId);
-        //int before = beforePerf.getAvailableTickets();
-
-        service.reserveTickets(userId, perfId, 2);
-
-        Performance afterPerf = performanceRepository.findByPerformanceId(perfId);
-        //assertEquals(before - 2, afterPerf.getAvailableTickets());
-        verify(performanceRepository, times(1)).save(afterPerf);
-        verify(cartService, times(1)).addTicketToCart(userId, perfId, 2);
-    }
-
-    /**
-     * Verifies that reserveTickets rejects a quantity of zero by throwing
-     * ValidationException and does not persist or update any cart.
-     */
-    @Test
-    void reserveTickets_zero_throwsValidation() {
-        long userId = 10L;
-        long perfId = 100L;
-        assertThrows(ValidationException.class, () -> service.reserveTickets(userId, perfId, 0));
-        verify(performanceRepository, never()).save(any());
-        verify(cartService, never()).addTicketToCart(anyLong(), anyLong(), anyInt());
-    }
-
-    /**
-     * Ensures that trying to reserve more tickets than available results
-     * in an IllegalArgumentException and no persistence or cart updates.
-     */
-    @Test
-    void reserveTickets_insufficientTickets_throwsIllegalArgument() {
-        long userId = 10L;
-        long perfId = 101L; // available 0
-        assertThrows(IllegalArgumentException.class, () -> service.reserveTickets(userId, perfId, 1));
-        verify(performanceRepository, never()).save(any());
-        verify(cartService, never()).addTicketToCart(anyLong(), anyLong(), anyInt());
-    }
-
-    /**
-     * Verifies that reserveTickets throws NotFoundException when the
-     * performance id does not exist.
-     */
-    @Test
-    void reserveTickets_missingPerformance_throwsNotFound() {
-        assertThrows(NotFoundException.class, () -> service.reserveTickets(10L, 9999L, 1));
     }
 
 }

@@ -38,7 +38,7 @@ export class TicketComponent {
 
   get formattedPrice() {
     const price = this.item.unavailable ? 0 : this.item.price;
-    return price % 1 === 0 ? price.toString() : price.toFixed(1);
+    return price.toFixed(2);
   }
 
   onDelete() {

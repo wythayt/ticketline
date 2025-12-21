@@ -5,7 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ticketline.api.dto.CartItemInfoDto;
+import ticketline.api.dto.CartItemDto;
 import ticketline.api.mapper.CartMapper;
 import ticketline.application.CartService;
 import ticketline.domain.model.Cart;
@@ -50,16 +50,14 @@ public class CartServiceImpl implements CartService {
 
     @Transactional
     @Override
-    public List<CartItemInfoDto> getCartByUserId(long userId) {
+    public List<CartItemDto> getCartByUserId(long userId) {
         LOG.debug("getCartByUserId called with userId={}", userId);
         Cart cart = getCart(userId);
 
         List<CartItem> cartItems = cart.getCartItems();
 
         for (CartItem item : cartItems) {
-            if (!checkThatCartItemIsAvailable(item)) {
-                item.unavailable(true);
-            }
+            item.unavailable(!checkThatCartItemIsAvailable(item));
         }
 
         return cart.getCartItems()
@@ -81,14 +79,7 @@ public class CartServiceImpl implements CartService {
         Performance performance = getPerformance(performanceId);
         User user = getUser(userId);
 
-        Cart cart;
-        try {
-            cart = getCart(userId);
-        } catch (NotFoundException e) {
-            LOG.info("No cart found for userId={}, creating new cart", userId);
-            cart = new Cart(user);
-            cart = cartRepository.save(cart);
-        }
+        Cart cart = getOrCreateCart(user);
 
         try {
             changeTicketQuantity(userId, performanceId, seatIds.size());
@@ -107,19 +98,35 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
-    public void addTicketToCart(long userId, long performanceId, int quantity) {
-        LOG.debug("addTicketToCart called with userId={}, performanceId={}, quantity={}", userId, performanceId, quantity);
+    public void addSectorToCart(Long userId, long performanceId, long sectorId, int quantity) {
+        LOG.debug("addSectorToCart called with userId={}, performanceId={}, sectorId={}, quantity={}", userId, performanceId, sectorId, quantity);
         Performance performance = getPerformance(performanceId);
         User user = getUser(userId);
 
-        Cart cart;
+        Cart cart = getOrCreateCart(user);
+
         try {
-            cart = getCart(userId);
+            changeTicketQuantity(userId, performanceId, quantity);
+            CartItem cartItem = cartItemRepository.findByCartAndPerformance(cart, performance);
+            cartItem.setSectorId(sectorId);
+            cartItemRepository.save(cartItem);
         } catch (NotFoundException e) {
-            LOG.info("No cart found for userId={}, creating new cart", userId);
-            cart = new Cart(user);
-            cart = cartRepository.save(cart);
+            LOG.debug("Cart item not found while changing quantity, creating new cart item: userId={}, performanceId={}", userId, performanceId);
+            CartItem cartItem = new CartItem(cart, performance, quantity);
+            cartItem.setSectorId(sectorId);
+            cartItemRepository.save(cartItem);
+            LOG.info("Created new cart item for userId={}, performanceId={}, sectorId={}, quantity={}", userId, performanceId, sectorId, quantity);
         }
+    }
+
+
+    @Override
+    public void addStandingToCart(long userId, long performanceId, int quantity) {
+        LOG.debug("addStandingToCart called with userId={}, performanceId={}, quantity={}", userId, performanceId, quantity);
+        Performance performance = getPerformance(performanceId);
+        User user = getUser(userId);
+
+        Cart cart = getOrCreateCart(user);
 
         try {
             changeTicketQuantity(userId, performanceId, quantity);
@@ -134,6 +141,10 @@ public class CartServiceImpl implements CartService {
     @Override
     public void changeTicketQuantity(long userId, long performanceId, int quantity) {
         LOG.debug("changeTicketQuantity called with userId={}, performanceId={}, quantity={}", userId, performanceId, quantity);
+        if (quantity <= 0) {
+            LOG.warn("Invalid quantity change requested: userId={}, performanceId={}, quantity={}", userId, performanceId, quantity);
+            throw new IllegalArgumentException("Quantity must be positive.");
+        }
         Performance performance = getPerformance(performanceId);
         Cart cart = getCart(userId);
 
@@ -182,13 +193,6 @@ public class CartServiceImpl implements CartService {
         cart.getCartItems().clear();
 
         LOG.info("Cleared all cart items for userId={}", userId);
-    }
-
-
-    @Override
-    public void checkout(long userId) {
-        deleteAllTickets(userId);
-        //todo connect with payment service
     }
 
     @Transactional
@@ -294,14 +298,16 @@ public class CartServiceImpl implements CartService {
 
     private Cart getCart(long userId) {
         User user = getUser(userId);
+        return getOrCreateCart(user);
+    }
 
+    private Cart getOrCreateCart(User user) {
         Cart cart = cartRepository.findCartByUser(user);
         if (cart == null) {
-            LOG.info("No cart found for userId={}, creating new empty cart", userId);
+            LOG.info("No cart found for userId={}, creating new empty cart", user.getId());
             cart = new Cart(user);
             cart = cartRepository.save(cart);
         }
-
         return cart;
     }
 

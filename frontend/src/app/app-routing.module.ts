@@ -50,7 +50,7 @@ const routes: Routes = [
   // Cart / Checkout
   // ------------------------------------------------------------------
   { path: 'cart', component: CartComponent },
-  { path: 'checkout/:checkoutId', component: CheckoutComponent },
+  { path: 'checkout/:checkoutId', component: CheckoutComponent, canActivate: [UserAuthGuard] },
 
   // ------------------------------------------------------------------
   // User Account (protected)

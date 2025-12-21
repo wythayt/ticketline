@@ -59,6 +59,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         );
 
         CheckoutSession saved = checkoutSessionRepository.save(checkoutSession);
+        buyTickets(userId);
 
         return saved.getId();
     }

@@ -52,7 +52,7 @@ build-image:
     - mvn -B clean install -DskipTests
     - mvn -B jib:build -Djib.to.image=registry.reset.inso-w.at/$CI_PROJECT_PATH -Djib.to.tags=$CI_PIPELINE_ID -Djib.to.auth.username=$CI_REGISTRY_USER -Djib.to.auth.password=$CI_REGISTRY_PASSWORD
   only:
-    - deploy_simple
+    - development
 
 deploy:
   stage: deploy

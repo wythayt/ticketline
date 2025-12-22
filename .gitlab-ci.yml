@@ -65,4 +65,4 @@ deploy:
          --data '{"image": "'$CI_PROJECT_PATH'", "tag": "'$CI_PIPELINE_ID'"}' \
          https://reset.inso-world.com/api/dockerDeployment
   only:
-    - deploy_simple
+    - development

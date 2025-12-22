@@ -70,7 +70,8 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "buildTarget": "sepr-group-phase:build"
+            "buildTarget": "sepr-group-phase:build",
+            "proxyConfig": "proxy.conf.json"
           },
           "configurations": {
             "production": {

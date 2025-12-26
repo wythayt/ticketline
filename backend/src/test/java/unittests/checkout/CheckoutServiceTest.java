@@ -98,7 +98,8 @@ class CheckoutServiceTest {
         when(checkoutSessionRepository.findById(5L))
             .thenReturn(Optional.of(cs));
 
-        checkoutService.pay(5L, 1L);
+        checkoutService.pay(5L, 1L, "test@mail.com");
+
 
         verify(cs).setStatus(CheckoutStatus.PAID);
         verify(checkoutSessionRepository).save(cs);
@@ -118,7 +119,7 @@ class CheckoutServiceTest {
             .thenReturn(Optional.of(cs));
 
         assertThrows(IllegalStateException.class, () ->
-            checkoutService.pay(5L, 1L)
+            checkoutService.pay(5L, 1L, "test@mail.com")
         );
     }
 

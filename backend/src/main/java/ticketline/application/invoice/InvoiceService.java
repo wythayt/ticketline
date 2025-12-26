@@ -2,6 +2,8 @@ package ticketline.application.invoice;
 
 import ticketline.api.dto.invoice.CancellationInvoiceDTO;
 import ticketline.api.dto.invoice.InvoiceDTO;
+import ticketline.domain.model.Ticket;
+
 import java.util.List;
 
 /**
@@ -10,14 +12,6 @@ import java.util.List;
  */
 public interface InvoiceService {
 
-    /**
-     * Creates a new invoice for the given order.
-     *
-     * @param orderId   the order to invoice
-     * @param userData  raw user billing information (temporary)
-     * @return created InvoiceDTO
-     */
-    InvoiceDTO createInvoice(Long orderId, String userData); //TODO: Change userData to UserDTO
 
     /**
      * Retrieves a single invoice.
@@ -71,5 +65,6 @@ public interface InvoiceService {
      */
     byte[] getCancellationInvoicePdf(Long cancellationInvoiceId);
 
+    InvoiceDTO createInvoice(Long orderId, String customerInfo, List<Ticket> tickets);
 
 }

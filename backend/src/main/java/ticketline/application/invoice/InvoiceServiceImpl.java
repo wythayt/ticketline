@@ -2,37 +2,46 @@ package ticketline.application.invoice;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import ticketline.api.dto.invoice.CancellationInvoiceDTO;
 import ticketline.api.dto.invoice.InvoiceDTO;
 import ticketline.api.mapper.CancellationInvoiceMapper;
 import ticketline.api.mapper.InvoiceMapper;
 import ticketline.api.mapper.InvoicePdfMapper;
-
+import ticketline.domain.model.Performance;
+import ticketline.domain.model.Ticket;
 import ticketline.domain.model.invoice.CancellationInvoice;
 import ticketline.domain.model.invoice.CancellationInvoiceItem;
 import ticketline.domain.model.invoice.Invoice;
+import ticketline.domain.model.invoice.InvoiceItem;
 import ticketline.domain.repository.CancellationInvoiceRepository;
 import ticketline.domain.repository.InvoiceRepository;
-
-import ticketline.infrastructure.persistence.InvoiceNumberGeneratorService;
+import ticketline.domain.repository.PerformanceRepository;
+import ticketline.infrastructure.Types.VenueType;
 import ticketline.infrastructure.pdf.dto.InvoicePdfData;
+import ticketline.infrastructure.persistence.InvoiceNumberGeneratorService;
 
 import java.time.Instant;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
 
 @Service
 public class InvoiceServiceImpl implements InvoiceService {
 
     private final InvoiceRepository invoiceRepo;
+    private final CancellationInvoiceRepository cancellationInvoiceRepo;
+
     private final InvoiceNumberGeneratorService invoiceNumberGenerator;
     private final InvoicePdfGeneratorService pdfGenerator;
 
     private final InvoiceMapper invoiceMapper;
     private final InvoicePdfMapper invoicePdfMapper;
-
-    private final CancellationInvoiceRepository cancellationInvoiceRepo;
     private final CancellationInvoiceMapper cancellationInvoiceMapper;
+
+    private final PerformanceRepository performanceRepository;
+
+    private static final double VAT_RATE = 0.10;
+    private static final DateTimeFormatter PERF_DT_FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
     public InvoiceServiceImpl(
         InvoiceRepository invoiceRepo,
@@ -41,7 +50,8 @@ public class InvoiceServiceImpl implements InvoiceService {
         InvoiceMapper invoiceMapper,
         InvoicePdfMapper invoicePdfMapper,
         CancellationInvoiceRepository cancellationInvoiceRepo,
-        CancellationInvoiceMapper cancellationInvoiceMapper
+        CancellationInvoiceMapper cancellationInvoiceMapper,
+        PerformanceRepository performanceRepository
     ) {
         this.invoiceRepo = invoiceRepo;
         this.invoiceNumberGenerator = invoiceNumberGenerator;
@@ -50,37 +60,97 @@ public class InvoiceServiceImpl implements InvoiceService {
         this.invoicePdfMapper = invoicePdfMapper;
         this.cancellationInvoiceRepo = cancellationInvoiceRepo;
         this.cancellationInvoiceMapper = cancellationInvoiceMapper;
+        this.performanceRepository = performanceRepository;
     }
-
 
     @Override
     @Transactional
-    public InvoiceDTO createInvoice(Long orderId, String customerInfo) {
+    public InvoiceDTO createInvoice(Long orderId, String customerInfo, List<Ticket> tickets) {
 
-        // Reuse existing invoice if one already exists for this order
         var existing = invoiceRepo.findFirstByOrderId(orderId);
         if (existing.isPresent()) {
             return invoiceMapper.toDto(existing.get());
         }
 
-        // TODO (Issue 5): Load purchased tickets from OrderService
-        // TODO (Issue 5): Build InvoiceItem list based on purchased seats
+        if (tickets == null || tickets.isEmpty()) {
+            throw new IllegalArgumentException("Cannot create invoice: tickets list is empty");
+        }
 
         Invoice invoice = new Invoice();
         invoice.setOrderId(orderId);
         invoice.setCreatedAt(Instant.now());
         invoice.setCustomerInfo(customerInfo);
         invoice.setSellerInfo("TicketLine GmbH — Austria");
-
-        // Generate unique invoice number (must be reused if invoice already exists)
         invoice.setInvoiceNumber(invoiceNumberGenerator.generateInvoiceNumber());
 
-        // Items will be added in Issue 5
-        invoice.setItems(List.of());
+        // cache performances to avoid hitting DB for every ticket
+        var perfCache = new HashMap<Long, Performance>();
+
+        List<InvoiceItem> items = tickets.stream().map(t -> {
+            Performance perf = perfCache.computeIfAbsent(
+                t.getPerformanceId(),
+                pid -> performanceRepository.findByPerformanceId(pid)
+            );
+
+            if (perf == null) {
+                throw new IllegalStateException(
+                    "Performance not found for ticket. performanceId=" + t.getPerformanceId()
+                );
+            }
+
+            InvoiceItem ii = new InvoiceItem();
+            ii.setInvoice(invoice);
+
+            // Snapshot fields (immutable in invoice)
+            ii.setItemName(perf.getEvent().getTitle());
+
+            // date + time
+            var ldt = perf.getDate().atTime(perf.getTime());
+            ii.setPerformanceDate(PERF_DT_FMT.format(ldt));
+
+            ii.setVenue(perf.getVenue());
+            ii.setCity(perf.getCity());
+
+            // seat / sector
+            if (t.getVenueType() == VenueType.SEATED) {
+                ii.setSector("Seat");
+                ii.setSeat("Row " + t.getRowNumber() + ", Seat " + t.getSeatNumber());
+            } else if (t.getVenueType() == VenueType.SECTOR) {
+                ii.setSector(t.getSectorName() != null ? t.getSectorName() : "Sector");
+                ii.setSeat("-");
+            } else { // STANDING
+                ii.setSector("Standing");
+                ii.setSeat("-");
+            }
+
+            // price breakdown (ticket price treated as gross)
+            double gross = t.getPrice();
+            double net = gross / (1.0 + VAT_RATE);
+            double vat = gross - net;
+
+            ii.setPriceGross(round2(gross));
+            ii.setPriceNet(round2(net));
+            ii.setPriceVat(round2(vat));
+
+            return ii;
+        }).toList();
+
+        invoice.setItems(items);
+
+        double totalGross = items.stream().mapToDouble(InvoiceItem::getPriceGross).sum();
+        double totalVat = items.stream().mapToDouble(InvoiceItem::getPriceVat).sum();
+
+        invoice.setTotalAmount(round2(totalGross));
+        invoice.setVatAmount(round2(totalVat));
 
         Invoice saved = invoiceRepo.save(invoice);
         return invoiceMapper.toDto(saved);
     }
+
+    private double round2(double v) {
+        return Math.round(v * 100.0) / 100.0;
+    }
+
 
     @Override
     public InvoiceDTO getInvoice(Long invoiceId) {
@@ -108,7 +178,7 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     public void checkRightfulOwner(Long userId, Long invoiceId) {
-        // TODO (Issue 5): validate invoice belongs to the requesting user
+        // TODO: validate invoice belongs to user (если добавишь связь invoice->user или order->user)
     }
 
     @Override
@@ -123,7 +193,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                 "Cannot create cancellation invoice: original invoice has no invoiceNumber"
             );
         }
-        // check if already cancelled
+
         var existing = cancellationInvoiceRepo.findFirstByOriginalInvoiceId(invoiceId);
         if (existing.isPresent()) {
             return cancellationInvoiceMapper.toDto(existing.get());
@@ -136,12 +206,10 @@ public class InvoiceServiceImpl implements InvoiceService {
         ci.setCustomerInfo(original.getCustomerInfo());
         ci.setSellerInfo(original.getSellerInfo());
 
-        // generate cancellation number
         ci.setCancellationInvoiceNumber(
             invoiceNumberGenerator.generateCancellationInvoiceNumber()
         );
 
-        // reverse items
         List<CancellationInvoiceItem> items = original.getItems().stream().map(item -> {
             CancellationInvoiceItem ciItem = new CancellationInvoiceItem();
             ciItem.setCancellationInvoice(ci);
@@ -162,9 +230,8 @@ public class InvoiceServiceImpl implements InvoiceService {
 
         ci.setItems(items);
 
-        // totals
-        double refundGross = items.stream().mapToDouble(i -> i.getPriceGross()).sum();
-        double refundVat   = items.stream().mapToDouble(i -> i.getPriceVat()).sum();
+        double refundGross = items.stream().mapToDouble(CancellationInvoiceItem::getPriceGross).sum();
+        double refundVat = items.stream().mapToDouble(CancellationInvoiceItem::getPriceVat).sum();
 
         ci.setTotalRefundAmount(refundGross);
         ci.setVatRefundAmount(refundVat);
@@ -181,9 +248,6 @@ public class InvoiceServiceImpl implements InvoiceService {
             .orElseThrow(() -> new RuntimeException("Cancellation invoice not found"));
 
         InvoicePdfData data = invoicePdfMapper.toCancellationPdfData(ci);
-
         return pdfGenerator.generateCancellationInvoicePdf(data);
     }
-
-
 }

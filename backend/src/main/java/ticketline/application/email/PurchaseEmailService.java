@@ -17,4 +17,5 @@ public interface PurchaseEmailService {
         byte[] receiptPdf,
         byte[] ticketPdf
     );
+
 }

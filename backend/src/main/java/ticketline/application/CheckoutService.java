@@ -13,7 +13,7 @@ public interface CheckoutService {
 
     CheckoutDto getStatus(long checkoutId, Long userId);
 
-    void pay(long checkoutId, Long userId);
+    void pay(long checkoutId, Long userId, String receiptEmail);
 
     void cancel(long checkoutId, Long userId);
 

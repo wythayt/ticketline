@@ -43,65 +43,69 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
 
             document.open();
 
-            // 2 columns: left = content, right = QR placeholder
-            PdfPTable layout = new PdfPTable(2);
-            layout.setWidthPercentage(100);
-            layout.setWidths(new float[]{3, 1});
+            int total = model.tickets().size();
+            int index = 1;
 
-            // LEFT COLUMN
-            PdfPTable content = new PdfPTable(1);
-            content.setWidthPercentage(100);
+            for (var t : model.tickets()) {
 
-            content.addCell(noBorder("Ticket 1 of 1", TITLE_FONT));
-            content.addCell(spacer());
+                // 2 columns: left = content, right = QR placeholder
+                PdfPTable layout = new PdfPTable(2);
+                layout.setWidthPercentage(100);
+                layout.setWidths(new float[]{3, 1});
 
-            content.addCell(labelValue("Event", model.eventName()));
-            content.addCell(labelValue(
-                "Date",
-                model.performanceDateTime().format(DATE_FMT)
-            ));
-            content.addCell(labelValue(
-                "Time",
-                model.performanceDateTime().format(TIME_FMT)
-            ));
-            content.addCell(labelValue("Venue", model.venueName()));
+                // LEFT COLUMN
+                PdfPTable content = new PdfPTable(1);
+                content.setWidthPercentage(100);
 
-            content.addCell(spacer());
+                content.addCell(noBorder("Ticket " + index + " of " + total, TITLE_FONT));
+                content.addCell(spacer());
 
-            // IMPORTANT: row / sector swapped already in model
-            var t = model.tickets().getFirst();
+                content.addCell(labelValue("Event", model.eventName()));
+                content.addCell(labelValue("Date", model.performanceDateTime().format(DATE_FMT)));
+                content.addCell(labelValue("Time", model.performanceDateTime().format(TIME_FMT)));
+                content.addCell(labelValue("Venue", model.venueName()));
 
-            content.addCell(labelValue("Seat", t.seatOrSector()));
-            content.addCell(labelValue("Quantity", String.valueOf(t.quantity())));
-            content.addCell(labelValue("Price", t.price() + " €"));
+                content.addCell(spacer());
 
-            content.addCell(spacer());
+                content.addCell(labelValue("Seat", t.seatOrSector()));
+                content.addCell(labelValue("Quantity", String.valueOf(t.quantity())));
+                content.addCell(labelValue("Price", t.price() + " €"));
 
-            content.addCell(noBorder(
-                "Please present this ticket at the entrance.\n" +
-                    "Valid only for the specified performance.",
-                FOOTER_FONT
-            ));
+                content.addCell(spacer());
 
-            // RIGHT COLUMN (QR placeholder)
-            PdfPCell qrPlaceholder = new PdfPCell(new Phrase(" "));
-            qrPlaceholder.setBorder(Rectangle.BOX);
-            qrPlaceholder.setFixedHeight(120);
-            qrPlaceholder.setHorizontalAlignment(Element.ALIGN_CENTER);
-            qrPlaceholder.setVerticalAlignment(Element.ALIGN_MIDDLE);
+                content.addCell(noBorder(
+                    "Please present this ticket at the entrance.\n" +
+                        "Valid only for the specified performance.",
+                    FOOTER_FONT
+                ));
 
-            layout.addCell(wrap(content));
-            layout.addCell(qrPlaceholder);
+                // RIGHT COLUMN (QR placeholder)
+                PdfPCell qrPlaceholder = new PdfPCell(new Phrase(" "));
+                qrPlaceholder.setBorder(Rectangle.BOX);
+                qrPlaceholder.setFixedHeight(120);
+                qrPlaceholder.setHorizontalAlignment(Element.ALIGN_CENTER);
+                qrPlaceholder.setVerticalAlignment(Element.ALIGN_MIDDLE);
 
-            document.add(layout);
+                layout.addCell(wrap(content));
+                layout.addCell(qrPlaceholder);
+
+                document.add(layout);
+
+                // next page if not last
+                if (index < total) {
+                    document.newPage();
+                }
+                index++;
+            }
+
             document.close();
-
             return out.toByteArray();
 
         } catch (Exception e) {
             throw new RuntimeException("Failed to generate ticket PDF", e);
         }
     }
+
 
     // ---------- helpers ----------
 

@@ -1,10 +1,12 @@
 package ticketline.api;
 
+import jakarta.validation.Valid;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import ticketline.api.dto.CheckoutDto;
+import ticketline.api.dto.PayRequestDto;
 import ticketline.application.CheckoutService;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
@@ -55,10 +57,12 @@ public class CheckoutEndpoint {
     @PostMapping("/{checkoutId}/pay")
     public void pay(
         @PathVariable("checkoutId") long checkoutId,
+        @RequestBody(required = false) @Valid PayRequestDto body,
         Authentication authentication
     ) {
         User user = getAuthenticatedUser(authentication);
-        checkoutService.pay(checkoutId, user.getId());
+        String receiptEmail = (body == null) ? null : body.receiptEmail();
+        checkoutService.pay(checkoutId, user.getId(), receiptEmail);
     }
 
     /**

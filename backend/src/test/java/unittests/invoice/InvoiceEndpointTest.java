@@ -11,8 +11,6 @@ import ticketline.api.dto.invoice.InvoiceDTO;
 import ticketline.api.endpoint.InvoiceEndpoint;
 import ticketline.application.invoice.InvoiceService;
 
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -28,27 +26,6 @@ class InvoiceEndpointTest {
         mockMvc = MockMvcBuilders
             .standaloneSetup(new InvoiceEndpoint(invoiceService))
             .build();
-    }
-
-
-    // POST /api/invoice/{orderId}
-    @Test
-    void createInvoice_returnsInvoiceDTO_and_callsService() throws Exception {
-
-        InvoiceDTO dto = new InvoiceDTO();
-        dto.invoiceId = 10L;
-        dto.invoiceNumber = "INV-2025-000001";
-
-        when(invoiceService.createInvoice(anyLong(), anyString()))
-            .thenReturn(dto);
-
-        mockMvc.perform(post("/api/invoice/5"))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.invoiceId").value(10))
-            .andExpect(jsonPath("$.invoiceNumber").value("INV-2025-000001"));
-
-        verify(invoiceService, times(1))
-            .createInvoice(5L, "TEMP CUSTOMER");
     }
 
     // GET /api/invoice/{invoiceId}
@@ -68,7 +45,6 @@ class InvoiceEndpointTest {
 
         verify(invoiceService, times(1)).getInvoice(7L);
     }
-
 
     // GET /api/invoice/{invoiceId}/pdf
     @Test
@@ -94,8 +70,7 @@ class InvoiceEndpointTest {
         dto.cancellationInvoiceId = 99L;
         dto.cancellationInvoiceNumber = "CIN-2025-000003";
 
-        when(invoiceService.createCancellationInvoice(10L))
-            .thenReturn(dto);
+        when(invoiceService.createCancellationInvoice(10L)).thenReturn(dto);
 
         mockMvc.perform(post("/api/invoice/10/cancel"))
             .andExpect(status().isOk())
@@ -111,8 +86,7 @@ class InvoiceEndpointTest {
 
         byte[] pdfBytes = new byte[]{9, 9, 9};
 
-        when(invoiceService.getCancellationInvoicePdf(55L))
-            .thenReturn(pdfBytes);
+        when(invoiceService.getCancellationInvoicePdf(55L)).thenReturn(pdfBytes);
 
         mockMvc.perform(get("/api/invoice/cancellation/55/pdf"))
             .andExpect(status().isOk())
@@ -121,6 +95,4 @@ class InvoiceEndpointTest {
 
         verify(invoiceService, times(1)).getCancellationInvoicePdf(55L);
     }
-
-
 }

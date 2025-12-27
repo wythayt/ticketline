@@ -185,7 +185,7 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     @Override
     public void checkRightfulOwner(Long userId, Long invoiceId) {
-        // TODO: validate invoice belongs to user (если добавишь связь invoice->user или order->user)
+        // TODO: validate invoice belongs to user
     }
 
     @Override

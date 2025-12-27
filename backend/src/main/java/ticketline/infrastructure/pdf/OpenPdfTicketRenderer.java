@@ -13,6 +13,13 @@ import ticketline.application.pdf.TicketPdfRenderer;
 import java.io.ByteArrayOutputStream;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * OpenPDF-based implementation of {@link TicketPdfRenderer}.
+ *
+ * <p>Renders tickets for a single performance into a PDF document.
+ * Each ticket is placed on a separate page and contains basic event,
+ * seat and pricing information.</p>
+ */
 @Component
 public class OpenPdfTicketRenderer implements TicketPdfRenderer {
 
@@ -34,6 +41,12 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
     private static final DateTimeFormatter TIME_FMT =
         DateTimeFormatter.ofPattern("HH:mm");
 
+    /**
+     * Renders the given ticket model into a PDF document.
+     *
+     * @param model ticket PDF model containing performance and ticket data
+     * @return generated ticket PDF as byte array
+     */
     @Override
     public byte[] render(TicketPdfModel model) {
         try {
@@ -48,12 +61,12 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
 
             for (var t : model.tickets()) {
 
-                // 2 columns: left = content, right = QR placeholder
+                // Two-column layout: left = ticket content, right = QR placeholder
                 PdfPTable layout = new PdfPTable(2);
                 layout.setWidthPercentage(100);
                 layout.setWidths(new float[]{3, 1});
 
-                // LEFT COLUMN
+                // Left column with ticket information
                 PdfPTable content = new PdfPTable(1);
                 content.setWidthPercentage(100);
 
@@ -79,7 +92,7 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
                     FOOTER_FONT
                 ));
 
-                // RIGHT COLUMN (QR placeholder)
+                // Right column reserved for QR code (placeholder for now)
                 PdfPCell qrPlaceholder = new PdfPCell(new Phrase(" "));
                 qrPlaceholder.setBorder(Rectangle.BOX);
                 qrPlaceholder.setFixedHeight(120);
@@ -91,7 +104,7 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
 
                 document.add(layout);
 
-                // next page if not last
+                // Start a new page for the next ticket
                 if (index < total) {
                     document.newPage();
                 }
@@ -106,9 +119,13 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
         }
     }
 
-
-    // ---------- helpers ----------
-
+    /**
+     * Creates a table cell containing a bold label and a normal value.
+     *
+     * @param label label text
+     * @param value value text
+     * @return formatted PDF cell
+     */
     private PdfPCell labelValue(String label, String value) {
         Phrase p = new Phrase();
         p.add(new Chunk(label + ": ", LABEL_FONT));
@@ -120,6 +137,13 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
         return cell;
     }
 
+    /**
+     * Creates a borderless cell with custom font.
+     *
+     * @param text cell text
+     * @param font font to use
+     * @return PDF cell without borders
+     */
     private PdfPCell noBorder(String text, Font font) {
         PdfPCell cell = new PdfPCell(new Phrase(text, font));
         cell.setBorder(Rectangle.NO_BORDER);
@@ -127,6 +151,11 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
         return cell;
     }
 
+    /**
+     * Creates a small vertical spacer cell.
+     *
+     * @return spacer cell
+     */
     private PdfPCell spacer() {
         PdfPCell cell = new PdfPCell(new Phrase(" "));
         cell.setBorder(Rectangle.NO_BORDER);
@@ -134,6 +163,12 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
         return cell;
     }
 
+    /**
+     * Wraps a table inside a borderless cell.
+     *
+     * @param table inner table
+     * @return wrapped table cell
+     */
     private PdfPCell wrap(PdfPTable table) {
         PdfPCell cell = new PdfPCell(table);
         cell.setBorder(Rectangle.NO_BORDER);

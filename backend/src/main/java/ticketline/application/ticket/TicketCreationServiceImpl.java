@@ -16,6 +16,12 @@ import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Default implementation of {@link TicketCreationService}.
+ *
+ * Creates ticket entities from cart items depending on the venue type
+ * (SEATED, SECTOR, STANDING) and persists them in the database.
+ */
 @Service
 public class TicketCreationServiceImpl implements  TicketCreationService {
 
@@ -53,11 +59,10 @@ public class TicketCreationServiceImpl implements  TicketCreationService {
 
             switch (type) {
                 case SEATED -> {
-                    // грузим все performance seats и делаем map по venueSeatId
                     List<PerformanceSeat> perfSeats = seatmapRepository.findSeatsByPerformance(perf.getPerformanceId());
                     Map<Long, PerformanceSeat> seatById = perfSeats.stream()
                         .collect(Collectors.toMap(
-                            ps -> ps.getSeat().getSeatId(), // <-- у VenueSeat должен быть getSeatId()
+                            ps -> ps.getSeat().getSeatId(),
                             ps -> ps,
                             (a, b) -> a
                         ));
@@ -69,7 +74,7 @@ public class TicketCreationServiceImpl implements  TicketCreationService {
                         }
 
                         Ticket t = baseTicket(perf, VenueType.SEATED);
-                        t.setRowNumber(ps.getSeat().getRow());     // <-- у VenueSeat должны быть поля row/seat
+                        t.setRowNumber(ps.getSeat().getRow());
                         t.setSeatNumber(ps.getSeat().getSeatNumber());
                         t.setPrice(ps.getPrice());
                         created.add(ticketRepository.save(t));
@@ -87,8 +92,8 @@ public class TicketCreationServiceImpl implements  TicketCreationService {
 
                     for (int i = 0; i < cartItem.getQuantity(); i++) {
                         Ticket t = baseTicket(perf, VenueType.SECTOR);
-                        t.setSectorName(sector.getSector().getName()); // <-- у PerformanceSector должен быть сектор с name
-                        t.setPrice(sector.getPrice());                 // <-- у PerformanceSector обычно есть price
+                        t.setSectorName(sector.getSector().getName());
+                        t.setPrice(sector.getPrice());
                         created.add(ticketRepository.save(t));
                     }
                 }
@@ -109,14 +114,24 @@ public class TicketCreationServiceImpl implements  TicketCreationService {
         return created;
     }
 
+
+    /**
+     * Creates a base ticket instance with common fields populated.
+     *
+     * <p>Specific seat, sector and price information is filled
+     * depending on the venue type.</p>
+     *
+     * @param perf performance the ticket belongs to
+     * @param type venue type of the ticket
+     * @return initialized ticket entity
+     */
     private Ticket baseTicket(Performance perf, VenueType type) {
         Ticket t = new Ticket();
         t.setTicketNumber(UUID.randomUUID().toString().replace("-", "").toUpperCase());
         t.setPerformanceId(perf.getPerformanceId());
 
-        // ВАЖНО: eventId должен существовать у Event
-        // если у тебя метод называется иначе — поправишь тут
-        t.setEventId(perf.getEvent().getEventId()); // <-- проверь имя геттера в Event
+
+        t.setEventId(perf.getEvent().getEventId());
 
         t.setVenueType(type);
         t.setCreatedAt(Instant.now());

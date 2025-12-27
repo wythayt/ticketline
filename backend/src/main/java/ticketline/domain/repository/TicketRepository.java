@@ -5,6 +5,17 @@ import ticketline.domain.model.Ticket;
 
 import java.util.List;
 
+/**
+ * Repository for accessing and managing {@link Ticket} entities.
+ */
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
+
+    /**
+     * Returns all tickets for a given user and order.
+     *
+     * @param userId id of the ticket owner
+     * @param orderId id of the order (checkout/order identifier)
+     * @return list of tickets belonging to the user and order
+     */
     List<Ticket> findAllByUserIdAndOrderId(Long userId, Long orderId);
 }

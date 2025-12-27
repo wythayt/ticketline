@@ -25,6 +25,13 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 
+/**
+ * Application service responsible for invoice creation and retrieval.
+ *
+ * Handles generation of invoices and cancellation invoices based on purchased tickets,
+ * calculates VAT amounts, persists invoice data and produces PDF representations
+ * used for email delivery after checkout.
+ */
 @Service
 public class InvoiceServiceImpl implements InvoiceService {
 

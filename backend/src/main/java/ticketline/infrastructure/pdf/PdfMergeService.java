@@ -4,15 +4,26 @@ import com.lowagie.text.Document;
 import com.lowagie.text.pdf.PdfCopy;
 import com.lowagie.text.pdf.PdfImportedPage;
 import com.lowagie.text.pdf.PdfReader;
-import com.lowagie.text.pdf.PdfWriter;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
 import java.util.List;
 
+/**
+ * Utility service for merging multiple PDF byte arrays into a single PDF.
+ * <p>
+ * Preserves page order: PDFs are appended in the order provided, and all pages of each PDF are copied.
+ */
 @Service
 public class PdfMergeService {
 
+    /**
+     * Merges a list of PDFs into one PDF.
+     *
+     * @param pdfs list of PDF byte arrays in the desired merge order
+     * @return merged PDF bytes; returns empty array if input is {@code null} or empty
+     * @throws RuntimeException if reading or merging fails
+     */
     public byte[] merge(List<byte[]> pdfs) {
         if (pdfs == null || pdfs.isEmpty()) return new byte[0];
         if (pdfs.size() == 1) return pdfs.getFirst();

@@ -1,8 +1,6 @@
 package ticketline.infrastructure.pdf;
 
 import com.lowagie.text.*;
-import com.lowagie.text.Font;
-import com.lowagie.text.Rectangle;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
@@ -13,27 +11,29 @@ import ticketline.application.pdf.TicketPdfRenderer;
 import java.io.ByteArrayOutputStream;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * OpenPDF-based implementation of {@link TicketPdfRenderer}.
+ *
+ * Renders a single ticket page containing event details and an embedded QR code.
+ */
 @Component
 public class OpenPdfTicketRenderer implements TicketPdfRenderer {
 
-    private static final Font TITLE_FONT =
-        new Font(Font.HELVETICA, 16, Font.BOLD);
+    private static final Font TITLE_FONT = new Font(Font.HELVETICA, 16, Font.BOLD);
+    private static final Font LABEL_FONT = new Font(Font.HELVETICA, 11, Font.BOLD);
+    private static final Font VALUE_FONT = new Font(Font.HELVETICA, 11);
+    private static final Font FOOTER_FONT = new Font(Font.HELVETICA, 9);
 
-    private static final Font LABEL_FONT =
-        new Font(Font.HELVETICA, 11, Font.BOLD);
+    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+    private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
 
-    private static final Font VALUE_FONT =
-        new Font(Font.HELVETICA, 11);
-
-    private static final Font FOOTER_FONT =
-        new Font(Font.HELVETICA, 9);
-
-    private static final DateTimeFormatter DATE_FMT =
-        DateTimeFormatter.ofPattern("dd.MM.yyyy");
-
-    private static final DateTimeFormatter TIME_FMT =
-        DateTimeFormatter.ofPattern("HH:mm");
-
+    /**
+     * Renders the prepared ticket model into a PDF document.
+     *
+     * @param model prepared ticket PDF model
+     * @return PDF bytes
+     * @throws RuntimeException if PDF creation fails
+     */
     @Override
     public byte[] render(TicketPdfModel model) {
         try {
@@ -43,12 +43,10 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
 
             document.open();
 
-            // 2 columns: left = content, right = QR placeholder
             PdfPTable layout = new PdfPTable(2);
             layout.setWidthPercentage(100);
             layout.setWidths(new float[]{3, 1});
 
-            // LEFT COLUMN
             PdfPTable content = new PdfPTable(1);
             content.setWidthPercentage(100);
 
@@ -56,25 +54,16 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
             content.addCell(spacer());
 
             content.addCell(labelValue("Event", model.eventName()));
-            content.addCell(labelValue(
-                "Date",
-                model.performanceDateTime().format(DATE_FMT)
-            ));
-            content.addCell(labelValue(
-                "Time",
-                model.performanceDateTime().format(TIME_FMT)
-            ));
+            content.addCell(labelValue("Date", model.performanceDateTime().format(DATE_FMT)));
+            content.addCell(labelValue("Time", model.performanceDateTime().format(TIME_FMT)));
             content.addCell(labelValue("Venue", model.venueName()));
-
             content.addCell(spacer());
 
-            // IMPORTANT: row / sector swapped already in model
-            var t = model.tickets().getFirst();
+            TicketPdfModel.TicketLine t = model.tickets().getFirst();
 
             content.addCell(labelValue("Seat", t.seatOrSector()));
             content.addCell(labelValue("Quantity", String.valueOf(t.quantity())));
             content.addCell(labelValue("Price", t.price() + " €"));
-
             content.addCell(spacer());
 
             content.addCell(noBorder(
@@ -83,15 +72,10 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
                 FOOTER_FONT
             ));
 
-            // RIGHT COLUMN (QR placeholder)
-            PdfPCell qrPlaceholder = new PdfPCell(new Phrase(" "));
-            qrPlaceholder.setBorder(Rectangle.BOX);
-            qrPlaceholder.setFixedHeight(120);
-            qrPlaceholder.setHorizontalAlignment(Element.ALIGN_CENTER);
-            qrPlaceholder.setVerticalAlignment(Element.ALIGN_MIDDLE);
+            PdfPCell qrCell = buildQrCell(t.qrPngBytes());
 
             layout.addCell(wrap(content));
-            layout.addCell(qrPlaceholder);
+            layout.addCell(qrCell);
 
             document.add(layout);
             document.close();
@@ -103,8 +87,37 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
         }
     }
 
-    // ---------- helpers ----------
+    /**
+     * Builds a table cell containing a QR code image.
+     *
+     * @param qrPngBytes QR code PNG bytes
+     * @return a PDF cell with the embedded image (or a placeholder cell on error)
+     */
+    private PdfPCell buildQrCell(byte[] qrPngBytes) {
+        try {
+            Image qr = Image.getInstance(qrPngBytes);
+            qr.scaleToFit(120, 120);
+            qr.setAlignment(Element.ALIGN_CENTER);
 
+            PdfPCell cell = new PdfPCell();
+            cell.setBorder(Rectangle.BOX);
+            cell.setFixedHeight(140);
+            cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+            cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+            cell.addElement(qr);
+            return cell;
+
+        } catch (Exception e) {
+            PdfPCell cell = new PdfPCell(new Phrase("QR ERROR"));
+            cell.setBorder(Rectangle.BOX);
+            cell.setFixedHeight(140);
+            cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+            cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+            return cell;
+        }
+    }
+
+    /** Creates a label-value cell without borders. */
     private PdfPCell labelValue(String label, String value) {
         Phrase p = new Phrase();
         p.add(new Chunk(label + ": ", LABEL_FONT));
@@ -116,6 +129,13 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
         return cell;
     }
 
+    /**
+     * Creates a borderless text cell.
+     *
+     * @param text cell text
+     * @param font font to use
+     * @return borderless PDF cell
+     */
     private PdfPCell noBorder(String text, Font font) {
         PdfPCell cell = new PdfPCell(new Phrase(text, font));
         cell.setBorder(Rectangle.NO_BORDER);
@@ -123,6 +143,11 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
         return cell;
     }
 
+    /**
+     * Adds vertical spacing between sections.
+     *
+     * @return spacing cell
+     */
     private PdfPCell spacer() {
         PdfPCell cell = new PdfPCell(new Phrase(" "));
         cell.setBorder(Rectangle.NO_BORDER);
@@ -130,6 +155,12 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
         return cell;
     }
 
+    /**
+     * Wraps a nested table into a borderless cell.
+     *
+     * @param table nested table
+     * @return cell containing the table
+     */
     private PdfPCell wrap(PdfPTable table) {
         PdfPCell cell = new PdfPCell(table);
         cell.setBorder(Rectangle.NO_BORDER);

@@ -1,4 +1,4 @@
-package integrationtest;
+package integrationtest.ticket;
 
 import org.junit.jupiter.api.Test;
 import ticketline.application.pdf.TicketPdfModel;

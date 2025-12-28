@@ -1,7 +1,5 @@
 package ticketline.application.pdf;
 
-import ticketline.application.pdf.TicketPdfModel;
-
 
 /**
  * Renders ticket PDF documents based on a presentation model.

@@ -14,22 +14,45 @@ import java.io.ByteArrayOutputStream;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * Generates invoice and cancellation invoice PDFs using OpenPDF (iText 2).
+ * Produces a simple A4 document with header, item table and totals.
+ */
 @Service
 public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorService {
 
     private static final DateTimeFormatter DATE_FORMAT =
         DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
+    /**
+     * Generates a standard invoice PDF.
+     *
+     * @param data invoice data used for rendering
+     * @return PDF bytes
+     */
     @Override
     public byte[] generateInvoicePdf(InvoicePdfData data) {
         return generatePdf(data, false);
     }
 
+    /**
+     * Generates a cancellation (storno) invoice PDF.
+     *
+     * @param data cancellation invoice data used for rendering
+     * @return PDF bytes
+     */
     @Override
     public byte[] generateCancellationInvoicePdf(InvoicePdfData data) {
         return generatePdf(data, true);
     }
 
+    /**
+     * Creates the PDF document. For cancellation invoices, amounts are rendered as negative values.
+     *
+     * @param data invoice data (header + items)
+     * @param isCancellation whether to render as cancellation invoice
+     * @return PDF bytes
+     */
     private byte[] generatePdf(InvoicePdfData data, boolean isCancellation) {
 
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
@@ -38,9 +61,6 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
             PdfWriter.getInstance(doc, baos);
             doc.open();
 
-            // ------------------------------------------------------------------
-            // Fonts
-            // ------------------------------------------------------------------
             Font titleFont = new Font(Font.HELVETICA, 28, Font.BOLD);
             Font headerFont = new Font(Font.HELVETICA, 14, Font.BOLD);
             Font bold = new Font(Font.HELVETICA, 11, Font.BOLD);
@@ -49,16 +69,10 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
             Font smallGray = new Font(Font.HELVETICA, 9, Font.NORMAL, new Color(136, 136, 136));
             Font footerFont = new Font(Font.HELVETICA, 9, Font.NORMAL, new Color(120, 120, 120));
 
-            // ------------------------------------------------------------------
-            // Title
-            // ------------------------------------------------------------------
             Paragraph title = new Paragraph("Ticketline 4.0", titleFont);
             title.setSpacingAfter(10);
             doc.add(title);
 
-            // ------------------------------------------------------------------
-            // Header
-            // ------------------------------------------------------------------
             PdfPTable headerTable = new PdfPTable(new float[]{70, 30});
             headerTable.setWidthPercentage(100);
 
@@ -88,16 +102,10 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
             ));
             doc.add(Chunk.NEWLINE);
 
-            // ------------------------------------------------------------------
-            // Seller / Customer
-            // ------------------------------------------------------------------
             doc.add(new Paragraph("Seller: " + data.getSellerInfo(), sellerCustomerFont));
             doc.add(new Paragraph("Customer: " + data.getCustomerInfo(), sellerCustomerFont));
             doc.add(Chunk.NEWLINE);
 
-            // ------------------------------------------------------------------
-            // CALCULATE TOTALS (SOURCE OF TRUTH = ITEMS)
-            // ------------------------------------------------------------------
             double netTotal = data.getItems().stream()
                 .mapToDouble(InvoicePdfItemData::getPriceNet)
                 .sum();
@@ -116,9 +124,6 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
                 grossTotal = -grossTotal;
             }
 
-            // ------------------------------------------------------------------
-            // Items table
-            // ------------------------------------------------------------------
             doc.add(new Paragraph("Items:", headerFont));
 
             PdfPTable table = new PdfPTable(new float[]{110, 100, 150, 40, 55, 55});
@@ -152,9 +157,6 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
             table.setSpacingAfter(15);
             doc.add(table);
 
-            // ------------------------------------------------------------------
-            // Totals
-            // ------------------------------------------------------------------
             doc.add(createTwoColumn(
                 "Ticket Price (Net)",
                 String.format("%.2f €", netTotal),
@@ -192,9 +194,6 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
 
             doc.add(Chunk.NEWLINE);
 
-            // ------------------------------------------------------------------
-            // Cancellation reference
-            // ------------------------------------------------------------------
             if (isCancellation && data.getOriginalInvoiceNumber() != null) {
                 Paragraph ref = new Paragraph(
                     "Reference to original invoice: " + data.getOriginalInvoiceNumber(),
@@ -204,9 +203,6 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
                 doc.add(ref);
             }
 
-            // ------------------------------------------------------------------
-            // Footer
-            // ------------------------------------------------------------------
             PdfPTable footer = new PdfPTable(new float[]{70, 30});
             footer.setWidthPercentage(100);
 
@@ -234,10 +230,13 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
         }
     }
 
-    // ----------------------------------------------------------------------
-    // Helpers
-    // ----------------------------------------------------------------------
-
+    /**
+     * Adds a styled header cell to the given PDF table.
+     *
+     * @param table target table
+     * @param text header label
+     * @param font font for header text
+     */
     private void addHeaderCell(PdfPTable table, String text, Font font) {
         PdfPCell cell = new PdfPCell(new Phrase(text, font));
         cell.setBackgroundColor(new Color(240, 240, 240));
@@ -245,6 +244,15 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
         table.addCell(cell);
     }
 
+    /**
+     * Creates a simple two-column table (label/value) for totals lines.
+     *
+     * @param leftLabel left column text
+     * @param rightValue right column text
+     * @param leftFont font for left column
+     * @param rightFont font for right column
+     * @return a two-column table ready to be added to the document
+     */
     private PdfPTable createTwoColumn(
         String leftLabel,
         String rightValue,

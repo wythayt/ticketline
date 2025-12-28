@@ -14,7 +14,9 @@ import java.time.format.DateTimeFormatter;
 /**
  * OpenPDF-based implementation of {@link TicketPdfRenderer}.
  *
- * Renders a single ticket page containing event details and an embedded QR code.
+ * <p>Renders tickets for a single performance into a PDF document.
+ * Each ticket is placed on a separate page and contains basic event,
+ * seat and pricing information.</p>
  */
 @Component
 public class OpenPdfTicketRenderer implements TicketPdfRenderer {
@@ -28,11 +30,10 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
 
     /**
-     * Renders the prepared ticket model into a PDF document.
+     * Renders the given ticket model into a PDF document.
      *
-     * @param model prepared ticket PDF model
-     * @return PDF bytes
-     * @throws RuntimeException if PDF creation fails
+     * @param model ticket PDF model containing performance and ticket data
+     * @return generated ticket PDF as byte array
      */
     @Override
     public byte[] render(TicketPdfModel model) {
@@ -43,43 +44,62 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
 
             document.open();
 
-            PdfPTable layout = new PdfPTable(2);
-            layout.setWidthPercentage(100);
-            layout.setWidths(new float[]{3, 1});
+            int total = model.tickets().size();
+            int index = 1;
 
-            PdfPTable content = new PdfPTable(1);
-            content.setWidthPercentage(100);
+            for (var t : model.tickets()) {
 
-            content.addCell(noBorder("Ticket 1 of 1", TITLE_FONT));
-            content.addCell(spacer());
+                // Two-column layout: left = ticket content, right = QR placeholder
+                PdfPTable layout = new PdfPTable(2);
+                layout.setWidthPercentage(100);
+                layout.setWidths(new float[]{3, 1});
 
-            content.addCell(labelValue("Event", model.eventName()));
-            content.addCell(labelValue("Date", model.performanceDateTime().format(DATE_FMT)));
-            content.addCell(labelValue("Time", model.performanceDateTime().format(TIME_FMT)));
-            content.addCell(labelValue("Venue", model.venueName()));
-            content.addCell(spacer());
+                // Left column with ticket information
+                PdfPTable content = new PdfPTable(1);
+                content.setWidthPercentage(100);
 
-            TicketPdfModel.TicketLine t = model.tickets().getFirst();
+                content.addCell(noBorder("Ticket " + index + " of " + total, TITLE_FONT));
+                content.addCell(spacer());
 
-            content.addCell(labelValue("Seat", t.seatOrSector()));
-            content.addCell(labelValue("Quantity", String.valueOf(t.quantity())));
-            content.addCell(labelValue("Price", t.price() + " €"));
-            content.addCell(spacer());
+                content.addCell(labelValue("Event", model.eventName()));
+                content.addCell(labelValue("Date", model.performanceDateTime().format(DATE_FMT)));
+                content.addCell(labelValue("Time", model.performanceDateTime().format(TIME_FMT)));
+                content.addCell(labelValue("Venue", model.venueName()));
 
-            content.addCell(noBorder(
-                "Please present this ticket at the entrance.\n" +
-                    "Valid only for the specified performance.",
-                FOOTER_FONT
-            ));
+                content.addCell(spacer());
 
-            PdfPCell qrCell = buildQrCell(t.qrPngBytes());
+                content.addCell(labelValue("Seat", t.seatOrSector()));
+                content.addCell(labelValue("Quantity", String.valueOf(t.quantity())));
+                content.addCell(labelValue("Price", t.price() + " €"));
 
-            layout.addCell(wrap(content));
-            layout.addCell(qrCell);
+                content.addCell(spacer());
 
-            document.add(layout);
+                content.addCell(noBorder(
+                    "Please present this ticket at the entrance.\n" +
+                        "Valid only for the specified performance.",
+                    FOOTER_FONT
+                ));
+
+                // Right column reserved for QR code (placeholder for now)
+                PdfPCell qrPlaceholder = new PdfPCell(new Phrase(" "));
+                qrPlaceholder.setBorder(Rectangle.BOX);
+                qrPlaceholder.setFixedHeight(120);
+                qrPlaceholder.setHorizontalAlignment(Element.ALIGN_CENTER);
+                qrPlaceholder.setVerticalAlignment(Element.ALIGN_MIDDLE);
+
+                layout.addCell(wrap(content));
+                layout.addCell(qrPlaceholder);
+
+                document.add(layout);
+
+                // Start a new page for the next ticket
+                if (index < total) {
+                    document.newPage();
+                }
+                index++;
+            }
+
             document.close();
-
             return out.toByteArray();
 
         } catch (Exception e) {
@@ -130,11 +150,11 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
     }
 
     /**
-     * Creates a borderless text cell.
+     * Creates a borderless cell with custom font.
      *
      * @param text cell text
      * @param font font to use
-     * @return borderless PDF cell
+     * @return PDF cell without borders
      */
     private PdfPCell noBorder(String text, Font font) {
         PdfPCell cell = new PdfPCell(new Phrase(text, font));
@@ -144,9 +164,9 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
     }
 
     /**
-     * Adds vertical spacing between sections.
+     * Creates a small vertical spacer cell.
      *
-     * @return spacing cell
+     * @return spacer cell
      */
     private PdfPCell spacer() {
         PdfPCell cell = new PdfPCell(new Phrase(" "));
@@ -156,10 +176,10 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
     }
 
     /**
-     * Wraps a nested table into a borderless cell.
+     * Wraps a table inside a borderless cell.
      *
-     * @param table nested table
-     * @return cell containing the table
+     * @param table inner table
+     * @return wrapped table cell
      */
     private PdfPCell wrap(PdfPTable table) {
         PdfPCell cell = new PdfPCell(table);

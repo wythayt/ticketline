@@ -38,6 +38,14 @@ public class Ticket {
     private Long eventId; // FK to Event
 
     @NotNull
+    @Column(nullable = false)
+    private Long userId;
+
+    @NotNull
+    @Column(nullable = false)
+    private Long orderId;
+
+    @NotNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private VenueType venueType; // SEATED, SECTOR, STANDING
@@ -106,6 +114,9 @@ public class Ticket {
         return isCancelled;
     }
 
+    public Long getUserId() { return userId; }
+    public Long getOrderId() { return orderId; }
+
 
     public void setTicketNumber(String ticketNumber) {
         this.ticketNumber = ticketNumber;
@@ -146,5 +157,8 @@ public class Ticket {
     public void setIsCancelled(boolean isCancelled) {
         this.isCancelled = isCancelled;
     }
+
+    public void setUserId(Long userId) { this.userId = userId; }
+    public void setOrderId(Long orderId) { this.orderId = orderId; }
 
 }

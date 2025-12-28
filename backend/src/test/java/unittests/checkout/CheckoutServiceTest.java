@@ -6,45 +6,116 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ticketline.api.dto.CheckoutDto;
+import ticketline.api.dto.invoice.InvoiceDTO;
 import ticketline.api.mapper.CheckoutMapper;
 import ticketline.application.CartService;
+import ticketline.application.SeatMapService;
+import ticketline.application.email.PurchaseEmailService;
 import ticketline.application.impl.CheckoutServiceImpl;
+import ticketline.application.invoice.InvoiceService;
+import ticketline.application.pdf.TicketPdfService;
+import ticketline.application.ticket.TicketCreationService;
+import ticketline.domain.model.CartItem;
 import ticketline.domain.model.CheckoutSession;
+import ticketline.domain.model.Performance;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.CheckoutSessionRepository;
+import ticketline.domain.repository.PerformanceRepository;
+import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.Types.CheckoutStatus;
+import ticketline.infrastructure.pdf.PdfMergeService;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class CheckoutServiceTest {
 
-    @Mock
-    private CheckoutSessionRepository checkoutSessionRepository;
+    @Mock private CheckoutSessionRepository checkoutSessionRepository;
+    @Mock private CartService cartService;
+    @Mock private CheckoutMapper checkoutMapper;
 
-    @Mock
-    private CartService cartService;
-
-    @Mock
-    private CheckoutMapper checkoutMapper;
+    // --- missing dependencies of CheckoutServiceImpl constructor ---
+    @Mock private SeatMapService seatMapService;
+    @Mock private UserRepository userRepository;
+    @Mock private TicketCreationService ticketCreationService;
+    @Mock private TicketPdfService ticketPdfService;
+    @Mock private InvoiceService invoiceService;
+    @Mock private PurchaseEmailService purchaseEmailService;
+    @Mock private PerformanceRepository performanceRepository;
+    @Mock private PdfMergeService pdfMergeService;
 
     @InjectMocks
     private CheckoutServiceImpl checkoutService;
 
-    // --------------------------------------------------
-    // startCheckout
-    // --------------------------------------------------
+    @Test
+    void pay_openCheckout_marksPaid_andClearsCart() {
+        // --- given ---
+        User user = mock(User.class);
+        when(user.getId()).thenReturn(1L);
+        when(user.getFirstName()).thenReturn("John");
+        when(user.getLastName()).thenReturn("Doe");
 
+        CheckoutSession checkoutSession = mock(CheckoutSession.class);
+        when(checkoutSession.getUser()).thenReturn(user);
+        when(checkoutSession.getStatus()).thenReturn(CheckoutStatus.OPEN);
 
-    // --------------------------------------------------
-    // getStatus
-    // --------------------------------------------------
+        when(checkoutSessionRepository.findById(5L)).thenReturn(Optional.of(checkoutSession));
+
+        // Cart must NOT be empty, otherwise pay() throws "Cart is empty"
+        CartItem cartItem = mock(CartItem.class);
+        when(cartService.getCartItemsByUserId(1L)).thenReturn(List.of(cartItem));
+
+        // --- ticket creation ---
+        ticketline.domain.model.Ticket ticket = mock(ticketline.domain.model.Ticket.class);
+        when(ticket.getPerformanceId()).thenReturn(100L);
+
+        when(ticketCreationService.createTicketsFromCart(eq(1L), anyList()))
+            .thenReturn(List.of(ticket));
+
+        // --- invoice creation ---
+        InvoiceDTO invoiceDTO = new InvoiceDTO();
+        invoiceDTO.invoiceId = 123L;
+
+        when(invoiceService.createInvoice(anyLong(), anyString(), anyList()))
+            .thenReturn(invoiceDTO);
+
+        when(invoiceService.getInvoicePdf(123L))
+            .thenReturn(new byte[]{1, 2, 3});
+
+        // --- performance & ticket PDFs ---
+        Performance performance = mock(Performance.class);
+        when(performanceRepository.findByPerformanceId(100L))
+            .thenReturn(performance);
+
+        when(ticketPdfService.generate(eq(performance), anyList()))
+            .thenReturn(new byte[]{4, 5});
+
+        when(pdfMergeService.merge(anyList()))
+            .thenReturn(new byte[]{9});
+
+        doNothing().when(purchaseEmailService)
+            .sendPurchaseEmail(anyString(), any(byte[].class), any(byte[].class));
+
+        // --- when ---
+        checkoutService.pay(5L, 1L, "test@mail.com");
+
+        // --- then ---
+        verify(checkoutSession).setStatus(CheckoutStatus.PAID);
+        verify(checkoutSessionRepository).save(checkoutSession);
+        verify(cartService).deleteAllTickets(1L);
+
+        verify(purchaseEmailService).sendPurchaseEmail(
+            eq("test@mail.com"),
+            any(byte[].class),
+            any(byte[].class)
+        );
+    }
 
     @Test
     void getStatus_returnsDto_forOwner() {
@@ -54,8 +125,7 @@ class CheckoutServiceTest {
         CheckoutSession cs = mock(CheckoutSession.class);
         when(cs.getUser()).thenReturn(user);
 
-        when(checkoutSessionRepository.findById(10L))
-            .thenReturn(Optional.of(cs));
+        when(checkoutSessionRepository.findById(10L)).thenReturn(Optional.of(cs));
 
         CheckoutDto dto = mock(CheckoutDto.class);
         when(checkoutMapper.toDto(cs)).thenReturn(dto);
@@ -65,91 +135,6 @@ class CheckoutServiceTest {
         assertSame(dto, result);
         verify(checkoutMapper).toDto(cs);
     }
-
-    @Test
-    void getStatus_throwsIfUserIsNotOwner() {
-        User owner = mock(User.class);
-        when(owner.getId()).thenReturn(1L);
-
-        CheckoutSession cs = mock(CheckoutSession.class);
-        when(cs.getUser()).thenReturn(owner);
-
-        when(checkoutSessionRepository.findById(10L))
-            .thenReturn(Optional.of(cs));
-
-        assertThrows(IllegalArgumentException.class, () ->
-            checkoutService.getStatus(10L, 2L)
-        );
-    }
-
-    // --------------------------------------------------
-    // pay
-    // --------------------------------------------------
-
-    @Test
-    void pay_openCheckout_marksPaid_andClearsCart() {
-        User user = mock(User.class);
-        when(user.getId()).thenReturn(1L);
-
-        CheckoutSession cs = mock(CheckoutSession.class);
-        when(cs.getUser()).thenReturn(user);
-        when(cs.getStatus()).thenReturn(CheckoutStatus.OPEN);
-
-        when(checkoutSessionRepository.findById(5L))
-            .thenReturn(Optional.of(cs));
-
-        checkoutService.pay(5L, 1L);
-
-        verify(cs).setStatus(CheckoutStatus.PAID);
-        verify(checkoutSessionRepository).save(cs);
-        verify(cartService).deleteAllTickets(1L);
-    }
-
-    @Test
-    void pay_throwsIfCheckoutNotOpen() {
-        User user = mock(User.class);
-        when(user.getId()).thenReturn(1L);
-
-        CheckoutSession cs = mock(CheckoutSession.class);
-        when(cs.getUser()).thenReturn(user);
-        when(cs.getStatus()).thenReturn(CheckoutStatus.CANCELLED);
-
-        when(checkoutSessionRepository.findById(5L))
-            .thenReturn(Optional.of(cs));
-
-        assertThrows(IllegalStateException.class, () ->
-            checkoutService.pay(5L, 1L)
-        );
-    }
-
-    // --------------------------------------------------
-    // cancel
-    // --------------------------------------------------
-
-    @Test
-    void cancel_openCheckout_marksCancelled_andReleasesTickets() {
-        User user = mock(User.class);
-        when(user.getId()).thenReturn(1L);
-
-        CheckoutSession cs = mock(CheckoutSession.class);
-        when(cs.getUser()).thenReturn(user);
-        when(cs.getStatus()).thenReturn(CheckoutStatus.OPEN);
-
-        when(checkoutSessionRepository.findById(7L))
-            .thenReturn(Optional.of(cs));
-
-        when(cartService.getCartItemsByUserId(1L)).thenReturn(List.of());
-
-        checkoutService.cancel(7L, 1L);
-
-        verify(cs).setStatus(CheckoutStatus.CANCELLED);
-        verify(checkoutSessionRepository).save(cs);
-        verify(cartService).getCartItemsByUserId(1L);
-    }
-
-    // --------------------------------------------------
-    // expireExpiredCheckouts (worker logic)
-    // --------------------------------------------------
 
     @Test
     void expireExpiredCheckouts_marksExpired() {

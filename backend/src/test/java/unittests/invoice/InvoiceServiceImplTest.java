@@ -2,7 +2,6 @@ package unittests.invoice;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import org.springframework.test.util.ReflectionTestUtils;
 import ticketline.api.dto.invoice.CancellationInvoiceDTO;
 import ticketline.api.dto.invoice.InvoiceDTO;
@@ -11,18 +10,26 @@ import ticketline.api.mapper.InvoiceMapper;
 import ticketline.api.mapper.InvoicePdfMapper;
 import ticketline.application.invoice.InvoicePdfGeneratorService;
 import ticketline.application.invoice.InvoiceServiceImpl;
+import ticketline.domain.model.Performance;
+import ticketline.domain.model.Ticket;
 import ticketline.domain.model.invoice.CancellationInvoice;
 import ticketline.domain.model.invoice.Invoice;
+import ticketline.domain.model.invoice.InvoiceItem;
 import ticketline.domain.repository.CancellationInvoiceRepository;
 import ticketline.domain.repository.InvoiceRepository;
+import ticketline.domain.repository.PerformanceRepository;
+import ticketline.infrastructure.Types.VenueType;
 import ticketline.infrastructure.pdf.dto.InvoicePdfData;
 import ticketline.infrastructure.persistence.InvoiceNumberGeneratorService;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
@@ -32,27 +39,29 @@ import static org.mockito.Mockito.*;
 public class InvoiceServiceImplTest {
 
     private InvoiceRepository invoiceRepo;
+    private CancellationInvoiceRepository cancellationRepo;
+    private PerformanceRepository performanceRepo;
+
     private InvoiceNumberGeneratorService numberGenerator;
     private InvoicePdfGeneratorService pdfGenerator;
+
     private InvoiceMapper invoiceMapper;
     private InvoicePdfMapper pdfMapper;
+    private CancellationInvoiceMapper cancellationMapper;
 
     private InvoiceServiceImpl service;
-
-    private CancellationInvoiceRepository cancellationRepo;
-    private CancellationInvoiceMapper cancellationMapper;
-    private InvoiceNumberGeneratorService cancellationNumberGenerator;
 
     @BeforeEach
     void setup() {
         invoiceRepo = mock(InvoiceRepository.class);
-        numberGenerator = mock(InvoiceNumberGeneratorService.class);
+        cancellationRepo = mock(CancellationInvoiceRepository.class);
+        performanceRepo = mock(PerformanceRepository.class);
 
+        numberGenerator = mock(InvoiceNumberGeneratorService.class);
         pdfGenerator = mock(InvoicePdfGeneratorService.class);
+
         invoiceMapper = mock(InvoiceMapper.class);
         pdfMapper = mock(InvoicePdfMapper.class);
-
-        cancellationRepo = mock(CancellationInvoiceRepository.class);
         cancellationMapper = mock(CancellationInvoiceMapper.class);
 
         service = new InvoiceServiceImpl(
@@ -62,39 +71,65 @@ public class InvoiceServiceImplTest {
             invoiceMapper,
             pdfMapper,
             cancellationRepo,
-            cancellationMapper
+            cancellationMapper,
+            performanceRepo
         );
     }
-
-
 
     @Test
     void createInvoice_createsNewInvoiceWhenNoneExists() {
         // Given
         long orderId = 10L;
 
+        // ticket -> needs performance
+        Ticket t = new Ticket();
+        t.setPerformanceId(77L);
+        t.setEventId(555L);
+        t.setVenueType(VenueType.SEATED);
+        t.setRowNumber(3);
+        t.setSeatNumber(10);
+        t.setPrice(55.0);
+
+        Performance perf = mock(Performance.class);
+        var event = mock(ticketline.domain.model.Event.class);
+
+        when(event.getTitle()).thenReturn("Rock Night");
+        when(perf.getEvent()).thenReturn(event);
+        when(perf.getDate()).thenReturn(LocalDate.of(2026, 1, 10));
+        when(perf.getTime()).thenReturn(LocalTime.of(19, 30));
+        when(perf.getVenue()).thenReturn("Stadthalle");
+        when(perf.getCity()).thenReturn("Vienna");
+
         when(invoiceRepo.findFirstByOrderId(orderId)).thenReturn(Optional.empty());
         when(numberGenerator.generateInvoiceNumber()).thenReturn("INV-2025-000001");
+        when(performanceRepo.findByPerformanceId(77L)).thenReturn(perf);
 
+        // repo save -> returns invoice (для mapper)
         Invoice saved = new Invoice();
         saved.setOrderId(orderId);
         saved.setInvoiceNumber("INV-2025-000001");
         saved.setCreatedAt(Instant.now());
+        saved.setItems(List.of(new InvoiceItem())); // чтобы было не null
 
-        when(invoiceRepo.save(any())).thenReturn(saved);
+        when(invoiceRepo.save(any(Invoice.class))).thenReturn(saved);
 
         InvoiceDTO dto = new InvoiceDTO();
+        dto.invoiceId = 1L;
         dto.invoiceNumber = "INV-2025-000001";
 
         when(invoiceMapper.toDto(saved)).thenReturn(dto);
 
         // When
-        InvoiceDTO result = service.createInvoice(orderId, "Customer A");
+        InvoiceDTO result = service.createInvoice(orderId, "Customer A", List.of(t));
 
         // Then
         assertEquals("INV-2025-000001", result.invoiceNumber);
+
+        verify(invoiceRepo).findFirstByOrderId(orderId);
         verify(numberGenerator).generateInvoiceNumber();
+        verify(performanceRepo).findByPerformanceId(77L);
         verify(invoiceRepo).save(any(Invoice.class));
+        verify(invoiceMapper).toDto(saved);
     }
 
     @Test
@@ -111,58 +146,38 @@ public class InvoiceServiceImplTest {
 
         when(invoiceMapper.toDto(existing)).thenReturn(dto);
 
+        // tickets можно передать любые — они не должны использоваться, если invoice уже существует
+        Ticket dummy = new Ticket();
+        dummy.setPerformanceId(1L);
+        dummy.setEventId(1L);
+        dummy.setVenueType(VenueType.STANDING);
+        dummy.setPrice(10.0);
+
         // When
-        InvoiceDTO result = service.createInvoice(orderId, "Customer A");
+        InvoiceDTO result = service.createInvoice(orderId, "Customer A", List.of(dummy));
 
         // Then
         assertEquals("INV-2025-000005", result.invoiceNumber);
+
+        verify(invoiceRepo).findFirstByOrderId(orderId);
         verify(numberGenerator, never()).generateInvoiceNumber();
+        verify(performanceRepo, never()).findByPerformanceId(anyLong());
         verify(invoiceRepo, never()).save(any());
     }
 
     @Test
-    void getInvoicePdf_generatesPdf() {
-        long invoiceId = 99L;
+    void createInvoice_throwsIfTicketsEmpty() {
+        long orderId = 10L;
+        when(invoiceRepo.findFirstByOrderId(orderId)).thenReturn(Optional.empty());
 
-        Invoice invoice = new Invoice();
-        when(invoiceRepo.findById(invoiceId)).thenReturn(Optional.of(invoice));
+        assertThrows(IllegalArgumentException.class, () ->
+            service.createInvoice(orderId, "Customer A", List.of())
+        );
 
-        InvoicePdfData data = new InvoicePdfData();
-        when(pdfMapper.toPdfData(invoice)).thenReturn(data);
-
-        byte[] pdfBytes = new byte[]{1,2,3};
-        when(pdfGenerator.generateInvoicePdf(data)).thenReturn(pdfBytes);
-
-        // When
-        byte[] result = service.getInvoicePdf(invoiceId);
-
-        // Then
-        assertArrayEquals(pdfBytes, result);
-        verify(pdfGenerator).generateInvoicePdf(data);
+        verify(invoiceRepo).findFirstByOrderId(orderId);
+        verify(invoiceRepo, never()).save(any());
     }
 
-    @Test
-    void getInvoicesByOrderId_mapsInvoicesCorrectly() {
-        long orderId = 7L;
-
-        Invoice inv1 = new Invoice();
-        Invoice inv2 = new Invoice();
-        when(invoiceRepo.findAllByOrderId(orderId)).thenReturn(List.of(inv1, inv2));
-
-        InvoiceDTO dto1 = new InvoiceDTO();
-        InvoiceDTO dto2 = new InvoiceDTO();
-
-        when(invoiceMapper.toDto(inv1)).thenReturn(dto1);
-        when(invoiceMapper.toDto(inv2)).thenReturn(dto2);
-
-        // When
-        List<InvoiceDTO> result = service.getInvoicesByOrderId(orderId);
-
-        // Then
-        assertEquals(2, result.size());
-        verify(invoiceMapper).toDto(inv1);
-        verify(invoiceMapper).toDto(inv2);
-    }
     @Test
     void getInvoice_returnsMappedDto() {
         long invoiceId = 1L;
@@ -186,6 +201,51 @@ public class InvoiceServiceImplTest {
     }
 
     @Test
+    void getInvoicesByOrderId_mapsInvoicesCorrectly() {
+        long orderId = 7L;
+
+        Invoice inv1 = new Invoice();
+        Invoice inv2 = new Invoice();
+
+        when(invoiceRepo.findAllByOrderId(orderId)).thenReturn(List.of(inv1, inv2));
+
+        InvoiceDTO dto1 = new InvoiceDTO();
+        InvoiceDTO dto2 = new InvoiceDTO();
+
+        when(invoiceMapper.toDto(inv1)).thenReturn(dto1);
+        when(invoiceMapper.toDto(inv2)).thenReturn(dto2);
+
+        // When
+        List<InvoiceDTO> result = service.getInvoicesByOrderId(orderId);
+
+        // Then
+        assertEquals(2, result.size());
+        verify(invoiceMapper).toDto(inv1);
+        verify(invoiceMapper).toDto(inv2);
+    }
+
+    @Test
+    void getInvoicePdf_generatesPdf() {
+        long invoiceId = 99L;
+
+        Invoice invoice = new Invoice();
+        when(invoiceRepo.findById(invoiceId)).thenReturn(Optional.of(invoice));
+
+        InvoicePdfData data = new InvoicePdfData();
+        when(pdfMapper.toPdfData(invoice)).thenReturn(data);
+
+        byte[] pdfBytes = new byte[]{1, 2, 3};
+        when(pdfGenerator.generateInvoicePdf(data)).thenReturn(pdfBytes);
+
+        // When
+        byte[] result = service.getInvoicePdf(invoiceId);
+
+        // Then
+        assertArrayEquals(pdfBytes, result);
+        verify(pdfGenerator).generateInvoicePdf(data);
+    }
+
+    @Test
     void createCancellationInvoice_createsNewCancellationInvoice() {
         long invoiceId = 50L;
 
@@ -193,6 +253,8 @@ public class InvoiceServiceImplTest {
         original.setInvoiceNumber("INV-2025-000050");
         original.setCustomerInfo("John");
         original.setSellerInfo("TicketLine");
+
+        // важно: items не null
         original.setItems(List.of());
 
         ReflectionTestUtils.setField(original, "invoiceId", invoiceId);
@@ -208,8 +270,10 @@ public class InvoiceServiceImplTest {
 
         when(cancellationMapper.toDto(any())).thenReturn(dto);
 
+        // When
         CancellationInvoiceDTO result = service.createCancellationInvoice(invoiceId);
 
+        // Then
         assertEquals("CIN-2025-000001", result.cancellationInvoiceNumber);
         verify(cancellationRepo).save(any());
     }
@@ -224,7 +288,7 @@ public class InvoiceServiceImplTest {
         InvoicePdfData data = new InvoicePdfData();
         when(pdfMapper.toCancellationPdfData(ci)).thenReturn(data);
 
-        byte[] pdf = new byte[]{9,9,9};
+        byte[] pdf = new byte[]{9, 9, 9};
         when(pdfGenerator.generateCancellationInvoicePdf(data)).thenReturn(pdf);
 
         byte[] result = service.getCancellationInvoicePdf(id);

@@ -1,5 +1,6 @@
 package ticketline.api.endpoint;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -8,16 +9,10 @@ import ticketline.api.dto.invoice.InvoiceDTO;
 import ticketline.application.invoice.InvoiceService;
 
 /**
- * REST endpoint for managing invoices.
+ * REST endpoint for accessing invoices and invoice PDFs.
  *
- * Responsibilities:
- * - Create invoices for orders
- * - Retrieve invoice details
- * - Provide downloadable PDF versions of invoices
- *
- * NOTE:
- *   Authentication and access control will be added later
- *   once the user system is implemented.
+ * Invoices are created automatically during checkout after successful payment.
+ * This endpoint only provides read access and cancellation operations.
  */
 @RestController
 @RequestMapping("/api/invoice")
@@ -30,26 +25,10 @@ public class InvoiceEndpoint {
     }
 
     /**
-     * Creates a new invoice for a given order.
+     * Returns invoice details by invoice ID.
      *
-     * @param orderId ID of the order for which the invoice should be created
-     * @return generated InvoiceDTO
-     *
-     * TODO: Replace temporary "TEMP CUSTOMER" with actual authenticated user data
-     * TODO: Accept UserInvoiceDTO from the request once user profile exists
-     */
-    @PostMapping("/{orderId}")
-    public InvoiceDTO createInvoice(@PathVariable("orderId") Long orderId) {
-        return invoiceService.createInvoice(orderId, "TEMP CUSTOMER");
-    }
-
-    /**
-     * Retrieves a single invoice by its ID.
-     *
-     * @param invoiceId invoice identifier
-     * @return InvoiceDTO containing invoice details
-     *
-     * TODO: Add access check: allow only invoice owner
+     * @param invoiceId the unique identifier of the invoice
+     * @return invoice data transfer object
      */
     @GetMapping("/{invoiceId}")
     public InvoiceDTO getInvoice(@PathVariable("invoiceId") Long invoiceId) {
@@ -57,28 +36,33 @@ public class InvoiceEndpoint {
     }
 
     /**
-     * Returns the invoice PDF as a binary stream.
+     * Returns the invoice as a PDF file.
      *
-     * @param invoiceId invoice identifier
-     * @return ResponseEntity containing PDF bytes with correct headers
+     * The response contains a Content-Disposition header
+     * so the browser downloads the file instead of displaying it.
      *
-     * TODO: Verify user ownership before returning PDF
+     * @param invoiceId the unique identifier of the invoice
+     * @return PDF file as byte array wrapped in HTTP response
      */
-    @GetMapping("/{invoiceId}/pdf")
+    @GetMapping(value = "/{invoiceId}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
     public ResponseEntity<byte[]> getInvoicePdf(@PathVariable("invoiceId") Long invoiceId) {
         byte[] pdf = invoiceService.getInvoicePdf(invoiceId);
+
         return ResponseEntity.ok()
             .contentType(MediaType.APPLICATION_PDF)
+            .header(HttpHeaders.CONTENT_DISPOSITION,
+                "attachment; filename=\"invoice-" + invoiceId + ".pdf\"")
             .body(pdf);
     }
 
     /**
-     * Creates a cancellation (storno) invoice for the given invoice.
+     * Creates a cancellation (storno) invoice for an existing invoice.
      *
-     * @param invoiceId the original invoice id
-     * @return created CancellationInvoiceDTO
+     * Note: Access control should be added to ensure
+     * that the invoice belongs to the authenticated user.
      *
-     * TODO: Add access check: allow only invoice owner
+     * @param invoiceId the ID of the original invoice
+     * @return cancellation invoice DTO
      */
     @PostMapping("/{invoiceId}/cancel")
     public CancellationInvoiceDTO createCancellationInvoice(
@@ -87,20 +71,20 @@ public class InvoiceEndpoint {
     }
 
     /**
-     * Returns the cancellation invoice PDF as a binary stream.
+     * Returns the cancellation invoice as a PDF file.
      *
-     * @param id the cancellation invoice id
-     * @return PDF file as ResponseEntity<byte[]>
-     *
-     * TODO: Add ownership verification
+     * @param id the unique identifier of the cancellation invoice
+     * @return PDF file as byte array wrapped in HTTP response
      */
-    @GetMapping("/cancellation/{id}/pdf")
-    public ResponseEntity<byte[]> getCancellationPdf(
-        @PathVariable("id") Long id) {
+    @GetMapping(value = "/cancellation/{id}/pdf",
+        produces = MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity<byte[]> getCancellationPdf(@PathVariable("id") Long id) {
         byte[] pdf = invoiceService.getCancellationInvoicePdf(id);
+
         return ResponseEntity.ok()
             .contentType(MediaType.APPLICATION_PDF)
+            .header(HttpHeaders.CONTENT_DISPOSITION,
+                "attachment; filename=\"cancellation-invoice-" + id + ".pdf\"")
             .body(pdf);
     }
-
 }

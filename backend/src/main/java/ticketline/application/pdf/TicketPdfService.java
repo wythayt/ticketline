@@ -1,17 +1,16 @@
 package ticketline.application.pdf;
 
 import org.springframework.stereotype.Service;
-import ticketline.api.mapper.TicketPdfMapper;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.Ticket;
 
 import java.util.List;
 
 /**
- * Service responsible for generating ticket PDF documents.
+ * Application service for generating ticket PDFs.
  *
- * <p>Creates a PDF representation of tickets for a specific performance.
- * Multiple tickets are rendered into a single PDF file.</p>
+ * Coordinates mapping domain objects into a PDF model and delegating rendering
+ * to the configured renderer implementation.
  */
 @Service
 public class TicketPdfService {

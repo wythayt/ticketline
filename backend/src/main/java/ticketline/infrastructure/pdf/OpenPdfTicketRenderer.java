@@ -1,8 +1,6 @@
 package ticketline.infrastructure.pdf;
 
 import com.lowagie.text.*;
-import com.lowagie.text.Font;
-import com.lowagie.text.Rectangle;
 import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
@@ -23,23 +21,13 @@ import java.time.format.DateTimeFormatter;
 @Component
 public class OpenPdfTicketRenderer implements TicketPdfRenderer {
 
-    private static final Font TITLE_FONT =
-        new Font(Font.HELVETICA, 16, Font.BOLD);
+    private static final Font TITLE_FONT = new Font(Font.HELVETICA, 16, Font.BOLD);
+    private static final Font LABEL_FONT = new Font(Font.HELVETICA, 11, Font.BOLD);
+    private static final Font VALUE_FONT = new Font(Font.HELVETICA, 11);
+    private static final Font FOOTER_FONT = new Font(Font.HELVETICA, 9);
 
-    private static final Font LABEL_FONT =
-        new Font(Font.HELVETICA, 11, Font.BOLD);
-
-    private static final Font VALUE_FONT =
-        new Font(Font.HELVETICA, 11);
-
-    private static final Font FOOTER_FONT =
-        new Font(Font.HELVETICA, 9);
-
-    private static final DateTimeFormatter DATE_FMT =
-        DateTimeFormatter.ofPattern("dd.MM.yyyy");
-
-    private static final DateTimeFormatter TIME_FMT =
-        DateTimeFormatter.ofPattern("HH:mm");
+    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+    private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
 
     /**
      * Renders the given ticket model into a PDF document.
@@ -120,12 +108,36 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
     }
 
     /**
-     * Creates a table cell containing a bold label and a normal value.
+     * Builds a table cell containing a QR code image.
      *
-     * @param label label text
-     * @param value value text
-     * @return formatted PDF cell
+     * @param qrPngBytes QR code PNG bytes
+     * @return a PDF cell with the embedded image (or a placeholder cell on error)
      */
+    private PdfPCell buildQrCell(byte[] qrPngBytes) {
+        try {
+            Image qr = Image.getInstance(qrPngBytes);
+            qr.scaleToFit(120, 120);
+            qr.setAlignment(Element.ALIGN_CENTER);
+
+            PdfPCell cell = new PdfPCell();
+            cell.setBorder(Rectangle.BOX);
+            cell.setFixedHeight(140);
+            cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+            cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+            cell.addElement(qr);
+            return cell;
+
+        } catch (Exception e) {
+            PdfPCell cell = new PdfPCell(new Phrase("QR ERROR"));
+            cell.setBorder(Rectangle.BOX);
+            cell.setFixedHeight(140);
+            cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+            cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+            return cell;
+        }
+    }
+
+    /** Creates a label-value cell without borders. */
     private PdfPCell labelValue(String label, String value) {
         Phrase p = new Phrase();
         p.add(new Chunk(label + ": ", LABEL_FONT));

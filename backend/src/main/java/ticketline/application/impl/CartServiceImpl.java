@@ -166,11 +166,6 @@ public class CartServiceImpl implements CartService {
         Performance performance = getPerformance(performanceId);
 
         Cart cart = getCart(userId);
-        if (cart == null) {
-            LOG.warn("No cart for userId={}", userId);
-            throw new NotFoundException("No cart for user");
-        }
-
         CartItem currentItem = cartItemRepository.findByCartAndPerformance(cart, performance);
         if (currentItem == null) {
             LOG.warn("No such ticket in cart for userId={} and performanceId={}", userId, performanceId);

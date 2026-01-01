@@ -14,17 +14,21 @@ import ticketline.domain.model.Performance;
 import ticketline.domain.model.User;
 import ticketline.domain.model.seatmap.PerformanceSeat;
 import ticketline.domain.model.seatmap.PerformanceSector;
+import ticketline.domain.model.seatmap.VenueSector;
 import ticketline.domain.repository.CartItemRepository;
 import ticketline.domain.repository.CartRepository;
 import ticketline.domain.repository.PerformanceRepository;
 import ticketline.domain.repository.SeatmapSeatJpaRepository;
 import ticketline.domain.repository.SeatmapSectorJpaRepository;
 import ticketline.domain.repository.UserRepository;
+import ticketline.domain.repository.VenueSectorRepository;
 import ticketline.infrastructure.Types.VenueType;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 
 import java.lang.invoke.MethodHandles;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class CartServiceImpl implements CartService {
@@ -36,9 +40,11 @@ public class CartServiceImpl implements CartService {
     private final UserRepository userRepository;
     private final SeatmapSectorJpaRepository performanceSectorRepository;
     private final SeatmapSeatJpaRepository performanceSeatRepository;
+    private final VenueSectorRepository venueSectorRepository;
 
     public CartServiceImpl(CartRepository cartRepository, CartItemRepository cartItemRepository, PerformanceRepository performanceRepository,
-                           CartMapper cartMapper, UserRepository userRepository, SeatmapSectorJpaRepository performanceSectorRepository, SeatmapSeatJpaRepository performanceSeatRepository) {
+                           CartMapper cartMapper, UserRepository userRepository, SeatmapSectorJpaRepository performanceSectorRepository,
+                           SeatmapSeatJpaRepository performanceSeatRepository, VenueSectorRepository venueSectorRepository) {
         this.cartRepository = cartRepository;
         this.cartItemRepository = cartItemRepository;
         this.performanceRepository = performanceRepository;
@@ -46,6 +52,7 @@ public class CartServiceImpl implements CartService {
         this.userRepository = userRepository;
         this.performanceSectorRepository = performanceSectorRepository;
         this.performanceSeatRepository = performanceSeatRepository;
+        this.venueSectorRepository = venueSectorRepository;
     }
 
     @Transactional
@@ -98,6 +105,7 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
+    @Transactional
     public void addSectorToCart(Long userId, long performanceId, long sectorId, int quantity) {
         LOG.debug("addSectorToCart called with userId={}, performanceId={}, sectorId={}, quantity={}", userId, performanceId, sectorId, quantity);
         Performance performance = getPerformance(performanceId);
@@ -109,11 +117,13 @@ public class CartServiceImpl implements CartService {
             changeTicketQuantity(userId, performanceId, quantity);
             CartItem cartItem = cartItemRepository.findByCartAndPerformance(cart, performance);
             cartItem.setSectorId(sectorId);
+            updateSectorCategory(cartItem, sectorId, quantity);
             cartItemRepository.save(cartItem);
         } catch (NotFoundException e) {
             LOG.debug("Cart item not found while changing quantity, creating new cart item: userId={}, performanceId={}", userId, performanceId);
             CartItem cartItem = new CartItem(cart, performance, quantity);
             cartItem.setSectorId(sectorId);
+            updateSectorCategory(cartItem, sectorId, quantity);
             cartItemRepository.save(cartItem);
             LOG.info("Created new cart item for userId={}, performanceId={}, sectorId={}, quantity={}", userId, performanceId, sectorId, quantity);
         }
@@ -304,6 +314,23 @@ public class CartServiceImpl implements CartService {
             cart = cartRepository.save(cart);
         }
         return cart;
+    }
+
+    private void updateSectorCategory(CartItem cartItem, long sectorId, int quantity) {
+        VenueSector venueSector = venueSectorRepository.findVenueSectorBySectorId(sectorId);
+        if (venueSector == null) {
+            return;
+        }
+        Map<String, Integer> categories = cartItem.getCategories();
+        if (categories == null) {
+            categories = new HashMap<>();
+            cartItem.setCategories(categories);
+        }
+        String name = venueSector.getName();
+        if (name == null || name.isBlank()) {
+            return;
+        }
+        categories.merge(name, quantity, Integer::sum);
     }
 
 }

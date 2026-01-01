@@ -57,7 +57,7 @@ public class CartMapper {
         if (cartItem.getSectorId() != null) {
             PerformanceSector perfSector = performanceSectorRepository.findSector(id, cartItem.getSectorId());
             if (perfSector != null) {
-                price = perfSector.getPrice();
+                price = perfSector.getPrice() * quantity;
             }
             VenueSector venueSector = venueSectorRepository.findVenueSectorBySectorId(cartItem.getSectorId());
             if (venueSector != null) {

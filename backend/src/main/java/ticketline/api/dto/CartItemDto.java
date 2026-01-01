@@ -1,6 +1,7 @@
 package ticketline.api.dto;
 
 import java.util.List;
+import java.util.Map;
 
 public record CartItemDto(
     Long id,
@@ -11,6 +12,6 @@ public record CartItemDto(
     int quantity,
     boolean unavailable,
     List<String> seats,     //only for SEATED
-    String category         //only for SECTOR
+    Map<String, Integer> categories //only for SECTOR
 ) {
 }

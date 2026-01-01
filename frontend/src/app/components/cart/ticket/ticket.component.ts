@@ -41,6 +41,18 @@ export class TicketComponent {
     return price.toFixed(2);
   }
 
+  get categorySummary() {
+    const categories = this.item.categories;
+    if (!categories) {
+      return null;
+    }
+    const entries = Object.entries(categories).filter(([category, count]) => category && count > 0);
+    if (!entries.length) {
+      return null;
+    }
+    return entries.map(([category, count]) => `${category} x${count}`).join(', ');
+  }
+
   onDelete() {
     this.delete.emit(this.item.id);
   }

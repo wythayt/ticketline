@@ -10,9 +10,9 @@ import java.io.ByteArrayOutputStream;
 import java.util.List;
 
 /**
- * Utility service for merging multiple PDF byte arrays into a single PDF.
- * <p>
- * Preserves page order: PDFs are appended in the order provided, and all pages of each PDF are copied.
+ * Merges multiple PDF byte arrays into a single PDF.
+ *
+ * PDFs are appended in the given order; all pages are copied as-is.
  */
 @Service
 public class PdfMergeService {
@@ -20,13 +20,13 @@ public class PdfMergeService {
     /**
      * Merges a list of PDFs into one PDF.
      *
-     * @param pdfs list of PDF byte arrays in the desired merge order
-     * @return merged PDF bytes; returns empty array if input is {@code null} or empty
-     * @throws RuntimeException if reading or merging fails
+     * @param pdfs list of PDF byte arrays in merge order
+     * @return merged PDF bytes, or empty array if input is null/empty
+     * @throws RuntimeException if PDF reading or merging fails
      */
     public byte[] merge(List<byte[]> pdfs) {
         if (pdfs == null || pdfs.isEmpty()) return new byte[0];
-        if (pdfs.size() == 1) return pdfs.getFirst();
+        if (pdfs.size() == 1) return pdfs.get(0);
 
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Document document = new Document();
@@ -34,14 +34,16 @@ public class PdfMergeService {
             document.open();
 
             for (byte[] pdf : pdfs) {
-                PdfReader reader = new PdfReader(pdf);
-                int n = reader.getNumberOfPages();
-                for (int i = 1; i <= n; i++) {
-                    PdfImportedPage page = copy.getImportedPage(reader, i);
-                    copy.addPage(page);
+                if (pdf == null || pdf.length == 0) continue;
+
+                try (PdfReader reader = new PdfReader(pdf)) {
+                    int pages = reader.getNumberOfPages();
+                    for (int i = 1; i <= pages; i++) {
+                        PdfImportedPage page = copy.getImportedPage(reader, i);
+                        copy.addPage(page);
+                    }
+                    copy.freeReader(reader);
                 }
-                copy.freeReader(reader);
-                reader.close();
             }
 
             document.close();

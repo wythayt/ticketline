@@ -1,8 +1,6 @@
 package unittests.ticket;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
-import ticketline.api.dto.TicketQrPayloadDto;
 import ticketline.application.ticket.TicketQrService;
 import ticketline.infrastructure.qrCode.QrCodeGenerator;
 
@@ -10,47 +8,52 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
+/**
+ * Unit test for {@link TicketQrService}.
+ */
 class TicketQrServiceTest {
 
     @Test
-    void generateQrPng_serializes_payload_and_calls_generator() throws Exception {
-        ObjectMapper mapper = mock(ObjectMapper.class);
+    void generateQrPng_delegates_to_qr_code_generator() {
+
+        // given
         QrCodeGenerator generator = mock(QrCodeGenerator.class);
+        TicketQrService service = new TicketQrService(generator);
 
-        TicketQrService service = new TicketQrService(mapper, generator);
-
-        TicketQrPayloadDto payload = new TicketQrPayloadDto();
-        payload.ticketId = 1L;
-
-        when(mapper.writeValueAsString(payload)).thenReturn("{\"ticketId\":1}");
+        String url = "http://localhost:8080/scan/TCK-00000001";
         byte[] png = new byte[] {9, 9, 9};
-        when(generator.toPngBytes("{\"ticketId\":1}", 280)).thenReturn(png);
 
-        byte[] out = service.generateQrPng(payload);
+        when(generator.toPngBytes(url, 300)).thenReturn(png);
 
+        // when
+        byte[] out = service.generateQrPng(url);
+
+        // then
         assertThat(out).isSameAs(png);
-        verify(mapper).writeValueAsString(payload);
-        verify(generator).toPngBytes("{\"ticketId\":1}", 280);
-        verifyNoMoreInteractions(mapper, generator);
+
+        verify(generator).toPngBytes(url, 300);
+        verifyNoMoreInteractions(generator);
     }
 
     @Test
-    void generateQrPng_wraps_serialization_exception() throws Exception {
-        ObjectMapper mapper = mock(ObjectMapper.class);
+    void generateQrPng_wraps_generator_exception() {
+
+        // given
         QrCodeGenerator generator = mock(QrCodeGenerator.class);
+        TicketQrService service = new TicketQrService(generator);
 
-        TicketQrService service = new TicketQrService(mapper, generator);
+        String url = "http://localhost:8080/scan/TCK-ERROR";
 
-        TicketQrPayloadDto payload = new TicketQrPayloadDto();
+        when(generator.toPngBytes(url, 300))
+            .thenThrow(new RuntimeException("boom"));
 
-        when(mapper.writeValueAsString(payload)).thenThrow(new RuntimeException("boom"));
-
-        assertThatThrownBy(() -> service.generateQrPng(payload))
+        // then
+        assertThatThrownBy(() -> service.generateQrPng(url))
             .isInstanceOf(IllegalStateException.class)
-            .hasMessageContaining("Failed to serialize QR payload")
+            .hasMessageContaining("Failed to generate QR")
             .hasCauseInstanceOf(RuntimeException.class);
 
-        verify(mapper).writeValueAsString(payload);
-        verifyNoInteractions(generator);
+        verify(generator).toPngBytes(url, 300);
+        verifyNoMoreInteractions(generator);
     }
 }

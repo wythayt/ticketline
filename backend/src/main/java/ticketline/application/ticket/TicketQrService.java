@@ -1,49 +1,40 @@
 package ticketline.application.ticket;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
-import ticketline.api.dto.TicketQrPayloadDto;
 import ticketline.infrastructure.qrCode.QrCodeGenerator;
 
 /**
- * Application service responsible for generating QR codes for tickets.
+ * Service responsible for generating QR code images for tickets.
  *
- * Serializes QR payloads to JSON and delegates QR image generation
- * to the infrastructure QR generator.
+ * Delegates QR code creation to {@link QrCodeGenerator} and
+ * wraps low-level errors into application-level exceptions.
  */
 @Service
 public class TicketQrService {
 
-    private final ObjectMapper objectMapper;
-    private final QrCodeGenerator generator;
+    private final QrCodeGenerator qrCodeGenerator;
 
     /**
-     * Creates the service with required dependencies.
+     * Creates the QR service with the given QR code generator.
      *
-     * @param objectMapper JSON serializer
-     * @param generator    QR code generator
+     * @param qrCodeGenerator low-level QR code generator
      */
-    public TicketQrService(
-        ObjectMapper objectMapper,
-        QrCodeGenerator generator
-    ) {
-        this.objectMapper = objectMapper;
-        this.generator = generator;
+    public TicketQrService(QrCodeGenerator qrCodeGenerator) {
+        this.qrCodeGenerator = qrCodeGenerator;
     }
 
     /**
-     * Generates a QR code PNG for the given ticket payload.
+     * Generates a QR code PNG image for the given text.
      *
-     * @param payload QR payload to encode
-     * @return PNG bytes representing the QR code
-     * @throws IllegalStateException if serialization or QR generation fails
+     * @param text content to encode into the QR code
+     * @return QR code as PNG byte array
+     * @throws IllegalStateException if QR generation fails
      */
-    public byte[] generateQrPng(TicketQrPayloadDto payload) {
+    public byte[] generateQrPng(String text) {
         try {
-            String json = objectMapper.writeValueAsString(payload);
-            return generator.toPngBytes(json, 280);
-        } catch (Exception e) {
-            throw new IllegalStateException("Failed to serialize QR payload", e);
+            return qrCodeGenerator.toPngBytes(text, 300);
+        } catch (RuntimeException e) {
+            throw new IllegalStateException("Failed to generate QR for: " + text, e);
         }
     }
 }

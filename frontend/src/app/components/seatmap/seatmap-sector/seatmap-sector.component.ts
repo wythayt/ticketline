@@ -75,7 +75,7 @@ export class SeatmapSectorComponent implements OnChanges {
   selectSector(sector: SectorDto): void {
     this.selectedSectorId = sector.sectorId;
     this.selectedAmount = 1;
-    this.emitSelection();
+    //this.emitSelection();
   }
 
   updateAmount(delta: number): void {
@@ -94,7 +94,7 @@ export class SeatmapSectorComponent implements OnChanges {
       this.selectedAmount = maxAvailable;
     }
 
-    this.emitSelection();
+    //this.emitSelection();
   }
 
   emitSelection(): void {

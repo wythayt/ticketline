@@ -1,9 +1,21 @@
 package ticketline.domain.model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapKeyColumn;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.Positive;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Table
 @Entity
@@ -36,6 +48,13 @@ public class CartItem {
     /** NEW: for SEATED selected seats */
     @ElementCollection
     private List<Long> seatIds;
+
+    /** categories with quantities for SECTOR */
+    @ElementCollection
+    @CollectionTable(name = "cart_item_category", joinColumns = @JoinColumn(name = "cart_item_id"))
+    @MapKeyColumn(name = "category")
+    @Column(name = "quantity")
+    private Map<String, Integer> categories = new HashMap<>();
 
     /** for SECTOR and STANDING */
     private boolean unavailable;
@@ -81,6 +100,14 @@ public class CartItem {
 
     public void setSeatIds(List<Long> seatIds) {
         this.seatIds = seatIds;
+    }
+
+    public Map<String, Integer> getCategories() {
+        return categories;
+    }
+
+    public void setCategories(Map<String, Integer> categories) {
+        this.categories = categories;
     }
 
     public int getQuantity() {

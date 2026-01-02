@@ -7,5 +7,5 @@ export interface CartItemDto {
   quantity: number;
   unavailable: boolean;
   seats?: string[];
-  category?: string;
+  categories?: Record<string, number>;
 }

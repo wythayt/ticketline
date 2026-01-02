@@ -39,7 +39,14 @@ export class CartComponent implements OnInit {
   loadCart(): void {
     this.cartService.getItems().subscribe({
       next: (items) => {
-        this.items = items;
+        this.items = items.slice().sort((a, b) => {
+          const aTime = Date.parse(a.date);
+          const bTime = Date.parse(b.date);
+          if (Number.isNaN(aTime) && Number.isNaN(bTime)) return 0;
+          if (Number.isNaN(aTime)) return 1;
+          if (Number.isNaN(bTime)) return -1;
+          return aTime - bTime;
+        });
         this.loadTotal();
       },
       error: (err) => {

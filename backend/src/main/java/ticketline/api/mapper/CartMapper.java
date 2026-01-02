@@ -8,13 +8,14 @@ import ticketline.domain.model.Performance;
 import ticketline.domain.model.seatmap.PerformanceSeat;
 import ticketline.domain.model.seatmap.PerformanceSector;
 import ticketline.domain.model.seatmap.VenueSeat;
-import ticketline.domain.model.seatmap.VenueSector;
 import ticketline.domain.repository.SeatmapSeatJpaRepository;
 import ticketline.domain.repository.SeatmapSectorJpaRepository;
 import ticketline.domain.repository.VenueSeatRepository;
 import ticketline.domain.repository.VenueSectorRepository;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class CartMapper {
@@ -34,7 +35,8 @@ public class CartMapper {
     }
 
     public CartItemDto cartToCartInfoDto(CartItem cartItem) {
-        String category = null;
+        Map<String, Integer> categories = cartItem.getCategories();
+        Map<String, Integer> categoriesDto = categories != null ? new HashMap<>(categories) : null;
         List<String> seats = null;
 
         Performance perf = cartItem.getPerformance();
@@ -57,12 +59,9 @@ public class CartMapper {
         if (cartItem.getSectorId() != null) {
             PerformanceSector perfSector = performanceSectorRepository.findSector(id, cartItem.getSectorId());
             if (perfSector != null) {
-                price = perfSector.getPrice();
+                price = perfSector.getPrice() * quantity;
             }
-            VenueSector venueSector = venueSectorRepository.findVenueSectorBySectorId(cartItem.getSectorId());
-            if (venueSector != null) {
-                category = venueSector.getCategory();
-            }
+            // categories for SECTOR are stored on the cart item
         } else if (cartItem.getSeatIds() != null && !cartItem.getSeatIds().isEmpty()) {
             seats = cartItem.getSeatIds().stream()
                 .map(seatId -> {
@@ -84,6 +83,6 @@ public class CartMapper {
             price = perf.getStandingPrice();
         }
 
-        return new CartItemDto(id, title, place, date, price, quantity, unavailable, seats, category);
+        return new CartItemDto(id, title, place, date, price, quantity, unavailable, seats, categoriesDto);
     }
 }

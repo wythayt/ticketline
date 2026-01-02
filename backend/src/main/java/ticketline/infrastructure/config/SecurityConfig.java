@@ -48,6 +48,9 @@ public class SecurityConfig {
                 .requestMatchers("/api/checkout/**").authenticated()
                 .requestMatchers("/api/cart", "/api/cart/**").permitAll()
 
+                .requestMatchers("/scan", "/scan/**").permitAll()
+
+
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)

@@ -2,74 +2,69 @@ package ticketline.domain.model.invoice;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 
 /**
- * Represents a single ticket or line item within an invoice.
- *
- * Each InvoiceItem stores a snapshot of all relevant information about the purchased
- * event performance at the moment of purchase. This ensures that changes to the
- * original Performance entity (such as updated date, venue, price, etc.) do not
- * affect already issued invoices.
- *
- * Stored information includes:
- * - event name
- * - performance date/time
- * - venue and city
- * - sector and seat details
- * - price breakdown (net / VAT / gross)
- *
- * Multiple InvoiceItem entries can belong to the same Invoice (many-to-one).
+ * Invoice line item storing a snapshot of purchased ticket data.
  */
-
 @Entity
-@Table
+@Table(name = "invoice_item")
 public class InvoiceItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // many-to-one with Invoice
-    @ManyToOne
+    /** Owning invoice. */
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "invoice_id", nullable = false)
     private Invoice invoice;
 
+    /** Display name of the purchased event or performance. */
     @NotNull
     @Column(nullable = false)
-    private String itemName;  // name of the event or ticket description
+    private String itemName;
 
+    /** Performance date/time snapshot. */
     @NotNull
     @Column(nullable = false)
-    private String performanceDate; // immutable: reflects the date of the performance at purchase time
+    private String performanceDate;
 
+    /** Venue name snapshot. */
     @NotNull
     @Column(nullable = false)
-    private String venue; // immutable: venue of the performance at purchase time
+    private String venue;
 
+    /** City of the venue. */
     @NotNull
     @Column(nullable = false)
-    private String city; // immutable: city of the performance
+    private String city;
 
+    /** Sector or zone identifier. */
     @NotNull
     @Column(nullable = false)
     private String sector;
 
+    /** Seat description or placeholder. */
     @NotNull
     @Column(nullable = false)
     private String seat;
 
-    @Positive
+    /** Net price (may be negative for cancellation invoices). */
     @Column(nullable = false)
     private double priceNet;
 
-    @Positive
+    /** VAT amount for this item. */
     @Column(nullable = false)
     private double priceVat;
 
-    @Positive
+    /** Gross price including VAT. */
     @Column(nullable = false)
     private double priceGross;
+
+    /** Required by JPA and application code. */
+    public InvoiceItem() {
+        // used by JPA and application code
+    }
 
 
     public Long getId() {

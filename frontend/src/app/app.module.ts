@@ -27,6 +27,7 @@ import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 
 import { UserAuthInterceptor } from './interceptors/user-auth/user-auth.interceptor';
+import { TicketScanPageComponent } from './components/ticket-scan-page/ticket-scan-page.component';
 
 @NgModule({
   declarations: [
@@ -53,7 +54,8 @@ import { UserAuthInterceptor } from './interceptors/user-auth/user-auth.intercep
 
     // standalone components
     HomeComponent,
-    EventsComponent
+    EventsComponent,
+    TicketScanPageComponent
   ],
   providers: [
     provideHttpClient(withInterceptorsFromDi()),

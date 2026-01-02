@@ -98,3 +98,8 @@ mail:
   username: ${MAIL_USERNAME:}
   password: ${MAIL_PASSWORD:}
   tls: true
+
+ticketline:
+  scan:
+    public-base-url: http://localhost:8080
+    path: /scan

@@ -1,14 +1,13 @@
 package unittests.ticket;
 
 import org.junit.jupiter.api.Test;
-import ticketline.api.dto.TicketQrPayloadDto;
 import ticketline.application.pdf.TicketPdfMapper;
 import ticketline.application.pdf.TicketPdfModel;
-import ticketline.application.ticket.TicketQrPayloadFactory;
 import ticketline.application.ticket.TicketQrService;
+import ticketline.application.ticket.TicketScanUrlBuilder;
+import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.Ticket;
-import ticketline.infrastructure.Types.VenueType;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -21,39 +20,36 @@ import static org.mockito.Mockito.*;
 class TicketPdfMapperTest {
 
     @Test
-    void maps_seated_ticket_correctly_and_includes_qr() {
+    void maps_ticket_correctly_and_includes_qr() {
 
         // deps
-        TicketQrPayloadFactory payloadFactory = mock(TicketQrPayloadFactory.class);
+        TicketScanUrlBuilder urlBuilder = mock(TicketScanUrlBuilder.class);
         TicketQrService qrService = mock(TicketQrService.class);
 
-        TicketPdfMapper mapper = new TicketPdfMapper(payloadFactory, qrService);
+        TicketPdfMapper mapper = new TicketPdfMapper(urlBuilder, qrService);
 
         // given
         Performance performance = mock(Performance.class);
         when(performance.getDate()).thenReturn(LocalDate.of(2025, 5, 10));
         when(performance.getTime()).thenReturn(LocalTime.of(19, 30));
         when(performance.getVenue()).thenReturn("Vienna State Opera");
-        when(performance.getPerformanceId()).thenReturn(10L);
 
-        var event = mock(ticketline.domain.model.Event.class);
+        Event event = mock(Event.class);
         when(event.getTitle()).thenReturn("La Traviata");
         when(performance.getEvent()).thenReturn(event);
 
         Ticket ticket = mock(Ticket.class);
-        when(ticket.getTicketNumber()).thenReturn("TICKET-001");
-        when(ticket.getVenueType()).thenReturn(VenueType.SEATED);
+        when(ticket.getTicketNumber()).thenReturn("TCK-00000001");
+        when(ticket.getPrice()).thenReturn(49.90);
+
+        // ticket seat data
         when(ticket.getRowNumber()).thenReturn(1);
         when(ticket.getSeatNumber()).thenReturn(10);
-        when(ticket.getPrice()).thenReturn(49.90);
-        when(ticket.getTicketId()).thenReturn(99L);
 
-        // qr payload + bytes
-        TicketQrPayloadDto payload = new TicketQrPayloadDto();
-        payload.display = "Row 1, Seat 10";
 
-        when(payloadFactory.forSeated(99L, 10L, 1, 10)).thenReturn(payload);
-        when(qrService.generateQrPng(payload)).thenReturn(new byte[]{1, 2, 3});
+        String scanUrl = "http://localhost:8080/scan/TCK-00000001";
+        when(urlBuilder.build("TCK-00000001")).thenReturn(scanUrl);
+        when(qrService.generateQrPng(scanUrl)).thenReturn(new byte[]{1, 2, 3});
 
         // when
         TicketPdfModel model = mapper.fromTickets(performance, List.of(ticket));
@@ -67,12 +63,11 @@ class TicketPdfMapperTest {
         assertThat(model.tickets()).hasSize(1);
 
         TicketPdfModel.TicketLine line = model.tickets().getFirst();
-        assertThat(line.ticketNumber()).isEqualTo("TICKET-001");
-        assertThat(line.seatOrSector()).isEqualTo("Row 1, Seat 10");
+        assertThat(line.ticketNumber()).isEqualTo("TCK-00000001");
         assertThat(line.qrPngBytes()).containsExactly(1, 2, 3);
 
-        verify(payloadFactory).forSeated(99L, 10L, 1, 10);
-        verify(qrService).generateQrPng(payload);
-        verifyNoMoreInteractions(payloadFactory, qrService);
+        verify(urlBuilder).build("TCK-00000001");
+        verify(qrService).generateQrPng(scanUrl);
+        verifyNoMoreInteractions(urlBuilder, qrService);
     }
 }

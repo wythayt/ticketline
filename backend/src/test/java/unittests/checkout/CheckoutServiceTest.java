@@ -75,7 +75,7 @@ class CheckoutServiceTest {
         ticketline.domain.model.Ticket ticket = mock(ticketline.domain.model.Ticket.class);
         when(ticket.getPerformanceId()).thenReturn(100L);
 
-        when(ticketCreationService.createTicketsFromCart(eq(1L), anyList()))
+        when(ticketCreationService.createTicketsFromCart(eq(1L), eq(5L), anyList()))
             .thenReturn(List.of(ticket));
 
         // --- invoice creation ---

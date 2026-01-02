@@ -34,7 +34,8 @@ class CancellationEmailServiceImplTest {
 
                 assertThat(list).hasSize(1);
                 assertThat(list.getFirst().getFilename())
-                    .isEqualTo("cancellation.pdf");
+                    .isEqualTo("cancellation-invoice.pdf");
+
 
                 return true;
             })

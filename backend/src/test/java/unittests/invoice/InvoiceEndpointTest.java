@@ -4,6 +4,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import ticketline.api.dto.invoice.CancellationInvoiceDTO;
@@ -20,6 +22,8 @@ class InvoiceEndpointTest {
     private MockMvc mockMvc;
     private InvoiceService invoiceService;
 
+    private final String username = "user@test.com";
+
     @BeforeEach
     void setup() {
         invoiceService = Mockito.mock(InvoiceService.class);
@@ -28,7 +32,10 @@ class InvoiceEndpointTest {
             .build();
     }
 
-    // GET /api/invoice/{invoiceId}
+    private Authentication auth() {
+        return new UsernamePasswordAuthenticationToken(username, "N/A");
+    }
+
     @Test
     void getInvoice_returnsInvoiceDTO_and_callsService() throws Exception {
 
@@ -36,33 +43,32 @@ class InvoiceEndpointTest {
         dto.invoiceId = 7L;
         dto.invoiceNumber = "INV-2025-000123";
 
-        when(invoiceService.getInvoice(7L)).thenReturn(dto);
+        when(invoiceService.getInvoiceForUser(7L, username)).thenReturn(dto);
 
-        mockMvc.perform(get("/api/invoice/7"))
+        mockMvc.perform(get("/api/invoice/7").principal(auth()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.invoiceId").value(7))
             .andExpect(jsonPath("$.invoiceNumber").value("INV-2025-000123"));
 
-        verify(invoiceService, times(1)).getInvoice(7L);
+        verify(invoiceService, times(1)).getInvoiceForUser(7L, username);
     }
 
-    // GET /api/invoice/{invoiceId}/pdf
     @Test
     void getInvoicePdf_returnsPdfBytes_and_callsService() throws Exception {
 
         byte[] pdfBytes = new byte[]{1, 2, 3};
 
-        when(invoiceService.getInvoicePdf(5L)).thenReturn(pdfBytes);
+        when(invoiceService.getInvoicePdfForUser(5L, username)).thenReturn(pdfBytes);
 
-        mockMvc.perform(get("/api/invoice/5/pdf"))
+        mockMvc.perform(get("/api/invoice/5/pdf").principal(auth()))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_PDF))
-            .andExpect(content().bytes(pdfBytes));
+            .andExpect(content().bytes(pdfBytes))
+            .andExpect(header().string("Content-Disposition", "attachment; filename=\"invoice-5.pdf\""));
 
-        verify(invoiceService, times(1)).getInvoicePdf(5L);
+        verify(invoiceService, times(1)).getInvoicePdfForUser(5L, username);
     }
 
-    // POST /api/invoice/{invoiceId}/cancel
     @Test
     void createCancellationInvoice_returnsDto_and_callsService() throws Exception {
 
@@ -70,29 +76,29 @@ class InvoiceEndpointTest {
         dto.cancellationInvoiceId = 99L;
         dto.cancellationInvoiceNumber = "CIN-2025-000003";
 
-        when(invoiceService.createCancellationInvoice(10L)).thenReturn(dto);
+        when(invoiceService.createCancellationInvoiceForUser(10L, username)).thenReturn(dto);
 
-        mockMvc.perform(post("/api/invoice/10/cancel"))
+        mockMvc.perform(post("/api/invoice/10/cancel").principal(auth()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.cancellationInvoiceId").value(99))
             .andExpect(jsonPath("$.cancellationInvoiceNumber").value("CIN-2025-000003"));
 
-        verify(invoiceService, times(1)).createCancellationInvoice(10L);
+        verify(invoiceService, times(1)).createCancellationInvoiceForUser(10L, username);
     }
 
-    // GET /api/invoice/cancellation/{id}/pdf
     @Test
     void getCancellationPdf_returnsPdfBytes_and_callsService() throws Exception {
 
         byte[] pdfBytes = new byte[]{9, 9, 9};
 
-        when(invoiceService.getCancellationInvoicePdf(55L)).thenReturn(pdfBytes);
+        when(invoiceService.getCancellationInvoicePdfForUser(55L, username)).thenReturn(pdfBytes);
 
-        mockMvc.perform(get("/api/invoice/cancellation/55/pdf"))
+        mockMvc.perform(get("/api/invoice/cancellation/55/pdf").principal(auth()))
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_PDF))
-            .andExpect(content().bytes(pdfBytes));
+            .andExpect(content().bytes(pdfBytes))
+            .andExpect(header().string("Content-Disposition", "attachment; filename=\"cancellation-invoice-55.pdf\""));
 
-        verify(invoiceService, times(1)).getCancellationInvoicePdf(55L);
+        verify(invoiceService, times(1)).getCancellationInvoicePdfForUser(55L, username);
     }
 }

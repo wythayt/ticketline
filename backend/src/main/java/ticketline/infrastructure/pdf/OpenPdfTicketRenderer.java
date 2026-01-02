@@ -29,13 +29,6 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
 
-    /**
-     * Renders all tickets from the given model into a PDF document.
-     * Returns an empty byte array when the model contains no tickets.
-     *
-     * @param model ticket PDF input data (event/performance + list of tickets)
-     * @return PDF bytes (or empty array if nothing to render)
-     */
     @Override
     public byte[] render(TicketPdfModel model) {
         if (model == null || model.tickets() == null || model.tickets().isEmpty()) {
@@ -53,7 +46,6 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
 
             for (var t : model.tickets()) {
 
-                // Two-column layout: ticket details (left) + QR placeholder (right)
                 PdfPTable layout = new PdfPTable(2);
                 layout.setWidthPercentage(100);
                 layout.setWidths(new float[]{3, 1});
@@ -84,14 +76,10 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
                     FOOTER_FONT
                 ));
 
-                PdfPCell qrPlaceholder = new PdfPCell(new Phrase("QR"));
-                qrPlaceholder.setBorder(Rectangle.BOX);
-                qrPlaceholder.setFixedHeight(120);
-                qrPlaceholder.setHorizontalAlignment(Element.ALIGN_CENTER);
-                qrPlaceholder.setVerticalAlignment(Element.ALIGN_MIDDLE);
+                PdfPCell qrCell = buildQrCell(t);
 
                 layout.addCell(wrap(content));
-                layout.addCell(qrPlaceholder);
+                layout.addCell(qrCell);
 
                 document.add(layout);
 
@@ -107,28 +95,39 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
         }
     }
 
+    private PdfPCell buildQrCell(TicketPdfModel.TicketLine t) throws Exception {
+        byte[] qrPng = t.qrPngBytes();
+        if (qrPng == null || qrPng.length == 0) {
+            PdfPCell empty = new PdfPCell(new Phrase("QR not available", FOOTER_FONT));
+            empty.setBorder(Rectangle.NO_BORDER);
+            empty.setHorizontalAlignment(Element.ALIGN_CENTER);
+            empty.setVerticalAlignment(Element.ALIGN_MIDDLE);
+            empty.setFixedHeight(140);
+            return empty;
+        }
+
+        Image qrImage = Image.getInstance(qrPng);
+        qrImage.scaleToFit(120, 120);
+        qrImage.setAlignment(Image.ALIGN_CENTER);
+
+        PdfPCell cell = new PdfPCell(qrImage, false);
+        cell.setBorder(Rectangle.NO_BORDER);
+        cell.setPadding(8);
+        cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+        cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        cell.setFixedHeight(140);
+        return cell;
+    }
+
     private String safe(String s) {
         return s == null ? "" : s;
     }
 
-    /**
-     * Formats a monetary amount as EUR with two decimals.
-     *
-     * @param price amount to format (nullable)
-     * @return formatted value, e.g. "12.50 €"
-     */
     private String formatEur(BigDecimal price) {
         if (price == null) return "0.00 €";
         return String.format(Locale.US, "%.2f €", price);
     }
 
-    /**
-     * Builds a single no-border cell containing "Label: Value".
-     *
-     * @param label left-side label
-     * @param value right-side value
-     * @return a formatted PdfPCell
-     */
     private PdfPCell labelValue(String label, String value) {
         Phrase p = new Phrase();
         p.add(new Chunk(label + ": ", LABEL_FONT));
@@ -140,13 +139,6 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
         return cell;
     }
 
-    /**
-     * Creates a basic no-border cell for plain text.
-     *
-     * @param text cell text
-     * @param font font to use
-     * @return a PdfPCell without borders
-     */
     private PdfPCell noBorder(String text, Font font) {
         PdfPCell cell = new PdfPCell(new Phrase(text == null ? "" : text, font));
         cell.setBorder(Rectangle.NO_BORDER);
@@ -154,11 +146,6 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
         return cell;
     }
 
-    /**
-     * Creates a small vertical spacer row.
-     *
-     * @return spacer cell
-     */
     private PdfPCell spacer() {
         PdfPCell cell = new PdfPCell(new Phrase(" "));
         cell.setBorder(Rectangle.NO_BORDER);
@@ -166,12 +153,6 @@ public class OpenPdfTicketRenderer implements TicketPdfRenderer {
         return cell;
     }
 
-    /**
-     * Wraps a table into a no-border cell (for nesting).
-     *
-     * @param table nested table
-     * @return wrapper cell
-     */
     private PdfPCell wrap(PdfPTable table) {
         PdfPCell cell = new PdfPCell(table);
         cell.setBorder(Rectangle.NO_BORDER);

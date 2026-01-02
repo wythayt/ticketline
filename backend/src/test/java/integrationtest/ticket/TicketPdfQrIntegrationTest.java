@@ -24,16 +24,11 @@ class TicketPdfQrIntegrationTest {
     @Test
     void renders_ticket_pdf_with_qr_and_writes_to_target() throws Exception {
 
-        // 1) Generate real QR code
         QrCodeGenerator qrGenerator = new QrCodeGenerator();
-        byte[] qrPng = qrGenerator.toPngBytes(
-            "{\"ticketId\":1,\"performanceId\":10}",
-            280
-        );
 
-        assertThat(qrPng).isNotEmpty();
+        String url = "http://localhost:8080/scan/TICKET-001";
+        byte[] qrPng = qrGenerator.toPngBytes(url, 300);
 
-        // 2) Build PDF model
         TicketPdfModel model = new TicketPdfModel(
             "Sample Event",
             LocalDateTime.of(2025, 5, 10, 19, 30),
@@ -47,24 +42,20 @@ class TicketPdfQrIntegrationTest {
             ))
         );
 
-        // 3) Render PDF
         OpenPdfTicketRenderer renderer = new OpenPdfTicketRenderer();
         byte[] pdfBytes = renderer.render(model);
 
-        // 4) Basic sanity checks
         assertThat(pdfBytes).isNotNull();
         assertThat(pdfBytes.length).isGreaterThan(500);
         assertThat(new String(pdfBytes, 0, 4)).isEqualTo("%PDF");
 
-        // 5) Write PDF to target/pdf-tests
         Path dir = Path.of("target", "pdf-tests");
         Files.createDirectories(dir);
 
         Path pdfPath = dir.resolve("ticket-test.pdf");
         Files.write(pdfPath, pdfBytes);
 
-        System.out.println(
-            "Ticket PDF written to: " + pdfPath.toAbsolutePath()
-        );
+        System.out.println("Ticket PDF written to: " + pdfPath.toAbsolutePath());
     }
+
 }

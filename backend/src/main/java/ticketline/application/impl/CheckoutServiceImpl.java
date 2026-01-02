@@ -176,7 +176,7 @@ public class CheckoutServiceImpl implements CheckoutService {
 
         // 1) Create tickets from cart before clearing it.
         List<ticketline.domain.model.Ticket> createdTickets =
-            ticketCreationService.createTicketsFromCart(userId, cartItems);
+            ticketCreationService.createTicketsFromCart(userId, checkoutId, cartItems);
 
         // 2) Create invoice (customer info includes receipt email).
         User user = checkoutSession.getUser();

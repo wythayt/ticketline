@@ -1,0 +1,58 @@
+<div class="page">
+  <div class="card" *ngIf="isMissingTicketNumber(); else content">
+    <h2>Invalid QR</h2>
+    <p>Ticket number is missing.</p>
+  </div>
+
+  <ng-template #content>
+    <div class="card" *ngIf="view(); else loading">
+      <div class="header">
+        <h1>{{ view()!.eventTitle }}</h1>
+        <div class="badge">{{ view()!.venueType || '—' }}</div>
+      </div>
+
+      <div class="grid">
+        <div class="row">
+          <span class="label">Ticket</span>
+          <span class="value mono">{{ view()!.ticketNumber }}</span>
+        </div>
+
+        <div class="row">
+          <span class="label">Date</span>
+          <span class="value">{{ view()!.date }}</span>
+        </div>
+
+        <div class="row">
+          <span class="label">Time</span>
+          <span class="value">{{ view()!.time }}</span>
+        </div>
+
+        <div class="row">
+          <span class="label">Venue</span>
+          <span class="value">{{ view()!.venue }}</span>
+        </div>
+
+        <div class="row" *ngIf="view()!.city">
+          <span class="label">City</span>
+          <span class="value">{{ view()!.city }}</span>
+        </div>
+
+        <div class="row">
+          <span class="label">Place</span>
+          <span class="value">{{ view()!.place }}</span>
+        </div>
+      </div>
+
+      <div class="hint">
+        Show this screen to the staff.
+      </div>
+    </div>
+
+    <ng-template #loading>
+      <div class="card">
+        <h2>Loading…</h2>
+        <p>Fetching ticket data.</p>
+      </div>
+    </ng-template>
+  </ng-template>
+</div>

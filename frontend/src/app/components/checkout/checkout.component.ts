@@ -69,12 +69,15 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     if (!this.authService.isAuthenticated()) {
-      this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } });
+      this.router.navigate(['/login'], {
+        queryParams: { returnUrl: this.router.url }
+      });
       return;
     }
 
     const paramId = this.route.snapshot.paramMap.get('checkoutId');
     this.checkoutId = paramId ? Number(paramId) : undefined;
+
     if (!this.checkoutId) {
       this.notify.error('Checkout session not found.');
       this.router.navigate(['/cart']);
@@ -90,44 +93,13 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  private loadCheckout(): void {
-    if (!this.checkoutId) return;
-
-    this.checkoutService.getCheckout(this.checkoutId).subscribe({
-      next: (dto) => {
-        this.checkout = dto;
-        if (dto.status === 'EXPIRED') this.handleExpired();
-      },
-      error: (err) => {
-        const message = err?.error?.message ?? 'Checkout failed. Please try again.';
-        this.notify.error(message);
-        this.router.navigate(['/cart']);
-      }
-    });
-  }
-
-  private startPolling(): void {
-    if (!this.checkoutId) return;
-
-    interval(5000)
-      .pipe(
-        takeUntil(this.destroy$),
-        switchMap(() => this.checkoutService.getCheckout(this.checkoutId!))
-      )
-      .subscribe(dto => {
-        this.checkout = dto;
-        if (dto.status === 'EXPIRED') this.handleExpired();
-        if (dto.status === 'PAID') this.destroy$.next();
-      });
-  }
-
   submit(): void {
     if (!this.checkout || this.checkout.status !== 'OPEN') return;
 
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
 
-    const { cardNumber, expiry, cvc } = this.form.getRawValue();
+    const { cardNumber, expiry, cvc, email } = this.form.getRawValue();
 
     if (!this.cardValidator.isValidCardNumber(cardNumber)) {
       this.form.controls.cardNumber.setErrors({ invalid: true });
@@ -144,24 +116,68 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.checkoutService.pay(this.checkoutId!).subscribe({
+    const payload = {
+      receiptEmail: email
+    };
+
+    this.checkoutService.pay(this.checkoutId!, payload).subscribe({
       next: () => {
         if (this.checkout) this.checkout.status = 'PAID';
         this.destroy$.next();
       },
-      error: () => alert('Payment failed')
+      error: (err) => {
+        const message =
+          err?.error?.error ??
+          err?.error?.message ??
+          'Payment failed';
+        this.notify.error(message);
+      }
     });
   }
 
-  handleExpired(): void {
-    alert('Checkout expired. Returning to cart.');
+  private loadCheckout(): void {
+    if (!this.checkoutId) return;
+
+    this.checkoutService.getCheckout(this.checkoutId).subscribe({
+      next: (dto) => {
+        this.checkout = dto;
+        if (dto.status === 'EXPIRED') this.handleExpired();
+      },
+      error: () => {
+        this.notify.error('Checkout failed. Please try again.');
+        this.router.navigate(['/cart']);
+      }
+    });
+  }
+
+  private startPolling(): void {
+    if (!this.checkoutId) return;
+
+    interval(5000)
+      .pipe(
+        takeUntil(this.destroy$),
+        switchMap(() =>
+          this.checkoutService.getCheckout(this.checkoutId!)
+        )
+      )
+      .subscribe(dto => {
+        this.checkout = dto;
+        if (dto.status === 'EXPIRED') this.handleExpired();
+        if (dto.status === 'PAID') this.destroy$.next();
+      });
+  }
+
+  private handleExpired(): void {
+    this.notify.error('Checkout expired.');
     this.router.navigate(['/cart']);
   }
 
   get formattedTimeLeft(): string {
     if (!this.checkout || this.checkout.status !== 'OPEN') return '00:00';
     const s = this.checkout.secondsLeft;
-    return `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
+    return `${Math.floor(s / 60)}:${(s % 60)
+      .toString()
+      .padStart(2, '0')}`;
   }
 
   get f() {
@@ -172,7 +188,9 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     const input = event.target as HTMLInputElement;
     let value = input.value.replace(/\D+/g, '').slice(0, 16);
     const formatted = value.replace(/(.{4})/g, '$1 ').trim();
-    this.form.controls.cardNumber.setValue(formatted, { emitEvent: false });
+    this.form.controls.cardNumber.setValue(formatted, {
+      emitEvent: false
+    });
   }
 
   onExpiryInput(event: Event): void {
@@ -183,6 +201,8 @@ export class CheckoutComponent implements OnInit, OnDestroy {
       value = `${value.slice(0, 2)}/${value.slice(2)}`;
     }
 
-    this.form.controls.expiry.setValue(value, { emitEvent: false });
+    this.form.controls.expiry.setValue(value, {
+      emitEvent: false
+    });
   }
 }

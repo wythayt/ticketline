@@ -3,6 +3,10 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { CheckoutDto } from '../dtos/checkout';
 
+export type PayRequest = {
+  receiptEmail: string;
+};
+
 @Injectable({
   providedIn: 'root'
 })
@@ -20,10 +24,10 @@ export class CheckoutService {
     return this.http.get<CheckoutDto>(`${this.baseUrl}/${checkoutId}`);
   }
 
-  pay(checkoutId: number): Observable<void> {
+  pay(checkoutId: number, payload: PayRequest): Observable<void> {
     return this.http.post<void>(
       `${this.baseUrl}/${checkoutId}/pay`,
-      {}
+      payload
     );
   }
 

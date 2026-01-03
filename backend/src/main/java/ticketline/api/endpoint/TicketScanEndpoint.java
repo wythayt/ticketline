@@ -25,7 +25,7 @@ public class TicketScanEndpoint{
      * @return scan view dto
      */
     @GetMapping("/{ticketNumber}")
-    public ResponseEntity<TicketScanViewDto> get(@PathVariable String ticketNumber) {
+    public ResponseEntity<TicketScanViewDto> get(@PathVariable("ticketNumber") String ticketNumber) {
         return ResponseEntity.ok(ticketScanService.getScanView(ticketNumber));
     }
 }

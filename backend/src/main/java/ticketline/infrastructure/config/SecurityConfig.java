@@ -1,4 +1,5 @@
 package ticketline.infrastructure.config;
+
 import org.springframework.http.HttpMethod;
 import ticketline.infrastructure.security.JwtAuthorizationFilter;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,6 +48,11 @@ public class SecurityConfig {
                 .requestMatchers("/media/**").permitAll()
                 .requestMatchers("/api/checkout/**").authenticated()
                 .requestMatchers("/api/cart", "/api/cart/**").permitAll()
+                .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                .requestMatchers("/health", "/health/**").permitAll()
+                .requestMatchers("/", "/index.html", "/favicon.ico").permitAll()
+                .requestMatchers("/assets/**").permitAll()
+                .requestMatchers("/*.js", "/*.css", "/*.map").permitAll()
 
                 .requestMatchers("/scan", "/scan/**").permitAll()
 
@@ -63,7 +69,7 @@ public class SecurityConfig {
         public void addCorsMappings(CorsRegistry registry) {
             registry.addMapping("/**")
                 .allowedOriginPatterns("http://localhost:4200", "https://*.apps.student.inso-w.at")
-                .allowedMethods("GET","POST","PUT","PATCH","DELETE","HEAD","OPTIONS")
+                .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS")
                 .allowedHeaders("*")
                 .exposedHeaders("Authorization", "Location")
                 .allowCredentials(true);

@@ -24,7 +24,7 @@ public class Performance {
     private Long performanceId;
 
     @ManyToOne(optional = false)
-    @JoinColumn
+    @JoinColumn(name = "event_id", nullable = false)
     private Event event;
 
     private LocalDate date;
@@ -32,7 +32,7 @@ public class Performance {
     private LocalTime time;
 
     @ManyToOne(optional = false)
-    @JoinColumn
+    @JoinColumn(name = "venue_layout_id", nullable = false)
     private VenueLayout venueLayout; // NEW ─ FK to layout
 
     private String city;
@@ -41,8 +41,8 @@ public class Performance {
 
     private Double standingPrice;
 
-    @PositiveOrZero
-    private int standingAvailability = 0;
+    @jakarta.persistence.Column(name = "standing_availability", nullable = true)
+    private Integer standingAvailability;
 
     public Long getPerformanceId() {
         return performanceId;
@@ -100,7 +100,7 @@ public class Performance {
         this.venue = venue;
     }
 
-    public int getStandingAvailability() {
+    public Integer getStandingAvailability() {
         return standingAvailability;
     }
 
@@ -113,7 +113,7 @@ public class Performance {
         this.standingPrice = standingPrice;
     }
 
-    public void setStandingAvailability(int standingAvailability) {
+    public void setStandingAvailability(Integer standingAvailability) {
         this.standingAvailability = standingAvailability;
     }
 }

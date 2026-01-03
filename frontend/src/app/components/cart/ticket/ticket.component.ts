@@ -43,14 +43,17 @@ export class TicketComponent {
 
   get categorySummary() {
     const categories = this.item.categories;
-    if (!categories) {
-      return null;
-    }
-    const entries = Object.entries(categories).filter(([category, count]) => category && count > 0);
-    if (!entries.length) {
-      return null;
-    }
-    return entries.map(([category, count]) => `${category} x${count}`).join(', ');
+    if (!categories) return null;
+
+    const entries = Object.entries(categories).filter(([c, n]) => c && n > 0);
+    if (!entries.length) return null;
+
+    return entries
+      .map(([category, count]) => {
+        if (category.toLowerCase() === 'standing') return 'Standing';
+        return `${category} x${count}`;
+      })
+      .join(', ');
   }
 
   onDelete() {

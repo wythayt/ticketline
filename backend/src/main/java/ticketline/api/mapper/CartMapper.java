@@ -80,7 +80,10 @@ public class CartMapper {
                 .mapToDouble(PerformanceSeat::getPrice)
                 .sum();
         } else if (perf.getStandingPrice() != null) {
-            price = perf.getStandingPrice();
+            price = perf.getStandingPrice() * quantity;
+
+            if (categoriesDto == null) categoriesDto = new HashMap<>();
+            categoriesDto.put("Standing", quantity);
         }
 
         return new CartItemDto(id, title, place, date, price, quantity, unavailable, seats, categoriesDto);

@@ -26,10 +26,8 @@ class InvoicePdfGeneratorServiceImplTest {
     private final InvoicePdfGeneratorServiceImpl service =
         new InvoicePdfGeneratorServiceImpl();
 
-    // ------------------------------------------------------------------------
-    // Regular Invoice
-    // ------------------------------------------------------------------------
 
+    // Regular Invoice
     @Test
     void generateInvoicePdf_returnsNonEmptyPdf() throws Exception {
 
@@ -47,10 +45,8 @@ class InvoicePdfGeneratorServiceImplTest {
         );
     }
 
-    // ------------------------------------------------------------------------
-    // Cancellation Invoice
-    // ------------------------------------------------------------------------
 
+    // Cancellation Invoice
     @Test
     void generateCancellationInvoicePdf_returnsNonEmptyPdfAndContainsReference()
         throws Exception {
@@ -73,10 +69,8 @@ class InvoicePdfGeneratorServiceImplTest {
         );
     }
 
-    // ------------------------------------------------------------------------
-    // Test data
-    // ------------------------------------------------------------------------
 
+    // Test data
     private InvoicePdfData regularInvoiceData() {
 
         InvoicePdfItemData item = new InvoicePdfItemData();
@@ -99,8 +93,7 @@ class InvoicePdfGeneratorServiceImplTest {
         data.setCustomerInfo("Max Mustermann, Vienna, AT");
         data.setCancellation(false);
 
-        // IMPORTANT:
-        // totals are NOT set manually — PDF derives them from items
+
         data.setItems(List.of(item));
 
         return data;
@@ -136,10 +129,8 @@ class InvoicePdfGeneratorServiceImplTest {
         return data;
     }
 
-    // ------------------------------------------------------------------------
-    // Helpers
-    // ------------------------------------------------------------------------
 
+    // Helpers
     private void savePdf(byte[] pdf, String fileName) throws Exception {
         File dir = new File("target/pdf-tests");
         if (!dir.exists()) {

@@ -8,12 +8,14 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.server.ResponseStatusException;
 import ticketline.api.dto.invoice.CancellationInvoiceDTO;
 import ticketline.api.dto.invoice.InvoiceDTO;
 import ticketline.api.endpoint.InvoiceEndpoint;
 import ticketline.application.invoice.InvoiceService;
 
 import static org.mockito.Mockito.*;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -101,4 +103,28 @@ class InvoiceEndpointTest {
 
         verify(invoiceService, times(1)).getCancellationInvoicePdfForUser(55L, username);
     }
+
+    @Test
+    void getInvoice_returns404_whenInvoiceNotFound() throws Exception {
+        when(invoiceService.getInvoiceForUser(999L, username))
+            .thenThrow(new ResponseStatusException(NOT_FOUND, "Invoice not found"));
+
+        mockMvc.perform(get("/api/invoice/999").principal(auth()))
+            .andExpect(status().isNotFound());
+
+        verify(invoiceService, times(1)).getInvoiceForUser(999L, username);
+    }
+
+    @Test
+    void getInvoicePdf_returns404_whenInvoiceNotFound() throws Exception {
+        when(invoiceService.getInvoicePdfForUser(999L, username))
+            .thenThrow(new ResponseStatusException(NOT_FOUND, "Invoice PDF not found"));
+
+        mockMvc.perform(get("/api/invoice/999/pdf").principal(auth()))
+            .andExpect(status().isNotFound());
+
+        verify(invoiceService, times(1)).getInvoicePdfForUser(999L, username);
+    }
+
+
 }

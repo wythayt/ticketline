@@ -65,12 +65,12 @@ public class CartMapper {
         } else if (cartItem.getSeatIds() != null && !cartItem.getSeatIds().isEmpty()) {
             seats = cartItem.getSeatIds().stream()
                 .map(seatId -> {
-                    VenueSeat vs = venueSeatRepository.findById(seatId).orElse(null);
-                    if (vs != null) {
-                        return "Row " + vs.getRow() + " Seat " + vs.getSeatNumber();
-                    } else {
+                    PerformanceSeat ps = performanceSeatRepository.findSeat(id, seatId);
+                    if (ps == null) {
                         return "Seat ID " + seatId;
                     }
+                    VenueSeat vs = ps.getSeat();
+                    return "Row " + vs.getRow() + " Seat " + vs.getSeatNumber();
                 })
                 .toList();
 

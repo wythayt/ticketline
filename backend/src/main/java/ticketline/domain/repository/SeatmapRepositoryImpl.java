@@ -75,6 +75,19 @@ public class SeatmapRepositoryImpl implements SeatmapRepository {
         Performance performance = performanceRepo.findByPerformanceId(performanceId);
         performance.setStandingAvailability(newValue);
         performanceRepo.save(performance);
+
+        // Keep "Standing Area" sector (if present) in sync for seatmap rendering.
+        List<PerformanceSector> sectors = sectorRepo.findSectorsByPerformance(performanceId);
+        if (sectors == null || sectors.isEmpty()) {
+            return;
+        }
+        for (PerformanceSector ps : sectors) {
+            String name = ps.getSector() != null ? ps.getSector().getName() : null;
+            if ("Standing Area".equalsIgnoreCase(name)) {
+                ps.setAvailable(newValue);
+                sectorRepo.save(ps);
+            }
+        }
     }
 
     @Override

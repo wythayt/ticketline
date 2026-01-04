@@ -40,6 +40,8 @@ public class SeatmapServiceTest {
 
         PerformanceSeat s1 = new PerformanceSeat();
         PerformanceSeat s2 = new PerformanceSeat();
+        s1.setPerformanceSeatId(1L);
+        s2.setPerformanceSeatId(2L);
 
         VenueSeat vs1 = new VenueSeat();
         vs1.setSeatId(1L);
@@ -198,6 +200,7 @@ public class SeatmapServiceTest {
 
         // mock
         PerformanceSector perf = new PerformanceSector();
+        perf.setId(42L);
         perf.setAvailable(10);
 
         when(seatmapRepository.findPerformanceSector(performanceId, sectorId))
@@ -208,7 +211,7 @@ public class SeatmapServiceTest {
 
         // assert
         verify(seatmapRepository, times(1))
-            .reserveSector(sectorId, qty);
+            .buySector(42L, qty);
 
     }
 
@@ -303,6 +306,7 @@ public class SeatmapServiceTest {
         int qty = 4;
 
         PerformanceSector perfSector = new PerformanceSector();
+        perfSector.setId(55L);
         perfSector.setAvailable(10);
 
         when(seatmapRepository.findPerformanceSector(performanceId, sectorId))
@@ -310,7 +314,7 @@ public class SeatmapServiceTest {
 
         seatmapService.reserveSector(userId, performanceId, sectorId, qty);
 
-        verify(seatmapRepository, times(1)).reserveSector(sectorId, qty);
+        verify(seatmapRepository, times(1)).reserveSector(55L, qty);
     }
 
 

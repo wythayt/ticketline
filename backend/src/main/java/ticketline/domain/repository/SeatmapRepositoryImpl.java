@@ -2,6 +2,7 @@ package ticketline.domain.repository;
 
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import ticketline.domain.model.Performance;
 import ticketline.domain.model.seatmap.PerformanceSeat;
 import ticketline.domain.model.seatmap.PerformanceSector;
 
@@ -13,13 +14,16 @@ public class SeatmapRepositoryImpl implements SeatmapRepository {
 
     private final SeatmapSeatJpaRepository seatRepo;
     private final SeatmapSectorJpaRepository sectorRepo;
+    private final PerformanceRepository performanceRepo;
 
     public SeatmapRepositoryImpl(
         SeatmapSeatJpaRepository seatRepo,
-        SeatmapSectorJpaRepository sectorRepo
+        SeatmapSectorJpaRepository sectorRepo,
+        PerformanceRepository performanceRepo
     ) {
         this.seatRepo = seatRepo;
         this.sectorRepo = sectorRepo;
+        this.performanceRepo = performanceRepo;
     }
 
     @Override
@@ -63,13 +67,14 @@ public class SeatmapRepositoryImpl implements SeatmapRepository {
     @Override
     public int getStandingAvailability(long performanceId) {
         // STANDING is stored in Performance.availableTickets
-        // so read directly from performance?
-        return 0; // TODO — if needed
+        return performanceRepo.findByPerformanceId(performanceId).getStandingAvailability();
     }
 
     @Override
     public void updateStandingAvailability(long performanceId, int newValue) {
-        // TODO — if needed
+        Performance performance = performanceRepo.findByPerformanceId(performanceId);
+        performance.setStandingAvailability(newValue);
+        performanceRepo.save(performance);
     }
 
     @Override

@@ -168,7 +168,7 @@
   align-items: center;
   justify-content: center;
 
-  padding: 6px 16px;        // ⬅️ ширина теперь от текста
+  padding: 6px 16px;        // width follows text
   height: 32px;
 
   background: #2c2825;
@@ -185,7 +185,7 @@
   color: #f7f7f7;
   cursor: pointer;
 
-  white-space: nowrap;     // ⬅️ КЛЮЧЕВО (запрет переноса)
+  white-space: nowrap;     // prevent line wrap
 }
 
 
@@ -250,4 +250,3 @@
   min-width: 20px;
   text-align: center;
 }
-

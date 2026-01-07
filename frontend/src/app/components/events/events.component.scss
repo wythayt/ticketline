@@ -11,7 +11,7 @@
   text-transform: uppercase;
   color: #171615;
 
-  /* Отступы сверху и снизу */
+  /* Top and bottom spacing */
   margin-top: 60px;
   margin-bottom: 80px;
 }
@@ -100,7 +100,7 @@
   border-radius: 30px;
   overflow: hidden; // so that the gradient and the button do not go beyond the edges
 
-  /* плавность анимации */
+  /* Animation smoothing */
   transition: 0.25s ease;
 
   /* hover + shadow */

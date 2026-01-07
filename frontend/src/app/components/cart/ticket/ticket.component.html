@@ -22,13 +22,13 @@
     <!-- AVAILABLE -->
     <ng-container *ngIf="!item.unavailable">
 
-      <!-- CATEGORY -->
-      <span *ngIf="item.category && item.category !== ''">
-      {{ item.category }}
+      <!-- CATEGORIES -->
+      <span *ngIf="categorySummary" [title]="categorySummary">
+      {{ categorySummary }}
     </span>
 
       <!-- SEATS -->
-      <span *ngIf="!item.category && item.seats?.length"
+      <span *ngIf="!categorySummary && item.seats?.length"
             [title]="item.seats.join(', ')">
       Seats:
         {{ item.seats.slice(0, 3).join(', ') }}

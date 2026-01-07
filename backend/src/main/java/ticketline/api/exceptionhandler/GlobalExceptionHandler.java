@@ -180,6 +180,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ErrorResponseDto> handleIllegalState(IllegalStateException ex) {
+        LOGGER.warn("Illegal state: {} r={}", ex.getMessage(), MDC.get("r"));
+
+        var body = new ErrorResponseDto(
+            ErrorCode.CONFLICT,
+            ex.getMessage()
+        );
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
     @ExceptionHandler(StripeServiceException.class)
     public ResponseEntity<ErrorResponseDto> handleStripeService(StripeServiceException ex) {
         LOGGER.error("Stripe service error r={}", MDC.get("r"), ex);

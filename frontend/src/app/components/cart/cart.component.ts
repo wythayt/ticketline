@@ -3,6 +3,8 @@ import { Router } from '@angular/router';
 
 import { CartService } from '../../services/cart.service';
 import { CheckoutService } from '../../services/checkout.service';
+import { UserAuthService } from '../../services/user-auth/user-auth.service';
+import { NotificationService } from '../../core/notification.service';
 
 import { CartItemDto } from '../../dtos/cart-item';
 import { TicketComponent } from './ticket/ticket.component';
@@ -24,6 +26,8 @@ export class CartComponent implements OnInit {
   constructor(
     private cartService: CartService,
     private checkoutService: CheckoutService,
+    private authService: UserAuthService,
+    private notify: NotificationService,
     private router: Router
   ) {}
 
@@ -31,11 +35,18 @@ export class CartComponent implements OnInit {
     this.loadCart();
   }
 
-  // загрузка корзины
+  // load cart items
   loadCart(): void {
     this.cartService.getItems().subscribe({
       next: (items) => {
-        this.items = items;
+        this.items = items.slice().sort((a, b) => {
+          const aTime = Date.parse(a.date);
+          const bTime = Date.parse(b.date);
+          if (Number.isNaN(aTime) && Number.isNaN(bTime)) return 0;
+          if (Number.isNaN(aTime)) return 1;
+          if (Number.isNaN(bTime)) return -1;
+          return aTime - bTime;
+        });
         this.loadTotal();
       },
       error: (err) => {
@@ -44,7 +55,7 @@ export class CartComponent implements OnInit {
     });
   }
 
-  // загрузка общей суммы
+  // load total
   loadTotal(): void {
     this.cartService.getTotal().subscribe({
       next: (total) => {
@@ -56,7 +67,11 @@ export class CartComponent implements OnInit {
     });
   }
 
-  // удаление билета
+  get formattedTotal(): string {
+    return this.total.toFixed(2);
+  }
+
+  // delete item
   onDeleteItem(performanceId: number): void {
     this.cartService.deleteItem(performanceId).subscribe({
       next: () => this.loadCart(),
@@ -66,14 +81,21 @@ export class CartComponent implements OnInit {
     });
   }
 
-  // 🔥 САМОЕ ВАЖНОЕ — переход на checkout
+  // navigate to checkout
   goToCheckout(): void {
+    if (!this.authService.isAuthenticated()) {
+      this.router.navigate(['/login'], { queryParams: { returnUrl: '/cart' } });
+      return;
+    }
+
     this.checkoutService.startCheckout().subscribe({
       next: (checkoutId: number) => {
         console.log('Checkout created with id:', checkoutId);
         this.router.navigate(['/checkout', checkoutId]);
       },
       error: (err) => {
+        const message = err?.error?.message ?? 'Checkout failed. Please try again.';
+        this.notify.error(message);
         console.error('Checkout failed', err);
       }
     });

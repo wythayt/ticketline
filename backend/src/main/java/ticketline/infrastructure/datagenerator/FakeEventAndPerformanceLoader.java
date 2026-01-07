@@ -121,9 +121,8 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
 
                 // LAYOUT
                 VenueLayout layout = new VenueLayout();
-                //todo change in
-                //VenueType type = VenueType.values()[random.nextInt(VenueType.values().length)];
-                VenueType type = VenueType.SEATED;
+                VenueType type = VenueType.values()[random.nextInt(VenueType.values().length)];
+                //VenueType type = VenueType.SEATED;
                 layout.setType(type);
                 venueLayoutRepository.save(layout);
 
@@ -171,7 +170,7 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
                         sec.setLayout(layout);
                         sec.setName(name);
 
-                        // Категория и вместимость
+                        // Category and capacity
                         if (name.equals("K")) {
                             sec.setCategory("FAN_ZONE");
                             sec.setCapacity(800);
@@ -187,7 +186,7 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
                         ps.setSector(sec);
                         ps.setAvailable(sec.getCapacity());
 
-                        // Цена
+                        // Price
                         if (name.equals("K")) {
                             ps.setPrice(faker.number().randomDouble(2, 20, 60));
                         } else {
@@ -199,18 +198,27 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
                 }
 
                 if (type == VenueType.STANDING) {
+
+                    int capacity = 500 + random.nextInt(800);
+                    double price = faker.number().randomDouble(2, 20, 90);
+
+                    // CartServiceImpl -> (availability + total get from Performance)
+                    perf.setStandingAvailability(capacity);
+                    perf.setStandingPrice(price);
+                    performanceRepository.save(perf);
+
                     VenueSector sector = new VenueSector();
                     sector.setLayout(layout);
                     sector.setName("Standing Area");
-                    sector.setCapacity(500 + random.nextInt(800));
+                    sector.setCapacity(capacity);
                     sector.setCategory("GENERAL");
                     venueSectorRepository.save(sector);
 
                     PerformanceSector ps = new PerformanceSector();
                     ps.setPerformance(perf);
                     ps.setSector(sector);
-                    ps.setAvailable(sector.getCapacity());
-                    ps.setPrice(faker.number().randomDouble(2, 20, 90));
+                    ps.setAvailable(capacity);
+                    ps.setPrice(price);
                     performanceSectorRepository.save(ps);
                 }
             }

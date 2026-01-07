@@ -86,9 +86,6 @@ spring:
 server:
   shutdown: graceful
 
-stripe:
-  secret-key: ${STRIPE_SECRET_KEY:}
-
 mail:
   host: smtp.gmail.com
   port: 587

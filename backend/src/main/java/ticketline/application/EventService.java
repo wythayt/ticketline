@@ -2,7 +2,6 @@ package ticketline.application;
 
 import ticketline.api.dto.EventDto;
 import ticketline.api.dto.PerformanceDto;
-import ticketline.infrastructure.exception.unchecked.ValidationException;
 import  ticketline.infrastructure.exception.unchecked.NotFoundException;
 
 
@@ -26,16 +25,6 @@ public interface EventService {
      * @throws NotFoundException if the event with the specified id does not exist
      */
     EventDto getEventById(long id);
-
-    /**
-     * Reserve a number of tickets for a particular performance.
-     *
-     * @param userId the id of the user reserving the ticketsw
-     * @param performanceId the id of the performance for which to reserve tickets
-     * @throws ValidationException if ticketQuantity is less than or equal to zero or if not enough tickets are available
-     * @throws NotFoundException if the performance or user with the specified id does not exist
-     */
-    void reserveTickets(long userId, long performanceId, int ticketQuantity);
 
     /**
      * Get all performances that belong to a specific event.

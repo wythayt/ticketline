@@ -1,5 +1,17 @@
 package ticketline.api.dto;
 
-public record CartItemDto() {
+import java.util.List;
+import java.util.Map;
 
+public record CartItemDto(
+    Long id,
+    String title,
+    String place,
+    String date,
+    double price,
+    int quantity,
+    boolean unavailable,
+    List<String> seats,     //only for SEATED
+    Map<String, Integer> categories //only for SECTOR
+) {
 }

@@ -32,9 +32,9 @@ export class CartService {
   }
 
 
-  addTicket(performanceId: number, quantity: number) {
+  addStanding(performanceId: number, quantity: number) {
     return this.http.post<void>(
-      '/api/cart/add',
+      '/api/cart/addStanding',
       null,
       {
         params: {
@@ -58,5 +58,18 @@ export class CartService {
     );
   }
 
+  addSector(performanceId: number, sectorId: number, quantity: number) {
+    return this.http.post<void>(
+      '/api/cart/addSector',
+      null,
+      {
+        params: {
+          performanceId: performanceId.toString(),
+          sectorId: sectorId.toString(),
+          quantity: quantity.toString()
+        }
+      }
+    );
+  }
 
 }

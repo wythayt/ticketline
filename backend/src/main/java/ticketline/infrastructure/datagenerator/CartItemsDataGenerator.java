@@ -2,6 +2,7 @@ package ticketline.infrastructure.datagenerator;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 import ticketline.application.CartService;
@@ -21,6 +22,7 @@ import java.time.LocalTime;
 
 @Order(2)
 @Component
+@Profile("test")
 public class CartItemsDataGenerator implements CommandLineRunner {
     private final CartService cartService;
     private final CartRepository cartRepository;
@@ -90,7 +92,7 @@ public class CartItemsDataGenerator implements CommandLineRunner {
             performance.setEvent(event);
             performanceRepository.save(performance);
 
-            cartService.addTicketToCart(testUser.getId(), performance.getPerformanceId(), 1);
+            cartService.addStandingToCart(testUser.getId(), performance.getPerformanceId(), 1);
 
             if(eventId == 3) {
                 performance.setStandingAvailability(0);

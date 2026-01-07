@@ -59,6 +59,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         );
 
         CheckoutSession saved = checkoutSessionRepository.save(checkoutSession);
+        buyTickets(userId);
 
         return saved.getId();
     }
@@ -101,6 +102,7 @@ public class CheckoutServiceImpl implements CheckoutService {
     }
 
     @Override
+    @Transactional
     public void cancel(long checkoutId, Long userId) {
         userCheck(checkoutId, userId);
 
@@ -121,14 +123,16 @@ public class CheckoutServiceImpl implements CheckoutService {
     }
 
     @Override
+    @Transactional
     public void expireExpiredCheckouts() {
         LocalDateTime now = LocalDateTime.now();
-        List <CheckoutSession> expiredCheckouts = checkoutSessionRepository.findAllOpenExpired(LocalDateTime.now());
+        List<CheckoutSession> expiredCheckouts = checkoutSessionRepository.findAllOpenExpired(now);
 
 
         for (CheckoutSession checkoutSession : expiredCheckouts) {
             checkoutSession.setStatus(CheckoutStatus.EXPIRED);
             checkoutSessionRepository.save(checkoutSession);
+            releaseTickets(checkoutSession.getUser().getId());
         }
     }
 

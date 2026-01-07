@@ -74,6 +74,8 @@ management:
       export:
         enabled: true
 
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY:}
 ---
 spring:
   config:

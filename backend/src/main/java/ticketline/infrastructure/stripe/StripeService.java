@@ -1,11 +1,15 @@
 package ticketline.infrastructure.stripe;
 
+import com.stripe.Stripe;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Customer;
 import com.stripe.model.PaymentMethod;
 import com.stripe.model.SetupIntent;
 import com.stripe.param.CustomerCreateParams;
 import com.stripe.param.SetupIntentCreateParams;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ticketline.infrastructure.exception.unchecked.StripeServiceException;
 
@@ -13,6 +17,12 @@ import java.util.*;
 
 @Service
 public class StripeService {
+    private final Logger log = LoggerFactory.getLogger(getClass());
+
+    public StripeService(@Value("${stripe.secret-key}") String apiKey) {
+        Stripe.apiKey = apiKey;
+        log.info("Stripe API key is {}", (apiKey == null || apiKey.isBlank()) ? "MISSING" : "SET");
+    }
 
     public Customer createCustomer(String email, String firstName, String lastName) {
         try {

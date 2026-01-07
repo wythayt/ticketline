@@ -78,7 +78,13 @@ export class AddPaymentMethodComponent implements OnInit{
   }
 
   async ngOnInit() {
-    this.stripe = await loadStripe(this.stripePk);
+    this.stripe = await loadStripe(this.stripePk, {
+      developerTools: {
+        assistant: {
+          enabled: false
+        }
+      }
+    });
     if (!this.stripe) {
       this.stripeError = 'Stripe failed to load';
       return;

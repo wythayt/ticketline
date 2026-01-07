@@ -1,46 +1,39 @@
 logging:
-  file.name: ./log/backend.log
+  file:
+    name: ./log/backend.log
   level:
     root: INFO
     org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: TRACE
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+    ticketline: DEBUG
+    org.springframework.web.servlet.resource: TRACE
+    org.springframework.web.servlet.handler: TRACE
   pattern:
-    level: r=%X{r} ip=%X{ip} u=%X{u} %5p
-
-file:
-  storage:
-    root: ${FILE_STORAGE_ROOT:/media}
-
-stripe:
-  secret-key: ${STRIPE_SECRET_KEY:}
+    level: "r=%X{r} ip=%X{ip} u=%X{u} %5p"
 
 spring:
-  mvc:
-    static-path-pattern: /media/**
   web:
     resources:
       add-mappings: true
-      static-locations: file:${file.storage.root:/media}/
-  sql:
-    init:
-      mode: always
+      static-locations: classpath:/static/
+
   datasource:
-    url:  ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/ticketline} # -> fallback
-    #url:  ${SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/ticketline} -> = is wrong
+    url: jdbc:h2:file:./database/db;MODE=PostgreSQL;AUTO_SERVER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
     username: ${SPRING_DATASOURCE_USERNAME:}
     password: ${SPRING_DATASOURCE_PASSWORD:}
-    driver-class-name: org.postgresql.Driver
+
   jpa:
-    # Set this property to true if you want to see the executed queries
     show-sql: false
     hibernate:
       ddl-auto: update
-
-    # Allows to fetch lazy properties outside of the original transaction. Although this sounds helpful, the property
-    # is disabled since it breaks the principle of least astonishment and leads to bad performance. To learn more,
-    # follow this link: https://bit.ly/2LaX9ku
-    properties:
-      hibernate.dialect: org.hibernate.dialect.PostgreSQLDialect
     open-in-view: false
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/init/00_compat.sql,classpath:db/init/01_schema.sql
+      data-locations: classpath:db/init/02_data.sql
 
 security:
   auth:
@@ -52,7 +45,6 @@ security:
     type: JWT
     issuer: secure-backend
     audience: secure-app
-    # 12 hours in milliseconds
     expiration-time: 43200000
 
 management:
@@ -60,11 +52,11 @@ management:
     port: 8081
   endpoint:
     shutdown:
-      access: none
+      enabled: true
     metrics:
-      access: read-only
+      enabled: true
     prometheus:
-      access: read-only
+      enabled: true
     health:
       probes:
         enabled: true
@@ -91,6 +83,9 @@ spring:
     timeout-per-shutdown-phase: 30s
 server:
   shutdown: graceful
+
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY:}
 
 mail:
   host: smtp.gmail.com

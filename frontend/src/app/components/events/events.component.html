@@ -20,7 +20,7 @@
 
           <img *ngIf="concert.image"
                class="image"
-               [src]="'http://localhost:8080' + concert.image"
+               [src]="concert.image"
                alt="{{ concert.title }}" />
 
           <div *ngIf="!concert.image" class="image placeholder"></div>
@@ -53,7 +53,7 @@
 
               <img *ngIf="concert.image"
                    class="image"
-                   [src]="'http://localhost:8080' + concert.image"
+                   [src]="concert.image"
                    alt="{{ concert.title }}" />
 
               <div *ngIf="!concert.image" class="image placeholder"></div>
@@ -101,7 +101,7 @@
 
           <img *ngIf="film.image"
                class="image"
-               [src]="'http://localhost:8080' + film.image"
+               [src]="film.image"
                alt="{{ film.title }}" />
 
           <div *ngIf="!film.image" class="image placeholder"></div>

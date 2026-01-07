@@ -6,7 +6,6 @@ import {Subject, takeUntil} from 'rxjs';
 import {PaymentMethodDto} from '../../../dtos/user-account/payment-method.dto';
 import {CheckoutService} from '../../../services/checkout.service';
 import {NotificationService} from '../../../core/notification.service';
-import {SelectedPaymentMethodService} from '../../../services/selected-payment-method.service';
 
 import {MatButtonModule} from '@angular/material/button';
 
@@ -30,7 +29,6 @@ export class PaymentMethodListComponent implements OnInit, OnDestroy {
 
   constructor(
     private checkoutService: CheckoutService,
-    private selectedPayment: SelectedPaymentMethodService,
     private notify: NotificationService,
     private route: ActivatedRoute,
     private router: Router
@@ -64,8 +62,6 @@ export class PaymentMethodListComponent implements OnInit, OnDestroy {
 
   useSaved(method: PaymentMethodDto): void {
     if (!this.checkoutId) return;
-    this.selectedPayment.setSelected(method.paymentRef);
-
     const checkout = this.checkoutService.currentCheckout;
     if (!checkout || checkout.status !== 'OPEN') return;
 

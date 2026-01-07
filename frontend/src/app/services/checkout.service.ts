@@ -1,7 +1,10 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { CheckoutDto } from '../dtos/checkout';
+import { Globals } from '../global/globals';
+import { PaymentMethodDto } from '../dtos/user-account/payment-method.dto';
+import { AddPaymentMethodRequest } from '../dtos/user-account/add-payment-method.request';
 
 @Injectable({
   providedIn: 'root'
@@ -9,8 +12,14 @@ import { CheckoutDto } from '../dtos/checkout';
 export class CheckoutService {
 
   private readonly baseUrl = '/api/checkout';
+  private readonly paymentsUrl = `${this.globals.backendUri}/api/account/payments`;
+  private readonly checkoutSubject = new BehaviorSubject<CheckoutDto | null>(null);
+  private readonly checkoutIdSubject = new BehaviorSubject<number | null>(null);
 
-  constructor(private http: HttpClient) {}
+  readonly checkout$ = this.checkoutSubject.asObservable();
+  readonly checkoutId$ = this.checkoutIdSubject.asObservable();
+
+  constructor(private http: HttpClient, private globals: Globals) {}
 
   startCheckout(): Observable<number> {
     return this.http.post<number>(this.baseUrl, {});
@@ -32,5 +41,29 @@ export class CheckoutService {
       `${this.baseUrl}/${checkoutId}/cancel`,
       {}
     );
+  }
+
+  listPaymentMethods(): Observable<PaymentMethodDto[]> {
+    return this.http.get<PaymentMethodDto[]>(`${this.paymentsUrl}`);
+  }
+
+  addPaymentMethod(req: AddPaymentMethodRequest): Observable<PaymentMethodDto> {
+    return this.http.post<PaymentMethodDto>(`${this.paymentsUrl}`, req);
+  }
+
+  setCheckout(checkout: CheckoutDto | null): void {
+    this.checkoutSubject.next(checkout);
+  }
+
+  setCheckoutId(checkoutId: number | null): void {
+    this.checkoutIdSubject.next(checkoutId);
+  }
+
+  get currentCheckout(): CheckoutDto | null {
+    return this.checkoutSubject.value;
+  }
+
+  get currentCheckoutId(): number | null {
+    return this.checkoutIdSubject.value;
   }
 }

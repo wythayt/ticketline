@@ -82,6 +82,8 @@ mail:
   password: ${MAIL_PASSWORD:}
   tls: true
 
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY:}
 ---
 spring:
   config:

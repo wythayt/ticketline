@@ -57,6 +57,10 @@ public class CancellationInvoice {
     private List<CancellationInvoiceItem> items;
 
 
+    @Column
+    private String pdfPath;
+
+
     public Long getCancellationInvoiceId() {
         return cancellationInvoiceId;
     }
@@ -97,6 +101,11 @@ public class CancellationInvoice {
         return items;
     }
 
+    public String getPdfPath() {
+        return pdfPath;
+    }
+
+
     public void setCancellationInvoiceNumber(String cancellationInvoiceNumber) {
         this.cancellationInvoiceNumber = cancellationInvoiceNumber;
     }
@@ -131,5 +140,9 @@ public class CancellationInvoice {
 
     public void setItems(List<CancellationInvoiceItem> items) {
         this.items = items;
+    }
+
+    public void setPdfPath(String pdfPath) {
+        this.pdfPath = pdfPath;
     }
 }

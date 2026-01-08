@@ -20,7 +20,6 @@ import java.util.List;
  * within the same order. The invoice is linked to the corresponding
  * cart/order via orderId
  */
-
 @Entity
 @Table
 public class Invoice {
@@ -58,6 +57,10 @@ public class Invoice {
     private String sellerInfo;
 
     private boolean isCancelled = false;
+
+
+    @Column
+    private String pdfPath;
 
     // Invoice 1 --- N InvoiceItem
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -104,6 +107,9 @@ public class Invoice {
         return items;
     }
 
+    public String getPdfPath() {
+        return pdfPath;
+    }
 
 
     public void setInvoiceNumber(String invoiceNumber) {
@@ -140,5 +146,9 @@ public class Invoice {
 
     public void setItems(List<InvoiceItem> items) {
         this.items = items;
+    }
+
+    public void setPdfPath(String pdfPath) {
+        this.pdfPath = pdfPath;
     }
 }

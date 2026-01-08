@@ -137,8 +137,9 @@
         mat-raised-button
         color="primary"
         class="pay-button"
-        type="submit"
-        [disabled]="form.invalid"
+        type="button"
+        (click)="submit()"
+        [disabled]="isPaying"
       >
         Pay {{ checkout.totalPrice }} €
       </button>

@@ -1,22 +1,22 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {Component, OnInit, OnDestroy} from '@angular/core';
+import {CommonModule} from '@angular/common';
 import {
   ReactiveFormsModule,
   Validators,
   FormBuilder
 } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, interval, switchMap, takeUntil } from 'rxjs';
+import {ActivatedRoute, Router} from '@angular/router';
+import {Subject, interval, switchMap, takeUntil} from 'rxjs';
 
-import { CheckoutService } from '../../services/checkout.service';
-import { CardValidationService } from '../../services/card-validation.service';
-import { CheckoutDto } from '../../dtos/checkout';
-import { UserAuthService } from '../../services/user-auth/user-auth.service';
-import { NotificationService } from '../../core/notification.service';
+import {CheckoutService} from '../../services/checkout.service';
+import {CardValidationService} from '../../services/card-validation.service';
+import {CheckoutDto} from '../../dtos/checkout';
+import {UserAuthService} from '../../services/user-auth/user-auth.service';
+import {NotificationService} from '../../core/notification.service';
 
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
+import {MatButtonModule} from '@angular/material/button';
 
 @Component({
   selector: 'app-checkout',
@@ -35,6 +35,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
 
   checkout?: CheckoutDto;
   checkoutId?: number;
+  isPaying = false;
 
   private destroy$ = new Subject<void>();
 
@@ -65,12 +66,13 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     private notify: NotificationService,
     private route: ActivatedRoute,
     private router: Router
-  ) {}
+  ) {
+  }
 
   ngOnInit(): void {
     if (!this.authService.isAuthenticated()) {
       this.router.navigate(['/login'], {
-        queryParams: { returnUrl: this.router.url }
+        queryParams: {returnUrl: this.router.url}
       });
       return;
     }
@@ -94,38 +96,53 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   }
 
   submit(): void {
-    if (!this.checkout || this.checkout.status !== 'OPEN') return;
+    console.log('[PAY] submit() called');
+    if (this.isPaying) return;
+
+    if (!this.checkout || this.checkout.status !== 'OPEN') {
+      this.notify.error('Checkout is not open.');
+      return;
+    }
 
     this.form.markAllAsTouched();
-    if (this.form.invalid) return;
 
-    const { cardNumber, expiry, cvc, email } = this.form.getRawValue();
+    if (this.form.invalid) {
+      this.notify.error('Please fix the highlighted fields.');
+      return;
+    }
+
+    const {cardNumber, expiry, cvc, email} = this.form.getRawValue();
 
     if (!this.cardValidator.isValidCardNumber(cardNumber)) {
-      this.form.controls.cardNumber.setErrors({ invalid: true });
+      this.form.controls.cardNumber.setErrors({invalid: true});
+      this.notify.error('Invalid card number.');
       return;
     }
 
     if (!this.cardValidator.isValidExpiry(expiry)) {
-      this.form.controls.expiry.setErrors({ invalid: true });
+      this.form.controls.expiry.setErrors({invalid: true});
+      this.notify.error('Invalid expiry date.');
       return;
     }
 
     if (!this.cardValidator.isValidCvc(cvc)) {
-      this.form.controls.cvc.setErrors({ invalid: true });
+      this.form.controls.cvc.setErrors({invalid: true});
+      this.notify.error('Invalid CVC.');
       return;
     }
 
-    const payload = {
-      receiptEmail: email
-    };
+    const payload = {receiptEmail: email};
+
+    this.isPaying = true;
 
     this.checkoutService.pay(this.checkoutId!, payload).subscribe({
       next: () => {
+        this.isPaying = false;
         if (this.checkout) this.checkout.status = 'PAID';
         this.destroy$.next();
       },
       error: (err) => {
+        this.isPaying = false;
         const message =
           err?.error?.error ??
           err?.error?.message ??

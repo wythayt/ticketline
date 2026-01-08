@@ -11,6 +11,7 @@ import ticketline.domain.repository.PerformanceRepository;
 import ticketline.domain.repository.SeatmapRepository;
 import ticketline.domain.repository.TicketRepository;
 import ticketline.infrastructure.Types.VenueType;
+import ticketline.infrastructure.persistence.ticket.TicketNumberGeneratorService;
 
 import java.time.Instant;
 import java.util.*;
@@ -19,7 +20,11 @@ import java.util.stream.Collectors;
 /**
  * Creates {@link Ticket} entities from {@link CartItem} entries and persists them.
  *
- * Supports SEATED (specific seats), SECTOR (quantity in a sector), and STANDING (quantity).
+ * For each cart item, one or more tickets are created depending on venue type
+ * (SEATED / SECTOR / STANDING).
+ *
+ * Ticket numbers are generated using {@link TicketNumberGeneratorService}
+ * to produce human-readable sequential identifiers (e.g. TCK-00000001)
  */
 @Service
 public class TicketCreationServiceImpl implements TicketCreationService {
@@ -27,48 +32,50 @@ public class TicketCreationServiceImpl implements TicketCreationService {
     private final TicketRepository ticketRepository;
     private final PerformanceRepository performanceRepository;
     private final SeatmapRepository seatmapRepository;
+    private final TicketNumberGeneratorService ticketNumberGeneratorService;
 
-    /**
-     * Creates a new service instance.
-     *
-     * @param ticketRepository repository for storing tickets
-     * @param performanceRepository repository for resolving performances
-     * @param seatmapRepository repository for resolving seats/sectors and their prices
-     */
     public TicketCreationServiceImpl(
         TicketRepository ticketRepository,
         PerformanceRepository performanceRepository,
-        SeatmapRepository seatmapRepository
+        SeatmapRepository seatmapRepository,
+        TicketNumberGeneratorService ticketNumberGeneratorService
     ) {
         this.ticketRepository = ticketRepository;
         this.performanceRepository = performanceRepository;
         this.seatmapRepository = seatmapRepository;
+        this.ticketNumberGeneratorService = ticketNumberGeneratorService;
     }
 
     /**
-     * Creates and saves tickets for the given order based on cart items.
+     * Creates and persists tickets for the given order.
      *
-     * Skips unavailable cart items. For each cart item, resolves the performance and
-     * creates one or more tickets depending on venue type and quantity.
+     * Unavailable cart items are skipped. For each valid cart item, tickets
+     * are created according to the venue layout and requested quantity.
      *
      * @param userId authenticated user id
-     * @param orderId checkout session id (used as order id)
+     * @param orderId checkout session id (order id)
      * @param cartItems cart items to convert into tickets
-     * @return list of created and persisted tickets
-     * @throws IllegalStateException if performance/seat/sector data is missing or inconsistent
+     * @return list of created tickets
      */
     @Override
     @Transactional
-    public List<Ticket> createTicketsFromCart(long userId, long orderId, List<CartItem> cartItems) {
+    public List<Ticket> createTicketsFromCart(
+        long userId,
+        long orderId,
+        List<CartItem> cartItems
+    ) {
 
         List<Ticket> created = new ArrayList<>();
 
         for (CartItem cartItem : cartItems) {
-            if (cartItem.isUnavailable()) continue;
+            if (cartItem.isUnavailable()) {
+                continue;
+            }
 
             Performance perf = performanceRepository.findByPerformanceId(
                 cartItem.getPerformance().getPerformanceId()
             );
+
             if (perf == null) {
                 throw new IllegalStateException(
                     "Performance not found: " + cartItem.getPerformance().getPerformanceId()
@@ -78,72 +85,18 @@ public class TicketCreationServiceImpl implements TicketCreationService {
             VenueType type = perf.getVenueLayout().getType();
 
             switch (type) {
-                case SEATED -> {
-                    // Build a lookup map to validate requested seatIds and get their prices.
-                    List<PerformanceSeat> perfSeats =
-                        seatmapRepository.findSeatsByPerformance(perf.getPerformanceId());
 
-                    Map<Long, PerformanceSeat> seatById = perfSeats.stream()
-                        .collect(Collectors.toMap(
-                            ps -> ps.getSeat().getSeatId(),
-                            ps -> ps,
-                            (a, b) -> a
-                        ));
+                case SEATED -> createSeatedTickets(
+                    created, perf, cartItem, userId, orderId
+                );
 
-                    for (Long seatId : cartItem.getSeatIds()) {
-                        PerformanceSeat ps = seatById.get(seatId);
-                        if (ps == null) {
-                            throw new IllegalStateException(
-                                "Seat not found in performance: perf=" + perf.getPerformanceId()
-                                    + " seatId=" + seatId
-                            );
-                        }
+                case SECTOR -> createSectorTickets(
+                    created, perf, cartItem, userId, orderId
+                );
 
-                        Ticket t = baseTicket(perf, VenueType.SEATED, userId, orderId);
-                        t.setRowNumber(ps.getSeat().getRow());
-                        t.setSeatNumber(ps.getSeat().getSeatNumber());
-                        t.setPrice(ps.getPrice());
-                        created.add(ticketRepository.save(t));
-                    }
-                }
-
-                case SECTOR -> {
-                    // One ticket per quantity, with sector name and sector price.
-                    PerformanceSector sector = seatmapRepository.findPerformanceSector(
-                        perf.getPerformanceId(),
-                        cartItem.getSectorId()
-                    );
-                    if (sector == null) {
-                        throw new IllegalStateException(
-                            "Sector not found: perf=" + perf.getPerformanceId()
-                                + " sectorId=" + cartItem.getSectorId()
-                        );
-                    }
-
-                    for (int i = 0; i < cartItem.getQuantity(); i++) {
-                        Ticket t = baseTicket(perf, VenueType.SECTOR, userId, orderId);
-                        t.setSectorName(sector.getSector().getName());
-                        t.setPrice(sector.getPrice());
-                        created.add(ticketRepository.save(t));
-                    }
-                }
-
-                case STANDING -> {
-                    // One ticket per quantity, using the performance standing price.
-                    Double standingPrice = perf.getStandingPrice();
-                    if (standingPrice == null) {
-                        throw new IllegalStateException(
-                            "Standing price is not configured for performance: " + perf.getPerformanceId()
-                        );
-                    }
-
-                    for (int i = 0; i < cartItem.getQuantity(); i++) {
-                        Ticket t = baseTicket(perf, VenueType.STANDING, userId, orderId);
-                        t.setSectorName("Standing");
-                        t.setPrice(standingPrice);
-                        created.add(ticketRepository.save(t));
-                    }
-                }
+                case STANDING -> createStandingTickets(
+                    created, perf, cartItem, userId, orderId
+                );
             }
         }
 
@@ -151,17 +104,121 @@ public class TicketCreationServiceImpl implements TicketCreationService {
     }
 
     /**
-     * Creates a new ticket with fields shared across all venue types.
-     *
-     * @param perf performance the ticket belongs to
-     * @param type venue type (SEATED/SECTOR/STANDING)
-     * @param userId ticket owner
-     * @param orderId checkout session id (order id)
-     * @return initialized ticket instance (not yet persisted)
+     * Creates tickets for seated venues (specific seats).
      */
-    private Ticket baseTicket(Performance perf, VenueType type, long userId, long orderId) {
+    private void createSeatedTickets(
+        List<Ticket> created,
+        Performance perf,
+        CartItem cartItem,
+        long userId,
+        long orderId
+    ) {
+
+        List<PerformanceSeat> perfSeats =
+            seatmapRepository.findSeatsByPerformance(perf.getPerformanceId());
+
+        Map<Long, PerformanceSeat> seatById = perfSeats.stream()
+            .collect(Collectors.toMap(
+                ps -> ps.getSeat().getSeatId(),
+                ps -> ps
+            ));
+
+        for (Long seatId : cartItem.getSeatIds()) {
+            PerformanceSeat ps = seatById.get(seatId);
+            if (ps == null) {
+                throw new IllegalStateException(
+                    "Seat not found: perf=" + perf.getPerformanceId()
+                        + " seatId=" + seatId
+                );
+            }
+
+            Ticket t = baseTicket(perf, VenueType.SEATED, userId, orderId);
+            t.setRowNumber(ps.getSeat().getRow());
+            t.setSeatNumber(ps.getSeat().getSeatNumber());
+            t.setPrice(ps.getPrice());
+
+            created.add(ticketRepository.save(t));
+        }
+    }
+
+    /**
+     * Creates tickets for sector-based venues.
+     */
+    private void createSectorTickets(
+        List<Ticket> created,
+        Performance perf,
+        CartItem cartItem,
+        long userId,
+        long orderId
+    ) {
+
+        PerformanceSector sector = seatmapRepository.findPerformanceSector(
+            perf.getPerformanceId(),
+            cartItem.getSectorId()
+        );
+
+        if (sector == null) {
+            throw new IllegalStateException(
+                "Sector not found: perf=" + perf.getPerformanceId()
+                    + " sectorId=" + cartItem.getSectorId()
+            );
+        }
+
+        for (int i = 0; i < cartItem.getQuantity(); i++) {
+            Ticket t = baseTicket(perf, VenueType.SECTOR, userId, orderId);
+            t.setSectorName(sector.getSector().getName());
+            t.setPrice(sector.getPrice());
+
+            created.add(ticketRepository.save(t));
+        }
+    }
+
+    /**
+     * Creates tickets for standing venues.
+     */
+    private void createStandingTickets(
+        List<Ticket> created,
+        Performance perf,
+        CartItem cartItem,
+        long userId,
+        long orderId
+    ) {
+
+        Double price = perf.getStandingPrice();
+        if (price == null) {
+            throw new IllegalStateException(
+                "Standing price not configured for performance: "
+                    + perf.getPerformanceId()
+            );
+        }
+
+        for (int i = 0; i < cartItem.getQuantity(); i++) {
+            Ticket t = baseTicket(perf, VenueType.STANDING, userId, orderId);
+            t.setSectorName("Standing");
+            t.setPrice(price);
+
+            created.add(ticketRepository.save(t));
+        }
+    }
+
+    /**
+     * Creates a new ticket with fields common to all venue types.
+     *
+     * The ticket number is generated via {@link TicketNumberGeneratorService}
+     * to ensure uniqueness and a human-readable sequential format
+     */
+    private Ticket baseTicket(
+        Performance perf,
+        VenueType type,
+        long userId,
+        long orderId
+    ) {
+
         Ticket t = new Ticket();
-        t.setTicketNumber(UUID.randomUUID().toString().replace("-", "").toUpperCase());
+
+        // Human-readable sequential ticket number (e.g. TCK-00000001)
+        t.setTicketNumber(ticketNumberGeneratorService.generateTicketNumber());
+
         t.setPerformanceId(perf.getPerformanceId());
         t.setEventId(perf.getEvent().getEventId());
 
@@ -171,6 +228,7 @@ public class TicketCreationServiceImpl implements TicketCreationService {
         t.setVenueType(type);
         t.setCreatedAt(Instant.now());
         t.setCancelled(false);
+
         return t;
     }
 }

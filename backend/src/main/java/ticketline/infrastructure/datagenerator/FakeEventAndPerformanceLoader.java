@@ -198,18 +198,27 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
                 }
 
                 if (type == VenueType.STANDING) {
+
+                    int capacity = 500 + random.nextInt(800);
+                    double price = faker.number().randomDouble(2, 20, 90);
+
+                    // CartServiceImpl -> (availability + total get from Performance)
+                    perf.setStandingAvailability(capacity);
+                    perf.setStandingPrice(price);
+                    performanceRepository.save(perf);
+
                     VenueSector sector = new VenueSector();
                     sector.setLayout(layout);
                     sector.setName("Standing Area");
-                    sector.setCapacity(500 + random.nextInt(800));
+                    sector.setCapacity(capacity);
                     sector.setCategory("GENERAL");
                     venueSectorRepository.save(sector);
 
                     PerformanceSector ps = new PerformanceSector();
                     ps.setPerformance(perf);
                     ps.setSector(sector);
-                    ps.setAvailable(sector.getCapacity());
-                    ps.setPrice(faker.number().randomDouble(2, 20, 90));
+                    ps.setAvailable(capacity);
+                    ps.setPrice(price);
                     performanceSectorRepository.save(ps);
                 }
             }

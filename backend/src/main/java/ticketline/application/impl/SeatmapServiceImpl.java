@@ -32,7 +32,7 @@ public class SeatmapServiceImpl implements SeatMapService {
                 .map(performanceSeat -> {
                     VenueSeat vs = performanceSeat.getSeat();
                     SeatDto dto = new SeatDto();
-                    dto.id = vs.getSeatId();       // NOT performanceSeatId
+                    dto.id = performanceSeat.getPerformanceSeatId();
                     dto.row = vs.getRow();
                     dto.number = vs.getSeatNumber();
                     dto.category = vs.getCategory();
@@ -57,6 +57,7 @@ public class SeatmapServiceImpl implements SeatMapService {
             var sectorDtos = sectors.stream()
                 .map(performanceSector -> {
                     var venueSector = performanceSector.getSector();
+                    var performance = performanceSector.getPerformance();
 
                     var dto = new SectorDto();
                     dto.sectorId = venueSector.getSectorId();
@@ -64,6 +65,17 @@ public class SeatmapServiceImpl implements SeatMapService {
                     dto.category = venueSector.getCategory();
                     dto.available = performanceSector.getAvailable();
                     dto.price = performanceSector.getPrice();
+
+                    if (performance != null
+                        && venueSector.getName() != null
+                        && "Standing Area".equalsIgnoreCase(venueSector.getName())) {
+                        if (performance.getStandingAvailability() > 0) {
+                            dto.available = performance.getStandingAvailability();
+                        }
+                        if (performance.getStandingPrice() != null) {
+                            dto.price = performance.getStandingPrice();
+                        }
+                    }
                     return dto;
                 })
                 .toList();
@@ -121,7 +133,7 @@ public class SeatmapServiceImpl implements SeatMapService {
             throw new IllegalStateException("Not enough seats in sector");
         }
 
-        seatmapRepository.reserveSector(sectorId, quantity);
+        seatmapRepository.buySector(perfSector.getId(), quantity);
     }
 
 
@@ -155,7 +167,11 @@ public class SeatmapServiceImpl implements SeatMapService {
     public void releaseSector(long userId, long performanceId, long sectorId, int quantity) {
         PerformanceSector perfSector = seatmapRepository.findPerformanceSector(performanceId, sectorId);
 
-        seatmapRepository.releaseSector(sectorId, quantity);
+        if (perfSector == null) {
+            throw new IllegalStateException("Sector not found");
+        }
+
+        seatmapRepository.releaseSector(perfSector.getId(), quantity);
     }
 
     @Override
@@ -170,7 +186,7 @@ public class SeatmapServiceImpl implements SeatMapService {
             throw new IllegalStateException("Not enough seats in sector");
         }
 
-        seatmapRepository.reserveSector(sectorId, quantity);
+        seatmapRepository.reserveSector(perfSector.getId(), quantity);
     }
 
 }

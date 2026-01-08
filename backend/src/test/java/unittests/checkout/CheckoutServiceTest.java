@@ -148,14 +148,20 @@ class CheckoutServiceTest {
 
     @Test
     void expireExpiredCheckouts_marksExpired() {
+        User user = mock(User.class);
+        when(user.getId()).thenReturn(1L);
+
         CheckoutSession cs = mock(CheckoutSession.class);
+        when(cs.getUser()).thenReturn(user);
 
         when(checkoutSessionRepository.findAllOpenExpired(any(LocalDateTime.class)))
             .thenReturn(List.of(cs));
+        when(cartService.getCartItemsByUserId(1L)).thenReturn(List.of());
 
         checkoutService.expireExpiredCheckouts();
 
         verify(cs).setStatus(CheckoutStatus.EXPIRED);
         verify(checkoutSessionRepository).save(cs);
+        verify(cartService).getCartItemsByUserId(1L);
     }
 }

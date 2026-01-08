@@ -71,6 +71,10 @@ export class CartComponent implements OnInit {
     return this.total.toFixed(2);
   }
 
+  get canCheckout(): boolean {
+    return this.items.length > 0 && !this.items.some(item => item.unavailable);
+  }
+
   // delete item
   onDeleteItem(performanceId: number): void {
     this.cartService.deleteItem(performanceId).subscribe({
@@ -83,6 +87,15 @@ export class CartComponent implements OnInit {
 
   // navigate to checkout
   goToCheckout(): void {
+    if (!this.canCheckout) {
+      if (!this.items.length) {
+        this.notify.info('Your cart is empty.');
+      } else {
+        this.notify.info('Remove unavailable items before checkout.');
+      }
+      return;
+    }
+
     if (!this.authService.isAuthenticated()) {
       this.router.navigate(['/login'], { queryParams: { returnUrl: '/cart' } });
       return;

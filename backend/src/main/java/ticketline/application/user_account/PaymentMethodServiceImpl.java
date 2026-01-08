@@ -1,25 +1,25 @@
 package ticketline.application.user_account;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 import ticketline.api.dto.user_account.CreatePaymentMethodRequestDto;
+import ticketline.api.dto.user_account.CreateManualPaymentMethodRequestDto;
 import ticketline.api.dto.user_account.PaymentMethodDto;
 import ticketline.api.mapper.BillingAddressMapper;
 import ticketline.api.mapper.PaymentMethodMapper;
-import ticketline.application.security.CurrentUserProvider;
 import ticketline.application.user_account.validation.AddPaymentMethodValidator;
+import ticketline.domain.model.BillingAddress;
 import ticketline.domain.model.PaymentMethod;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.PaymentMethodRepository;
 import ticketline.infrastructure.exception.NotFoundException;
 import ticketline.infrastructure.exception.unchecked.DuplicatePaymentMethodException;
+import ticketline.infrastructure.exception.unchecked.ValidationException;
 
 import ticketline.infrastructure.stripe.StripeService;
 
-import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -92,14 +92,123 @@ public class PaymentMethodServiceImpl implements PaymentMethodService {
     }
 
     @Override
+    public PaymentMethodDto addManual(CreateManualPaymentMethodRequestDto req) {
+        if (req == null) {
+            throw new ValidationException("request", "Request body must not be null");
+        }
+
+        String rawNumber = sanitizeDigits(req.getCardNumber());
+        if (rawNumber.length() < 12 || rawNumber.length() > 19) {
+            throw new ValidationException("cardNumber", "Card number length must be 12-19 digits");
+        }
+        if (!passesLuhn(rawNumber)) {
+            throw new ValidationException("cardNumber", "Invalid card number");
+        }
+
+        String expiry = req.getExpiry();
+        int[] exp = parseExpiry(expiry);
+        int expMonth = exp[0];
+        int expYear = exp[1];
+
+        String cvc = req.getCvc();
+        if (cvc == null || !cvc.matches("^\\d{3}$")) {
+            throw new ValidationException("cvc", "CVC must be 3 digits");
+        }
+
+        User user = userAccountService.getCurrentUser();
+        PaymentMethod entity = new PaymentMethod();
+        entity.setUser(user);
+        entity.setPaymentRef("local_" + UUID.randomUUID());
+
+        entity.setBrand(detectBrand(rawNumber));
+        entity.setLast4(rawNumber.substring(rawNumber.length() - 4));
+        entity.setExpMonth(expMonth);
+        entity.setExpYear(expYear);
+
+        entity.setBillingAddress(defaultBillingAddress());
+
+        PaymentMethod saved = paymentMethodRepository.save(entity);
+        return mapper.toDto(saved);
+    }
+
+    @Override
     public void delete(String paymentRef) {
         User user = userAccountService.getCurrentUser();
 
         PaymentMethod pm = paymentMethodRepository.findByUserIdAndPaymentRef(user.getId(), paymentRef)
             .orElseThrow(() -> new NotFoundException("Payment method not found"));
 
-        stripeService.detachPaymentMethod(pm.getPaymentRef());
+        if (pm.getPaymentRef() != null && !pm.getPaymentRef().startsWith("local_")) {
+            stripeService.detachPaymentMethod(pm.getPaymentRef());
+        }
 
         paymentMethodRepository.delete(pm);
+    }
+
+    private String sanitizeDigits(String value) {
+        if (value == null) return "";
+        return value.replaceAll("\\D+", "");
+    }
+
+    private boolean passesLuhn(String digits) {
+        int sum = 0;
+        boolean alternate = false;
+        for (int i = digits.length() - 1; i >= 0; i--) {
+            int n = digits.charAt(i) - '0';
+            if (alternate) {
+                n *= 2;
+                if (n > 9) n -= 9;
+            }
+            sum += n;
+            alternate = !alternate;
+        }
+        return sum % 10 == 0;
+    }
+
+    private int[] parseExpiry(String expiry) {
+        if (expiry == null) {
+            throw new ValidationException("expiry", "Expiry must not be empty");
+        }
+        String[] parts = expiry.split("/");
+        if (parts.length != 2) {
+            throw new ValidationException("expiry", "Expiry must be in MM/YY format");
+        }
+        int month;
+        int year;
+        try {
+            month = Integer.parseInt(parts[0].trim());
+            year = Integer.parseInt(parts[1].trim());
+        } catch (NumberFormatException e) {
+            throw new ValidationException("expiry", "Expiry must be numeric");
+        }
+        if (month < 1 || month > 12) {
+            throw new ValidationException("expiry", "Expiry month must be 01-12");
+        }
+        if (year < 0 || year > 99) {
+            throw new ValidationException("expiry", "Expiry year must be 00-99");
+        }
+        return new int[]{month, 2000 + year};
+    }
+
+    private String detectBrand(String digits) {
+        if (digits.startsWith("4")) {
+            return "VISA";
+        }
+        int prefix2 = Integer.parseInt(digits.substring(0, Math.min(2, digits.length())));
+        int prefix4 = Integer.parseInt(digits.substring(0, Math.min(4, digits.length())));
+        if ((prefix2 >= 51 && prefix2 <= 55) || (prefix4 >= 2221 && prefix4 <= 2720)) {
+            return "MASTERCARD";
+        }
+        return "CARD";
+    }
+
+    private BillingAddress defaultBillingAddress() {
+        BillingAddress address = new BillingAddress();
+        address.setLine1("N/A");
+        address.setLine2(null);
+        address.setCity("N/A");
+        address.setPostalCode("00000");
+        address.setCountry("US");
+        return address;
     }
 }

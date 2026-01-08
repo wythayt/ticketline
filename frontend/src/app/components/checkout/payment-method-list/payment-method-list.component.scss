@@ -54,3 +54,36 @@
 .new-card {
   align-self: flex-start;
 }
+
+:host ::ng-deep .checkout-button {
+  background: #2C2825;
+  color: #ffffff;
+  border-radius: 10px;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  border: 1px solid #2C2825;
+  box-shadow: none;
+  font-size: 12px;
+  padding: 6px 14px;
+  min-height: 34px;
+  transition: 0.2s ease;
+}
+
+:host ::ng-deep .checkout-button .mdc-button__label {
+  color: #ffffff;
+}
+
+:host ::ng-deep .checkout-button.mat-mdc-stroked-button {
+  background: #2C2825;
+  border-color: #2C2825;
+}
+
+:host ::ng-deep .checkout-button.mat-mdc-raised-button {
+  background: #2C2825;
+}
+
+:host ::ng-deep .checkout-button:hover {
+  background: #000000;
+  border-color: #000000;
+}

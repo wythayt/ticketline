@@ -5,6 +5,7 @@ import { CheckoutDto } from '../dtos/checkout';
 import { Globals } from '../global/globals';
 import { PaymentMethodDto } from '../dtos/user-account/payment-method.dto';
 import { AddPaymentMethodRequest } from '../dtos/user-account/add-payment-method.request';
+import { AddManualPaymentMethodRequest } from '../dtos/user-account/add-manual-payment-method.request';
 
 @Injectable({
   providedIn: 'root'
@@ -49,6 +50,10 @@ export class CheckoutService {
 
   addPaymentMethod(req: AddPaymentMethodRequest): Observable<PaymentMethodDto> {
     return this.http.post<PaymentMethodDto>(`${this.paymentsUrl}`, req);
+  }
+
+  addManualPaymentMethod(req: AddManualPaymentMethodRequest): Observable<PaymentMethodDto> {
+    return this.http.post<PaymentMethodDto>(`${this.paymentsUrl}/manual`, req);
   }
 
   setCheckout(checkout: CheckoutDto | null): void {

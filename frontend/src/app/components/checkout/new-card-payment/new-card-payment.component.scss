@@ -72,6 +72,25 @@ mat-form-field {
   text-transform: none;
 }
 
+:host ::ng-deep .pay-button {
+  background: #2C2825;
+  color: #ffffff;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border: none;
+  box-shadow: none;
+  transition: 0.2s ease;
+}
+
+:host ::ng-deep .pay-button:hover {
+  background: #000000;
+}
+
+:host ::ng-deep .pay-button:disabled {
+  opacity: 0.5;
+}
+
 /* Privacy */
 .privacy-note {
   margin-top: 8px;

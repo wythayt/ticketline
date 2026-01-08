@@ -8,6 +8,11 @@ import {CheckoutService} from '../../../services/checkout.service';
 import {NotificationService} from '../../../core/notification.service';
 
 import {MatButtonModule} from '@angular/material/button';
+import {MatDialog, MatDialogModule} from '@angular/material/dialog';
+import {
+  ConfirmPaymentDialogComponent,
+  ConfirmPaymentDialogData
+} from '../confirm-payment-dialog/confirm-payment-dialog.component';
 
 @Component({
   selector: 'app-payment-method-list',
@@ -17,7 +22,8 @@ import {MatButtonModule} from '@angular/material/button';
   imports: [
     CommonModule,
     RouterModule,
-    MatButtonModule
+    MatButtonModule,
+    MatDialogModule
   ]
 })
 export class PaymentMethodListComponent implements OnInit, OnDestroy {
@@ -31,7 +37,8 @@ export class PaymentMethodListComponent implements OnInit, OnDestroy {
     private checkoutService: CheckoutService,
     private notify: NotificationService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private dialog: MatDialog
   ) {
   }
 
@@ -65,12 +72,32 @@ export class PaymentMethodListComponent implements OnInit, OnDestroy {
     const checkout = this.checkoutService.currentCheckout;
     if (!checkout || checkout.status !== 'OPEN') return;
 
-    this.notify.info('Using saved card for payment.');
-    this.checkoutService.pay(this.checkoutId).subscribe({
-      next: () => {
-        this.checkoutService.setCheckout({...checkout, status: 'PAID'});
-      },
-      error: () => alert('Payment failed')
+    const ref = this.dialog.open<ConfirmPaymentDialogComponent, ConfirmPaymentDialogData, boolean>(
+      ConfirmPaymentDialogComponent,
+      {
+        width: '520px',
+        autoFocus: false,
+        restoreFocus: true,
+        disableClose: true,
+        panelClass: 'tl-dialog-surface',
+        data: {
+          title: 'Confirm payment',
+          message: `Use ${method.brand} •••• ${method.last4} to complete this payment?`,
+          confirmText: 'PAY NOW',
+          cancelText: 'CANCEL'
+        }
+      }
+    );
+
+    ref.afterClosed().subscribe(ok => {
+      if (!ok) return;
+
+      this.checkoutService.pay(this.checkoutId!).subscribe({
+        next: () => {
+          this.checkoutService.setCheckout({...checkout, status: 'PAID'});
+        },
+        error: () => alert('Payment failed')
+      });
     });
   }
 

@@ -103,18 +103,10 @@ export class NewCardPaymentComponent implements OnInit, OnDestroy {
     }
 
     if (saveCard) {
-      const sanitized = cardNumber.replace(/\s+/g, '');
-      const last4 = sanitized.slice(-4);
-      const paymentRef = `pm_checkout_${last4}`;
-      this.checkoutService.addPaymentMethod({
-        paymentRef,
-        billingAddress: {
-          line1: 'N/A',
-          line2: null,
-          city: 'N/A',
-          postalCode: '00000',
-          country: 'US'
-        }
+      this.checkoutService.addManualPaymentMethod({
+        cardNumber,
+        expiry,
+        cvc
       }).subscribe({
         next: () => this.submitPayment(),
         error: (err) => {

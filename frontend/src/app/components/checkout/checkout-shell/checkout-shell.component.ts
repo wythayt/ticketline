@@ -21,9 +21,12 @@ import {NotificationService} from '../../../core/notification.service';
 export class CheckoutShellComponent implements OnInit, OnDestroy {
   checkout?: CheckoutDto;
   checkoutId?: number;
+  displaySecondsLeft = 0;
 
   private destroy$ = new Subject<void>();
   private pollingSub?: Subscription;
+  private timeBaseSeconds?: number;
+  private timeAnchorMs?: number;
 
   constructor(
     private checkoutService: CheckoutService,
@@ -44,6 +47,13 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(dto => {
         this.checkout = dto ?? undefined;
+        if (dto?.status === 'OPEN') {
+          this.timeBaseSeconds = dto.secondsLeft;
+          this.timeAnchorMs = Date.now();
+          this.updateDisplayTime();
+        } else {
+          this.displaySecondsLeft = 0;
+        }
         if (dto?.status === 'PAID') this.stopPolling();
       });
 
@@ -63,6 +73,7 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
         this.checkoutService.setCheckout(null);
         this.loadCheckout();
         this.startPolling();
+        this.startSmoothTimer();
       });
   }
 
@@ -111,6 +122,26 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
     }
   }
 
+  private startSmoothTimer(): void {
+    interval(100)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.updateDisplayTime());
+  }
+
+  private updateDisplayTime(): void {
+    if (!this.checkout || this.checkout.status !== 'OPEN') {
+      this.displaySecondsLeft = 0;
+      return;
+    }
+    if (this.timeBaseSeconds == null || this.timeAnchorMs == null) {
+      this.displaySecondsLeft = this.checkout.secondsLeft;
+      return;
+    }
+    const elapsed = (Date.now() - this.timeAnchorMs) / 1000;
+    const remaining = Math.max(0, Math.ceil(this.timeBaseSeconds - elapsed));
+    this.displaySecondsLeft = remaining;
+  }
+
   private handleExpired(): void {
     this.stopPolling();
     alert('Checkout expired. Returning to cart.');
@@ -119,7 +150,7 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
 
   get formattedTimeLeft(): string {
     if (!this.checkout || this.checkout.status !== 'OPEN') return '00:00';
-    const s = this.checkout.secondsLeft;
+    const s = this.displaySecondsLeft;
     return `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
   }
 }

@@ -14,6 +14,9 @@ import ticketline.api.dto.invoice.InvoiceDTO;
 import ticketline.api.endpoint.InvoiceEndpoint;
 import ticketline.application.invoice.InvoiceService;
 
+import java.time.Instant;
+import java.util.List;
+
 import static org.mockito.Mockito.*;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -41,9 +44,17 @@ class InvoiceEndpointTest {
     @Test
     void getInvoice_returnsInvoiceDTO_and_callsService() throws Exception {
 
-        InvoiceDTO dto = new InvoiceDTO();
-        dto.invoiceId = 7L;
-        dto.invoiceNumber = "INV-2025-000123";
+        InvoiceDTO dto = new InvoiceDTO(
+            7L,
+            "INV-2025-000123",
+            null,              // orderId
+            Instant.now(),     // createdAt
+            0.0,               // totalAmount
+            0.0,               // vatAmount
+            null,              // customerInfo
+            null,              // sellerInfo
+            List.of()          // items
+        );
 
         when(invoiceService.getInvoiceForUser(7L, username)).thenReturn(dto);
 
@@ -53,6 +64,7 @@ class InvoiceEndpointTest {
             .andExpect(jsonPath("$.invoiceNumber").value("INV-2025-000123"));
 
         verify(invoiceService, times(1)).getInvoiceForUser(7L, username);
+        verifyNoMoreInteractions(invoiceService);
     }
 
     @Test
@@ -69,14 +81,24 @@ class InvoiceEndpointTest {
             .andExpect(header().string("Content-Disposition", "attachment; filename=\"invoice-5.pdf\""));
 
         verify(invoiceService, times(1)).getInvoicePdfForUser(5L, username);
+        verifyNoMoreInteractions(invoiceService);
     }
 
     @Test
     void createCancellationInvoice_returnsDto_and_callsService() throws Exception {
 
-        CancellationInvoiceDTO dto = new CancellationInvoiceDTO();
-        dto.cancellationInvoiceId = 99L;
-        dto.cancellationInvoiceNumber = "CIN-2025-000003";
+        CancellationInvoiceDTO dto = new CancellationInvoiceDTO(
+            99L,                // cancellationInvoiceId
+            "CIN-2025-000003",  // cancellationInvoiceNumber
+            null,               // originalInvoiceId
+            null,               // originalInvoiceNumber
+            Instant.now(),      // createdAt
+            0.0,                // totalRefundAmount
+            0.0,                // vatRefundAmount
+            null,               // customerInfo
+            null,               // sellerInfo
+            List.of()           // items
+        );
 
         when(invoiceService.createCancellationInvoiceForUser(10L, username)).thenReturn(dto);
 
@@ -86,6 +108,7 @@ class InvoiceEndpointTest {
             .andExpect(jsonPath("$.cancellationInvoiceNumber").value("CIN-2025-000003"));
 
         verify(invoiceService, times(1)).createCancellationInvoiceForUser(10L, username);
+        verifyNoMoreInteractions(invoiceService);
     }
 
     @Test
@@ -99,9 +122,13 @@ class InvoiceEndpointTest {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_PDF))
             .andExpect(content().bytes(pdfBytes))
-            .andExpect(header().string("Content-Disposition", "attachment; filename=\"cancellation-invoice-55.pdf\""));
+            .andExpect(header().string(
+                "Content-Disposition",
+                "attachment; filename=\"cancellation-invoice-55.pdf\""
+            ));
 
         verify(invoiceService, times(1)).getCancellationInvoicePdfForUser(55L, username);
+        verifyNoMoreInteractions(invoiceService);
     }
 
     @Test
@@ -113,6 +140,7 @@ class InvoiceEndpointTest {
             .andExpect(status().isNotFound());
 
         verify(invoiceService, times(1)).getInvoiceForUser(999L, username);
+        verifyNoMoreInteractions(invoiceService);
     }
 
     @Test
@@ -124,7 +152,6 @@ class InvoiceEndpointTest {
             .andExpect(status().isNotFound());
 
         verify(invoiceService, times(1)).getInvoicePdfForUser(999L, username);
+        verifyNoMoreInteractions(invoiceService);
     }
-
-
 }

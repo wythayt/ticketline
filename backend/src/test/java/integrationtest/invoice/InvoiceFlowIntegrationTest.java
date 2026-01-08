@@ -137,7 +137,7 @@ public class InvoiceFlowIntegrationTest {
         t.setOrderId(session.getId());
 
         var createdDto = invoiceService.createInvoice(session.getId(), "Owner Customer", List.of(t));
-        assertEquals("INV-TEST-0001", createdDto.invoiceNumber);
+        assertEquals("INV-TEST-0001", createdDto.invoiceNumber());
 
         Invoice savedInvoice = invoiceRepository.findFirstByOrderId(session.getId())
             .orElseThrow();

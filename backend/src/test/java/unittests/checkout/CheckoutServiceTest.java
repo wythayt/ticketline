@@ -25,6 +25,7 @@ import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.Types.CheckoutStatus;
 import ticketline.infrastructure.pdf.PdfMergeService;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -79,8 +80,17 @@ class CheckoutServiceTest {
             .thenReturn(List.of(ticket));
 
         // --- invoice creation ---
-        InvoiceDTO invoiceDTO = new InvoiceDTO();
-        invoiceDTO.invoiceId = 123L;
+        InvoiceDTO invoiceDTO = new InvoiceDTO(
+            123L,          // invoiceId
+            null,          // invoiceNumber
+            null,          // orderId
+            Instant.now(), // createdAt (неважно для этого теста)
+            0.0,           // totalAmount
+            0.0,           // vatAmount
+            null,          // customerInfo
+            null,          // sellerInfo
+            List.of()      // items
+        );
 
         when(invoiceService.createInvoice(anyLong(), anyString(), anyList()))
             .thenReturn(invoiceDTO);

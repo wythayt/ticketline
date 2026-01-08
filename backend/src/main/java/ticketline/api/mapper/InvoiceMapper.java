@@ -2,7 +2,9 @@ package ticketline.api.mapper;
 
 import org.springframework.stereotype.Component;
 import ticketline.api.dto.invoice.InvoiceDTO;
+import ticketline.api.dto.invoice.InvoiceItemDTO;
 import ticketline.domain.model.invoice.Invoice;
+import ticketline.domain.model.invoice.InvoiceItem;
 
 import java.util.List;
 
@@ -32,23 +34,24 @@ public class InvoiceMapper {
     public InvoiceDTO toDto(Invoice invoice) {
         if (invoice == null) return null;
 
-        InvoiceDTO dto = new InvoiceDTO();
-        dto.invoiceId = invoice.getInvoiceId();
-        dto.invoiceNumber = invoice.getInvoiceNumber();
-        dto.orderId = invoice.getOrderId();
-        dto.createdAt = invoice.getCreatedAt();
-        dto.customerInfo = invoice.getCustomerInfo();
-        dto.sellerInfo = invoice.getSellerInfo();
-        dto.totalAmount = invoice.getTotalAmount();
-        dto.vatAmount = invoice.getVatAmount();
+        List<InvoiceItem> items = invoice.getItems();
 
-        List<?> items = invoice.getItems();
-        dto.items = (items == null)
+        List<InvoiceItemDTO> itemDtos = (items == null)
             ? List.of()
-            : invoice.getItems().stream()
+            : items.stream()
             .map(itemMapper::toDto)
             .toList();
 
-        return dto;
+        return new InvoiceDTO(
+            invoice.getInvoiceId(),
+            invoice.getInvoiceNumber(),
+            invoice.getOrderId(),
+            invoice.getCreatedAt(),
+            invoice.getTotalAmount(),
+            invoice.getVatAmount(),
+            invoice.getCustomerInfo(),
+            invoice.getSellerInfo(),
+            itemDtos
+        );
     }
 }

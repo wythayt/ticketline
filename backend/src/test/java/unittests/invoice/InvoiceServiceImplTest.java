@@ -37,7 +37,7 @@ import static org.mockito.Mockito.*;
  * Unit tests for InvoiceServiceImpl.
  * Verifies invoice creation, lookup, reuse logic, PDF generation and access control.
  */
-public class InvoiceServiceImplTest {
+class InvoiceServiceImplTest {
 
     private InvoiceRepository invoiceRepo;
     private CancellationInvoiceRepository cancellationRepo;
@@ -117,15 +117,23 @@ public class InvoiceServiceImplTest {
 
         when(invoiceRepo.save(any(Invoice.class))).thenReturn(saved);
 
-        InvoiceDTO dto = new InvoiceDTO();
-        dto.invoiceId = 1L;
-        dto.invoiceNumber = "INV-2025-000001";
+        InvoiceDTO dto = new InvoiceDTO(
+            1L,
+            "INV-2025-000001",
+            orderId,
+            saved.getCreatedAt(),
+            0.0,
+            0.0,
+            null,
+            null,
+            List.of()
+        );
 
         when(invoiceMapper.toDto(saved)).thenReturn(dto);
 
         InvoiceDTO result = service.createInvoice(orderId, "Customer A", List.of(t));
 
-        assertEquals("INV-2025-000001", result.invoiceNumber);
+        assertEquals("INV-2025-000001", result.invoiceNumber());
 
         verify(invoiceRepo).findFirstByOrderId(orderId);
         verify(numberGenerator).generateInvoiceNumber();
@@ -143,8 +151,17 @@ public class InvoiceServiceImplTest {
 
         when(invoiceRepo.findFirstByOrderId(orderId)).thenReturn(Optional.of(existing));
 
-        InvoiceDTO dto = new InvoiceDTO();
-        dto.invoiceNumber = "INV-2025-000005";
+        InvoiceDTO dto = new InvoiceDTO(
+            null,
+            "INV-2025-000005",
+            null,
+            null,
+            0.0,
+            0.0,
+            null,
+            null,
+            List.of()
+        );
 
         when(invoiceMapper.toDto(existing)).thenReturn(dto);
 
@@ -156,7 +173,7 @@ public class InvoiceServiceImplTest {
 
         InvoiceDTO result = service.createInvoice(orderId, "Customer A", List.of(dummy));
 
-        assertEquals("INV-2025-000005", result.invoiceNumber);
+        assertEquals("INV-2025-000005", result.invoiceNumber());
 
         verify(invoiceRepo).findFirstByOrderId(orderId);
         verify(numberGenerator, never()).generateInvoiceNumber();
@@ -186,14 +203,23 @@ public class InvoiceServiceImplTest {
 
         when(invoiceRepo.findById(invoiceId)).thenReturn(Optional.of(invoice));
 
-        InvoiceDTO dto = new InvoiceDTO();
-        dto.invoiceNumber = "INV-2025-000010";
+        InvoiceDTO dto = new InvoiceDTO(
+            null,
+            "INV-2025-000010",
+            null,
+            null,
+            0.0,
+            0.0,
+            null,
+            null,
+            List.of()
+        );
 
         when(invoiceMapper.toDto(invoice)).thenReturn(dto);
 
         InvoiceDTO result = service.getInvoice(invoiceId);
 
-        assertEquals("INV-2025-000010", result.invoiceNumber);
+        assertEquals("INV-2025-000010", result.invoiceNumber());
         verify(invoiceMapper).toDto(invoice);
     }
 
@@ -206,8 +232,8 @@ public class InvoiceServiceImplTest {
 
         when(invoiceRepo.findAllByOrderId(orderId)).thenReturn(List.of(inv1, inv2));
 
-        InvoiceDTO dto1 = new InvoiceDTO();
-        InvoiceDTO dto2 = new InvoiceDTO();
+        InvoiceDTO dto1 = new InvoiceDTO(null, null, null, null, 0.0, 0.0, null, null, List.of());
+        InvoiceDTO dto2 = new InvoiceDTO(null, null, null, null, 0.0, 0.0, null, null, List.of());
 
         when(invoiceMapper.toDto(inv1)).thenReturn(dto1);
         when(invoiceMapper.toDto(inv2)).thenReturn(dto2);
@@ -263,13 +289,23 @@ public class InvoiceServiceImplTest {
         when(session.getUser()).thenReturn(sessionUser);
         when(checkoutRepo.findCheckoutSessionById(orderId)).thenReturn(session);
 
-        InvoiceDTO dto = new InvoiceDTO();
-        dto.invoiceId = invoiceId;
+        InvoiceDTO dto = new InvoiceDTO(
+            invoiceId,
+            null,
+            null,
+            null,
+            0.0,
+            0.0,
+            null,
+            null,
+            List.of()
+        );
+
         when(invoiceMapper.toDto(invoice)).thenReturn(dto);
 
         InvoiceDTO result = service.getInvoiceForUser(invoiceId, subject);
 
-        assertEquals(invoiceId, result.invoiceId);
+        assertEquals(invoiceId, result.invoiceId());
         verify(invoiceMapper).toDto(invoice);
     }
 
@@ -379,14 +415,24 @@ public class InvoiceServiceImplTest {
         when(numberGenerator.generateCancellationInvoiceNumber())
             .thenReturn("CIN-2025-000001");
 
-        CancellationInvoiceDTO dto = new CancellationInvoiceDTO();
-        dto.cancellationInvoiceNumber = "CIN-2025-000001";
+        CancellationInvoiceDTO dto = new CancellationInvoiceDTO(
+            null,
+            "CIN-2025-000001",
+            null,
+            null,
+            Instant.now(),
+            0.0,
+            0.0,
+            null,
+            null,
+            List.of()
+        );
 
         when(cancellationMapper.toDto(any())).thenReturn(dto);
 
         CancellationInvoiceDTO result = service.createCancellationInvoice(invoiceId);
 
-        assertEquals("CIN-2025-000001", result.cancellationInvoiceNumber);
+        assertEquals("CIN-2025-000001", result.cancellationInvoiceNumber());
         verify(cancellationRepo).save(any());
     }
 

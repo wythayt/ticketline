@@ -17,19 +17,21 @@ public class InvoiceItemMapper {
      * @return mapped InvoiceItemDTO or null if input is null
      */
     public InvoiceItemDTO toDto(InvoiceItem item) {
-        if (item == null) return null;
+        if (item == null) {
+            return null;
+        }
 
-        InvoiceItemDTO dto = new InvoiceItemDTO();
-        dto.id = item.getId();
-        dto.itemName = item.getItemName();
-        dto.performanceDate = item.getPerformanceDate();
-        dto.venue = item.getVenue();
-        dto.city = item.getCity();
-        dto.sector = item.getSector();
-        dto.seat = item.getSeat();
-        dto.priceNet = item.getPriceNet();
-        dto.priceVat = item.getPriceVat();
-        dto.priceGross = item.getPriceGross();
-        return dto;
+        return new InvoiceItemDTO(
+            item.getId(),
+            item.getItemName(),
+            item.getPerformanceDate(),
+            item.getVenue(),
+            item.getCity(),
+            item.getSector(),
+            item.getSeat(),
+            item.getPriceNet(),
+            item.getPriceVat(),
+            item.getPriceGross()
+        );
     }
 }

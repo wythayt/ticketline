@@ -3,21 +3,20 @@ package ticketline.api.dto.invoice;
 import java.time.Instant;
 import java.util.List;
 
-public class CancellationInvoiceDTO {
+public record CancellationInvoiceDTO(
+    Long cancellationInvoiceId,
+    String cancellationInvoiceNumber,
 
-    public Long cancellationInvoiceId;
-    public String cancellationInvoiceNumber;
+    Long originalInvoiceId,
+    String originalInvoiceNumber,
 
-    public Long originalInvoiceId;
-    public String originalInvoiceNumber;
+    Instant createdAt,
 
-    public Instant createdAt;
+    double totalRefundAmount,
+    double vatRefundAmount,
 
-    public double totalRefundAmount;
-    public double vatRefundAmount;
+    String customerInfo,
+    String sellerInfo,
 
-    public String customerInfo;
-    public String sellerInfo;
-
-    public List<CancellationInvoiceItemDTO> items;
-}
+    List<CancellationInvoiceItemDTO> items
+) {}

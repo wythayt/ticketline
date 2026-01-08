@@ -186,7 +186,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         Long orderId = checkoutId; // Temporary mapping until a dedicated orderId exists.
 
         var invoiceDto = invoiceService.createInvoice(orderId, customerInfo, createdTickets);
-        byte[] receiptPdf = invoiceService.getInvoicePdf(invoiceDto.invoiceId);
+        byte[] receiptPdf = invoiceService.getInvoicePdf(invoiceDto.invoiceId());
 
         // 3) Generate ticket PDF per performance and merge into one combined PDF.
         var byPerformance = createdTickets.stream()

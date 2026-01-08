@@ -2,28 +2,30 @@ package ticketline.api.mapper;
 
 import org.springframework.stereotype.Component;
 import ticketline.domain.model.invoice.CancellationInvoice;
+import ticketline.domain.model.invoice.CancellationInvoiceItem;
 import ticketline.domain.model.invoice.Invoice;
 import ticketline.domain.model.invoice.InvoiceItem;
-
 import ticketline.infrastructure.pdf.dto.InvoicePdfData;
 import ticketline.infrastructure.pdf.dto.InvoicePdfItemData;
 
+import java.util.List;
+
 /**
- * Maps invoice domain entities into PDF-specific data structures
- * used by InvoicePdfGeneratorService.
+ * Maps invoice domain entities to PDF data models.
  */
 @Component
 public class InvoicePdfMapper {
 
     /**
-     * Converts an Invoice entity into the data model required for PDF rendering.
+     * Maps an invoice entity to PDF data.
      *
-     * @param invoice the domain invoice entity
-     * @return populated InvoicePdfData
+     * @param invoice invoice domain entity
+     * @return PDF data model or null if input is null
      */
     public InvoicePdfData toPdfData(Invoice invoice) {
-        InvoicePdfData data = new InvoicePdfData();
+        if (invoice == null) return null;
 
+        InvoicePdfData data = new InvoicePdfData();
         data.setInvoiceNumber(invoice.getInvoiceNumber());
         data.setCreatedAt(invoice.getCreatedAt());
         data.setSellerInfo(invoice.getSellerInfo());
@@ -31,20 +33,42 @@ public class InvoicePdfMapper {
         data.setTotalAmount(invoice.getTotalAmount());
         data.setVatAmount(invoice.getVatAmount());
 
-        data.setItems(
-            invoice.getItems().stream()
-                .map(this::toPdfItem)
-                .toList()
-        );
+        List<InvoiceItem> items = invoice.getItems() == null ? List.of() : invoice.getItems();
+        data.setItems(items.stream().map(this::toPdfItem).toList());
 
         return data;
     }
 
     /**
-     * Converts a single invoice item into its PDF representation.
+     * Maps a cancellation invoice entity to PDF data.
      *
-     * @param item the domain invoice item
-     * @return InvoicePdfItemData for PDF generation
+     * @param ci cancellation invoice entity
+     * @return PDF data model or null if input is null
+     */
+    public InvoicePdfData toCancellationPdfData(CancellationInvoice ci) {
+        if (ci == null) return null;
+
+        InvoicePdfData data = new InvoicePdfData();
+        data.setCancellation(true);
+        data.setInvoiceNumber(ci.getCancellationInvoiceNumber());
+        data.setCreatedAt(ci.getCreatedAt());
+        data.setSellerInfo(ci.getSellerInfo());
+        data.setCustomerInfo(ci.getCustomerInfo());
+        data.setTotalAmount(ci.getTotalRefundAmount());
+        data.setVatAmount(ci.getVatRefundAmount());
+        data.setOriginalInvoiceNumber(ci.getOriginalInvoiceNumber());
+
+        List<CancellationInvoiceItem> items = ci.getItems() == null ? List.of() : ci.getItems();
+        data.setItems(items.stream().map(this::toPdfItem).toList());
+
+        return data;
+    }
+
+    /**
+     * Maps an invoice item to PDF item data.
+     *
+     * @param item invoice item
+     * @return PDF item data
      */
     private InvoicePdfItemData toPdfItem(InvoiceItem item) {
         InvoicePdfItemData dto = new InvoicePdfItemData();
@@ -61,44 +85,22 @@ public class InvoicePdfMapper {
     }
 
     /**
-     * Maps a CancellationInvoice into the PDF data model.
-     * Applies reversed amounts and includes reference to the original invoice.
+     * Maps a cancellation invoice item to PDF item data.
      *
-     * @param ci the cancellation invoice entity
-     * @return populated InvoicePdfData for PDF generation
+     * @param item cancellation invoice item
+     * @return PDF item data
      */
-    public InvoicePdfData toCancellationPdfData(CancellationInvoice ci) {
-        InvoicePdfData data = new InvoicePdfData();
-
-        data.setCancellation(true);
-        data.setInvoiceNumber(ci.getCancellationInvoiceNumber());
-        data.setCreatedAt(ci.getCreatedAt());
-        data.setSellerInfo(ci.getSellerInfo());
-        data.setCustomerInfo(ci.getCustomerInfo());
-
-        data.setTotalAmount(ci.getTotalRefundAmount());
-        data.setVatAmount(ci.getVatRefundAmount());
-        data.setOriginalInvoiceNumber(ci.getOriginalInvoiceNumber());
-
-        data.setItems(
-            ci.getItems().stream()
-                .map(item -> {
-                    InvoicePdfItemData dto = new InvoicePdfItemData();
-                    dto.setItemName(item.getItemName());
-                    dto.setPerformanceDate(item.getPerformanceDate());
-                    dto.setVenue(item.getVenue());
-                    dto.setCity(item.getCity());
-                    dto.setSector(item.getSector());
-                    dto.setSeat(item.getSeat());
-                    dto.setPriceNet(item.getPriceNet());
-                    dto.setPriceVat(item.getPriceVat());
-                    dto.setPriceGross(item.getPriceGross());
-                    return dto;
-                })
-                .toList()
-        );
-
-        return data;
+    private InvoicePdfItemData toPdfItem(CancellationInvoiceItem item) {
+        InvoicePdfItemData dto = new InvoicePdfItemData();
+        dto.setItemName(item.getItemName());
+        dto.setPerformanceDate(item.getPerformanceDate());
+        dto.setVenue(item.getVenue());
+        dto.setCity(item.getCity());
+        dto.setSector(item.getSector());
+        dto.setSeat(item.getSeat());
+        dto.setPriceNet(item.getPriceNet());
+        dto.setPriceVat(item.getPriceVat());
+        dto.setPriceGross(item.getPriceGross());
+        return dto;
     }
-
 }

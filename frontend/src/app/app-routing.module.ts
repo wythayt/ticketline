@@ -22,6 +22,7 @@ import { AuthGuard } from './guards/auth.guard';
 import { UserAuthGuard } from './guards/user-auth/user-auth.guard';
 import { AlreadyAuthedGuard } from './guards/user-auth/already-authed.guard';
 
+
 const routes: Routes = [
 
   // ------------------------------------------------------------------
@@ -77,6 +78,8 @@ const routes: Routes = [
       }
     ]
   },
+
+
 
   // ------------------------------------------------------------------
   // Fallback

@@ -7,18 +7,33 @@ import ticketline.api.mapper.CheckoutMapper;
 import ticketline.application.CartService;
 import ticketline.application.CheckoutService;
 import ticketline.application.SeatMapService;
+import ticketline.application.email.PurchaseEmailService;
+import ticketline.application.invoice.InvoiceService;
+import ticketline.application.pdf.TicketPdfService;
+import ticketline.application.ticket.TicketCreationService;
 import ticketline.domain.model.CartItem;
 import ticketline.domain.model.CheckoutSession;
+import ticketline.domain.model.Performance;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.CheckoutSessionRepository;
+import ticketline.domain.repository.PerformanceRepository;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.Types.CheckoutStatus;
 import ticketline.infrastructure.Types.VenueType;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
+import ticketline.infrastructure.pdf.PdfMergeService;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Checkout application service handling checkout lifecycle:
+ * start, pay, cancel and expiration of checkout sessions.
+ *
+ * On successful payment it:
+ * creates tickets from cart, creates an invoice, generates/merges ticket PDFs
+ * and sends a purchase email with invoice and tickets attached, then clears the cart.
+ */
 @Service
 public class CheckoutServiceImpl implements CheckoutService {
 
@@ -28,20 +43,61 @@ public class CheckoutServiceImpl implements CheckoutService {
     private final SeatMapService seatMapService;
     private final UserRepository userRepository;
 
+    private final TicketCreationService ticketCreationService;
+    private final TicketPdfService ticketPdfService;
+    private final InvoiceService invoiceService;
+    private final PurchaseEmailService purchaseEmailService;
+    private final PerformanceRepository performanceRepository;
+    private final PdfMergeService pdfMergeService;
+
+    /**
+     * Creates a new checkout service instance.
+     *
+     * @param checkoutSessionRepository repository for persisting checkout sessions
+     * @param cartService service for retrieving and clearing cart items
+     * @param checkoutMapper mapper for converting sessions to DTOs
+     * @param seatMapService service for reserving/buying/releasing seats
+     * @param userRepository repository for loading users
+     * @param ticketCreationService service for creating tickets from cart items
+     * @param ticketPdfService service for generating ticket PDF per performance
+     * @param invoiceService service for creating invoices and generating invoice PDFs
+     * @param purchaseEmailService service for sending purchase emails with attachments
+     * @param performanceRepository repository for loading performances
+     * @param pdfMergeService service for merging multiple PDFs into one
+     */
     public CheckoutServiceImpl(
         CheckoutSessionRepository checkoutSessionRepository,
         CartService cartService,
         CheckoutMapper checkoutMapper,
         SeatMapService seatMapService,
-        UserRepository userRepository
+        UserRepository userRepository,
+        TicketCreationService ticketCreationService,
+        TicketPdfService ticketPdfService,
+        InvoiceService invoiceService,
+        PurchaseEmailService purchaseEmailService,
+        PerformanceRepository performanceRepository,
+        PdfMergeService pdfMergeService
     ) {
         this.checkoutSessionRepository = checkoutSessionRepository;
         this.cartService = cartService;
         this.checkoutMapper = checkoutMapper;
         this.seatMapService = seatMapService;
         this.userRepository = userRepository;
+        this.ticketCreationService = ticketCreationService;
+        this.ticketPdfService = ticketPdfService;
+        this.invoiceService = invoiceService;
+        this.purchaseEmailService = purchaseEmailService;
+        this.performanceRepository = performanceRepository;
+        this.pdfMergeService = pdfMergeService;
     }
 
+    /**
+     * Starts a checkout session for the given user and reserves/buys the seats from the cart.
+     *
+     * @param userId id of the logged-in user starting the checkout
+     * @return created checkout session id
+     * @throws NotFoundException if the user does not exist
+     */
     @Override
     @Transactional
     public long startCheckout(long userId) {
@@ -64,7 +120,15 @@ public class CheckoutServiceImpl implements CheckoutService {
         return saved.getId();
     }
 
-
+    /**
+     * Returns the current checkout session status for the given user.
+     *
+     * @param checkoutId id of the checkout session
+     * @param userId id of the requesting user (must own the checkout)
+     * @return checkout status DTO
+     * @throws IllegalArgumentException if the session does not belong to the user
+     * @throws NotFoundException if the checkout session does not exist
+     */
     @Override
     public CheckoutDto getStatus(long checkoutId, Long userId) {
         userCheck(checkoutId, userId);
@@ -78,29 +142,89 @@ public class CheckoutServiceImpl implements CheckoutService {
         return checkoutMapper.toDto(checkoutSession);
     }
 
+    /**
+     * Completes the checkout payment and performs post-payment actions:
+     * ticket creation, invoice creation, ticket PDF generation/merge and email sending.
+     *
+     * @param checkoutId id of the checkout session
+     * @param userId id of the paying user (must own the checkout)
+     * @param receiptEmail email address used as customer contact for receipt delivery
+     * @throws IllegalArgumentException if the checkout is not owned by the user
+     * @throws NotFoundException if the checkout session does not exist
+     * @throws IllegalStateException if checkout is not OPEN or cart is empty
+     */
     @Override
-    public void pay(long checkoutId, Long userId) {
+    @Transactional
+    public void pay(long checkoutId, Long userId, String receiptEmail) {
         userCheck(checkoutId, userId);
 
         CheckoutSession checkoutSession =
             checkoutSessionRepository.findById(checkoutId)
-                .orElseThrow(() ->
-                    new NotFoundException("Checkout not found with id: " + checkoutId)
-                );
+                .orElseThrow(() -> new NotFoundException("Checkout not found with id: " + checkoutId));
 
         if (checkoutSession.getStatus() != CheckoutStatus.OPEN) {
             throw new IllegalStateException("Checkout is not open");
         }
 
+        List<CartItem> cartItems = cartService.getCartItemsByUserId(userId);
+        if (cartItems.isEmpty()) {
+            throw new IllegalStateException("Cart is empty");
+        }
+
         checkoutSession.setStatus(CheckoutStatus.PAID);
         checkoutSessionRepository.save(checkoutSession);
 
+        // 1) Create tickets from cart before clearing it.
+        List<ticketline.domain.model.Ticket> createdTickets =
+            ticketCreationService.createTicketsFromCart(userId, checkoutId, cartItems);
+
+        // 2) Create invoice (customer info includes receipt email).
+        User user = checkoutSession.getUser();
+        String customerInfo =
+            user.getFirstName() + " " + user.getLastName() + " (" + receiptEmail + ")";
+
+        Long orderId = checkoutId; // Temporary mapping until a dedicated orderId exists.
+
+        var invoiceDto = invoiceService.createInvoice(orderId, customerInfo, createdTickets);
+        byte[] receiptPdf = invoiceService.getInvoicePdf(invoiceDto.invoiceId());
+
+        // 3) Generate ticket PDF per performance and merge into one combined PDF.
+        var byPerformance = createdTickets.stream()
+            .collect(java.util.stream.Collectors.groupingBy(ticketline.domain.model.Ticket::getPerformanceId));
+
+        var ticketPdfs = new java.util.ArrayList<byte[]>();
+
+        for (var entry : byPerformance.entrySet()) {
+            Long performanceId = entry.getKey();
+            List<ticketline.domain.model.Ticket> ticketsForPerf = entry.getValue();
+
+            Performance performance = performanceRepository.findByPerformanceId(performanceId);
+            if (performance == null) {
+                throw new IllegalStateException("Performance not found: " + performanceId);
+            }
+
+            byte[] ticketPdf = ticketPdfService.generate(performance, ticketsForPerf);
+            ticketPdfs.add(ticketPdf);
+        }
+
+        byte[] combinedTicketPdf = pdfMergeService.merge(ticketPdfs);
+
+        // 4) Send email with invoice and merged tickets.
+        purchaseEmailService.sendPurchaseEmail(receiptEmail, receiptPdf, combinedTicketPdf);
+
+        // 5) Clear purchased items from cart.
         cartService.deleteAllTickets(userId);
-
-
-        //todo generate tickets and send email
     }
 
+    /**
+     * Cancels an OPEN checkout session and releases reserved seats back to availability.
+     *
+     * @param checkoutId id of the checkout session
+     * @param userId id of the requesting user (must own the checkout)
+     * @throws IllegalArgumentException if the checkout is not owned by the user
+     * @throws NotFoundException if the checkout session does not exist
+     * @throws IllegalStateException if checkout is not OPEN
+     */
     @Override
     @Transactional
     public void cancel(long checkoutId, Long userId) {
@@ -122,6 +246,10 @@ public class CheckoutServiceImpl implements CheckoutService {
         releaseTickets(userId);
     }
 
+    /**
+     * Marks all OPEN checkout sessions that passed their expiration time as EXPIRED.
+     * Does not release seats here (handled elsewhere or by business rules).
+     */
     @Override
     @Transactional
     public void expireExpiredCheckouts() {
@@ -136,6 +264,13 @@ public class CheckoutServiceImpl implements CheckoutService {
         }
     }
 
+    /**
+     * Ensures the checkout session exists and belongs to the given user.
+     *
+     * @param checkoutId checkout session id
+     * @param userId requesting user id
+     * @throws IllegalArgumentException if the session does not exist or does not belong to the user
+     */
     private void userCheck(long checkoutId, Long userId) {
         CheckoutSession checkoutSession = checkoutSessionRepository.findById(checkoutId)
             .orElseThrow(() -> new IllegalArgumentException("Checkout session not found"));
@@ -145,10 +280,15 @@ public class CheckoutServiceImpl implements CheckoutService {
         }
     }
 
+    /**
+     * Releases all cart items back to availability based on venue type.
+     *
+     * @param userId id of the user whose cart reservations should be released
+     */
     private void releaseTickets(long userId) {
         List<CartItem> cartItems = cartService.getCartItemsByUserId(userId);
         for (CartItem cartItem : cartItems) {
-            if(cartItem.isUnavailable()){
+            if (cartItem.isUnavailable()) {
                 continue;
             }
             VenueType type = cartItem.getPerformance().getVenueLayout().getType();
@@ -168,14 +308,18 @@ public class CheckoutServiceImpl implements CheckoutService {
                     seatMapService.releaseSector(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getSectorId(), cartItem.getQuantity());
                     break;
             }
-
         }
     }
 
+    /**
+     * Marks all cart items as bought/occupied in the seat map based on venue type.
+     *
+     * @param userId id of the user buying seats from the cart
+     */
     private void buyTickets(long userId) {
         List<CartItem> cartItems = cartService.getCartItemsByUserId(userId);
         for (CartItem cartItem : cartItems) {
-            if(cartItem.isUnavailable()){
+            if (cartItem.isUnavailable()) {
                 continue;
             }
             VenueType type = cartItem.getPerformance().getVenueLayout().getType();
@@ -195,8 +339,6 @@ public class CheckoutServiceImpl implements CheckoutService {
                     seatMapService.buySector(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getSectorId(), cartItem.getQuantity());
                     break;
             }
-
         }
     }
-
 }

@@ -1,7 +1,7 @@
 package ticketline.infrastructure.email;
 
-import jakarta.mail.Session;
 import jakarta.mail.PasswordAuthentication;
+import jakarta.mail.Session;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -25,10 +25,14 @@ public class EmailConfig {
             return Session.getInstance(p);
         }
 
-        p.put("mail.smtp.auth", "true");
-        p.put("mail.smtp.starttls.enable", String.valueOf(props.isTls()));
         p.put("mail.smtp.host", props.getHost());
         p.put("mail.smtp.port", String.valueOf(props.getPort()));
+
+        p.put("mail.smtp.auth", "true");
+        p.put("mail.smtp.starttls.enable", "true");
+        p.put("mail.smtp.starttls.required", "true");
+
+        p.put("mail.debug", "true");
 
         return Session.getInstance(p, new jakarta.mail.Authenticator() {
             @Override

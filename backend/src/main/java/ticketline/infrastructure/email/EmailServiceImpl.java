@@ -1,5 +1,7 @@
 package ticketline.infrastructure.email;
 
+import jakarta.activation.DataHandler;
+import jakarta.activation.DataSource;
 import jakarta.mail.Message;
 import jakarta.mail.Multipart;
 import jakarta.mail.Session;
@@ -8,18 +10,18 @@ import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeBodyPart;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.mail.internet.MimeMultipart;
+import jakarta.mail.util.ByteArrayDataSource;
 import org.springframework.stereotype.Service;
 import ticketline.application.email.EmailAttachment;
 import ticketline.application.email.EmailService;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
- * Infrastructure-level email service implementation.
+ * SMTP-based implementation of {@link EmailService} using Jakarta Mail.
  *
- * Sends emails via SMTP using Jakarta Mail.
- * Supports plain-text messages with optional file attachments
- * such as tickets and invoices.
+ * Sends plain-text emails with optional attachments (e.g., tickets, invoices).
  */
 @Service
 public class EmailServiceImpl implements EmailService {
@@ -27,11 +29,26 @@ public class EmailServiceImpl implements EmailService {
     private final Session mailSession;
     private final MailProperties mailProperties;
 
+    /**
+     * Creates the email service with a preconfigured mail session and SMTP properties.
+     *
+     * @param mailSession configured Jakarta Mail session
+     * @param mailProperties mail credentials/settings (e.g., username)
+     */
     public EmailServiceImpl(Session mailSession, MailProperties mailProperties) {
         this.mailSession = mailSession;
         this.mailProperties = mailProperties;
     }
 
+    /**
+     * Sends a plain-text email with optional file attachments.
+     *
+     * @param to recipient email address
+     * @param subject email subject
+     * @param text message body (plain text)
+     * @param attachments optional attachments; may be {@code null}
+     * @throws RuntimeException if message construction or SMTP sending fails
+     */
     @Override
     public void sendEmail(
         String to,
@@ -42,29 +59,36 @@ public class EmailServiceImpl implements EmailService {
         try {
             MimeMessage message = new MimeMessage(mailSession);
             message.setFrom(new InternetAddress(mailProperties.getUsername()));
-            message.setRecipients(Message.RecipientType.TO, to);
-            message.setSubject(subject);
+            message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(to));
+            message.setSubject(subject, StandardCharsets.UTF_8.name());
 
             Multipart multipart = new MimeMultipart();
 
-            //body of the email
+            // Plain-text body
             MimeBodyPart textPart = new MimeBodyPart();
-            textPart.setText(text);
+            textPart.setText(text, StandardCharsets.UTF_8.name());
             multipart.addBodyPart(textPart);
 
-            //attachments in email
-            for (EmailAttachment attachment : attachments) {
-                MimeBodyPart attachmentPart = new MimeBodyPart();
-                attachmentPart.setFileName(attachment.getFilename());
-                attachmentPart.setContent(
-                    attachment.getContent(),
-                    attachment.getContentType()
-                );
-                multipart.addBodyPart(attachmentPart);
+            // Optional attachments
+            if (attachments != null) {
+                for (EmailAttachment attachment : attachments) {
+                    if (attachment == null) continue;
+
+                    MimeBodyPart attachmentPart = new MimeBodyPart();
+                    attachmentPart.setFileName(attachment.getFilename());
+
+                    byte[] content = attachment.getContent();
+                    String contentType = attachment.getContentType();
+
+                    DataSource ds = new ByteArrayDataSource(content, contentType);
+                    attachmentPart.setDataHandler(new DataHandler(ds));
+                    attachmentPart.setDisposition(MimeBodyPart.ATTACHMENT);
+
+                    multipart.addBodyPart(attachmentPart);
+                }
             }
 
             message.setContent(multipart);
-
             Transport.send(message);
 
         } catch (Exception e) {

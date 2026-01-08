@@ -30,6 +30,7 @@ public record TicketPdfModel(
         String ticketNumber,
         String seatOrSector,
         int quantity,
-        BigDecimal price
+        BigDecimal price,
+        byte[] qrPngBytes
     ) {}
 }

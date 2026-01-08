@@ -44,4 +44,6 @@ public interface EventService {
      */
     PerformanceDto getPerformanceById(long performanceId);
 
+
+    void reserveTickets(long userId, long performanceId, int quantity);
 }

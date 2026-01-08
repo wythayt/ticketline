@@ -4,45 +4,66 @@ import org.springframework.stereotype.Component;
 import ticketline.api.dto.invoice.CancellationInvoiceDTO;
 import ticketline.api.dto.invoice.CancellationInvoiceItemDTO;
 import ticketline.domain.model.invoice.CancellationInvoice;
+import ticketline.domain.model.invoice.CancellationInvoiceItem;
 
+import java.util.List;
+
+/**
+ * Maps {@link CancellationInvoice} domain entities to {@link CancellationInvoiceDTO}.
+ */
 @Component
 public class CancellationInvoiceMapper {
 
     /**
-     * Maps a CancellationInvoice entity into its API DTO representation.
+     * Converts a domain cancellation invoice into its API DTO representation.
      *
-     * @param ci the cancellation invoice entity
-     * @return mapped CancellationInvoiceDTO
+     * @param ci cancellation invoice domain entity
+     * @return mapped CancellationInvoiceDTO, or null if input is null
      */
     public CancellationInvoiceDTO toDto(CancellationInvoice ci) {
-        CancellationInvoiceDTO dto = new CancellationInvoiceDTO();
+        if (ci == null) {
+            return null;
+        }
 
-        dto.cancellationInvoiceId = ci.getCancellationInvoiceId();
-        dto.cancellationInvoiceNumber = ci.getCancellationInvoiceNumber();
-        dto.originalInvoiceId = ci.getOriginalInvoiceId();
-        dto.originalInvoiceNumber = ci.getOriginalInvoiceNumber();
-        dto.createdAt = ci.getCreatedAt();
-        dto.customerInfo = ci.getCustomerInfo();
-        dto.sellerInfo = ci.getSellerInfo();
-        dto.totalRefundAmount = ci.getTotalRefundAmount();
-        dto.vatRefundAmount = ci.getVatRefundAmount();
+        List<CancellationInvoiceItemDTO> items = ci.getItems() == null
+            ? List.of()
+            : ci.getItems().stream()
+            .map(this::mapItem)
+            .toList();
 
-        dto.items = ci.getItems().stream()
-            .map(item -> {
-                var i = new CancellationInvoiceItemDTO();
-                i.id = item.getId();
-                i.itemName = item.getItemName();
-                i.performanceDate = item.getPerformanceDate();
-                i.venue = item.getVenue();
-                i.city = item.getCity();
-                i.sector = item.getSector();
-                i.seat = item.getSeat();
-                i.priceNet = item.getPriceNet();
-                i.priceVat = item.getPriceVat();
-                i.priceGross = item.getPriceGross();
-                return i;
-            }).toList();
+        return new CancellationInvoiceDTO(
+            ci.getCancellationInvoiceId(),
+            ci.getCancellationInvoiceNumber(),
+            ci.getOriginalInvoiceId(),
+            ci.getOriginalInvoiceNumber(),
+            ci.getCreatedAt(),
+            ci.getTotalRefundAmount(),
+            ci.getVatRefundAmount(),
+            ci.getCustomerInfo(),
+            ci.getSellerInfo(),
+            items
+        );
+    }
 
-        return dto;
+    /**
+     * Maps a single cancellation invoice item to its DTO.
+     */
+    private CancellationInvoiceItemDTO mapItem(CancellationInvoiceItem item) {
+        if (item == null) {
+            return null;
+        }
+
+        return new CancellationInvoiceItemDTO(
+            item.getId(),
+            item.getItemName(),
+            item.getPerformanceDate(),
+            item.getVenue(),
+            item.getCity(),
+            item.getSector(),
+            item.getSeat(),
+            item.getPriceNet(),
+            item.getPriceVat(),
+            item.getPriceGross()
+        );
     }
 }

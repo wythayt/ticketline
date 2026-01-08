@@ -3,14 +3,14 @@ package ticketline.api.dto.invoice;
 import java.time.Instant;
 import java.util.List;
 
-public class InvoiceDTO {
-    public Long invoiceId;
-    public String invoiceNumber;
-    public Long orderId;
-    public Instant createdAt;
-    public double totalAmount;
-    public double vatAmount;
-    public String customerInfo;
-    public String sellerInfo;
-    public List<InvoiceItemDTO> items;
-}
+public record InvoiceDTO(
+    Long invoiceId,
+    String invoiceNumber,
+    Long orderId,
+    Instant createdAt,
+    double totalAmount,
+    double vatAmount,
+    String customerInfo,
+    String sellerInfo,
+    List<InvoiceItemDTO> items
+) {}

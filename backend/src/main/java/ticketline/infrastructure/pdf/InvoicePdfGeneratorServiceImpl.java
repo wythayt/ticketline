@@ -1,24 +1,42 @@
 package ticketline.infrastructure.pdf;
 
 import com.lowagie.text.*;
-import com.lowagie.text.Font;
-import com.lowagie.text.Rectangle;
 import com.lowagie.text.pdf.*;
 import org.springframework.stereotype.Service;
 import ticketline.application.invoice.InvoicePdfGeneratorService;
 import ticketline.infrastructure.pdf.dto.InvoicePdfData;
 import ticketline.infrastructure.pdf.dto.InvoicePdfItemData;
 
-import java.awt.*;
+import java.awt.Color;
 import java.io.ByteArrayOutputStream;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
+/**
+ * Generates invoice and cancellation invoice PDFs using OpenPDF.
+ *
+ * Fixes:
+ * - consistent left alignment for text blocks
+ * - spacing around "Items" title
+ * - numeric columns right aligned
+ * - totals always calculated from items
+ * - defensive minus-sign enforcement for cancellation PDFs
+ */
 @Service
 public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorService {
 
     private static final DateTimeFormatter DATE_FORMAT =
         DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+
+    private static final ZoneId ZONE = ZoneId.systemDefault();
+
+    private static final Color HEADER_BG = new Color(240, 240, 240);
+    private static final Color BORDER = new Color(210, 210, 210);
+    private static final Color SMALL_GRAY = new Color(136, 136, 136);
+    private static final Color FOOTER_GRAY = new Color(120, 120, 120);
 
     @Override
     public byte[] generateInvoicePdf(InvoicePdfData data) {
@@ -31,49 +49,43 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
     }
 
     private byte[] generatePdf(InvoicePdfData data, boolean isCancellation) {
-
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
 
             Document doc = new Document(PageSize.A4, 28, 28, 36, 36);
             PdfWriter.getInstance(doc, baos);
             doc.open();
 
-            // ------------------------------------------------------------------
             // Fonts
-            // ------------------------------------------------------------------
             Font titleFont = new Font(Font.HELVETICA, 28, Font.BOLD);
             Font headerFont = new Font(Font.HELVETICA, 14, Font.BOLD);
             Font bold = new Font(Font.HELVETICA, 11, Font.BOLD);
             Font normal = new Font(Font.HELVETICA, 11);
-            Font sellerCustomerFont = new Font(Font.HELVETICA, 12);
-            Font smallGray = new Font(Font.HELVETICA, 9, Font.NORMAL, new Color(136, 136, 136));
-            Font footerFont = new Font(Font.HELVETICA, 9, Font.NORMAL, new Color(120, 120, 120));
+            Font partyFont = new Font(Font.HELVETICA, 12);
+            Font smallGray = new Font(Font.HELVETICA, 9, Font.NORMAL, SMALL_GRAY);
+            Font footerFont = new Font(Font.HELVETICA, 9, Font.NORMAL, FOOTER_GRAY);
 
-            // ------------------------------------------------------------------
             // Title
-            // ------------------------------------------------------------------
             Paragraph title = new Paragraph("Ticketline 4.0", titleFont);
+            title.setAlignment(Element.ALIGN_LEFT);
             title.setSpacingAfter(10);
             doc.add(title);
 
-            // ------------------------------------------------------------------
-            // Header
-            // ------------------------------------------------------------------
+            // Header: invoice number and date
             PdfPTable headerTable = new PdfPTable(new float[]{70, 30});
             headerTable.setWidthPercentage(100);
 
-            PdfPCell invoiceCell = new PdfPCell(new Phrase(
-                (isCancellation ? "Cancellation Invoice: " : "Invoice: ") + data.getInvoiceNumber(),
-                headerFont
-            ));
-            invoiceCell.setBorder(Rectangle.NO_BORDER);
+            String invoiceNo = safe(data != null ? data.getInvoiceNumber() : null);
+            String leftTitle = (isCancellation ? "Cancellation Invoice: " : "Invoice: ") + invoiceNo;
 
-            PdfPCell dateCell = new PdfPCell(new Phrase(
-                "Date: " + DATE_FORMAT.format(
-                    data.getCreatedAt().atZone(ZoneId.systemDefault())
-                ),
-                normal
-            ));
+            PdfPCell invoiceCell = new PdfPCell(new Phrase(leftTitle, headerFont));
+            invoiceCell.setBorder(Rectangle.NO_BORDER);
+            invoiceCell.setHorizontalAlignment(Element.ALIGN_LEFT);
+
+            String createdAt = (data == null || data.getCreatedAt() == null)
+                ? "-"
+                : DATE_FORMAT.format(data.getCreatedAt().atZone(ZONE));
+
+            PdfPCell dateCell = new PdfPCell(new Phrase("Date: " + createdAt, normal));
             dateCell.setBorder(Rectangle.NO_BORDER);
             dateCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
 
@@ -82,141 +94,134 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
             headerTable.setSpacingAfter(10);
             doc.add(headerTable);
 
-            doc.add(new Paragraph(
+            // Disclaimer
+            Paragraph disclaimer = new Paragraph(
                 "This is not a ticket. This document cannot be used for entry.",
                 smallGray
-            ));
-            doc.add(Chunk.NEWLINE);
+            );
+            disclaimer.setAlignment(Element.ALIGN_LEFT);
+            disclaimer.setSpacingAfter(14);
+            doc.add(disclaimer);
 
-            // ------------------------------------------------------------------
-            // Seller / Customer
-            // ------------------------------------------------------------------
-            doc.add(new Paragraph("Seller: " + data.getSellerInfo(), sellerCustomerFont));
-            doc.add(new Paragraph("Customer: " + data.getCustomerInfo(), sellerCustomerFont));
-            doc.add(Chunk.NEWLINE);
+            // Parties
+            Paragraph seller = new Paragraph("Seller: " + safe(data != null ? data.getSellerInfo() : null), partyFont);
+            seller.setAlignment(Element.ALIGN_LEFT);
+            seller.setSpacingAfter(2);
+            doc.add(seller);
 
-            // ------------------------------------------------------------------
-            // CALCULATE TOTALS (SOURCE OF TRUTH = ITEMS)
-            // ------------------------------------------------------------------
-            double netTotal = data.getItems().stream()
-                .mapToDouble(InvoicePdfItemData::getPriceNet)
-                .sum();
+            Paragraph customer = new Paragraph("Customer: " + safe(data != null ? data.getCustomerInfo() : null), partyFont);
+            customer.setAlignment(Element.ALIGN_LEFT);
+            customer.setSpacingAfter(16);
+            doc.add(customer);
 
-            double vatTotal = data.getItems().stream()
-                .mapToDouble(InvoicePdfItemData::getPriceVat)
-                .sum();
+            List<InvoicePdfItemData> items = (data == null || data.getItems() == null) ? List.of() : data.getItems();
 
-            double grossTotal = data.getItems().stream()
-                .mapToDouble(InvoicePdfItemData::getPriceGross)
-                .sum();
-
+            // Defensive sign enforcement for cancellation: if upstream accidentally sends positives,
+            // we still print negative amounts for cancellation PDFs.
             if (isCancellation) {
-                netTotal = -netTotal;
-                vatTotal = -vatTotal;
-                grossTotal = -grossTotal;
+                items = items.stream().map(this::forceNegativeCopy).toList();
             }
 
-            // ------------------------------------------------------------------
-            // Items table
-            // ------------------------------------------------------------------
-            doc.add(new Paragraph("Items:", headerFont));
+            Totals totals = sumTotals(items);
 
+            // Items title with proper spacing
+            Paragraph itemsTitle = new Paragraph("Items", headerFont);
+            itemsTitle.setAlignment(Element.ALIGN_LEFT);
+            itemsTitle.setSpacingBefore(6);
+            itemsTitle.setSpacingAfter(8);
+            doc.add(itemsTitle);
+
+            // Items table
             PdfPTable table = new PdfPTable(new float[]{110, 100, 150, 40, 55, 55});
             table.setWidthPercentage(100);
+            table.setHeaderRows(1);
 
-            addHeaderCell(table, "Item", bold);
-            addHeaderCell(table, "Date", bold);
-            addHeaderCell(table, "Location", bold);
-            addHeaderCell(table, "Seat", bold);
-            addHeaderCell(table, "Net", bold);
-            addHeaderCell(table, "Gross", bold);
+            addHeaderCell(table, "Item", bold, Element.ALIGN_LEFT);
+            addHeaderCell(table, "Date", bold, Element.ALIGN_LEFT);
+            addHeaderCell(table, "Location", bold, Element.ALIGN_LEFT);
+            addHeaderCell(table, "Seat", bold, Element.ALIGN_LEFT);
+            addHeaderCell(table, "Net", bold, Element.ALIGN_RIGHT);
+            addHeaderCell(table, "Gross", bold, Element.ALIGN_RIGHT);
 
-            for (InvoicePdfItemData item : data.getItems()) {
+            for (InvoicePdfItemData item : items) {
+                addBodyCell(table, safe(item.getItemName()), normal, Element.ALIGN_LEFT);
+                addBodyCell(table, safe(item.getPerformanceDate()), normal, Element.ALIGN_LEFT);
 
-                double net = item.getPriceNet();
-                double gross = item.getPriceGross();
+                String location = safe(item.getVenue()) + ", " + safe(item.getCity());
+                addBodyCell(table, location, normal, Element.ALIGN_LEFT);
 
-                if (isCancellation) {
-                    net = -net;
-                    gross = -gross;
-                }
+                String seat = (safe(item.getSector()) + " " + safe(item.getSeat())).trim();
+                addBodyCell(table, seat, normal, Element.ALIGN_LEFT);
 
-                table.addCell(new Phrase(item.getItemName(), normal));
-                table.addCell(new Phrase(item.getPerformanceDate(), normal));
-                table.addCell(new Phrase(item.getVenue() + ", " + item.getCity(), normal));
-                table.addCell(new Phrase(item.getSector() + " " + item.getSeat(), normal));
-                table.addCell(new Phrase(String.format("%.2f €", net), normal));
-                table.addCell(new Phrase(String.format("%.2f €", gross), normal));
+                addBodyCell(table, formatEur(item.getPriceNet()), normal, Element.ALIGN_RIGHT);
+                addBodyCell(table, formatEur(item.getPriceGross()), normal, Element.ALIGN_RIGHT);
             }
 
-            table.setSpacingAfter(15);
+            table.setSpacingAfter(14);
             doc.add(table);
 
-            // ------------------------------------------------------------------
-            // Totals
-            // ------------------------------------------------------------------
-            doc.add(createTwoColumn(
-                "Ticket Price (Net)",
-                String.format("%.2f €", netTotal),
-                bold,
-                normal
+            // Totals section
+            doc.add(twoColumnLine(
+                isCancellation ? "Refund (Net)" : "Ticket Price (Net)",
+                formatEur(totals.net),
+                bold, normal
             ));
 
-            doc.add(createTwoColumn(
-                "incl. VAT 10%",
-                String.format("%.2f €", vatTotal),
-                bold,
-                normal
+            doc.add(twoColumnLine(
+                isCancellation ? "VAT Refund 10%" : "incl. VAT 10%",
+                formatEur(totals.vat),
+                bold, normal
             ));
 
-            doc.add(new Paragraph(
+            Paragraph vatNote = new Paragraph(
                 "VAT rate applied to cultural events according to Austrian tax law",
                 smallGray
-            ));
+            );
+            vatNote.setAlignment(Element.ALIGN_LEFT);
+            vatNote.setSpacingAfter(10);
+            doc.add(vatNote);
 
+            // Divider
             PdfPTable line = new PdfPTable(1);
             line.setWidthPercentage(100);
             PdfPCell lc = new PdfPCell();
-            lc.setBorderWidthTop(1);
             lc.setBorder(Rectangle.NO_BORDER);
+            lc.setBorderWidthTop(1);
+            lc.setBorderColorTop(BORDER);
             lc.setFixedHeight(8);
             line.addCell(lc);
             doc.add(line);
 
-            doc.add(createTwoColumn(
-                "Total Amount",
-                String.format("%.2f €", grossTotal),
-                bold,
-                bold
+            doc.add(twoColumnLine(
+                isCancellation ? "Total Refund Amount" : "Total Amount",
+                formatEur(totals.gross),
+                bold, bold
             ));
 
             doc.add(Chunk.NEWLINE);
 
-            // ------------------------------------------------------------------
-            // Cancellation reference
-            // ------------------------------------------------------------------
-            if (isCancellation && data.getOriginalInvoiceNumber() != null) {
-                Paragraph ref = new Paragraph(
-                    "Reference to original invoice: " + data.getOriginalInvoiceNumber(),
-                    normal
-                );
-                ref.setSpacingAfter(12);
-                doc.add(ref);
+            // Reference to original invoice for cancellation
+            if (isCancellation) {
+                String refNo = safe(data != null ? data.getOriginalInvoiceNumber() : null);
+                if (!"-".equals(refNo)) {
+                    Paragraph ref = new Paragraph("Reference to original invoice: " + refNo, normal);
+                    ref.setAlignment(Element.ALIGN_LEFT);
+                    ref.setSpacingAfter(12);
+                    doc.add(ref);
+                }
             }
 
-            // ------------------------------------------------------------------
             // Footer
-            // ------------------------------------------------------------------
             PdfPTable footer = new PdfPTable(new float[]{70, 30});
             footer.setWidthPercentage(100);
 
-            PdfPCell left = new PdfPCell(new Phrase(
-                isCancellation
-                    ? "This cancellation invoice was generated electronically and is valid without signature."
-                    : "This invoice was generated electronically and is valid without signature.",
-                footerFont
-            ));
+            String footerText = isCancellation
+                ? "This cancellation invoice was generated electronically and is valid without signature."
+                : "This invoice was generated electronically and is valid without signature.";
+
+            PdfPCell left = new PdfPCell(new Phrase(footerText, footerFont));
             left.setBorder(Rectangle.NO_BORDER);
+            left.setHorizontalAlignment(Element.ALIGN_LEFT);
 
             PdfPCell right = new PdfPCell(new Phrase("Vienna, Austria", footerFont));
             right.setBorder(Rectangle.NO_BORDER);
@@ -234,29 +239,34 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
         }
     }
 
-    // ----------------------------------------------------------------------
-    // Helpers
-    // ----------------------------------------------------------------------
-
-    private void addHeaderCell(PdfPTable table, String text, Font font) {
+    private void addHeaderCell(PdfPTable table, String text, Font font, int align) {
         PdfPCell cell = new PdfPCell(new Phrase(text, font));
-        cell.setBackgroundColor(new Color(240, 240, 240));
-        cell.setPadding(6);
+        cell.setBackgroundColor(HEADER_BG);
+        cell.setBorderColor(BORDER);
+        cell.setPadding(7);
+        cell.setHorizontalAlignment(align);
+        cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
         table.addCell(cell);
     }
 
-    private PdfPTable createTwoColumn(
-        String leftLabel,
-        String rightValue,
-        Font leftFont,
-        Font rightFont
-    ) {
+    private void addBodyCell(PdfPTable table, String text, Font font, int align) {
+        PdfPCell cell = new PdfPCell(new Phrase(text, font));
+        cell.setBorderColor(BORDER);
+        cell.setPadding(7);
+        cell.setHorizontalAlignment(align);
+        cell.setVerticalAlignment(Element.ALIGN_TOP);
+        table.addCell(cell);
+    }
+
+    private PdfPTable twoColumnLine(String leftLabel, String rightValue, Font leftFont, Font rightFont) {
         PdfPTable t = new PdfPTable(new float[]{70, 30});
         t.setWidthPercentage(100);
 
         PdfPCell c1 = new PdfPCell(new Phrase(leftLabel, leftFont));
-        PdfPCell c2 = new PdfPCell(new Phrase(rightValue, rightFont));
         c1.setBorder(Rectangle.NO_BORDER);
+        c1.setHorizontalAlignment(Element.ALIGN_LEFT);
+
+        PdfPCell c2 = new PdfPCell(new Phrase(rightValue, rightFont));
         c2.setBorder(Rectangle.NO_BORDER);
         c2.setHorizontalAlignment(Element.ALIGN_RIGHT);
 
@@ -264,4 +274,45 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
         t.addCell(c2);
         return t;
     }
+
+    private static String safe(String s) {
+        return (s == null || s.isBlank()) ? "-" : s;
+    }
+
+    private static String formatEur(double v) {
+        BigDecimal bd = BigDecimal.valueOf(v).setScale(2, RoundingMode.HALF_UP);
+        return bd.toPlainString() + " €";
+    }
+
+    private static Totals sumTotals(List<InvoicePdfItemData> items) {
+        double sumGross = items.stream().mapToDouble(InvoicePdfItemData::getPriceGross).sum();
+        double sumVat = items.stream().mapToDouble(InvoicePdfItemData::getPriceVat).sum();
+        double sumNet = items.stream().mapToDouble(InvoicePdfItemData::getPriceNet).sum();
+        return new Totals(round2(sumNet), round2(sumVat), round2(sumGross));
+    }
+
+    private static double round2(double v) {
+        return BigDecimal.valueOf(v).setScale(2, RoundingMode.HALF_UP).doubleValue();
+    }
+
+    private InvoicePdfItemData forceNegativeCopy(InvoicePdfItemData src) {
+        if (src == null) return null;
+
+        InvoicePdfItemData dst = new InvoicePdfItemData();
+        dst.setItemName(src.getItemName());
+        dst.setPerformanceDate(src.getPerformanceDate());
+        dst.setVenue(src.getVenue());
+        dst.setCity(src.getCity());
+        dst.setSector(src.getSector());
+        dst.setSeat(src.getSeat());
+
+        // Force negative for cancellation view
+        dst.setPriceNet(-Math.abs(src.getPriceNet()));
+        dst.setPriceVat(-Math.abs(src.getPriceVat()));
+        dst.setPriceGross(-Math.abs(src.getPriceGross()));
+
+        return dst;
+    }
+
+    private record Totals(double net, double vat, double gross) {}
 }

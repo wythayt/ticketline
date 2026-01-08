@@ -16,44 +16,40 @@ class TicketQrServiceTest {
     @Test
     void generateQrPng_delegates_to_qr_code_generator() {
 
-        // given
         QrCodeGenerator generator = mock(QrCodeGenerator.class);
         TicketQrService service = new TicketQrService(generator);
 
-        String url = "http://localhost:8080/scan/TCK-00000001";
+        String text = "{\"ticketNumber\":\"TCK-00000001\"}";
         byte[] png = new byte[] {9, 9, 9};
 
-        when(generator.toPngBytes(url, 300)).thenReturn(png);
+        when(generator.toPngBytes(text, 300)).thenReturn(png);
 
-        // when
-        byte[] out = service.generateQrPng(url);
+        byte[] out = service.generateQrPng(text);
 
-        // then
         assertThat(out).isSameAs(png);
 
-        verify(generator).toPngBytes(url, 300);
+        verify(generator).toPngBytes(text, 300);
         verifyNoMoreInteractions(generator);
     }
 
     @Test
     void generateQrPng_wraps_generator_exception() {
 
-        // given
         QrCodeGenerator generator = mock(QrCodeGenerator.class);
         TicketQrService service = new TicketQrService(generator);
 
-        String url = "http://localhost:8080/scan/TCK-ERROR";
+        String text = "{\"ticketNumber\":\"TCK-ERROR\"}";
 
-        when(generator.toPngBytes(url, 300))
+        when(generator.toPngBytes(text, 300))
             .thenThrow(new RuntimeException("boom"));
 
-        // then
-        assertThatThrownBy(() -> service.generateQrPng(url))
+        assertThatThrownBy(() -> service.generateQrPng(text))
             .isInstanceOf(IllegalStateException.class)
             .hasMessageContaining("Failed to generate QR")
             .hasCauseInstanceOf(RuntimeException.class);
 
-        verify(generator).toPngBytes(url, 300);
+        verify(generator).toPngBytes(text, 300);
         verifyNoMoreInteractions(generator);
     }
+
 }

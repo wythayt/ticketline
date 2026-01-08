@@ -21,7 +21,7 @@ import { CheckoutComponent } from './components/checkout/checkout.component';
 import { AuthGuard } from './guards/auth.guard';
 import { UserAuthGuard } from './guards/user-auth/user-auth.guard';
 import { AlreadyAuthedGuard } from './guards/user-auth/already-authed.guard';
-import { TicketScanPageComponent } from './components/ticket-scan-page/ticket-scan-page.component';
+
 
 const routes: Routes = [
 
@@ -79,8 +79,7 @@ const routes: Routes = [
     ]
   },
 
-  // Public scan page
-  { path: 'scan/:ticketNumber', component: TicketScanPageComponent },
+
 
   // ------------------------------------------------------------------
   // Fallback

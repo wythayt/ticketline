@@ -1,4 +1,4 @@
-package integrationtest.ticket;
+package integrationtest.pdf;
 
 import org.junit.jupiter.api.Test;
 import ticketline.application.pdf.TicketPdfModel;
@@ -18,16 +18,27 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * Generates a real ticket PDF with an embedded QR code
  * and writes it to target/pdf-tests for manual inspection.
+ *
+ * QR code encodes the ticket payload directly (JSON), not a scan URL.
  */
-class TicketPdfQrIntegrationTest {
+class TicketPdfQrGeneratorTest {
 
     @Test
     void renders_ticket_pdf_with_qr_and_writes_to_target() throws Exception {
 
         QrCodeGenerator qrGenerator = new QrCodeGenerator();
 
-        String url = "http://localhost:8080/scan/TICKET-001";
-        byte[] qrPng = qrGenerator.toPngBytes(url, 300);
+        // QR payload (JSON) - directly encoded into QR code
+        String payloadJson =
+            "{"
+                + "\"ticketNumber\":\"TICKET-001\","
+                + "\"eventTitle\":\"Sample Event\","
+                + "\"eventDateTime\":\"2025-05-10T19:30\","
+                + "\"venue\":\"Sample Venue\","
+                + "\"place\":\"Row 1, Seat 10\""
+                + "}";
+
+        byte[] qrPng = qrGenerator.toPngBytes(payloadJson, 300);
 
         TicketPdfModel model = new TicketPdfModel(
             "Sample Event",

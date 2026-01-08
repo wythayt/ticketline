@@ -1,4 +1,4 @@
-package unittests.invoice;
+package integrationtest.pdf;
 
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;

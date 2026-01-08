@@ -1,8 +1,10 @@
 package ticketline.application.pdf;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
+import ticketline.api.dto.TicketQrPayloadDto;
 import ticketline.application.ticket.TicketQrService;
-import ticketline.application.ticket.TicketScanUrlBuilder;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.Ticket;
 
@@ -14,64 +16,49 @@ import java.util.List;
  * Maps domain tickets and performance data into {@link TicketPdfModel}
  * used for PDF rendering.
  *
- * Responsible for building scan URLs and generating QR code PNG bytes.
+ * Generates QR code PNG bytes by encoding ticket payload (JSON).
  */
 @Component
 public class TicketPdfMapper {
 
-    private final TicketScanUrlBuilder scanUrlBuilder;
     private final TicketQrService qrService;
+    private final ObjectMapper objectMapper;
 
-    /**
-     * Creates a mapper with required QR and URL dependencies.
-     *
-     * @param scanUrlBuilder builds public scan URLs for tickets
-     * @param qrService generates QR code images
-     */
-    public TicketPdfMapper(TicketScanUrlBuilder scanUrlBuilder, TicketQrService qrService) {
-        this.scanUrlBuilder = scanUrlBuilder;
+    public TicketPdfMapper(TicketQrService qrService, ObjectMapper objectMapper) {
         this.qrService = qrService;
+        this.objectMapper = objectMapper;
     }
 
-    /**
-     * Creates a PDF model for the given performance and tickets.
-     *
-     * @param performance performance information (event, venue, date/time)
-     * @param tickets tickets to include in the PDF
-     * @return prepared PDF model
-     */
     public TicketPdfModel fromTickets(Performance performance, List<Ticket> tickets) {
         return new TicketPdfModel(
             performance.getEvent().getTitle(),
             toDateTime(performance),
             performance.getVenue(),
-            tickets.stream().map(this::toLine).toList()
+            tickets.stream().map(t -> toLine(performance, t)).toList()
         );
     }
 
-    /**
-     * Combines performance date and time into a {@link LocalDateTime}.
-     *
-     * @param performance performance entity
-     * @return combined date-time
-     */
     private LocalDateTime toDateTime(Performance performance) {
         return LocalDateTime.of(performance.getDate(), performance.getTime());
     }
 
-    /**
-     * Maps a single domain ticket into a PDF ticket line.
-     *
-     * Generates a scan URL and corresponding QR code PNG bytes.
-     *
-     * @param ticket domain ticket
-     * @return PDF ticket line
-     */
-    private TicketPdfModel.TicketLine toLine(Ticket ticket) {
+    private TicketPdfModel.TicketLine toLine(Performance performance, Ticket ticket) {
         String place = buildPlace(ticket);
 
-        String url = scanUrlBuilder.build(ticket.getTicketNumber());
-        byte[] qrPngBytes = qrService.generateQrPng(url);
+        // 1) payload (raw data)
+        TicketQrPayloadDto payload = new TicketQrPayloadDto(
+            ticket.getTicketNumber(),
+            performance.getEvent().getTitle(),
+            toDateTime(performance).toString(), // ISO-8601
+            performance.getVenue(),
+            place
+        );
+
+        // 2) JSON string
+        String json = toJson(payload);
+
+        // 3) QR PNG
+        byte[] qrPngBytes = qrService.generateQrPng(json);
 
         return new TicketPdfModel.TicketLine(
             ticket.getTicketNumber(),
@@ -82,14 +69,15 @@ public class TicketPdfMapper {
         );
     }
 
-    /**
-     * Builds a human-readable seat or sector description.
-     *
-     * @param ticket domain ticket
-     * @return formatted place description
-     */
-    private String buildPlace(Ticket ticket) {
+    private String toJson(TicketQrPayloadDto payload) {
+        try {
+            return objectMapper.writeValueAsString(payload);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Failed to serialize QR payload", e);
+        }
+    }
 
+    private String buildPlace(Ticket ticket) {
         Integer row = ticket.getRowNumber();
         Integer seat = ticket.getSeatNumber();
         String sector = ticket.getSectorName();
@@ -103,7 +91,7 @@ public class TicketPdfMapper {
             return sector;
         }
 
-        if (ticket.getVenueType() != null && ticket.getVenueType().name().equals("STANDING")) {
+        if (ticket.getVenueType() != null && "STANDING".equals(ticket.getVenueType().name())) {
             return "Standing";
         }
 

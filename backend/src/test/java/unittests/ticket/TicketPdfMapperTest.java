@@ -1,10 +1,11 @@
 package unittests.ticket;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import ticketline.application.pdf.TicketPdfMapper;
 import ticketline.application.pdf.TicketPdfModel;
 import ticketline.application.ticket.TicketQrService;
-import ticketline.application.ticket.TicketScanUrlBuilder;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.Ticket;
@@ -15,18 +16,18 @@ import java.time.LocalTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 class TicketPdfMapperTest {
 
     @Test
     void maps_ticket_correctly_and_includes_qr() {
-
         // deps
-        TicketScanUrlBuilder urlBuilder = mock(TicketScanUrlBuilder.class);
         TicketQrService qrService = mock(TicketQrService.class);
+        ObjectMapper objectMapper = new ObjectMapper();
 
-        TicketPdfMapper mapper = new TicketPdfMapper(urlBuilder, qrService);
+        TicketPdfMapper mapper = new TicketPdfMapper(qrService, objectMapper);
 
         // given
         Performance performance = mock(Performance.class);
@@ -46,15 +47,13 @@ class TicketPdfMapperTest {
         when(ticket.getRowNumber()).thenReturn(1);
         when(ticket.getSeatNumber()).thenReturn(10);
 
-
-        String scanUrl = "http://localhost:8080/scan/TCK-00000001";
-        when(urlBuilder.build("TCK-00000001")).thenReturn(scanUrl);
-        when(qrService.generateQrPng(scanUrl)).thenReturn(new byte[]{1, 2, 3});
+        // QR bytes stub
+        when(qrService.generateQrPng(anyString())).thenReturn(new byte[]{1, 2, 3});
 
         // when
         TicketPdfModel model = mapper.fromTickets(performance, List.of(ticket));
 
-        // then
+        // then: model mapping
         assertThat(model.eventName()).isEqualTo("La Traviata");
         assertThat(model.venueName()).isEqualTo("Vienna State Opera");
         assertThat(model.performanceDateTime())
@@ -66,8 +65,17 @@ class TicketPdfMapperTest {
         assertThat(line.ticketNumber()).isEqualTo("TCK-00000001");
         assertThat(line.qrPngBytes()).containsExactly(1, 2, 3);
 
-        verify(urlBuilder).build("TCK-00000001");
-        verify(qrService).generateQrPng(scanUrl);
-        verifyNoMoreInteractions(urlBuilder, qrService);
+        // and: QR generation called with JSON that contains expected fields
+        var jsonCaptor = ArgumentCaptor.forClass(String.class);
+        verify(qrService).generateQrPng(jsonCaptor.capture());
+        verifyNoMoreInteractions(qrService);
+
+        String qrJson = jsonCaptor.getValue();
+
+        assertThat(qrJson).contains("\"ticketNumber\":\"TCK-00000001\"");
+        assertThat(qrJson).contains("\"eventTitle\":\"La Traviata\"");
+        assertThat(qrJson).contains("\"venue\":\"Vienna State Opera\"");
+        assertThat(qrJson).contains("\"place\":\"Row 1, Seat 10\"");
+        assertThat(qrJson).contains("\"eventDateTime\":\"2025-05-10T19:30\"");
     }
 }

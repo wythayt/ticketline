@@ -7,6 +7,10 @@ import {LoginRequest, LoginResponse} from "../../components/user-auth";
 import {Observable} from "rxjs";
 import {tap} from "rxjs/operators";
 import {environment} from "../../../environments/environment";
+import {ResetPasswordResponseDto} from "../../dtos/auth/reset-password-response.dto";
+import {ResetPasswordRequestDto} from "../../dtos/auth/reset-password-request.dto";
+import {ForgotPasswordResponseDto} from "../../dtos/auth/forgot-password-response.dto";
+import {ForgotPasswordRequestDto} from "../../dtos/auth/forgot-password-request.dto";
 
 @Injectable({providedIn: 'root'})
 export class UserAuthService {
@@ -90,5 +94,24 @@ export class UserAuthService {
     } catch {
       return null;
     }
+  }
+
+  forgotPassword(
+    req: ForgotPasswordRequestDto
+  ): Observable<ForgotPasswordResponseDto> {
+    // TODO: implement real call
+    return this.http.post<ForgotPasswordResponseDto>(`${this.apiBase}/forgot`, req);
+  }
+
+  resetPassword(
+    req: ResetPasswordRequestDto
+  ): Observable<ResetPasswordResponseDto> {
+    // TODO: implement real call
+    return this.http.post<ResetPasswordResponseDto>(`${this.apiBase}/forgot/reset`, req);
+  }
+
+  onForgotPasswordClick(): void {
+    // TODO: navigate to /forgot-password
+    this.router.navigate(['/forgot-password']);
   }
 }

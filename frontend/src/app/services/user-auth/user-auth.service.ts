@@ -27,7 +27,8 @@ export class UserAuthService {
     return this.http.post<LoginResponse>(this.loginUrl, req).pipe(
       tap(res => {
         this.setToken(res.token); // token already "Bearer <jwt>"
-        this.setRoles(res.roles)})
+        this.setRoles(res.roles);
+      })
     );
   }
 

@@ -22,6 +22,10 @@ import { AuthGuard } from './guards/auth.guard';
 import { UserAuthGuard } from './guards/user-auth/user-auth.guard';
 import { AlreadyAuthedGuard } from './guards/user-auth/already-authed.guard';
 
+// NEWS components (standalone)
+import { NewsOverviewComponent } from './components/news/news-overview/news-overview.component';
+import { NewsArchivedComponent } from './components/news/news-archived/news-archived.component';
+import { NewsDetailComponent } from './components/news/news-detail/news-detail.component';
 
 const routes: Routes = [
 
@@ -37,6 +41,24 @@ const routes: Routes = [
   { path: 'events/:id', component: PerformancesComponent },
 
   { path: 'message', component: MessageComponent, canActivate: mapToCanActivate([AuthGuard]) },
+
+
+  // News (protected)
+  {
+    path: 'news',
+    component: NewsOverviewComponent,
+    canActivate: [UserAuthGuard]
+  },
+  {
+    path: 'news/past',
+    component: NewsArchivedComponent,
+    canActivate: [UserAuthGuard]
+  },
+  {
+    path: 'news/:id',
+    component: NewsDetailComponent,
+    canActivate: [UserAuthGuard]
+  },
 
   // ------------------------------------------------------------------
   // Seatmap / Tickets
@@ -80,10 +102,7 @@ const routes: Routes = [
   },
 
 
-
-  // ------------------------------------------------------------------
   // Fallback
-  // ------------------------------------------------------------------
   { path: '**', redirectTo: '' }
 ];
 

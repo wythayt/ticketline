@@ -22,6 +22,7 @@ import ticketline.domain.repository.InvoiceRepository;
 import ticketline.domain.repository.PerformanceRepository;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.Types.VenueType;
+import ticketline.application.invoice.InvoicePdfGeneratorService;
 import ticketline.infrastructure.pdf.dto.InvoicePdfData;
 import ticketline.infrastructure.persistence.InvoiceNumberGeneratorService;
 import ticketline.infrastructure.storage.DocumentStorage;
@@ -54,9 +55,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     private final InvoiceMapper invoiceMapper;
     private final InvoicePdfMapper invoicePdfMapper;
 
-    private final CancellationInvoiceRepository cancellationInvoiceRepo;
     private final CancellationInvoiceMapper cancellationInvoiceMapper;
-
     private final PerformanceRepository performanceRepository;
 
     private final DocumentStorage documentStorage;
@@ -68,9 +67,6 @@ public class InvoiceServiceImpl implements InvoiceService {
     private static final DateTimeFormatter PERF_DT_FMT =
         DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
-    /**
-     * Creates a new invoice service.
-     */
     public InvoiceServiceImpl(
         InvoiceRepository invoiceRepo,
         InvoiceNumberGeneratorService invoiceNumberGenerator,
@@ -97,15 +93,8 @@ public class InvoiceServiceImpl implements InvoiceService {
         this.documentStorage = documentStorage;
     }
 
-
-
     /**
      * Creates an invoice for an order or returns an existing one.
-     *
-     * @param orderId order identifier
-     * @param customerInfo customer billing data
-     * @param tickets purchased tickets
-     * @return created or existing invoice
      */
     @Override
     @Transactional
@@ -184,24 +173,10 @@ public class InvoiceServiceImpl implements InvoiceService {
         return invoiceMapper.toDto(saved);
     }
 
-    /**
-     * Rounds a value to two decimal places.
-     *
-     * @param v value to round
-     * @return rounded value
-     */
     private double round2(double v) {
         return Math.round(v * 100.0) / 100.0;
     }
 
-
-
-    /**
-     * Returns an invoice by id.
-     *
-     * @param invoiceId invoice id
-     * @return invoice DTO
-     */
     @Override
     public InvoiceDTO getInvoice(Long invoiceId) {
         Invoice invoice = invoiceRepo.findById(invoiceId)
@@ -209,12 +184,6 @@ public class InvoiceServiceImpl implements InvoiceService {
         return invoiceMapper.toDto(invoice);
     }
 
-    /**
-     * Returns all invoices for an order.
-     *
-     * @param orderId order id
-     * @return list of invoices
-     */
     @Override
     public List<InvoiceDTO> getInvoicesByOrderId(Long orderId) {
         return invoiceRepo.findAllByOrderId(orderId)
@@ -236,12 +205,10 @@ public class InvoiceServiceImpl implements InvoiceService {
         Invoice invoice = invoiceRepo.findById(invoiceId)
             .orElseThrow(() -> new RuntimeException("Invoice not found"));
 
-        // If we already have a stored PDF, load it from the filesystem.
         if (invoice.getPdfPath() != null) {
             return documentStorage.load(invoice.getPdfPath());
         }
 
-        // Otherwise generate a fresh PDF and store it on the volume.
         InvoicePdfData data = invoicePdfMapper.toPdfData(invoice);
         byte[] pdfBytes = pdfGenerator.generateInvoicePdf(data);
 
@@ -254,9 +221,6 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     /**
      * Creates a cancellation invoice for an invoice.
-     *
-     * @param invoiceId original invoice id
-     * @return cancellation invoice DTO
      */
     @Override
     @Transactional
@@ -328,7 +292,6 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Override
     @Transactional
     public byte[] getCancellationInvoicePdf(Long cancellationInvoiceId) {
-
         CancellationInvoice ci = cancellationInvoiceRepo.findById(cancellationInvoiceId)
             .orElseThrow(() -> new RuntimeException("Cancellation invoice not found"));
 
@@ -409,117 +372,6 @@ public class InvoiceServiceImpl implements InvoiceService {
      *
      * Uses CheckoutSession (orderId == checkoutId) to verify ownership
      * between Invoice and User.
-     */
-    @Override
-    public void checkRightfulOwner(String principalName, Long invoiceId) {
-        if (principalName == null || principalName.isBlank()) {
-            throw new AccessDeniedException("Unauthenticated");
-        }
-        if (invoiceId == null) {
-            throw new AccessDeniedException("Invoice id is missing");
-        }
-
-        User user = userRepository.findByEmail(principalName);
-        if (user == null || user.getId() == null) {
-            throw new AccessDeniedException("User not found for subject: " + principalName);
-        }
-
-        Invoice invoice = invoiceRepo.findById(invoiceId)
-            .orElseThrow(() -> new AccessDeniedException("Invoice not found"));
-
-        Long orderId = invoice.getOrderId();
-        if (orderId == null) {
-            throw new AccessDeniedException("Invoice has no orderId");
-        }
-
-        CheckoutSession session = checkoutSessionRepository.findCheckoutSessionById(orderId);
-        if (session == null || session.getUser() == null || session.getUser().getId() == null) {
-            throw new AccessDeniedException("Order not found for invoice");
-        }
-
-        if (!session.getUser().getId().equals(user.getId())) {
-            throw new AccessDeniedException("You do not have access to this invoice");
-        }
-    }
-
-    /**
-     * Returns an invoice for a user after ownership check.
-     *
-     * @param invoiceId invoice id
-     * @param jwtSubject authenticated user identifier
-     * @return invoice DTO
-     */
-    @Override
-    public InvoiceDTO getInvoiceForUser(Long invoiceId, String jwtSubject) {
-        Invoice invoice = invoiceRepo.findById(invoiceId)
-            .orElseThrow(() -> new RuntimeException("Invoice not found"));
-
-        checkRightfulOwner(jwtSubject, invoiceId);
-        return invoiceMapper.toDto(invoice);
-    }
-
-    /**
-     * Generates an invoice PDF for a user.
-     *
-     * @param invoiceId invoice id
-     * @param jwtSubject authenticated user identifier
-     * @return PDF bytes
-     */
-    @Override
-    public byte[] getInvoicePdfForUser(Long invoiceId, String jwtSubject) {
-        checkRightfulOwner(jwtSubject, invoiceId);
-
-        Invoice invoice = invoiceRepo.findById(invoiceId)
-            .orElseThrow(() -> new RuntimeException("Invoice not found"));
-
-        InvoicePdfData data = invoicePdfMapper.toPdfData(invoice);
-        return pdfGenerator.generateInvoicePdf(data);
-    }
-
-    /**
-     * Creates a cancellation invoice for a user.
-     *
-     * @param invoiceId invoice id
-     * @param jwtSubject authenticated user identifier
-     * @return cancellation invoice DTO
-     */
-    @Override
-    @Transactional
-    public CancellationInvoiceDTO createCancellationInvoiceForUser(
-        Long invoiceId,
-        String jwtSubject
-    ) {
-        checkRightfulOwner(jwtSubject, invoiceId);
-        return createCancellationInvoice(invoiceId);
-    }
-
-    /**
-     * Generates a cancellation invoice PDF for a user.
-     *
-     * @param cancellationInvoiceId cancellation invoice id
-     * @param jwtSubject authenticated user identifier
-     * @return PDF bytes
-     */
-    @Override
-    public byte[] getCancellationInvoicePdfForUser(
-        Long cancellationInvoiceId,
-        String jwtSubject
-    ) {
-        CancellationInvoice ci = cancellationInvoiceRepo.findById(cancellationInvoiceId)
-            .orElseThrow(() -> new RuntimeException("Cancellation invoice not found"));
-
-        checkRightfulOwner(jwtSubject, ci.getOriginalInvoiceId());
-
-        InvoicePdfData data = invoicePdfMapper.toCancellationPdfData(ci);
-        return pdfGenerator.generateCancellationInvoicePdf(data);
-    }
-
-    /**
-     * Checks that the invoice belongs to the authenticated user.
-     *
-     * @param principalName JWT subject (user identifier)
-     * @param invoiceId invoice id
-     * @throws AccessDeniedException if access is denied
      */
     @Override
     public void checkRightfulOwner(String principalName, Long invoiceId) {

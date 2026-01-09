@@ -1,10 +1,19 @@
-<article class="news-card">
-  <div class="news-card__image">
-    <!-- TODO: bind imageUrl -->
+<article
+  class="news-card"
+  [class.news-card--unread]="!news.read"
+>
+  <div
+    class="news-card__image"
+    [style.backgroundImage]="'url(' + news.imageUrl + ')'"
+  >
+    <span *ngIf="!news.read" class="news-card__badge">NEW</span>
   </div>
-  <div class="news-card__content">
-    <h2>{{ news?.title }}</h2>
-    <p class="news-card__date">{{ news?.publicationDate }}</p>
-    <p class="news-card__summary">{{ news?.summary }}</p>
+
+  <div class="news-card__text">
+    <h2 class="news-card__title">{{ news.title }}</h2>
+    <p class="news-card__date">{{ news.publicationDate | date: 'mediumDate' }}</p>
+    <p class="news-card__summary">{{ news.summary }}</p>
   </div>
+
+  <div class="news-card__divider"></div>
 </article>

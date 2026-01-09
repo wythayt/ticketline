@@ -1,31 +1,84 @@
-import {Component, OnInit} from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {UserAuthService} from '../../../services/user-auth/user-auth.service';
+import {Component, Renderer2} from '@angular/core';
+import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import {NotificationService} from '../../../core/notification.service';
+import {emailValidator} from '../validators/email.validator';
+import {NavigationStart, Router} from "@angular/router";
 
 @Component({
   selector: 'app-forgot-password-page',
   templateUrl: './forgot-password-page.component.html',
+  imports: [
+    ReactiveFormsModule
+  ],
   styleUrls: ['./forgot-password-page.component.scss']
 })
-export class ForgotPasswordPageComponent implements OnInit {
+export class ForgotPasswordPageComponent {
 
-  form!: FormGroup;
-  isSubmitting = false;
-  errorMessage: string | null = null;
+  form: FormGroup = this.fb.group({
+    email: ['', [Validators.required, emailValidator]]
+  }, {updateOn: 'change'});
+
+  submitted = false;
+  loading = false;
 
   constructor(
     private fb: FormBuilder,
-    private auth: UserAuthService
+    private notify: NotificationService,
+    private router: Router,
+    private renderer: Renderer2
   ) {
-  }
+    router.events.subscribe(ev => {
+      if (ev instanceof NavigationStart) {
+        const page = document.querySelector('.forgot-page');
 
-  ngOnInit(): void {
-    this.form = this.fb.group({
-      email: ['', [Validators.required, Validators.email]]
+        if (page && ev.url === '/login') {
+          page.classList.add('leaving');
+        }
+      }
     });
   }
 
   submit(): void {
-    // TODO: use auth.forgotPassword(), then route to "sent screen"
+    this.submitted = true;
+
+    if (this.form.invalid || this.loading) {
+      return;
+    }
+
+    this.loading = true;
+    //TODO
+    // this.auth.forgotPassword({ email: this.form.value.email }).subscribe()
+    setTimeout(() => {
+      this.loading = false;
+      this.notify.success(
+        'If an account exists for this email, a reset link was sent.'
+      );
+    }, 400);
+  }
+
+  get f() {
+    return this.form.controls;
+  }
+
+  goBack(): void {
+    const container = document.querySelector('.forgot-page');
+    if (!container) {
+      this.router.navigate(['/login']);
+      return;
+    }
+
+    this.renderer.addClass(container, 'leaving');
+
+    const onAnimationEnd = () => {
+      container.removeEventListener('animationend', onAnimationEnd);
+      this.router.navigate(['/login']);
+    };
+
+    container.addEventListener('animationend', onAnimationEnd);
+  }
+
+  onLoginClick(event: MouseEvent): void {
+    event.preventDefault(); // prevent instant navigation
+    this.goBack(); // run the animation and then router.navigate('/login')
   }
 }

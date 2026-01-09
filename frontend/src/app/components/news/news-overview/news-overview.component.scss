@@ -1,0 +1,78 @@
+/* NEWS overview container */
+.news-overview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 40px 100px;
+  gap: 40px;
+  isolation: isolate;
+
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.news-overview__header {
+  width: 100%;
+  max-width: 1120px;
+}
+
+.news-overview__title {
+  font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 50px;
+  line-height: 110%;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #f7f7f7;
+  text-align: left;
+}
+
+.news-overview__state {
+  text-align: center;
+  padding: 2rem 0;
+  font-size: 0.95rem;
+  color: #f7f7f7;
+}
+
+.news-overview__state--error {
+  color: #ff6b6b;
+}
+
+.news-overview__list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+
+  width: 100%;
+  max-width: 1120px;
+}
+
+
+.news-overview__item-button {
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  width: 100%;
+  cursor: pointer;
+}
+
+/* mobile tweaks */
+@media (max-width: 768px) {
+  .news-overview {
+    padding: 0 16px 60px;
+    gap: 24px;
+  }
+
+  .news-overview__title {
+    font-size: 32px;
+    text-align: center;
+  }
+
+  .news-overview__list {
+    gap: 24px;
+  }
+}

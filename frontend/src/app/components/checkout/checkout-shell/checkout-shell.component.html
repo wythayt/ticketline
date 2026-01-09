@@ -9,7 +9,7 @@
 
     <div class="order-summary">
       <span>Total</span>
-      <span>{{ checkout.totalPrice }} €</span>
+      <span>{{ checkout.totalPrice | number:'1.2-2' }} €</span>
     </div>
 
     <ng-container *ngIf="checkout.status === 'OPEN'">

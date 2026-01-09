@@ -34,10 +34,10 @@ export class CheckoutService {
     return this.http.get<CheckoutDto>(`${this.baseUrl}/${checkoutId}`);
   }
 
-  pay(checkoutId: number, payload: PayRequest): Observable<void> {
+  pay(checkoutId: number, payload?: PayRequest): Observable<void> {
     return this.http.post<void>(
       `${this.baseUrl}/${checkoutId}/pay`,
-      payload
+      payload ?? {}
     );
   }
 

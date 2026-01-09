@@ -116,12 +116,25 @@ public class PaymentMethodServiceImpl implements PaymentMethodService {
         }
 
         User user = userAccountService.getCurrentUser();
+        String brand = detectBrand(rawNumber);
+        String last4 = rawNumber.substring(rawNumber.length() - 4);
+
+        var existing = paymentMethodRepository.findAllByUserId(user.getId()).stream()
+            .filter(pm -> brand.equals(pm.getBrand()))
+            .filter(pm -> last4.equals(pm.getLast4()))
+            .filter(pm -> pm.getExpMonth() == expMonth && pm.getExpYear() == expYear)
+            .findFirst();
+
+        if (existing.isPresent()) {
+            return mapper.toDto(existing.get());
+        }
+
         PaymentMethod entity = new PaymentMethod();
         entity.setUser(user);
         entity.setPaymentRef("local_" + UUID.randomUUID());
 
-        entity.setBrand(detectBrand(rawNumber));
-        entity.setLast4(rawNumber.substring(rawNumber.length() - 4));
+        entity.setBrand(brand);
+        entity.setLast4(last4);
         entity.setExpMonth(expMonth);
         entity.setExpYear(expYear);
 

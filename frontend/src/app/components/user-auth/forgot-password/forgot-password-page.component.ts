@@ -53,8 +53,10 @@ export class ForgotPasswordPageComponent {
     // this.auth.forgotPassword({ email: this.form.value.email }).subscribe()
     setTimeout(() => {
       this.loading = false;
-      this.notify.success(
-        'If an account exists for this email, a reset link was sent.'
+      const email = this.form.value.email;
+      this.router.navigate(
+        ['/forgot-password/sent'],
+        {queryParams: {email}}
       );
     }, 400);
   }

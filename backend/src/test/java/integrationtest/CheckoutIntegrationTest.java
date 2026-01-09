@@ -5,15 +5,18 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import ticketline.BackendApplication;
 import ticketline.application.CheckoutService;
-import ticketline.domain.model.Event;
+import ticketline.application.email.PurchaseEmailServiceImpl;
 import ticketline.domain.model.CheckoutSession;
+import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.User;
 import ticketline.domain.model.seatmap.PerformanceSeat;
@@ -38,12 +41,14 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(classes = ticketline.BackendApplication.class)
+@SpringBootTest(classes = BackendApplication.class)
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 @TestPropertySource(properties = {
@@ -92,6 +97,13 @@ class CheckoutIntegrationTest {
     @Autowired
     CheckoutSessionRepository checkoutSessionRepository;
 
+    /**
+     * Purchase email service is mocked so that integration tests
+     * do not send real emails and do not fail on SMTP / TLS errors.
+     */
+    @MockBean
+    private PurchaseEmailServiceImpl purchaseEmailService;
+
     @BeforeEach
     void seedUser() {
         userRepository.deleteAll();
@@ -103,6 +115,13 @@ class CheckoutIntegrationTest {
         user.setRole("CUSTOMER");
         user.setPasswordHash("hashhashhash");
         userRepository.save(user);
+
+        // In integration tests we completely disable real email sending.
+        // CheckoutServiceImpl.pay(...) will still be executed, but
+        // PurchaseEmailServiceImpl.sendPurchaseEmail(...) will be a no-op.
+        doNothing()
+            .when(purchaseEmailService)
+            .sendPurchaseEmail(any(), any(), any());
     }
 
     private Event createEvent(String title) {
@@ -292,15 +311,12 @@ class CheckoutIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("OPEN"));
 
-//        mvc.perform(post("/api/checkout/{checkoutId}/pay", checkoutId))
-//            .andExpect(status().isOk());
-
         mvc.perform(
                 post("/api/checkout/{checkoutId}/pay", checkoutId)
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("""
-                {"receiptEmail":"checkout@example.com"}
-            """)
+                        {"receiptEmail":"checkout@example.com"}
+                    """)
             )
             .andExpect(status().isOk());
 

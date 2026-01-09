@@ -28,6 +28,10 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 
 import { UserAuthInterceptor } from './interceptors/user-auth/user-auth.interceptor';
 
+// NEWS standalone components
+import { NewsOverviewComponent } from './components/news/news-overview/news-overview.component';
+import { NewsArchivedComponent } from './components/news/news-archived/news-archived.component';
+import { NewsDetailComponent } from './components/news/news-detail/news-detail.component';
 
 @NgModule({
   declarations: [
@@ -54,7 +58,10 @@ import { UserAuthInterceptor } from './interceptors/user-auth/user-auth.intercep
 
     // standalone components
     HomeComponent,
-    EventsComponent
+    EventsComponent,
+    NewsOverviewComponent,
+    NewsArchivedComponent,
+    NewsDetailComponent
   ],
   providers: [
     provideHttpClient(withInterceptorsFromDi()),

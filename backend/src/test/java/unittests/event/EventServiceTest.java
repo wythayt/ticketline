@@ -5,12 +5,14 @@ import org.junit.jupiter.api.Test;
 import ticketline.api.dto.EventDto;
 import ticketline.api.dto.PerformanceDto;
 import ticketline.api.mapper.EventMapper;
+import ticketline.application.CartService;
 import ticketline.application.EventService;
 import ticketline.application.impl.EventServiceImpl;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.repository.EventRepository;
 import ticketline.domain.repository.PerformanceRepository;
+import ticketline.domain.repository.SeatmapSectorJpaRepository;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 
 import java.time.LocalDate;
@@ -30,6 +32,9 @@ public class EventServiceTest {
 
     private EventRepository eventRepository;
     private PerformanceRepository performanceRepository;
+    private SeatmapSectorJpaRepository seatmapSectorJpaRepository;
+    private CartService cartService;
+
     private EventMapper eventMapper;
     private EventService service;
 
@@ -41,8 +46,18 @@ public class EventServiceTest {
     void setUp() {
         eventRepository = mock(EventRepository.class);
         performanceRepository = mock(PerformanceRepository.class);
+        seatmapSectorJpaRepository = mock(SeatmapSectorJpaRepository.class);
+        cartService = mock(CartService.class);
+
         eventMapper = new EventMapper();
-        service = new EventServiceImpl(eventRepository, performanceRepository, eventMapper);
+
+        service = new EventServiceImpl(
+            eventRepository,
+            performanceRepository,
+            eventMapper,
+            cartService,
+            seatmapSectorJpaRepository
+        );
 
         // use mocked Event objects so we don't need reflection to set private fields
         Event event1 = mock(Event.class);
@@ -62,31 +77,26 @@ public class EventServiceTest {
         when(event2.getOrganizationName()).thenReturn("Org B");
 
         LocalDate baseDate = LocalDate.of(2024, 1, 15);
+
         Performance p100 = spy(new Performance());
         p100.setDate(baseDate);
         p100.setTime(LocalTime.of(20, 0));
-        //p100.setPrice(25.0);
         p100.setCity("CityX");
         p100.setVenue("Venue1");
-        //p100.setAvailableTickets(5);
         doReturn(100L).when(p100).getPerformanceId();
 
         Performance p101 = spy(new Performance());
         p101.setDate(baseDate.plusDays(1));
         p101.setTime(LocalTime.of(20, 0));
-        //p101.setPrice(30.0);
         p101.setCity("CityX");
         p101.setVenue("Venue1");
-        //p101.setAvailableTickets(0);
         doReturn(101L).when(p101).getPerformanceId();
 
         Performance p200 = spy(new Performance());
         p200.setDate(baseDate.plusDays(2));
         p200.setTime(LocalTime.of(20, 0));
-        //p200.setPrice(10.0);
         p200.setCity("CityY");
         p200.setVenue("Venue2");
-        //p200.setAvailableTickets(3);
         doReturn(200L).when(p200).getPerformanceId();
 
         when(event1.getPerformances()).thenReturn(Arrays.asList(p100, p101));
@@ -110,20 +120,24 @@ public class EventServiceTest {
     void getAllEvents_returnsAllEvents() {
         var events = service.getAllEvents().toList();
         assertEquals(2, events.size());
+
         assertTrue(events.stream().anyMatch(e ->
             e.id() == 1L
                 && "Concert A".equals(e.title())
                 && "Desc A".equals(e.description())
                 && "image-a.jpg".equals(e.image())
                 && e.duration() == 120
-                && "Org A".equals(e.organizationName())));
+                && "Org A".equals(e.organizationName())
+        ));
+
         assertTrue(events.stream().anyMatch(e ->
             e.id() == 2L
                 && "Play B".equals(e.title())
                 && "Desc B".equals(e.description())
                 && "image-b.jpg".equals(e.image())
                 && e.duration() == 90
-                && "Org B".equals(e.organizationName())));
+                && "Org B".equals(e.organizationName())
+        ));
     }
 
     /**
@@ -216,5 +230,4 @@ public class EventServiceTest {
         var events = service.getAllEvents().toList();
         assertTrue(events.isEmpty());
     }
-
 }

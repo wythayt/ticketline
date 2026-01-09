@@ -3,65 +3,78 @@ package ticketline.domain.model.invoice;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import ticketline.domain.model.CheckoutSession;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Represents an invoice generated for a completed purchase.
+ * Invoice entity representing a completed purchase.
  *
- * This entity contains all legally required invoice metadata such as:
- * - unique invoice number
- * - customer and seller billing information
- * - purchase date
- * - VAT and total amounts
- *
- * An invoice may contain multiple invoice items (tickets) purchased
- * within the same order. The invoice is linked to the corresponding
- * cart/order via orderId
+ * Linked to a checkout session via {@code orderId}.
+ * A relation to {@link CheckoutSession} is provided for ownership checks.
  */
-
 @Entity
-@Table
+@Table(name = "invoice")
 public class Invoice {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long invoiceId; //for the database
+    private Long invoiceId;
 
+    /** Public invoice identifier. */
     @NotNull
     @Column(nullable = false, unique = true)
-    private String invoiceNumber; //Legal account number
+    private String invoiceNumber;
 
+    /** Checkout session id (order id). */
     @NotNull
-    @Column(nullable = false)
-    private Long orderId; // FK to Cart
+    @Column(name = "order_id", nullable = false)
+    private Long orderId;
 
+    /** Relation to checkout session using the same column as {@code orderId}. */
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "order_id", nullable = false, insertable = false, updatable = false)
+    private CheckoutSession checkoutSession;
+
+    /** Invoice creation timestamp. */
     @NotNull
     @Column(nullable = false)
     private Instant createdAt;
 
+    /** Total gross amount of the invoice. */
     @Positive
     @Column(nullable = false)
     private double totalAmount;
 
+    /** Total VAT amount included in the invoice. */
     @Positive
     @Column(nullable = false)
-    private double vatAmount;  //tax
+    private double vatAmount;
 
+    /** Customer billing information snapshot. */
     @NotNull
-    @Column(nullable = false)
+    @Column(nullable = false, length = 2000)
     private String customerInfo;
 
+    /** Seller billing information snapshot. */
     @NotNull
-    @Column(nullable = false)
+    @Column(nullable = false, length = 2000)
     private String sellerInfo;
 
+    /** Indicates whether the invoice has been cancelled. */
+    @Column(nullable = false)
     private boolean isCancelled = false;
 
-    // Invoice 1 --- N InvoiceItem
+    /** Line items belonging to this invoice. */
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<InvoiceItem> items;
+    private List<InvoiceItem> items = new ArrayList<>();
+
+    /** Required by JPA and application code. */
+    public Invoice() {
+        // used by JPA and application code
+    }
 
 
     public Long getInvoiceId() {
@@ -74,6 +87,10 @@ public class Invoice {
 
     public Long getOrderId() {
         return orderId;
+    }
+
+    public CheckoutSession getCheckoutSession() {
+        return checkoutSession;
     }
 
     public Instant getCreatedAt() {
@@ -103,7 +120,6 @@ public class Invoice {
     public List<InvoiceItem> getItems() {
         return items;
     }
-
 
 
     public void setInvoiceNumber(String invoiceNumber) {
@@ -139,6 +155,6 @@ public class Invoice {
     }
 
     public void setItems(List<InvoiceItem> items) {
-        this.items = items;
+        this.items = (items != null) ? items : new ArrayList<>();
     }
 }

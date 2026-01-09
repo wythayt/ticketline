@@ -1,21 +1,16 @@
 package unittests.ticket;
 
 import org.junit.jupiter.api.Test;
-import ticketline.api.mapper.TicketPdfMapper;
+import ticketline.application.pdf.TicketPdfMapper;
 import ticketline.application.pdf.TicketPdfModel;
 import ticketline.application.pdf.TicketPdfRenderer;
 import ticketline.application.pdf.TicketPdfService;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.Ticket;
-import ticketline.infrastructure.pdf.OpenPdfTicketRenderer;
 
 import java.math.BigDecimal;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
@@ -29,11 +24,13 @@ class TicketPdfServiceTest {
         new TicketPdfService(renderer, mapper);
 
     @Test
-    void generate_ticket_pdf_from_domain_data() throws Exception {
+    void generate_ticket_pdf_from_domain_data() {
 
         // given
         Performance performance = mock(Performance.class);
         List<Ticket> tickets = List.of(mock(Ticket.class));
+
+        byte[] qr = new byte[] {1, 2, 3};
 
         TicketPdfModel model = new TicketPdfModel(
             "Event",
@@ -41,7 +38,11 @@ class TicketPdfServiceTest {
             "Venue",
             List.of(
                 new TicketPdfModel.TicketLine(
-                    "T1", "Row A Seat 1", 1, BigDecimal.TEN
+                    "T1",
+                    "Row A Seat 1",
+                    1,
+                    BigDecimal.TEN,
+                    qr
                 )
             )
         );

@@ -7,6 +7,10 @@ import { PaymentMethodDto } from '../dtos/user-account/payment-method.dto';
 import { AddPaymentMethodRequest } from '../dtos/user-account/add-payment-method.request';
 import { AddManualPaymentMethodRequest } from '../dtos/user-account/add-manual-payment-method.request';
 
+export type PayRequest = {
+  receiptEmail: string;
+};
+
 @Injectable({
   providedIn: 'root'
 })
@@ -30,10 +34,10 @@ export class CheckoutService {
     return this.http.get<CheckoutDto>(`${this.baseUrl}/${checkoutId}`);
   }
 
-  pay(checkoutId: number): Observable<void> {
+  pay(checkoutId: number, payload: PayRequest): Observable<void> {
     return this.http.post<void>(
       `${this.baseUrl}/${checkoutId}/pay`,
-      {}
+      payload
     );
   }
 

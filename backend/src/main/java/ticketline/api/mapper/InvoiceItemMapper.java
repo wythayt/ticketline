@@ -4,28 +4,34 @@ import org.springframework.stereotype.Component;
 import ticketline.api.dto.invoice.InvoiceItemDTO;
 import ticketline.domain.model.invoice.InvoiceItem;
 
-
+/**
+ * Maps {@link InvoiceItem} domain entities to {@link InvoiceItemDTO}.
+ */
 @Component
 public class InvoiceItemMapper {
 
     /**
-     * Converts a domain invoice item into an InvoiceItemDTO.
+     * Converts a domain invoice item to its DTO representation.
      *
-     * @param item the domain invoice item
-     * @return mapped InvoiceItemDTO
+     * @param item invoice item domain entity
+     * @return mapped InvoiceItemDTO or null if input is null
      */
     public InvoiceItemDTO toDto(InvoiceItem item) {
-        InvoiceItemDTO dto = new InvoiceItemDTO();
-        dto.id = item.getId();
-        dto.itemName = item.getItemName();
-        dto.performanceDate = item.getPerformanceDate();
-        dto.venue = item.getVenue();
-        dto.city = item.getCity();
-        dto.sector = item.getSector();
-        dto.seat = item.getSeat();
-        dto.priceNet = item.getPriceNet();
-        dto.priceVat = item.getPriceVat();
-        dto.priceGross = item.getPriceGross();
-        return dto;
+        if (item == null) {
+            return null;
+        }
+
+        return new InvoiceItemDTO(
+            item.getId(),
+            item.getItemName(),
+            item.getPerformanceDate(),
+            item.getVenue(),
+            item.getCity(),
+            item.getSector(),
+            item.getSeat(),
+            item.getPriceNet(),
+            item.getPriceVat(),
+            item.getPriceGross()
+        );
     }
 }

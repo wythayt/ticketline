@@ -53,6 +53,10 @@ public class SecurityConfig {
                 .requestMatchers("/", "/index.html", "/favicon.ico").permitAll()
                 .requestMatchers("/assets/**").permitAll()
                 .requestMatchers("/*.js", "/*.css", "/*.map").permitAll()
+
+                .requestMatchers("/scan", "/scan/**").permitAll()
+
+
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)

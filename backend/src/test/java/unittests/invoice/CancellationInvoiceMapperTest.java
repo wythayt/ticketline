@@ -47,19 +47,19 @@ class CancellationInvoiceMapperTest {
         CancellationInvoiceDTO dto = mapper.toDto(invoice);
 
         // Assertions
-        assertThat(dto.cancellationInvoiceNumber).isEqualTo("CIN-2025-000001");
-        assertThat(dto.originalInvoiceId).isEqualTo(42L);
-        assertThat(dto.originalInvoiceNumber).isEqualTo("INV-2025-000010");
-        assertThat(dto.customerInfo).contains("John Doe");
-        assertThat(dto.totalRefundAmount).isEqualTo(-100.00);
-        assertThat(dto.vatRefundAmount).isEqualTo(-20.00);
+        assertThat(dto.cancellationInvoiceNumber()).isEqualTo("CIN-2025-000001");
+        assertThat(dto.originalInvoiceId()).isEqualTo(42L);
+        assertThat(dto.originalInvoiceNumber()).isEqualTo("INV-2025-000010");
+        assertThat(dto.customerInfo()).contains("John Doe");
+        assertThat(dto.totalRefundAmount()).isEqualTo(-100.00);
+        assertThat(dto.vatRefundAmount()).isEqualTo(-20.00);
 
-        assertThat(dto.items).hasSize(1);
-        var i = dto.items.get(0);
+        assertThat(dto.items()).hasSize(1);
+        var i = dto.items().get(0);
 
-        assertThat(i.itemName).isEqualTo("Concert Ticket");
-        assertThat(i.sector).isEqualTo("A");
-        assertThat(i.seat).isEqualTo("5");
-        assertThat(i.priceGross).isEqualTo(-100.00);
+        assertThat(i.itemName()).isEqualTo("Concert Ticket");
+        assertThat(i.sector()).isEqualTo("A");
+        assertThat(i.seat()).isEqualTo("5");
+        assertThat(i.priceGross()).isEqualTo(-100.00);
     }
 }

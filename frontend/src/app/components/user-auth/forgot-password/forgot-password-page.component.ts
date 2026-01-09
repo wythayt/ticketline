@@ -2,7 +2,7 @@ import {Component, Renderer2} from '@angular/core';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {NotificationService} from '../../../core/notification.service';
 import {emailValidator} from '../validators/email.validator';
-import {NavigationStart, Router} from "@angular/router";
+import {NavigationStart, Router, RouterLink} from "@angular/router";
 import {NgIf} from "@angular/common";
 
 @Component({
@@ -10,7 +10,8 @@ import {NgIf} from "@angular/common";
   templateUrl: './forgot-password-page.component.html',
   imports: [
     ReactiveFormsModule,
-    NgIf
+    NgIf,
+    RouterLink
   ],
   styleUrls: ['./forgot-password-page.component.scss']
 })

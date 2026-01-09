@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ticketline.api.dto.user_account.CreatePaymentMethodRequestDto;
+import ticketline.api.dto.user_account.CreateManualPaymentMethodRequestDto;
 import ticketline.api.dto.user_account.PaymentMethodDto;
 import ticketline.api.dto.user_account.SetupIntentResponseDto;
 
@@ -42,6 +43,12 @@ public class PaymentMethodEndpoint {
     @ResponseStatus(HttpStatus.CREATED)
     public PaymentMethodDto add(@RequestBody @Valid CreatePaymentMethodRequestDto dto) {
         return paymentMethodService.add(dto);
+    }
+
+    @PostMapping("/manual")
+    @ResponseStatus(HttpStatus.CREATED)
+    public PaymentMethodDto addManual(@RequestBody @Valid CreateManualPaymentMethodRequestDto dto) {
+        return paymentMethodService.addManual(dto);
     }
 
     @DeleteMapping("/{paymentRef}")

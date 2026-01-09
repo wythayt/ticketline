@@ -16,7 +16,9 @@ import { StandingModalComponent } from './components/seatmap/standing-modal/stan
 import { SeatmapComponent } from './components/seatmap/seatmap.component';
 
 import { CartComponent } from './components/cart/cart.component';
-import { CheckoutComponent } from './components/checkout/checkout.component';
+import { CheckoutShellComponent } from './components/checkout/checkout-shell/checkout-shell.component';
+import { PaymentMethodListComponent } from './components/checkout/payment-method-list/payment-method-list.component';
+import { NewCardPaymentComponent } from './components/checkout/new-card-payment/new-card-payment.component';
 
 import { AuthGuard } from './guards/auth.guard';
 import { UserAuthGuard } from './guards/user-auth/user-auth.guard';
@@ -51,7 +53,15 @@ const routes: Routes = [
   // Cart / Checkout
   // ------------------------------------------------------------------
   { path: 'cart', component: CartComponent },
-  { path: 'checkout/:checkoutId', component: CheckoutComponent, canActivate: [UserAuthGuard] },
+  {
+    path: 'checkout/:checkoutId',
+    component: CheckoutShellComponent,
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'payment-method' },
+      { path: 'payment-method', component: PaymentMethodListComponent },
+      { path: 'payment-method/new', component: NewCardPaymentComponent }
+    ]
+  },
 
   // ------------------------------------------------------------------
   // User Account (protected)

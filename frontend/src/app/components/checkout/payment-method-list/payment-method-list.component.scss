@@ -1,0 +1,89 @@
+:host {
+  display: block;
+}
+
+.payment-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.loading {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.method-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.method-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.method-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.method-brand {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.method-exp {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.new-card {
+  align-self: flex-start;
+}
+
+:host ::ng-deep .checkout-button {
+  background: #2C2825;
+  color: #ffffff;
+  border-radius: 10px;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  border: 1px solid #2C2825;
+  box-shadow: none;
+  font-size: 12px;
+  padding: 6px 14px;
+  min-height: 34px;
+  transition: 0.2s ease;
+}
+
+:host ::ng-deep .checkout-button .mdc-button__label {
+  color: #ffffff;
+}
+
+:host ::ng-deep .checkout-button.mat-mdc-stroked-button {
+  background: #2C2825;
+  border-color: #2C2825;
+}
+
+:host ::ng-deep .checkout-button.mat-mdc-raised-button {
+  background: #2C2825;
+}
+
+:host ::ng-deep .checkout-button:hover {
+  background: #000000;
+  border-color: #000000;
+}

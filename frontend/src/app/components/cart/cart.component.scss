@@ -50,7 +50,7 @@ h1 {
 /* ---------- CHECKOUT BUTTON ---------- */
 
 .checkout-btn {
-  background: #111;
+  background: #2C2825;
   color: white;
   border: none;
   padding: 8px 24px;
@@ -60,9 +60,14 @@ h1 {
   letter-spacing: 0.02em;
   font-weight: 700;
   text-transform: uppercase;
-  transition: background 0.2s ease;
+  transition: 0.2s ease;
 
   &:hover {
     background: #000;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
   }
 }

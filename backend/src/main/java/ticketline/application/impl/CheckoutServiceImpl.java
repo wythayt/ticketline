@@ -180,8 +180,11 @@ public class CheckoutServiceImpl implements CheckoutService {
 
         // 2) Create invoice (customer info includes receipt email).
         User user = checkoutSession.getUser();
+        String resolvedEmail = (receiptEmail == null || receiptEmail.isBlank())
+            ? user.getEmail()
+            : receiptEmail;
         String customerInfo =
-            user.getFirstName() + " " + user.getLastName() + " (" + receiptEmail + ")";
+            user.getFirstName() + " " + user.getLastName() + " (" + resolvedEmail + ")";
 
         Long orderId = checkoutId; // Temporary mapping until a dedicated orderId exists.
 
@@ -210,7 +213,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         byte[] combinedTicketPdf = pdfMergeService.merge(ticketPdfs);
 
         // 4) Send email with invoice and merged tickets.
-        purchaseEmailService.sendPurchaseEmail(receiptEmail, receiptPdf, combinedTicketPdf);
+        purchaseEmailService.sendPurchaseEmail(resolvedEmail, receiptPdf, combinedTicketPdf);
 
         // 5) Clear purchased items from cart.
         cartService.deleteAllTickets(userId);

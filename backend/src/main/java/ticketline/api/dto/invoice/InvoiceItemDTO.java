@@ -1,16 +1,14 @@
 package ticketline.api.dto.invoice;
 
-public class InvoiceItemDTO {
-    public Long id;
-    public String itemName;
-    public String performanceDate;
-
-    public String venue;
-    public String city;
-
-    public String sector;
-    public String seat;
-    public double priceNet;
-    public double priceVat;
-    public double priceGross;
-}
+public record InvoiceItemDTO(
+    Long id,
+    String itemName,
+    String performanceDate,
+    String venue,
+    String city,
+    String sector,
+    String seat,
+    double priceNet,
+    double priceVat,
+    double priceGross
+) {}

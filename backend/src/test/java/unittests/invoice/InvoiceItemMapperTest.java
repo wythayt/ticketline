@@ -13,13 +13,13 @@ import static org.junit.jupiter.api.Assertions.*;
  * Unit tests for InvoiceItemMapper.
  * Ensures correct conversion from InvoiceItem domain entities to API DTOs.
  */
-public class InvoiceItemMapperTest {
+class InvoiceItemMapperTest {
 
     private final InvoiceItemMapper mapper = new InvoiceItemMapper();
 
     @Test
     void toDto_mapsAllFieldsCorrectly() {
-        // Given
+        // given
         InvoiceItem item = new InvoiceItem();
         setId(item, 1L);
 
@@ -34,20 +34,41 @@ public class InvoiceItemMapperTest {
         item.setPriceVat(10.0);
         item.setPriceGross(60.0);
 
-        // When
+        // when
         InvoiceItemDTO dto = mapper.toDto(item);
 
-        // Then
-        assertEquals(1L, dto.id);
-        assertEquals("Concert Ticket", dto.itemName);
-        assertEquals(now, dto.performanceDate);
-        assertEquals("Main Hall", dto.venue);
-        assertEquals("Vienna", dto.city);
-        assertEquals("A", dto.sector);
-        assertEquals("12", dto.seat);
-        assertEquals(50.0, dto.priceNet);
-        assertEquals(10.0, dto.priceVat);
-        assertEquals(60.0, dto.priceGross);
+        // then
+        assertEquals(1L, dto.id());
+        assertEquals("Concert Ticket", dto.itemName());
+        assertEquals(now, dto.performanceDate());
+        assertEquals("Main Hall", dto.venue());
+        assertEquals("Vienna", dto.city());
+        assertEquals("A", dto.sector());
+        assertEquals("12", dto.seat());
+        assertEquals(50.0, dto.priceNet());
+        assertEquals(10.0, dto.priceVat());
+        assertEquals(60.0, dto.priceGross());
+    }
+
+    @Test
+    void toDto_handlesNullValues() {
+        // given
+        InvoiceItem item = new InvoiceItem();
+
+        // when
+        InvoiceItemDTO dto = mapper.toDto(item);
+
+        // then
+        assertNull(dto.id());
+        assertNull(dto.itemName());
+        assertNull(dto.performanceDate());
+        assertNull(dto.venue());
+        assertNull(dto.city());
+        assertNull(dto.sector());
+        assertNull(dto.seat());
+        assertEquals(0.0, dto.priceNet());
+        assertEquals(0.0, dto.priceVat());
+        assertEquals(0.0, dto.priceGross());
     }
 
     private void setId(Object target, long id) {
@@ -58,26 +79,5 @@ public class InvoiceItemMapperTest {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-    }
-
-    @Test
-    void toDto_handlesNullValues() {
-        // Given
-        InvoiceItem item = new InvoiceItem();
-
-        // When
-        InvoiceItemDTO dto = mapper.toDto(item);
-
-        // Then
-        assertNull(dto.id);
-        assertNull(dto.itemName);
-        assertNull(dto.performanceDate);
-        assertNull(dto.venue);
-        assertNull(dto.city);
-        assertNull(dto.sector);
-        assertNull(dto.seat);
-        assertEquals(0.0, dto.priceNet);
-        assertEquals(0.0, dto.priceVat);
-        assertEquals(0.0, dto.priceGross);
     }
 }

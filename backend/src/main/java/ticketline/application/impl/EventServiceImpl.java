@@ -95,7 +95,7 @@ public class EventServiceImpl implements EventService {
             seatmapSectorJpaRepository.save(chosen);
 
             // Temporal — without sectorId
-            cartService.addTicketToCart(userId, performanceId, quantity);
+            cartService.addSectorToCart(userId, performanceId, chosen.getId(), quantity);
 
             LOG.info("Reserved {} sector tickets in performance {}", quantity, performanceId);
             return;
@@ -112,7 +112,7 @@ public class EventServiceImpl implements EventService {
             performanceRepository.save(performance);
 
             // Temporal — without standing info
-            cartService.addTicketToCart(userId, performanceId, quantity);
+            cartService.addStandingToCart(userId, performanceId, quantity);
 
             LOG.info("Reserved {} standing tickets in performance {}", quantity, performanceId);
         }

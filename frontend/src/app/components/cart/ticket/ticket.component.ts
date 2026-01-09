@@ -38,7 +38,22 @@ export class TicketComponent {
 
   get formattedPrice() {
     const price = this.item.unavailable ? 0 : this.item.price;
-    return price % 1 === 0 ? price.toString() : price.toFixed(1);
+    return price.toFixed(2);
+  }
+
+  get categorySummary() {
+    const categories = this.item.categories;
+    if (!categories) return null;
+
+    const entries = Object.entries(categories).filter(([c, n]) => c && n > 0);
+    if (!entries.length) return null;
+
+    return entries
+      .map(([category, count]) => {
+        if (category.toLowerCase() === 'standing') return 'Standing';
+        return `${category} x${count}`;
+      })
+      .join(', ');
   }
 
   onDelete() {

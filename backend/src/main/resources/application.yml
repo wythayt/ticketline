@@ -74,6 +74,16 @@ management:
       export:
         enabled: true
 
+
+mail:
+  host: smtp.gmail.com
+  port: 587
+  username: ${MAIL_USERNAME:}
+  password: ${MAIL_PASSWORD:}
+  tls: true
+
+stripe:
+  secret-key: ${STRIPE_SECRET_KEY:}
 ---
 spring:
   config:
@@ -83,9 +93,6 @@ spring:
     timeout-per-shutdown-phase: 30s
 server:
   shutdown: graceful
-
-stripe:
-  secret-key: ${STRIPE_SECRET_KEY:}
 
 mail:
   host: smtp.gmail.com

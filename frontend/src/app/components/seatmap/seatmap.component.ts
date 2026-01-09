@@ -37,6 +37,7 @@ export class SeatmapComponent implements OnInit {
   selectedSeatIds: number[] = [];
   standingAvailable = 0;
   standingPrice = 0;
+  standingSectorId: number | null = null;
   standingAmount = 1;
 
   constructor(
@@ -62,6 +63,7 @@ export class SeatmapComponent implements OnInit {
         ) {
           this.standingAvailable = dto.sectors[0].available;
           this.standingPrice = dto.sectors[0].price;
+          this.standingSectorId = dto.sectors[0].sectorId;
         }
       });
 
@@ -97,17 +99,26 @@ export class SeatmapComponent implements OnInit {
     if (!this.performance) return;
 
     this.cartService
-      .addTicket(this.performance.performanceId, data.amount)
+      .addSector(this.performance.performanceId, data.sectorId, data.amount)
       .subscribe(() => {
-        console.log('Sector tickets added to cart');
+        this.router.navigate(['/cart']);
       });
   }
 
   onStandingSelected(amount: number) {
     if (!this.performance) return;
 
+    if (this.seatmap?.type === 'SECTOR' && this.standingSectorId !== null) {
+      this.cartService
+        .addSector(this.performance.performanceId, this.standingSectorId, amount)
+        .subscribe(() => {
+          this.router.navigate(['/cart']);
+        });
+      return;
+    }
+
     this.cartService
-      .addTicket(this.performance.performanceId, amount)
+      .addStanding(this.performance.performanceId, amount)
       .subscribe(() => {
         this.router.navigate(['/cart']);
       });

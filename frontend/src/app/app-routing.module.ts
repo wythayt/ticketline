@@ -22,60 +22,89 @@ import { AuthGuard } from './guards/auth.guard';
 import { UserAuthGuard } from './guards/user-auth/user-auth.guard';
 import { AlreadyAuthedGuard } from './guards/user-auth/already-authed.guard';
 
+import { UserLayoutComponent } from './layouts/user-layout/user-layout.component';
+import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
+import { AdminGuard } from './guards/user-auth/admin-auth.guard';
+import { AdminResolveIssueComponent } from './components/admin/resolve-issue/admin-resolve-issue.component';
+
 
 const routes: Routes = [
 
   // ------------------------------------------------------------------
-  // Public
+  // Public(no header)
   // ------------------------------------------------------------------
-  { path: '', component: HomeComponent },
 
   { path: 'login', component: UserLoginComponent, canActivate: [AlreadyAuthedGuard] },
   { path: 'register', component: UserRegisterComponent, canActivate: [AlreadyAuthedGuard] },
 
-  { path: 'events', component: EventsComponent },
-  { path: 'events/:id', component: PerformancesComponent },
-
-  { path: 'message', component: MessageComponent, canActivate: mapToCanActivate([AuthGuard]) },
-
-  // ------------------------------------------------------------------
-  // Seatmap / Tickets
-  // ------------------------------------------------------------------
-  { path: 'tickets/:performanceId/seated', component: SeatmapSeatedComponent },
-  { path: 'tickets/:performanceId/sector', component: SeatmapSectorComponent },
-  { path: 'tickets/:performanceId/standing', component: StandingModalComponent },
-
-  { path: 'seatmap/:performanceId', component: SeatmapComponent },
-
-  // ------------------------------------------------------------------
-  // Cart / Checkout
-  // ------------------------------------------------------------------
-  { path: 'cart', component: CartComponent },
-  { path: 'checkout/:checkoutId', component: CheckoutComponent, canActivate: [UserAuthGuard] },
-
-  // ------------------------------------------------------------------
-  // User Account (protected)
-  // ------------------------------------------------------------------
+  // ---------------------------------------------------
+  // USER AREA (with UserLayout + header)
+  // ---------------------------------------------------
   {
-    path: 'account',
-    canActivate: [UserAuthGuard],
-    canActivateChild: [UserAuthGuard],
+    path: '',
+    component: UserLayoutComponent,
     children: [
-      { path: '', pathMatch: 'full', component: UserAccountComponent },
 
-      {
-        path: 'edit',
-        loadComponent: () =>
-          import('./components/user-account/edit/user-account-edit.component')
-            .then(m => m.UserAccountEditComponent)
-      },
+      {path: '', component: HomeComponent},
+      {path: 'events', component: EventsComponent},
+      {path: 'events/:id', component: PerformancesComponent},
 
+      {path: 'message', component: MessageComponent, canActivate: mapToCanActivate([AuthGuard])},
+
+      // ------------------------------------------------------------------
+      // Seatmap / Tickets
+      // ------------------------------------------------------------------
+      {path: 'tickets/:performanceId/seated', component: SeatmapSeatedComponent},
+      {path: 'tickets/:performanceId/sector', component: SeatmapSectorComponent},
+      {path: 'tickets/:performanceId/standing', component: StandingModalComponent},
+
+      {path: 'seatmap/:performanceId', component: SeatmapComponent},
+
+      // ------------------------------------------------------------------
+      // Cart / Checkout
+      // ------------------------------------------------------------------
+      {path: 'cart', component: CartComponent},
+      {path: 'checkout/:checkoutId', component: CheckoutComponent, canActivate: [UserAuthGuard]},
+
+      // ------------------------------------------------------------------
+      // User Account (protected)
+      // ------------------------------------------------------------------
       {
-        path: 'payments',
-        loadComponent: () =>
-          import('./components/user-account/payment/add-payment-method.component')
-            .then(m => m.AddPaymentMethodComponent)
+        path: 'account',
+        canActivate: [UserAuthGuard],
+        canActivateChild: [UserAuthGuard],
+        children: [
+          {path: '', pathMatch: 'full', component: UserAccountComponent},
+
+          {
+            path: 'edit',
+            loadComponent: () =>
+              import('./components/user-account/edit/user-account-edit.component')
+                .then(m => m.UserAccountEditComponent)
+          },
+
+          {
+            path: 'payments',
+            loadComponent: () =>
+              import('./components/user-account/payment/add-payment-method.component')
+                .then(m => m.AddPaymentMethodComponent)
+          }
+        ]
       }
+    ]
+  },
+
+  // ---------------------------------------------------
+  // ADMIN AREA (AdminLayout + admin header)
+  // ---------------------------------------------------
+  {
+    path: 'admin',
+    component: AdminLayoutComponent,
+    canActivate: [AdminGuard],
+    canActivateChild: [AdminGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'resolve-issue' },
+      { path: 'resolve-issue', component: AdminResolveIssueComponent }
     ]
   },
 

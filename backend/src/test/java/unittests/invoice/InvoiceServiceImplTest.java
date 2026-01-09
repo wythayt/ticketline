@@ -16,12 +16,18 @@ import ticketline.domain.model.Performance;
 import ticketline.domain.model.Ticket;
 import ticketline.domain.model.User;
 import ticketline.domain.model.invoice.CancellationInvoice;
+import ticketline.domain.model.invoice.CancellationInvoiceItem;
 import ticketline.domain.model.invoice.Invoice;
 import ticketline.domain.model.invoice.InvoiceItem;
-import ticketline.domain.repository.*;
+import ticketline.domain.repository.CancellationInvoiceRepository;
+import ticketline.domain.repository.CheckoutSessionRepository;
+import ticketline.domain.repository.InvoiceRepository;
+import ticketline.domain.repository.PerformanceRepository;
+import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.Types.VenueType;
 import ticketline.infrastructure.pdf.dto.InvoicePdfData;
 import ticketline.infrastructure.persistence.InvoiceNumberGeneratorService;
+import ticketline.infrastructure.storage.DocumentStorage;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -52,6 +58,8 @@ class InvoiceServiceImplTest {
     private InvoicePdfMapper pdfMapper;
     private CancellationInvoiceMapper cancellationMapper;
 
+    private DocumentStorage documentStorage;
+
     private InvoiceServiceImpl service;
 
     @BeforeEach
@@ -69,6 +77,8 @@ class InvoiceServiceImplTest {
         pdfMapper = mock(InvoicePdfMapper.class);
         cancellationMapper = mock(CancellationInvoiceMapper.class);
 
+        documentStorage = mock(DocumentStorage.class);
+
         service = new InvoiceServiceImpl(
             invoiceRepo,
             numberGenerator,
@@ -79,7 +89,8 @@ class InvoiceServiceImplTest {
             cancellationMapper,
             performanceRepo,
             checkoutRepo,
-            userRepo
+            userRepo,
+            documentStorage
         );
     }
 
@@ -246,10 +257,11 @@ class InvoiceServiceImplTest {
     }
 
     @Test
-    void getInvoicePdf_generatesPdf() {
+    void getInvoicePdf_generatesPdfAndStoresItWhenNoPdfPath() {
         long invoiceId = 99L;
 
         Invoice invoice = new Invoice();
+        invoice.setInvoiceNumber("INV-TEST-001");
         when(invoiceRepo.findById(invoiceId)).thenReturn(Optional.of(invoice));
 
         InvoicePdfData data = new InvoicePdfData();
@@ -258,16 +270,18 @@ class InvoiceServiceImplTest {
         byte[] pdfBytes = new byte[]{1, 2, 3};
         when(pdfGenerator.generateInvoicePdf(data)).thenReturn(pdfBytes);
 
+
+        when(documentStorage.saveInvoicePdf(anyString(), any())).thenReturn("invoices/INV-TEST-001.pdf");
+
         byte[] result = service.getInvoicePdf(invoiceId);
 
         assertArrayEquals(pdfBytes, result);
         verify(pdfGenerator).generateInvoicePdf(data);
+        verify(documentStorage).saveInvoicePdf(eq("INV-TEST-001"), eq(pdfBytes));
     }
 
-    // -------------------------
-    // Ownership tests
-    // -------------------------
 
+    // Ownership tests
     @Test
     void getInvoiceForUser_allowsRightfulOwner() {
         long invoiceId = 5L;
@@ -343,6 +357,7 @@ class InvoiceServiceImplTest {
 
         Invoice invoice = new Invoice();
         invoice.setOrderId(orderId);
+        invoice.setInvoiceNumber("INV-USER-001");
         when(invoiceRepo.findById(invoiceId)).thenReturn(Optional.of(invoice));
 
         User user = mock(User.class);
@@ -361,10 +376,12 @@ class InvoiceServiceImplTest {
 
         byte[] pdfBytes = new byte[]{4, 5, 6};
         when(pdfGenerator.generateInvoicePdf(data)).thenReturn(pdfBytes);
+        when(documentStorage.saveInvoicePdf(anyString(), any())).thenReturn("invoices/INV-USER-001.pdf");
 
         byte[] result = service.getInvoicePdfForUser(invoiceId, subject);
 
         assertArrayEquals(pdfBytes, result);
+        verify(pdfGenerator).generateInvoicePdf(data);
     }
 
     @Test
@@ -437,10 +454,11 @@ class InvoiceServiceImplTest {
     }
 
     @Test
-    void getCancellationPdf_generatesPdfCorrectly() {
+    void getCancellationPdf_generatesPdfCorrectlyAndStoresIt() {
         long id = 90L;
 
         CancellationInvoice ci = new CancellationInvoice();
+        ci.setCancellationInvoiceNumber("CIN-2025-000090");
         when(cancellationRepo.findById(id)).thenReturn(Optional.of(ci));
 
         InvoicePdfData data = new InvoicePdfData();
@@ -448,10 +466,13 @@ class InvoiceServiceImplTest {
 
         byte[] pdf = new byte[]{9, 9, 9};
         when(pdfGenerator.generateCancellationInvoicePdf(data)).thenReturn(pdf);
+        when(documentStorage.saveCancellationInvoicePdf(anyString(), any()))
+            .thenReturn("cancellations/CIN-2025-000090.pdf");
 
         byte[] result = service.getCancellationInvoicePdf(id);
 
         assertArrayEquals(pdf, result);
         verify(pdfGenerator).generateCancellationInvoicePdf(data);
+        verify(documentStorage).saveCancellationInvoicePdf(eq("CIN-2025-000090"), eq(pdf));
     }
 }

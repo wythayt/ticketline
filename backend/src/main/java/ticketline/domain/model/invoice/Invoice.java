@@ -67,6 +67,11 @@ public class Invoice {
     @Column(nullable = false)
     private boolean isCancelled = false;
 
+
+    @Column
+    private String pdfPath;
+
+    // Invoice 1 --- N InvoiceItem
     /** Line items belonging to this invoice. */
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<InvoiceItem> items = new ArrayList<>();
@@ -121,6 +126,9 @@ public class Invoice {
         return items;
     }
 
+    public String getPdfPath() {
+        return pdfPath;
+    }
 
     public void setInvoiceNumber(String invoiceNumber) {
         this.invoiceNumber = invoiceNumber;
@@ -156,5 +164,9 @@ public class Invoice {
 
     public void setItems(List<InvoiceItem> items) {
         this.items = (items != null) ? items : new ArrayList<>();
+    }
+
+    public void setPdfPath(String pdfPath) {
+        this.pdfPath = pdfPath;
     }
 }

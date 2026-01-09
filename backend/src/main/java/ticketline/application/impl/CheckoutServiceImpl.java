@@ -6,6 +6,7 @@ import ticketline.api.dto.CheckoutDto;
 import ticketline.api.mapper.CheckoutMapper;
 import ticketline.application.CartService;
 import ticketline.application.CheckoutService;
+import ticketline.application.JournalService;
 import ticketline.application.SeatMapService;
 import ticketline.application.email.PurchaseEmailService;
 import ticketline.application.invoice.InvoiceService;
@@ -49,6 +50,7 @@ public class CheckoutServiceImpl implements CheckoutService {
     private final PurchaseEmailService purchaseEmailService;
     private final PerformanceRepository performanceRepository;
     private final PdfMergeService pdfMergeService;
+    private final JournalService journalService;
 
     /**
      * Creates a new checkout service instance.
@@ -64,6 +66,7 @@ public class CheckoutServiceImpl implements CheckoutService {
      * @param purchaseEmailService service for sending purchase emails with attachments
      * @param performanceRepository repository for loading performances
      * @param pdfMergeService service for merging multiple PDFs into one
+     * @param journalService service for handling ticket journal entries
      */
     public CheckoutServiceImpl(
         CheckoutSessionRepository checkoutSessionRepository,
@@ -76,7 +79,8 @@ public class CheckoutServiceImpl implements CheckoutService {
         InvoiceService invoiceService,
         PurchaseEmailService purchaseEmailService,
         PerformanceRepository performanceRepository,
-        PdfMergeService pdfMergeService
+        PdfMergeService pdfMergeService,
+        JournalService journalService
     ) {
         this.checkoutSessionRepository = checkoutSessionRepository;
         this.cartService = cartService;
@@ -89,6 +93,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         this.purchaseEmailService = purchaseEmailService;
         this.performanceRepository = performanceRepository;
         this.pdfMergeService = pdfMergeService;
+        this.journalService = journalService;
     }
 
     /**
@@ -215,8 +220,16 @@ public class CheckoutServiceImpl implements CheckoutService {
         // 4) Send email with invoice and merged tickets.
         purchaseEmailService.sendPurchaseEmail(resolvedEmail, receiptPdf, combinedTicketPdf);
 
+
         // 5) Clear purchased items from cart.
         cartService.deleteAllTickets(userId);
+
+        // 6) Safe puchased tickets to journal
+
+        for (CartItem cartItem : cartItems) {
+            journalService.addPurchasedTicketToJournal(userId, cartItem, invoiceDto.invoiceId());
+        }
+
     }
 
     /**

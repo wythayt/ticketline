@@ -27,6 +27,9 @@ import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 
 import { UserAuthInterceptor } from './interceptors/user-auth/user-auth.interceptor';
+import { UserLayoutComponent } from './layouts/user-layout/user-layout.component';
+import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
+import { AdminHeaderComponent } from './components/header/admin-header/admin-header.component';
 
 
 @NgModule({
@@ -37,7 +40,10 @@ import { UserAuthInterceptor } from './interceptors/user-auth/user-auth.intercep
     LoginComponent,
     MessageComponent,
     UserLoginComponent,
-    UserRegisterComponent
+    UserRegisterComponent,
+    UserLayoutComponent,
+    AdminLayoutComponent,
+    AdminHeaderComponent
   ],
   imports: [
     BrowserModule,

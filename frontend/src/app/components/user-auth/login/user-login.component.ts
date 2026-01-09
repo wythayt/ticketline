@@ -1,7 +1,7 @@
 import {Component} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {UserAuthService} from '../../../services/user-auth/user-auth.service';
-import {Router} from "@angular/router";
+import {Router, ActivatedRoute} from "@angular/router";
 import {ErrorResponse, LoginRequest, normalizeHttpError} from "../index";
 import {emailValidator} from "../validators/email.validator";
 import {passwordValidator} from "../validators/password.validator";
@@ -27,7 +27,8 @@ export class UserLoginComponent {
     private fb: FormBuilder,
     private auth: UserAuthService,
     private router: Router,
-    private notify: NotificationService
+    private notify: NotificationService,
+    private route: ActivatedRoute
   ) {
   }
 
@@ -49,7 +50,18 @@ export class UserLoginComponent {
       next: () => {
         this.loading = false;
         this.notify.success('Welcome back!');
-        this.router.navigate(['/']);
+
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+
+        if (this.auth.isAdmin()) {
+          this.router.navigate(['/admin/resolve-issue']);
+          return;
+        }
+        if (returnUrl) {
+          this.router.navigateByUrl(returnUrl);
+        } else {
+          this.router.navigate(['/']);
+        }
       },
       error: (rawErr) => {
         this.loading = false;

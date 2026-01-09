@@ -13,6 +13,7 @@ export class UserAuthService {
   private readonly apiBase = environment.apiBaseUrl;
   private readonly loginUrl = `${this.apiBase}/login`;
   private readonly TOKEN_KEY = 'auth.token';
+  private readonly ROLES_KEY = 'roles';
 
   constructor(
     private http: HttpClient,
@@ -24,7 +25,9 @@ export class UserAuthService {
 
   login(req: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(this.loginUrl, req).pipe(
-      tap(res => this.setToken(res.token)) // token already "Bearer <jwt>"
+      tap(res => {
+        this.setToken(res.token); // token already "Bearer <jwt>"
+        this.setRoles(res.roles)})
     );
   }
 
@@ -64,6 +67,19 @@ export class UserAuthService {
         : token;
 
     localStorage.setItem(this.TOKEN_KEY, raw);
+  }
+
+  setRoles(roles: string[]): void {
+    localStorage.setItem(this.ROLES_KEY, JSON.stringify(roles));
+  }
+
+  getRoles(): string[] {
+    const raw = localStorage.getItem(this.ROLES_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }
+
+  isAdmin(): boolean {
+    return this.getRoles().includes('ADMIN');
   }
 
   private decodeJwt(rawJwt: string): any | null {

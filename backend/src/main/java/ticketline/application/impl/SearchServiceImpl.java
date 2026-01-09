@@ -1,17 +1,22 @@
 package ticketline.application.impl;
 
 import ticketline.api.dto.EventDto;
+import ticketline.api.dto.PerformanceDto;
 import ticketline.api.dto.search.*;
 import ticketline.api.mapper.EventMapper;
 import ticketline.api.mapper.SearchMapper;
 import ticketline.application.SearchService;
 import ticketline.domain.model.Event;
+import ticketline.domain.model.Performance;
 import ticketline.domain.repository.EventRepository;
 import ticketline.domain.repository.PerformanceRepository;
 import ticketline.domain.repository.SeatmapSeatJpaRepository;
 import ticketline.domain.repository.SeatmapSectorJpaRepository;
 import ticketline.infrastructure.Types.EventCategory;
+import ticketline.infrastructure.Types.VenueType;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 public class SearchServiceImpl implements SearchService {
@@ -36,28 +41,127 @@ public class SearchServiceImpl implements SearchService {
 
     @Override
     public List<OrganizationResultDto> searchOrganizations(String query) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        List<String> orgNames = (query == null || query.isBlank())
+            ? eventRepository.findDistinctOrganizationNames()
+            : eventRepository.findDistinctOrganizationNamesByQuery(query);
+
+        return orgNames.stream()
+            .map(OrganizationResultDto::new)
+            .toList();
     }
 
     @Override
     public List<EventDto> getEventsByOrganization(String organizationName) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (organizationName == null || organizationName.isBlank()) {
+            throw new IllegalArgumentException("organizationName must not be null or blank");
+        }
+
+        return eventRepository.findByOrganizationNameIgnoreCase(organizationName).stream()
+            .map(eventMapper::eventToDto)
+            .toList();
     }
 
     @Override
     public List<LocationResultDto> searchLocations(String city, String venue) {
-        throw new UnsupportedOperationException("Not implemented yet");
+
+        boolean cityBlank = (city == null || city.isBlank());
+        boolean venueBlank = (venue == null || venue.isBlank());
+
+        List<Object[]> rows;
+
+        if (cityBlank && venueBlank) {
+            rows = performanceRepository.findDistinctLocations();
+        } else {
+            String cityQuery = cityBlank ? "" : city;
+            String venueQuery = venueBlank ? "" : venue;
+            rows = performanceRepository.findDistinctLocationsByCityAndVenue(cityQuery, venueQuery);
+        }
+
+        return rows.stream()
+            .map(r -> new LocationResultDto((String) r[0], (String) r[1]))
+            .toList();
     }
+
 
     @Override
     public List<PerformanceResultDto> getPerformancesByLocation(String city, String venue) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (city == null || city.isBlank()) {
+            throw new IllegalArgumentException("city must not be null or blank");
+        }
+        if (venue == null || venue.isBlank()) {
+            throw new IllegalArgumentException("venue must not be null or blank");
+        }
+
+        return performanceRepository.findByCityIgnoreCaseAndVenueIgnoreCase(city, venue).stream()
+            .map(eventMapper::performanceToDto)
+            .map(searchMapper::performanceDtoToResultDto)
+            .toList();
     }
+
 
     @Override
     public List<EventDto> searchEvents(EventSearchDto criteria) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (criteria == null) {
+            throw new IllegalArgumentException("criteria must not be null");
+        }
+
+        String query = normalize(criteria.getQuery());
+        String name = normalize(criteria.getName());
+        String keyword = normalize(criteria.getKeyword());
+        EventCategory category = criteria.getCategory();
+
+        Integer targetDuration = criteria.getDurationMinutes();
+        int tolerance = (criteria.getDurationToleranceMinutes() == null) ? 0 : criteria.getDurationToleranceMinutes();
+
+        return eventRepository.findAll().stream()
+            .filter(e -> category == null || category.equals(e.getCategory()))
+            .filter(e -> name == null || containsIgnoreCase(e.getTitle(), name))
+            .filter(e -> keyword == null || containsIgnoreCase(e.getDescription(), keyword))
+            .filter(e -> query == null || matchesEventQuery(e, query))
+            .filter(e -> targetDuration == null || durationWithinTolerance(e.getDuration(), targetDuration, tolerance))
+            .map(eventMapper::eventToDto)
+            .toList();
     }
+
+    private String normalize(String s) {
+        if (s == null) return null;
+        String t = s.trim();
+        return t.isEmpty() ? null : t;
+    }
+
+    private boolean containsIgnoreCase(String source, String part) {
+        if (part == null) return true;
+        if (source == null) return false;
+        return source.toLowerCase().contains(part.toLowerCase());
+    }
+
+    private boolean matchesEventQuery(Event e, String q) {
+        return containsIgnoreCase(e.getTitle(), q)
+            || containsIgnoreCase(e.getDescription(), q)
+            || containsIgnoreCase(e.getOrganizationName(), q);
+    }
+
+    private boolean durationWithinTolerance(Integer duration, int target, int tol) {
+        if (duration == null) return false;
+        return duration >= (target - tol) && duration <= (target + tol);
+    }
+
+
+    private boolean dateWithinTolerance(LocalDate value, LocalDate target, int tolDays) {
+        if (value == null) return false;
+        LocalDate min = target.minusDays(tolDays);
+        LocalDate max = target.plusDays(tolDays);
+        return (!value.isBefore(min)) && (!value.isAfter(max));
+    }
+
+    private boolean timeWithinTolerance(LocalTime value, LocalTime target, int tolMinutes) {
+        if (value == null) return false;
+        int v = value.toSecondOfDay();
+        int min = target.minusMinutes(tolMinutes).toSecondOfDay();
+        int max = target.plusMinutes(tolMinutes).toSecondOfDay();
+        return v >= min && v <= max;
+    }
+
 
     @Override
     public List<PerformanceResultDto> getPerformancesByEvent(Long eventId) {
@@ -74,13 +178,96 @@ public class SearchServiceImpl implements SearchService {
 
     @Override
     public List<PerformanceResultDto> searchPerformances(PerformanceSearchDto criteria) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (criteria == null) {
+            throw new IllegalArgumentException("criteria must not be null");
+        }
+
+        String query = normalize(criteria.getQuery());
+        String city = normalize(criteria.getCity());
+        String venue = normalize(criteria.getVenue());
+        String eventName = normalize(criteria.getEventName());
+
+        LocalDate date = criteria.getDate();
+        int dateTol = (criteria.getDateToleranceDays() == null) ? 0 : criteria.getDateToleranceDays();
+
+        LocalTime time = criteria.getTime();
+        int timeTol = (criteria.getTimeToleranceMinutes() == null) ? 0 : criteria.getTimeToleranceMinutes();
+
+        return performanceRepository.findAll().stream()
+            .filter(p -> city == null || containsIgnoreCase(p.getCity(), city))
+            .filter(p -> venue == null || containsIgnoreCase(p.getVenue(), venue))
+            .filter(p -> eventName == null || (p.getEvent() != null && containsIgnoreCase(p.getEvent().getTitle(), eventName)))
+            .filter(p -> query == null || matchesPerformanceQuery(p, query))
+            .filter(p -> date == null || dateWithinTolerance(p.getDate(), date, dateTol))
+            .filter(p -> time == null || timeWithinTolerance(p.getTime(), time, timeTol))
+            .map(eventMapper::performanceToDto)
+            .map(searchMapper::performanceDtoToResultDto)
+            .toList();
+    }
+
+    private boolean matchesPerformanceQuery(Performance p, String q) {
+        if (containsIgnoreCase(p.getCity(), q)) return true;
+        if (containsIgnoreCase(p.getVenue(), q)) return true;
+        if (p.getEvent() != null) {
+            if (containsIgnoreCase(p.getEvent().getTitle(), q)) return true;
+            if (containsIgnoreCase(p.getEvent().getOrganizationName(), q)) return true;
+        }
+        return false;
     }
 
     @Override
     public List<PerformanceResultDto> filterPerformancesByPrice(Double minPrice, Double maxPrice) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (minPrice != null && maxPrice != null && minPrice > maxPrice) {
+            throw new IllegalArgumentException("minPrice must be <= maxPrice");
+        }
+
+        return performanceRepository.findAll().stream()
+            .map(p -> enrichWithPriceAndAvailability(p, minPrice, maxPrice))
+            .filter(dto -> dto != null)
+            .toList();
     }
+
+    private PerformanceResultDto enrichWithPriceAndAvailability(Performance p, Double minPrice, Double maxPrice) {
+
+        VenueType type = (p.getVenueLayout() != null) ? p.getVenueLayout().getType() : null;
+
+        Double fromPrice = null;
+        Integer availability = null;
+
+        if (type == VenueType.STANDING) {
+            fromPrice = p.getStandingPrice();
+            availability = p.getStandingAvailability();
+        } else if (type == VenueType.SEATED) {
+            fromPrice = seatmapSeatRepository.findMinAvailableSeatPrice(p.getPerformanceId());
+            Long count = seatmapSeatRepository.countAvailableSeats(p.getPerformanceId());
+            availability = (count == null) ? 0 : count.intValue();
+        } else if (type == VenueType.SECTOR) {
+            fromPrice = seatmapSectorRepository.findMinAvailableSectorPrice(p.getPerformanceId());
+            Long sum = seatmapSectorRepository.sumAvailableInSectors(p.getPerformanceId());
+            availability = (sum == null) ? 0 : sum.intValue();
+        }
+
+        // If there is no affordable price, we exclude it (there are no available tickets)
+        if (fromPrice == null) {
+            return null;
+        }
+
+        if (minPrice != null && fromPrice < minPrice) return null;
+        if (maxPrice != null && fromPrice > maxPrice) return null;
+
+
+        PerformanceDto base = eventMapper.performanceToDto(p);
+        PerformanceResultDto result = searchMapper.performanceDtoToResultDto(base);
+
+        // enrich
+        result.setEventName(p.getEvent() != null ? p.getEvent().getTitle() : null);
+        result.setVenueType(type);
+        result.setFromPrice(fromPrice);
+        result.setAvailability(availability);
+
+        return result;
+    }
+
 
     @Override
     public List<EventDto> filterEventsByCategory(EventCategory category) {

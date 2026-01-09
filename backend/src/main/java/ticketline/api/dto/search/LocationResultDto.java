@@ -1,7 +1,6 @@
 package ticketline.api.dto.search;
 
-public class LocationResultDto {
-
-    String city;
-    String venue;
+public record LocationResultDto (
+    String city,
+    String venue){
 }

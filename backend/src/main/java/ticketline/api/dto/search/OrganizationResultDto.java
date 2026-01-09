@@ -1,6 +1,6 @@
 package ticketline.api.dto.search;
 
-public class OrganizationResultDto {
+public record OrganizationResultDto (String organizationName)
+{}
 
-    String organizationName;
-}
+

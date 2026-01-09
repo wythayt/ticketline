@@ -14,4 +14,68 @@ public class PerformanceSearchDto {
     LocalTime time;
     Integer timeToleranceMinutes;
     String query;
+
+    public String getEventName() {
+        return eventName;
+    }
+
+    public void setEventName(String eventName) {
+        this.eventName = eventName;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public String getVenue() {
+        return venue;
+    }
+
+    public void setVenue(String venue) {
+        this.venue = venue;
+    }
+
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public void setDate(LocalDate date) {
+        this.date = date;
+    }
+
+    public Integer getDateToleranceDays() {
+        return dateToleranceDays;
+    }
+
+    public void setDateToleranceDays(Integer dateToleranceDays) {
+        this.dateToleranceDays = dateToleranceDays;
+    }
+
+    public LocalTime getTime() {
+        return time;
+    }
+
+    public void setTime(LocalTime time) {
+        this.time = time;
+    }
+
+    public Integer getTimeToleranceMinutes() {
+        return timeToleranceMinutes;
+    }
+
+    public void setTimeToleranceMinutes(Integer timeToleranceMinutes) {
+        this.timeToleranceMinutes = timeToleranceMinutes;
+    }
+
+    public String getQuery() {
+        return query;
+    }
+
+    public void setQuery(String query) {
+        this.query = query;
+    }
 }

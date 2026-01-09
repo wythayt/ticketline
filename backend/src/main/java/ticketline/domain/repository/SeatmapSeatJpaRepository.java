@@ -24,4 +24,20 @@ public interface SeatmapSeatJpaRepository extends JpaRepository<PerformanceSeat,
         @Param("performanceId") long performanceId,
         @Param("performanceSeatId") long performanceSeatId
     );
+
+    @Query("""
+           select min(ps.price)
+           from PerformanceSeat ps
+           where ps.performance.performanceId = :performanceId
+             and ps.booked = false
+           """)
+    Double findMinAvailableSeatPrice(@Param("performanceId") Long performanceId);
+
+    @Query("""
+           select count(ps)
+           from PerformanceSeat ps
+           where ps.performance.performanceId = :performanceId
+             and ps.booked = false
+           """)
+    Long countAvailableSeats(@Param("performanceId") Long performanceId);
 }

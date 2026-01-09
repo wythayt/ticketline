@@ -1,5 +1,7 @@
 package ticketline.domain.repository;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import ticketline.domain.model.Event;
 import ticketline.infrastructure.Types.EventCategory;
 
@@ -10,4 +12,20 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     Event findByEventId(Long eventId);
 
     List<Event> findByCategory(EventCategory category);
+
+    List<Event> findByOrganizationNameIgnoreCase(String organizationName);
+
+    List<Event> findByOrganizationNameContainingIgnoreCase(String query);
+
+    @Query("select distinct e.organizationName from Event e where e.organizationName is not null")
+    List<String> findDistinctOrganizationNames();
+
+    @Query("""
+           select distinct e.organizationName
+           from Event e
+           where e.organizationName is not null
+             and lower(e.organizationName) like lower(concat('%', :query, '%'))
+           """)
+
+    List<String> findDistinctOrganizationNamesByQuery(@Param("query") String query);
 }

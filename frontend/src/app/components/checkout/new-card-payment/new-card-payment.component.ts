@@ -144,7 +144,11 @@ export class NewCardPaymentComponent implements OnInit, OnDestroy {
   }
 
   private submitPayment(): void {
-    this.checkoutService.pay(this.checkoutId!).subscribe({
+    const email = this.form.controls.email.value ?? '';
+    this.checkoutService.pay(
+      this.checkoutId!,
+      email ? {receiptEmail: email} : undefined
+    ).subscribe({
       next: () => {
         if (this.checkout) {
           this.checkout = {...this.checkout, status: 'PAID'};

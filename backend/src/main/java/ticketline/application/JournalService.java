@@ -39,4 +39,6 @@ public interface JournalService {
      * @return receipt id linked to the ticket entry
      */
     long getReceiptId(long ticketId);
+
+    void refreshTicketStatuses();
 }

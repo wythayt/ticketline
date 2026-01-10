@@ -10,4 +10,6 @@ public interface JournalRepository extends JpaRepository<TicketInfo, Long> {
     List<TicketInfo> findAllByUser_IdAndType(Long userId, JournalItemType type);
 
     long findTicketInfoById(Long id);
+
+  List<TicketInfo> findTicketInfosByType(JournalItemType journalItemType);
 }

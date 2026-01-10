@@ -51,4 +51,16 @@ public class JournalServiceImpl implements JournalService {
         return journalRepository.findTicketInfoById(ticketId);
     }
 
+    @Override
+    public void refreshTicketStatuses() {
+        List<TicketInfo> tickets = journalRepository.findTicketInfosByType(JournalItemType.PAST);
+
+        for (TicketInfo ticketInfo : tickets) {
+            if (ticketInfo.getPerformance().getDate().isBefore(java.time.LocalDate.now())) {
+                ticketInfo.setType(JournalItemType.PAST);
+                journalRepository.save(ticketInfo);
+            }
+        }
+    }
+
 }

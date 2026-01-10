@@ -16,3 +16,8 @@ export interface UnlockRequestDto {
   userCreatedAt: string;
   userUpdatedAt?: string;
 }
+
+export interface UnlockResponseDto {
+  id: number;
+  message: string;
+}

@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {environment} from "../../environments/environment";
 import { UnlockRequestCreateDto } from '../dtos/unlock-request';
+import { UnlockResponseDto } from '../dtos/unlock-request';
 
 @Injectable({ providedIn: 'root' })
 export class UnlockRequestService {
@@ -12,7 +13,7 @@ export class UnlockRequestService {
 
   constructor(private http: HttpClient) {}
 
-  create(dto: UnlockRequestCreateDto): Observable<void> {
-    return this.http.post<void>(this.unlockUrl, dto);
+  create(dto: UnlockRequestCreateDto): Observable<UnlockResponseDto> {
+    return this.http.post<UnlockResponseDto>(this.unlockUrl, dto);
   }
 }

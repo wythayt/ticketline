@@ -3,6 +3,7 @@ import { FormBuilder, Validators } from '@angular/forms';
 import {NotificationService} from "../../core/notification.service";
 import { UnlockRequestService } from '../../services/unlock-request.service';
 import {emailValidator} from "../user-auth/validators/email.validator";
+import {Router, ActivatedRoute} from "@angular/router";
 
 @Component({
   selector: 'app-unlock-request',
@@ -23,7 +24,9 @@ export class UnlockRequestComponent {
   constructor(
     private fb: FormBuilder,
     private unlockRequestService: UnlockRequestService,
-    private notify: NotificationService
+    private notify: NotificationService,
+    private router: Router,
+    private route: ActivatedRoute
   ) {}
 
   submit(): void {
@@ -42,6 +45,12 @@ export class UnlockRequestComponent {
         this.notify.success('Request sent. An administrator will review it.');
         this.form.reset();
         this.submitted = false;
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        if (returnUrl) {
+          this.router.navigateByUrl(returnUrl);
+        } else {
+          this.router.navigate(['/']);
+        }
       },
       error: () => {
         this.loading = false;

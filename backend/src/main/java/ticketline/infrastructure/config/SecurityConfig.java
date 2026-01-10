@@ -54,6 +54,7 @@ public class SecurityConfig {
                 .requestMatchers("/assets/**").permitAll()
                 .requestMatchers("/*.js", "/*.css", "/*.map").permitAll()
                 .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
+                .requestMatchers("/api/unlock-requests").permitAll()
 
                 .requestMatchers("/scan", "/scan/**").permitAll()
 

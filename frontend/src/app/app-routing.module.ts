@@ -26,6 +26,7 @@ import { UserLayoutComponent } from './layouts/user-layout/user-layout.component
 import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
 import { AdminGuard } from './guards/user-auth/admin-auth.guard';
 import { AdminResolveIssueComponent } from './components/admin/resolve-issue/admin-resolve-issue.component';
+import { UnlockRequestComponent } from './components/unlock-request/unlock-request.component';
 
 
 const routes: Routes = [
@@ -36,6 +37,7 @@ const routes: Routes = [
 
   { path: 'login', component: UserLoginComponent, canActivate: [AlreadyAuthedGuard] },
   { path: 'register', component: UserRegisterComponent, canActivate: [AlreadyAuthedGuard] },
+  { path: 'unlock-request', component: UnlockRequestComponent, canActivate: [AlreadyAuthedGuard] },
 
   // ---------------------------------------------------
   // USER AREA (with UserLayout + header)

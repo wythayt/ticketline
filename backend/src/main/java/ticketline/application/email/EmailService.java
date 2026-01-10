@@ -1,5 +1,8 @@
 package ticketline.application.email;
 
+import ticketline.domain.model.PasswordResetToken;
+import ticketline.domain.model.User;
+
 import java.util.List;
 
 /**
@@ -21,4 +24,6 @@ public interface EmailService {
         String text,
         List<EmailAttachment> attachments
     );
+
+  void sendPasswordResetMail(User user, PasswordResetToken token);
 }

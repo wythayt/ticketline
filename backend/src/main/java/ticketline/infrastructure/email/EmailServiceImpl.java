@@ -14,6 +14,8 @@ import jakarta.mail.util.ByteArrayDataSource;
 import org.springframework.stereotype.Service;
 import ticketline.application.email.EmailAttachment;
 import ticketline.application.email.EmailService;
+import ticketline.domain.model.PasswordResetToken;
+import ticketline.domain.model.User;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -94,5 +96,10 @@ public class EmailServiceImpl implements EmailService {
         } catch (Exception e) {
             throw new RuntimeException("Failed to send email", e);
         }
+    }
+
+    @Override
+    public void sendPasswordResetMail(User user, PasswordResetToken token) {
+        // TODO
     }
 }

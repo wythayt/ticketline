@@ -1,0 +1,132 @@
+package ticketline.application.unlock;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import ticketline.api.dto.unlock.UnlockRequestCreateDto;
+import ticketline.api.dto.unlock.UnlockRequestDto;
+import ticketline.api.dto.unlock.UnlockResponseDto;
+import ticketline.application.auth.login.UserLoginServiceImpl;
+import ticketline.application.auth.validation.AuthFieldValidatorImpl;
+import ticketline.domain.model.UnlockRequest;
+import ticketline.domain.model.User;
+import ticketline.api.dto.unlock.UnlockRequestStatus;
+import ticketline.domain.repository.UnlockRequestRepository;
+import ticketline.domain.repository.UserRepository;
+
+
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@Service
+public class UnlockRequestServiceImpl implements UnlockRequestService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(UnlockRequestServiceImpl.class);
+    private final UnlockRequestRepository unlockRequestRepository;
+    private final UserRepository userRepository;
+    private final AuthFieldValidatorImpl validator;
+
+    public UnlockRequestServiceImpl(UserRepository userRepository,
+                                    UnlockRequestRepository unlockRequestRepository,
+                                    AuthFieldValidatorImpl validator)  {
+        this.userRepository = userRepository;
+        this.unlockRequestRepository = unlockRequestRepository;
+        this.validator = validator;
+    }
+    @Override
+    public UnlockResponseDto create(UnlockRequestCreateDto dto) {
+
+        validator.validateEmail(dto.getEmail());
+        String email = dto.getEmail();
+
+        User user = userRepository.findByEmail(email);
+
+        UnlockResponseDto response = new UnlockResponseDto();
+        response.setMessage(
+            "If the email exists, an unlock request has been created."
+        );
+
+        if (user == null) {
+            LOG.warn("Unlock request attempt for non-existing email: {}", email);
+            response.setId(null);
+            return response;
+        }
+
+        if (!user.isLocked()) {
+            LOG.info("Unlock request ignored because user is not locked. userId={}, email={}", user.getId(), email);
+            response.setId(null);
+            return response;
+        }
+
+        UnlockRequest request;
+
+        boolean alreadyOpen =
+            unlockRequestRepository.existsByUserIdAndStatus(
+                user.getId(), UnlockRequestStatus.OPEN
+            );
+
+        if (alreadyOpen) {
+            request = unlockRequestRepository
+                .findFirstByUserIdAndStatusOrderByCreatedAtDesc(
+                    user.getId(), UnlockRequestStatus.OPEN
+                );
+        } else {
+            request = new UnlockRequest();
+            request.setUserId(user.getId());
+            request.setEmail(email);
+            request.setStatus(UnlockRequestStatus.OPEN);
+            request.setCreatedAt(OffsetDateTime.now());
+
+            request = unlockRequestRepository.save(request);
+        }
+
+        response.setId(request.getId());
+        return response;
+    }
+
+    @Override
+    public List<UnlockRequestDto> list() {
+        List<UnlockRequest> requests = unlockRequestRepository.findAllByOrderByCreatedAtDesc();
+
+        List<Long> userIds = requests.stream()
+            .map(UnlockRequest::getUserId)
+            .distinct()
+            .toList();
+
+        Map<Long, User> usersById = userRepository.findAllById(userIds).stream()
+            .collect(Collectors.toMap(User::getId, u -> u));
+
+        return requests.stream()
+            .map(r -> toDto(r, usersById.get(r.getUserId())))
+            .toList();
+    }
+
+    private UnlockRequestDto toDto(UnlockRequest r, User u) {
+        UnlockRequestDto dto = new UnlockRequestDto();
+
+        dto.setId(r.getId());
+        dto.setUserId(r.getUserId());
+        dto.setEmail(r.getEmail());
+        dto.setStatus(r.getStatus());
+        dto.setCreatedAt(r.getCreatedAt());
+        dto.setResolvedAt(r.getResolvedAt());
+        dto.setResolvedBy(r.getResolvedBy());
+
+        if (u != null) {
+            dto.setUserLockReason(u.getLockReason());
+            dto.setUserLockTimestamp(u.getLockTimestamp());
+            dto.setUserLastLoginAt(u.getLastLoginAt());
+            dto.setUserCreatedAt(u.getCreatedAt());
+            dto.setUserUpdatedAt(u.getUpdatedAt());
+        }
+
+        return dto;
+    }
+
+    @Override
+    public void resolve(Long id) {
+
+    }
+}

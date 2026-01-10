@@ -1,5 +1,33 @@
+<div class="container">
 <h1 class="title">Resolve issue</h1>
 
-<p class="hint">
-  This is a placeholder page.
-</p>
+@if (loading) {
+  <p class="muted">Loading...</p>
+}
+
+@if (!loading && issues.length === 0) {
+  <p class="muted">No issues found.</p>
+}
+
+@if (!loading && issues.length > 0) {
+  <div class="gallery">
+    @for (issue of issues; track trackById($index, issue)) {
+      <div class="card">
+        <div class="row">
+          <div class="left">
+            <div class="email">{{ issue.email }}</div>
+            <div class="meta">
+              Status: <b>{{ issue.status }}</b>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-info" type="button">INFO</button>
+            <button class="btn btn-resolve" type="button">RESOLVE</button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+}
+</div>

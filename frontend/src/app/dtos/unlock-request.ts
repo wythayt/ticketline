@@ -8,13 +8,14 @@ export interface UnlockRequestDto {
   email: string;
   status: 'OPEN' | 'RESOLVED';
   createdAt: string;
-  resolvedAt?: string;
-  resolvedBy?: string;
-  userLockReason: string;
-  userLockTimestamp?: string;
-  userLastLoginAt?: string;
+  resolvedAt?: string | null;
+  resolvedBy?: string | null;
+
+  userLockReason?: string | null;
+  userLockTimestamp?: string | null;
+  userLastLoginAt?: string | null;
   userCreatedAt: string;
-  userUpdatedAt?: string;
+  userUpdatedAt?: string | null;
 }
 
 export interface UnlockResponseDto {

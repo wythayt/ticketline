@@ -6,6 +6,9 @@ import ticketline.domain.model.User;
 
 import java.util.Optional;
 
+/**
+ * Repository for persisting password reset tokens.
+ */
 public interface PasswordResetTokenRepository extends JpaRepository<PasswordResetToken, Long> {
 
     Optional<PasswordResetToken> findByToken(String token);

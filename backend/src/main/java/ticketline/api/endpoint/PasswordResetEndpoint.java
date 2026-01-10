@@ -9,6 +9,15 @@ import ticketline.api.dto.auth.ResetPasswordResponseDto;
 import ticketline.application.auth.password_reset.PasswordResetService;
 import ticketline.application.auth.password_reset.ResetInitiator;
 
+/**
+ * REST controller for handling user-initiated password reset flows.
+ * <p>
+ * Exposes two operations:
+ * <ul>
+ *     <li>Requesting a password reset email</li>
+ *     <li>Submitting a new password using the reset token</li>
+ * </ul>
+ */
 @RestController
 @RequestMapping("/api")
 public class PasswordResetEndpoint {
@@ -19,6 +28,12 @@ public class PasswordResetEndpoint {
         this.passwordResetService = passwordResetService;
     }
 
+    /**
+     * Initiates the password reset process for a user.
+     *
+     * @param request user's email
+     * @return an acknowledgment message
+     */
     @PostMapping("/forgot-password")
     public ResponseEntity<ForgotPasswordResponseDto> forgotPassword(
         @RequestBody ForgotPasswordRequestDto request
@@ -29,6 +44,13 @@ public class PasswordResetEndpoint {
         return ResponseEntity.ok(response);
     }
 
+    /**
+     * Completes the password reset by validating the token and applying
+     * the new password.
+     *
+     * @param request reset token and new password pair
+     * @return a success message
+     */
     @PostMapping("/reset-password")
     public ResponseEntity<ResetPasswordResponseDto> resetPassword(
         @RequestBody ResetPasswordRequestDto request

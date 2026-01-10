@@ -1,6 +1,8 @@
 package ticketline.application.auth.password_reset;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ticketline.api.dto.auth.ForgotPasswordResponseDto;
+import ticketline.api.dto.auth.ResetPasswordResponseDto;
 import ticketline.application.email.EmailService;
 import ticketline.domain.model.PasswordResetToken;
 import ticketline.domain.model.User;
@@ -31,13 +33,15 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     }
 
     @Override
-    public void requestReset(String email, ResetInitiator initiator) {
+    public ForgotPasswordResponseDto requestReset(String email, ResetInitiator initiator) {
        // TODO
+        return null;
     }
 
     @Override
-    public void resetPassword(String token, String newPassword) {
+    public ResetPasswordResponseDto resetPassword(String token, String newPassword) {
         // TODO
+        return null;
     }
 
     protected PasswordResetToken createTokenForUser(User user) {

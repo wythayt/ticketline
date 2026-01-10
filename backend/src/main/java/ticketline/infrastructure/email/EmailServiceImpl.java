@@ -98,6 +98,12 @@ public class EmailServiceImpl implements EmailService {
         }
     }
 
+    /**
+     * Sends an email containing a password reset link.
+     *
+     * @param user  the user requesting reset
+     * @param token the associated reset token
+     */
     @Override
     public void sendPasswordResetMail(User user, PasswordResetToken token) {
         // TODO

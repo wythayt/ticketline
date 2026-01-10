@@ -19,9 +19,12 @@ import { HomeComponent } from './components/home/home.component';
 import { LoginComponent } from './components/login/login.component';
 import { MessageComponent } from './components/message/message.component';
 import { EventsComponent } from './components/events/events.component';
-
+import { JournalPageComponent } from './components/journal/journal-page.component';
 import { UserLoginComponent } from './components/user-auth/login/user-login.component';
 import { UserRegisterComponent } from './components/user-auth/register/user-register.component';
+import { PurchasedJournalComponent } from './components/journal/pages/purchased/purchased-journal.component';
+import { PastJournalComponent } from './components/journal/pages/past/past-journal.component';
+import { JournalTicketComponent } from './components/journal/journal-ticket/journal-ticket.component';
 
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
@@ -37,7 +40,11 @@ import { UserAuthInterceptor } from './interceptors/user-auth/user-auth.intercep
     LoginComponent,
     MessageComponent,
     UserLoginComponent,
-    UserRegisterComponent
+    UserRegisterComponent,
+    JournalPageComponent,
+    PurchasedJournalComponent,
+    PastJournalComponent,
+    JournalTicketComponent
   ],
   imports: [
     BrowserModule,

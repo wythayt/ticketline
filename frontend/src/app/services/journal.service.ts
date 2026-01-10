@@ -1,0 +1,60 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, map, tap } from 'rxjs';
+import { JournalTicketDto } from '../dtos/journal-ticket';
+import { CartItemDto } from '../dtos/cart-item';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class JournalService {
+  constructor(private http: HttpClient) {}
+
+  getPurchasedTickets(): Observable<CartItemDto[]> {
+    return this.http.get<JournalTicketDto[]>('/api/journal').pipe(
+      tap(items => console.debug('[journal] purchased tickets response', items)),
+      map(items => items.map(item => this.mapToCartItem(item)))
+    );
+  }
+
+  getCanceledTickets(): Observable<CartItemDto[]> {
+    return this.http.get<JournalTicketDto[]>('/api/journal/canceled').pipe(
+      tap(items => console.debug('[journal] canceled tickets response', items)),
+      map(items => items.map(item => this.mapToCartItem(item)))
+    );
+  }
+
+  getReceiptId(ticketId: number): Observable<number> {
+    return this.http.get<number>('/api/journal/receiptId', {
+      params: { ticketId: ticketId.toString() }
+    });
+  }
+
+  getReceiptPdf(receiptId: number): Observable<Blob> {
+    return this.http.get(`/api/invoices/${receiptId}/pdf`, {
+      responseType: 'blob'
+    });
+  }
+
+  private mapToCartItem(item: JournalTicketDto): CartItemDto {
+    const hasSeats = !!(item.seats && item.seats.length);
+    const normalizedCategory = item.category && item.category.toLowerCase() === 'standing'
+      ? 'Standing Area'
+      : item.category;
+    const categories = normalizedCategory && normalizedCategory.toLowerCase() !== 'seat' && !hasSeats
+      ? { [normalizedCategory]: item.quantity }
+      : undefined;
+
+    return {
+      id: item.id,
+      title: item.title,
+      place: item.place,
+      date: item.data,
+      price: item.price,
+      quantity: item.quantity,
+      unavailable: item.type === 'CANCELED',
+      seats: item.seats ?? undefined,
+      categories
+    };
+  }
+}

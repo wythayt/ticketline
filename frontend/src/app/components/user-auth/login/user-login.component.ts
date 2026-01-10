@@ -66,6 +66,11 @@ export class UserLoginComponent {
       error: (rawErr) => {
         this.loading = false;
         const err = normalizeHttpError(rawErr);
+
+        if (rawErr.status === 423) {
+          this.notify.accountLocked();
+          return;
+        }
         this.notify.error(err.message);
       }
     });

@@ -30,6 +30,7 @@ import { UserAuthInterceptor } from './interceptors/user-auth/user-auth.intercep
 import { UserLayoutComponent } from './layouts/user-layout/user-layout.component';
 import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
 import { AdminHeaderComponent } from './components/header/admin-header/admin-header.component';
+import { UnlockRequestComponent } from './components/unlock-request/unlock-request.component';
 
 
 @NgModule({
@@ -43,7 +44,8 @@ import { AdminHeaderComponent } from './components/header/admin-header/admin-hea
     UserRegisterComponent,
     UserLayoutComponent,
     AdminLayoutComponent,
-    AdminHeaderComponent
+    AdminHeaderComponent,
+    UnlockRequestComponent
   ],
   imports: [
     BrowserModule,

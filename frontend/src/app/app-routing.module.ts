@@ -29,14 +29,26 @@ import {AdminResolveIssueComponent} from './components/admin/resolve-issue/admin
 import {ForgotPasswordPageComponent} from "./components/user-auth/forgot-password/forgot-password-page.component";
 import {ForgotPasswordSentComponent} from "./components/user-auth/forgot-password/sent/forgot-password-sent.component";
 import {ResetPasswordPageComponent} from "./components/user-auth/forgot-password/password-reset/reset-password-page.component";
+import { UnlockRequestComponent } from './components/unlock-request/unlock-request.component';
 
 
 const routes: Routes = [
-  {path: 'login', component: UserLoginComponent, canActivate: [AlreadyAuthedGuard]},
-  {path: 'register', component: UserRegisterComponent, canActivate: [AlreadyAuthedGuard]},
+
+  // ------------------------------------------------------------------
+  // Public(no header)
+  // ------------------------------------------------------------------
+
+  { path: 'login', component: UserLoginComponent, canActivate: [AlreadyAuthedGuard] },
+  { path: 'register', component: UserRegisterComponent, canActivate: [AlreadyAuthedGuard] },
+  { path: 'unlock-request', component: UnlockRequestComponent, canActivate: [AlreadyAuthedGuard] },
   {path: 'forgot-password', component: ForgotPasswordPageComponent, canActivate: [AlreadyAuthedGuard]},
   {path: 'forgot-password/sent', component: ForgotPasswordSentComponent, canActivate: [AlreadyAuthedGuard]},
   {path: 'reset-password', component: ResetPasswordPageComponent, canActivate: [AlreadyAuthedGuard]},
+  // ---------------------------------------------------
+  // USER AREA (with UserLayout + header)
+  // ---------------------------------------------------
+
+
   {
     path: '',
     component: UserLayoutComponent,

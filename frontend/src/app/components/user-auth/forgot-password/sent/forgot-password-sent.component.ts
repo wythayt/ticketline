@@ -61,19 +61,20 @@ export class ForgotPasswordSentComponent implements OnInit, OnDestroy {
   }
 
   onEditEmail(): void {
-    this.router.navigate(['/forgot-password']);
+    this.router.navigate(
+      ['/forgot-password'],
+      {
+        queryParams: this.email ? {email: this.email} : {}
+      }
+    );
   }
 
   onResend(): void {
-    if (!this.canResend) {
-      return;
-    }
-
+    if (!this.canResend) return;
     // TODO: call real forgot-password endpoint
     this.notify.success(
       'If an account exists for this email, a reset link was sent.'
     );
-
     this.startCountdown();
   }
 }

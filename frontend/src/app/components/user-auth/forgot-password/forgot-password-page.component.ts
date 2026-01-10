@@ -1,9 +1,9 @@
-import {Component, Renderer2} from '@angular/core';
+import {Component, Renderer2, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {NotificationService} from '../../../core/notification.service';
 import {emailValidator} from '../validators/email.validator';
-import {NavigationStart, Router, RouterLink} from "@angular/router";
-import {NgIf} from "@angular/common";
+import {NavigationStart, Router, RouterLink, ActivatedRoute} from '@angular/router';
+import {NgIf} from '@angular/common';
 
 @Component({
   selector: 'app-forgot-password-page',
@@ -15,7 +15,7 @@ import {NgIf} from "@angular/common";
   ],
   styleUrls: ['./forgot-password-page.component.scss']
 })
-export class ForgotPasswordPageComponent {
+export class ForgotPasswordPageComponent implements OnInit {
 
   form: FormGroup = this.fb.group({
     email: ['', [Validators.required, emailValidator]]
@@ -28,7 +28,8 @@ export class ForgotPasswordPageComponent {
     private fb: FormBuilder,
     private notify: NotificationService,
     private router: Router,
-    private renderer: Renderer2
+    private renderer: Renderer2,
+    private route: ActivatedRoute
   ) {
     router.events.subscribe(ev => {
       if (ev instanceof NavigationStart) {
@@ -41,6 +42,13 @@ export class ForgotPasswordPageComponent {
     });
   }
 
+  ngOnInit(): void {
+    const emailFromQuery = this.route.snapshot.queryParamMap.get('email');
+    if (emailFromQuery) {
+      this.form.patchValue({email: emailFromQuery});
+    }
+  }
+
   submit(): void {
     this.submitted = true;
 
@@ -49,8 +57,7 @@ export class ForgotPasswordPageComponent {
     }
 
     this.loading = true;
-    //TODO
-    // this.auth.forgotPassword({ email: this.form.value.email }).subscribe()
+    // TODO: this.auth.forgotPassword({email: this.form.value.email }).subscribe(...)
     setTimeout(() => {
       this.loading = false;
       const email = this.form.value.email;
@@ -83,7 +90,7 @@ export class ForgotPasswordPageComponent {
   }
 
   onLoginClick(event: MouseEvent): void {
-    event.preventDefault(); // prevent instant navigation
-    this.goBack(); // run the animation and then router.navigate('/login')
+    event.preventDefault();
+    this.goBack();
   }
 }

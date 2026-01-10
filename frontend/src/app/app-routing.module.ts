@@ -28,13 +28,15 @@ import {AdminGuard} from './guards/user-auth/admin-auth.guard';
 import {AdminResolveIssueComponent} from './components/admin/resolve-issue/admin-resolve-issue.component';
 import {ForgotPasswordPageComponent} from "./components/user-auth/forgot-password/forgot-password-page.component";
 import {ForgotPasswordSentComponent} from "./components/user-auth/forgot-password/sent/forgot-password-sent.component";
+import {ResetPasswordPageComponent} from "./components/user-auth/forgot-password/password-reset/reset-password-page.component";
 
 
 const routes: Routes = [
   {path: 'login', component: UserLoginComponent, canActivate: [AlreadyAuthedGuard]},
   {path: 'register', component: UserRegisterComponent, canActivate: [AlreadyAuthedGuard]},
   {path: 'forgot-password', component: ForgotPasswordPageComponent, canActivate: [AlreadyAuthedGuard]},
-  {path: 'forgot-password/sent', component: ForgotPasswordSentComponent, canActivate:[AlreadyAuthedGuard]},
+  {path: 'forgot-password/sent', component: ForgotPasswordSentComponent, canActivate: [AlreadyAuthedGuard]},
+  {path: 'reset-password', component: ResetPasswordPageComponent, canActivate: [AlreadyAuthedGuard]},
   {
     path: '',
     component: UserLayoutComponent,

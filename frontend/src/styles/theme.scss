@@ -8,7 +8,9 @@
   --error-red: #e74c3c;
 
   /* TEXT SIZES */
+  --title-xxl: clamp(50px, 3.9vw, 64px);
   --title-xl: clamp(40px, 3.9vw, 64px);
+  --title-x: clamp(25px, 3vw, 40px);
   --title-md: clamp(22px, 2vw, 36px);
   --text-lg: clamp(16px, 1.6vw, 24px);
   --text-md: clamp(16px, 1.3vw, 20px);

@@ -6,11 +6,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ticketline.api.dto.auth.ForgotPasswordResponseDto;
 import ticketline.api.dto.auth.ResetPasswordResponseDto;
+import ticketline.application.auth.validation.AuthFieldValidator;
+import ticketline.application.auth.validation.PasswordResetTokenValidator;
 import ticketline.application.email.EmailService;
 import ticketline.domain.model.PasswordResetToken;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.PasswordResetTokenRepository;
 import ticketline.domain.repository.UserRepository;
+import ticketline.infrastructure.exception.unchecked.ValidationException;
 import ticketline.infrastructure.security.registration.PasswordHasher;
 import ticketline.infrastructure.security.registration.SecureTokenGenerator;
 
@@ -34,16 +37,23 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     private final PasswordHasher passwordHasher;
     private final EmailService mailSender;
 
+    private final AuthFieldValidator authFieldValidator;
+    private final PasswordResetTokenValidator tokenValidator;
+
     public PasswordResetServiceImpl(UserRepository userRepository,
                                     PasswordResetTokenRepository tokenRepository,
                                     SecureTokenGenerator tokenGenerator,
                                     PasswordHasher passwordHasher,
-                                    EmailService mailSender) {
+                                    EmailService mailSender,
+                                    AuthFieldValidator authFieldValidator,
+                                    PasswordResetTokenValidator tokenValidator) {
         this.userRepository = userRepository;
         this.tokenRepository = tokenRepository;
         this.tokenGenerator = tokenGenerator;
         this.passwordHasher = passwordHasher;
         this.mailSender = mailSender;
+        this.authFieldValidator = authFieldValidator;
+        this.tokenValidator = tokenValidator;
     }
 
     @Override
@@ -83,10 +93,54 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     }
 
     @Override
-    public ResetPasswordResponseDto resetPassword(String token, String newPassword) {
-        // TODO
-        return null;
+    public ResetPasswordResponseDto resetPassword(String tokenValue, String newPassword) {
+        // 1) Validate token format first – must fail before any repo calls when obviously invalid
+        tokenValidator.validate(tokenValue);
+
+        // 2) Re-use AuthFieldValidator for password strength
+        try {
+            authFieldValidator.validatePassword(newPassword);
+        } catch (ValidationException ex) {
+            // Service-level contract & unit tests expect IllegalArgumentException here
+            log.warn("Password reset rejected due to invalid password: {}", ex.getMessage());
+            throw new IllegalArgumentException(ex.getMessage(), ex);
+        }
+
+        // 3) Load token (token + password ok)
+        PasswordResetToken token = tokenRepository.findByToken(tokenValue)
+            .orElseThrow(() -> {
+                log.warn("Password reset requested with unknown token");
+                return new IllegalArgumentException("Invalid reset token");
+            });
+
+        // 4) Token state checks (single-use, not expired)
+        if (token.isUsed()) {
+            log.warn("Attempt to reuse password reset token id={}", token.getId());
+            throw new IllegalStateException("Reset token has already been used");
+        }
+
+        Instant now = Instant.now();
+        if (token.getExpiresAt() == null || !token.getExpiresAt().isAfter(now)) {
+            log.warn("Attempt to use expired password reset token id={}", token.getId());
+            throw new IllegalStateException("Reset token has expired");
+        }
+
+        // 5) Update password as secure hash
+        User user = token.getUser();
+        String hashed = passwordHasher.hash(newPassword);
+        user.setPasswordHash(hashed);
+        userRepository.save(user);
+
+        // 6) Invalidate token (single-use)
+        token.setUsed(true);
+        tokenRepository.save(token);
+
+        // 7) Log success (acceptance criteria)
+        log.info("Password successfully reset for user id={}, token id={}", user.getId(), token.getId());
+
+        return new ResetPasswordResponseDto("Password has been reset.");
     }
+
 
     protected PasswordResetToken createTokenForUser(User user) {
         String rawToken = tokenGenerator.generateToken();

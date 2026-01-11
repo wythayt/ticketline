@@ -10,6 +10,8 @@ import ticketline.api.dto.auth.ResetPasswordRequestDto;
 import ticketline.api.dto.auth.ResetPasswordResponseDto;
 import ticketline.application.auth.password_reset.PasswordResetServiceImpl;
 import ticketline.application.auth.password_reset.ResetInitiator;
+import ticketline.application.auth.validation.AuthFieldValidator;
+import ticketline.application.auth.validation.PasswordResetTokenValidator;
 import ticketline.application.email.EmailService;
 import ticketline.domain.model.PasswordResetToken;
 import ticketline.domain.model.User;
@@ -45,6 +47,12 @@ class PasswordResetServiceImplTest {
 
     @InjectMocks
     PasswordResetServiceImpl service;
+
+    @Mock
+    AuthFieldValidator authFieldValidator;
+
+    @Mock
+    PasswordResetTokenValidator passwordResetTokenValidator;
 
     private static final String GENERIC_MESSAGE =
         "If an account exists for this email, a reset link was sent.";
@@ -250,7 +258,7 @@ class PasswordResetServiceImplTest {
         ResetPasswordRequestDto req = new ResetPasswordRequestDto();
         req.setToken("t");
         req.setNewPassword("Aa1@bcde");
-        req.setConfirmPassword("Aa1@bcDf");
+        req.setConfirmPassword("Aa1@bcDf"); // mismatch
 
         assertThatThrownBy(() -> service.resetPassword(req.getToken(), req.getNewPassword()))
             .isInstanceOf(IllegalArgumentException.class);

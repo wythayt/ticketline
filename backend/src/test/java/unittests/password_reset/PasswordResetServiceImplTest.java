@@ -91,7 +91,7 @@ class PasswordResetServiceImplTest {
         assertThat(savedToken.getExpiresAt()).isBefore(now.plus(MAX_EXPECTED_TTL));
 
         verify(emailService).sendPasswordResetMail(unlockedUser, savedToken);
-        // TODO verify(emailService, never()).sendLockedAccountMail(any());
+        verify(emailService, never()).sendLockedAccountMail(any());
     }
 
     @Test
@@ -112,7 +112,7 @@ class PasswordResetServiceImplTest {
 
         verify(tokenRepository, never()).save(any());
         verify(emailService, never()).sendPasswordResetMail(any(), any());
-        // TODO verify(emailService).sendLockedAccountMail(lockedUser);
+        verify(emailService).sendLockedAccountMail(lockedUser);
     }
 
     @Test

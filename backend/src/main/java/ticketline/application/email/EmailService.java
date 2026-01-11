@@ -26,4 +26,6 @@ public interface EmailService {
     );
 
   void sendPasswordResetMail(User user, PasswordResetToken token);
+
+    void sendLockedAccountMail(User user);
 }

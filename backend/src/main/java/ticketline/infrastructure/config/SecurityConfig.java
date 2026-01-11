@@ -55,6 +55,8 @@ public class SecurityConfig {
                 .requestMatchers("/*.js", "/*.css", "/*.map").permitAll()
                 .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
                 .requestMatchers("/api/unlock-requests").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/forgot-password").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/reset-password").permitAll()
 
                 .requestMatchers("/scan", "/scan/**").permitAll()
 

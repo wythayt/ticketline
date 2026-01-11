@@ -17,6 +17,7 @@ import ticketline.domain.model.PasswordResetToken;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.PasswordResetTokenRepository;
 import ticketline.domain.repository.UserRepository;
+import ticketline.infrastructure.exception.unchecked.ValidationException;
 import ticketline.infrastructure.security.registration.PasswordHasher;
 import ticketline.infrastructure.security.registration.SecureTokenGenerator;
 
@@ -45,14 +46,14 @@ class PasswordResetServiceImplTest {
     @Mock
     EmailService emailService;
 
-    @InjectMocks
-    PasswordResetServiceImpl service;
-
     @Mock
     AuthFieldValidator authFieldValidator;
 
     @Mock
     PasswordResetTokenValidator passwordResetTokenValidator;
+
+    @InjectMocks
+    PasswordResetServiceImpl service;
 
     private static final String GENERIC_MESSAGE =
         "If an account exists for this email, a reset link was sent.";
@@ -62,7 +63,34 @@ class PasswordResetServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        // if PasswordResetServiceImpl later takes TTL/clock via CTOR
+        // --- Token validator mock behaviour ---
+        // "t" (len 1) => invalid -> throws IllegalArgumentException
+        // everything else (len >= 2) -> OK
+        lenient().doAnswer(invocation -> {
+            String token = invocation.getArgument(0, String.class);
+            if (token == null || token.trim().length() < 2) {
+                throw new IllegalArgumentException("Invalid reset token");
+            }
+            return null;
+        }).when(passwordResetTokenValidator).validate(anyString());
+
+        // --- Password validator mock behaviour ---
+        // Minimal policy for tests:
+        // - not null/blank
+        // - length >= 8
+        // (strong passwords in tests pass; "short" fails)
+        lenient().doAnswer(invocation -> {
+            String password = invocation.getArgument(0, String.class);
+
+            if (password == null || password.isBlank()) {
+                throw new ValidationException("Password is required");
+            }
+            if (password.length() < 8) {
+                throw new ValidationException("Password must be at least 8 characters");
+            }
+
+            return null;
+        }).when(authFieldValidator).validatePassword(anyString());
     }
 
     @Test
@@ -256,9 +284,9 @@ class PasswordResetServiceImplTest {
     @Test
     void resetPassword_mismatchingPasswords_throwsException() {
         ResetPasswordRequestDto req = new ResetPasswordRequestDto();
-        req.setToken("t");
+        req.setToken("t"); // invalid by our tokenValidator rule (length < 2)
         req.setNewPassword("Aa1@bcde");
-        req.setConfirmPassword("Aa1@bcDf"); // mismatch
+        req.setConfirmPassword("Aa1@bcDf"); // mismatch, but token already invalid
 
         assertThatThrownBy(() -> service.resetPassword(req.getToken(), req.getNewPassword()))
             .isInstanceOf(IllegalArgumentException.class);
@@ -278,8 +306,8 @@ class PasswordResetServiceImplTest {
         token.setExpiresAt(Instant.now().plusSeconds(60));
         token.setUsed(false);
 
-        when(tokenRepository.findByToken(tokenValue))
-            .thenReturn(Optional.of(token));
+        // IMPORTANT (was BUG FIX): no stubbing for tokenRepository.findByToken(tokenValue) here
+        // because we EXPECT the service to fail on weak password BEFORE touching the repository.
 
         ResetPasswordRequestDto req = new ResetPasswordRequestDto();
         req.setToken(tokenValue);

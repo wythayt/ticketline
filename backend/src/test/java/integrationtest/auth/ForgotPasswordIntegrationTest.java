@@ -83,8 +83,6 @@ class ForgotPasswordIntegrationTest {
     void setUp() {
         tokenRepository.deleteAll();
         userRepository.deleteAll();
-        // Mockito mock resets automatically per test by default with @MockBean,
-        // but if you want to be explicit:
         clearInvocations(emailService);
     }
 
@@ -109,7 +107,7 @@ class ForgotPasswordIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json))
             .andExpect(status().isOk())
-            // From the outside, we always return the same generic message.
+            // From the outside always return the same generic message.
             .andExpect(jsonPath("$.message").value(GENERIC_MESSAGE));
     }
 
@@ -189,7 +187,7 @@ class ForgotPasswordIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.message").value(GENERIC_MESSAGE));
 
-        // Try to load token from DB; implementation *may* or may not have created it.
+        // Try to load token from DB; implementation may create it (?)
         List<PasswordResetToken> tokens = tokenRepository.findAll();
 
         PasswordResetToken token;
@@ -206,7 +204,7 @@ class ForgotPasswordIntegrationTest {
             token = tokens.getFirst();
         }
 
-        // check on TTL.
+        // check on TTL
         Instant now = Instant.now();
         assertThat(token.getExpiresAt()).isAfter(now);
         assertThat(token.getExpiresAt()).isBefore(now.plus(MAX_EXPECTED_TTL));

@@ -38,7 +38,7 @@ export class JournalService {
 
   private mapToCartItem(item: JournalTicketDto): CartItemDto {
     const hasSeats = !!(item.seats && item.seats.length);
-    const normalizedCategory = item.category && item.category.toLowerCase() === 'standing'
+    const normalizedCategory = item.category && item.category.toLowerCase().includes('standing')
       ? 'Standing Area'
       : item.category;
     const categories = normalizedCategory && normalizedCategory.toLowerCase() !== 'seat' && !hasSeats

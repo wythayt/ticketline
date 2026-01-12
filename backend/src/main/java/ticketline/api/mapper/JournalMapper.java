@@ -82,9 +82,7 @@ public class JournalMapper {
                 price = perfSector.getPrice() * quantity;
                 VenueSector venueSector = perfSector.getSector();
                 if (venueSector != null) {
-                    category = venueSector.getCategory() != null
-                        ? venueSector.getCategory()
-                        : venueSector.getName();
+                    category = venueSector.getName();
                 }
             }
         } else if (perf != null && ticketInfo.getSeatIds() != null && !ticketInfo.getSeatIds().isEmpty()) {
@@ -104,7 +102,6 @@ public class JournalMapper {
                 .filter(seat -> seat != null)
                 .mapToDouble(PerformanceSeat::getPrice)
                 .sum();
-            category = "Seat";
         } else if (perf != null && perf.getStandingPrice() != null) {
             price = perf.getStandingPrice() * quantity;
             category = "Standing";

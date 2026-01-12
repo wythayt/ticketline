@@ -67,6 +67,9 @@ public class JournalEndpoint {
     @GetMapping("/receiptId")
     public long getReceiptId(Authentication authentication, @RequestParam("ticketId") long ticketId) {
         Long userId = resolveUserId(authentication);
+        LOG.info("Journal receiptId authName={} ticketId={}",
+            authentication != null ? authentication.getName() : "null",
+            ticketId);
         LOG.info("Journal receiptId request userId={} ticketId={}", userId, ticketId);
         long receiptId = journalService.getReceiptId(ticketId);
         LOG.info("Journal receiptId response ticketId={} receiptId={}", ticketId, receiptId);

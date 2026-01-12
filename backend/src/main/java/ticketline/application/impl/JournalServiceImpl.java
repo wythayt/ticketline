@@ -63,7 +63,8 @@ public class JournalServiceImpl implements JournalService {
     @Override
     public long getReceiptId(long ticketId) {
         LOG.info("Get receiptId ticketId={}", ticketId);
-        return journalRepository.findTicketInfoById(ticketId);
+        Long receiptId = journalRepository.findReceiptIdById(ticketId);
+        return receiptId != null ? receiptId : 0L;
     }
 
     @Override

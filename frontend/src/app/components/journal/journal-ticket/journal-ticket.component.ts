@@ -1,5 +1,7 @@
 import { Component, Input } from '@angular/core';
-import { CartItemDto } from '../../../../dtos/cart-item';
+import { switchMap } from 'rxjs';
+import { CartItemDto } from '../../../dtos/cart-item';
+import { JournalService } from '../../../services/journal.service';
 
 @Component({
   selector: 'app-journal-ticket',
@@ -9,6 +11,8 @@ import { CartItemDto } from '../../../../dtos/cart-item';
 })
 export class JournalTicketComponent {
   @Input() item!: CartItemDto;
+
+  constructor(private journalService: JournalService) {}
 
   get month() {
     const date = new Date(this.item.date);
@@ -42,14 +46,46 @@ export class JournalTicketComponent {
     const categories = this.item.categories;
     if (!categories) return null;
 
-    const entries = Object.entries(categories).filter(([c, n]) => c && n > 0);
+    const entries = Object.entries(categories).filter(
+      (entry): entry is [string, number] =>
+        Boolean(entry[0]) && typeof entry[1] === 'number' && entry[1] > 0
+    );
     if (!entries.length) return null;
 
     return entries
       .map(([category, count]) => {
-        if (category.toLowerCase() === 'standing') return 'Standing';
+        if (category.toLowerCase().includes('standing')) return 'Standing Area';
         return `${category} x${count}`;
       })
       .join(', ');
+  }
+
+  onDownloadReceipt(): void {
+    if (!this.item?.id) {
+      return;
+    }
+
+    const popup = window.open('', '_blank');
+
+    this.journalService.getReceiptId(this.item.id).pipe(
+      switchMap(receiptId => this.journalService.getReceiptPdf(receiptId))
+    ).subscribe({
+      next: (pdfBlob) => {
+        const url = URL.createObjectURL(pdfBlob);
+        if (popup) {
+          popup.location.href = url;
+          popup.focus();
+        } else {
+          window.open(url, '_blank');
+        }
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      },
+      error: (err) => {
+        if (popup) {
+          popup.close();
+        }
+        console.error('[journal] failed to load receipt pdf', err);
+      }
+    });
   }
 }

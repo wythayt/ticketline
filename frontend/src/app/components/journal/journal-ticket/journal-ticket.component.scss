@@ -59,6 +59,7 @@
   font-weight: 700;
   line-height: 1.2;
   color: #333;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
 
   &.hidden {
     visibility: hidden;
@@ -108,4 +109,10 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  cursor: pointer;
+  transition: 0.2s ease;
+
+  &:hover {
+    background: #000000;
+  }
 }

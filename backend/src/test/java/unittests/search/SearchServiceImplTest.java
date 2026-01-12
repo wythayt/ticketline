@@ -580,11 +580,10 @@ public class SearchServiceImplTest {
 
         PerformanceResultDto rd1 = new PerformanceResultDto();
         rd1.setPerformanceId(1L);
-
         when(searchMapper.performanceDtoToResultDto(pd1)).thenReturn(rd1);
 
         PerformanceSearchDto criteria = new PerformanceSearchDto();
-        criteria.setQuery("vien"); // должен найти p1 по city
+        criteria.setQuery("vien");
 
         // when
         List<PerformanceResultDto> result = searchService.searchPerformances(criteria);
@@ -598,8 +597,10 @@ public class SearchServiceImplTest {
         verify(searchMapper).performanceDtoToResultDto(pd1);
 
         verify(eventMapper, never()).performanceToDto(p2);
-        verify(searchMapper, never()).performanceDtoToResultDto(any());
+
+        verify(searchMapper, times(1)).performanceDtoToResultDto(any());
     }
+
 
     @Test
     void searchPerformances_filtersByCityAndVenue_andCombinesWithAndLogic() {
@@ -847,6 +848,77 @@ public class SearchServiceImplTest {
         verify(searchMapper, never()).performanceDtoToResultDto(any());
     }
 
+
+
+    @Test
+    void searchPerformances_cityAndPriceRange_combinedWithAndLogic() {
+        Performance p1 = new Performance();
+        p1.setPerformanceId(1L);
+        p1.setCity("Vienna");
+        p1.setVenue("Stadthalle");
+        p1.setStandingPrice(50.0);
+        p1.setStandingAvailability(100);
+
+        Event e1 = new Event();
+        e1.setTitle("Rock");
+        p1.setEvent(e1);
+
+        VenueLayout l1 = new VenueLayout();
+        l1.setType(VenueType.STANDING);
+        p1.setVenueLayout(l1);
+
+        Performance p2 = new Performance();
+        p2.setPerformanceId(2L);
+        p2.setCity("Vienna");
+        p2.setVenue("Stadthalle");
+        p2.setStandingPrice(120.0); // вне диапазона
+        p2.setStandingAvailability(10);
+
+        Event e2 = new Event();
+        e2.setTitle("Other");
+        p2.setEvent(e2);
+
+        VenueLayout l2 = new VenueLayout();
+        l2.setType(VenueType.STANDING);
+        p2.setVenueLayout(l2);
+
+        when(performanceRepository.findAll()).thenReturn(List.of(p1, p2));
+
+        PerformanceDto pd1 = new PerformanceDto(1L, null, null, "Vienna", "Stadthalle");
+        when(eventMapper.performanceToDto(p1)).thenReturn(pd1);
+
+        PerformanceResultDto rd1 = new PerformanceResultDto();
+        rd1.setPerformanceId(1L);
+        when(searchMapper.performanceDtoToResultDto(pd1)).thenReturn(rd1);
+
+        PerformanceSearchDto c = new PerformanceSearchDto();
+        c.setCity("vienna");
+        c.setMinPrice(40.0);
+        c.setMaxPrice(60.0);
+
+        List<PerformanceResultDto> result = searchService.searchPerformances(c);
+
+        assertEquals(1, result.size());
+        assertSame(rd1, result.get(0));
+        assertEquals(50.0, result.get(0).getFromPrice());
+        assertEquals(100, result.get(0).getAvailability());
+
+        // p2 должен отфильтроваться ДО маппинга
+        verify(eventMapper, never()).performanceToDto(p2);
+        verify(searchMapper, never()).performanceDtoToResultDto(argThat(dto -> dto != null && dto.performanceId().equals(2L)));
+    }
+
+
+    @Test
+    void searchPerformances_invalidPriceRange_throwsIllegalArgumentException() {
+        PerformanceSearchDto c = new PerformanceSearchDto();
+        c.setMinPrice(100.0);
+        c.setMaxPrice(50.0);
+
+        assertThrows(IllegalArgumentException.class, () -> searchService.searchPerformances(c));
+
+        verifyNoInteractions(performanceRepository, eventMapper, searchMapper);
+    }
 
 
 }

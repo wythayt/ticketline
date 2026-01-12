@@ -15,6 +15,10 @@ public class PerformanceSearchDto {
     Integer timeToleranceMinutes;
     String query;
 
+    private Double minPrice;
+    private Double maxPrice;
+
+
     public String getEventName() {
         return eventName;
     }
@@ -77,5 +81,21 @@ public class PerformanceSearchDto {
 
     public void setQuery(String query) {
         this.query = query;
+    }
+
+    public Double getMinPrice() {
+        return minPrice;
+    }
+
+    public void setMinPrice(Double minPrice) {
+        this.minPrice = minPrice;
+    }
+
+    public Double getMaxPrice() {
+        return maxPrice;
+    }
+
+    public void setMaxPrice(Double maxPrice) {
+        this.maxPrice = maxPrice;
     }
 }

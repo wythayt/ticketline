@@ -1,5 +1,6 @@
 package ticketline.application.impl;
 
+import org.springframework.stereotype.Service;
 import ticketline.api.dto.EventDto;
 import ticketline.api.dto.PerformanceDto;
 import ticketline.api.dto.search.*;
@@ -19,6 +20,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
+@Service
 public class SearchServiceImpl implements SearchService {
 
 
@@ -193,6 +195,13 @@ public class SearchServiceImpl implements SearchService {
         LocalTime time = criteria.getTime();
         int timeTol = (criteria.getTimeToleranceMinutes() == null) ? 0 : criteria.getTimeToleranceMinutes();
 
+        Double minPrice = criteria.getMinPrice();
+        Double maxPrice = criteria.getMaxPrice();
+
+        if (minPrice != null && maxPrice != null && minPrice > maxPrice) {
+            throw new IllegalArgumentException("minPrice must be <= maxPrice");
+        }
+
         return performanceRepository.findAll().stream()
             .filter(p -> city == null || containsIgnoreCase(p.getCity(), city))
             .filter(p -> venue == null || containsIgnoreCase(p.getVenue(), venue))
@@ -200,10 +209,41 @@ public class SearchServiceImpl implements SearchService {
             .filter(p -> query == null || matchesPerformanceQuery(p, query))
             .filter(p -> date == null || dateWithinTolerance(p.getDate(), date, dateTol))
             .filter(p -> time == null || timeWithinTolerance(p.getTime(), time, timeTol))
-            .map(eventMapper::performanceToDto)
-            .map(searchMapper::performanceDtoToResultDto)
+            //price filter (uses same computation as filterPerformancesByPrice)
+            .map(p -> {
+                if (minPrice == null && maxPrice == null) {
+                    return buildPerformanceResultDtoWithoutPrice(p); // или с price, как хочешь
+                }
+
+                PriceInfo info = computePriceInfo(p);
+                if (info == null || !inPriceRange(info.fromPrice(), minPrice, maxPrice)) {
+                    return null;
+                }
+
+                PerformanceDto base = eventMapper.performanceToDto(p);
+                PerformanceResultDto dto = searchMapper.performanceDtoToResultDto(base);
+
+                dto.setEventName(p.getEvent() != null ? p.getEvent().getTitle() : null);
+                dto.setVenueType(info.venueType());
+                dto.setFromPrice(info.fromPrice());
+                dto.setAvailability(info.availability());
+
+                return dto;
+            })
+            .filter(x -> x != null)
             .toList();
     }
+
+    private PerformanceResultDto buildPerformanceResultDtoWithoutPrice(Performance p) {
+        PerformanceDto base = eventMapper.performanceToDto(p);
+        PerformanceResultDto dto = searchMapper.performanceDtoToResultDto(base);
+
+        dto.setEventName(p.getEvent() != null ? p.getEvent().getTitle() : null);
+        dto.setVenueType(p.getVenueLayout() != null ? p.getVenueLayout().getType() : null);
+        // fromPrice/availability остаются null
+        return dto;
+    }
+
 
     private boolean matchesPerformanceQuery(Performance p, String q) {
         if (containsIgnoreCase(p.getCity(), q)) return true;
@@ -222,9 +262,31 @@ public class SearchServiceImpl implements SearchService {
         }
 
         return performanceRepository.findAll().stream()
-            .map(p -> enrichWithPriceAndAvailability(p, minPrice, maxPrice))
-            .filter(dto -> dto != null)
+            .map(p -> {
+                PriceInfo info = computePriceInfo(p);
+                if (info == null || !inPriceRange(info.fromPrice(), minPrice, maxPrice)) {
+                    return null;
+                }
+
+                PerformanceDto base = eventMapper.performanceToDto(p);
+                PerformanceResultDto dto = searchMapper.performanceDtoToResultDto(base);
+
+                dto.setEventName(p.getEvent() != null ? p.getEvent().getTitle() : null);
+                dto.setVenueType(info.venueType());
+                dto.setFromPrice(info.fromPrice());
+                dto.setAvailability(info.availability());
+
+                return dto;
+            })
+            .filter(x -> x != null)
             .toList();
+    }
+
+    private boolean inPriceRange(Double fromPrice, Double min, Double max) {
+        if (fromPrice == null) return false;
+        if (min != null && fromPrice < min) return false;
+        if (max != null && fromPrice > max) return false;
+        return true;
     }
 
     private PerformanceResultDto enrichWithPriceAndAvailability(Performance p, Double minPrice, Double maxPrice) {
@@ -279,4 +341,31 @@ public class SearchServiceImpl implements SearchService {
             .map(eventMapper::eventToDto)
             .toList();
     }
+
+    private PriceInfo computePriceInfo(Performance p) {
+        VenueType type = (p.getVenueLayout() != null) ? p.getVenueLayout().getType() : null;
+
+        if (type == VenueType.STANDING) {
+            Double price = p.getStandingPrice();
+            Integer avail = p.getStandingAvailability();
+            return (price == null) ? null : new PriceInfo(price, avail, type);
+        }
+
+        if (type == VenueType.SEATED) {
+            Double price = seatmapSeatRepository.findMinAvailableSeatPrice(p.getPerformanceId());
+            Long count = seatmapSeatRepository.countAvailableSeats(p.getPerformanceId());
+            if (price == null) return null;
+            return new PriceInfo(price, count == null ? 0 : count.intValue(), type);
+        }
+
+        if (type == VenueType.SECTOR) {
+            Double price = seatmapSectorRepository.findMinAvailableSectorPrice(p.getPerformanceId());
+            Long sum = seatmapSectorRepository.sumAvailableInSectors(p.getPerformanceId());
+            if (price == null) return null;
+            return new PriceInfo(price, sum == null ? 0 : sum.intValue(), type);
+        }
+
+        return null;
+    }
+
 }

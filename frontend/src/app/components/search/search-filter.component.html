@@ -1,4 +1,72 @@
 <div class="page">
-  <h2>Search & Filter</h2>
-  <p>TODO: implement UI in mini-branch.</p>
+  <h1 class="title">SEARCH</h1>
+
+  <div class="search-area">
+    <!-- Search bar -->
+    <form class="searchbar" [formGroup]="form" (ngSubmit)="submit()">
+      <button type="submit" class="icon-left-btn" aria-label="Search">
+        <img class="icon-left" src="assets/icons/search.svg" alt="Search"/>
+      </button>
+
+      <input
+        class="input"
+        type="text"
+        formControlName="query"
+        placeholder="type something..."
+      />
+
+      <button type="button" class="icon-right" (click)="toggleAdvanced()" aria-label="Filters">
+        <img src="assets/icons/filter.svg" alt="Filters"/>
+      </button>
+    </form>
+
+    <!-- Tabs / modes -->
+    <div class="modes">
+      <button type="button" class="mode" [class.active]="mode==='EVENTS'" (click)="setMode('EVENTS')">
+        EVENTS
+      </button>
+      <button type="button" class="mode" [class.active]="mode==='ARTISTS'" (click)="setMode('ARTISTS')">
+        ARTISTS
+      </button>
+      <button type="button" class="mode" [class.active]="mode==='LOCATION'" (click)="setMode('LOCATION')">
+        LOCATION
+      </button>
+      <button type="button" class="mode" [class.active]="mode==='TIME'" (click)="setMode('TIME')">
+        TIME
+      </button>
+    </div>
+
+    <!-- Optional: панель фильтров (пока просто заглушка) -->
+    <div class="advanced" *ngIf="showAdvancedFilters">
+      <div class="advanced-header">
+        <div class="advanced-title">Filters</div>
+        <button type="button" class="link" (click)="clear()">Clear</button>
+      </div>
+      <div class="advanced-body">
+        <p class="hint">TODO: advanced filters for {{ mode }}</p>
+      </div>
+    </div>
+  </div>
 </div>
+
+<div class="results">
+  <div class="status" *ngIf="loading">Loading…</div>
+  <div class="status error" *ngIf="error">{{ error }}</div>
+
+  <div class="empty" *ngIf="!loading && !error && events.length === 0">
+    No events found
+  </div>
+
+  <div class="events-grid" *ngIf="!loading && !error && events.length > 0">
+    <a class="event" *ngFor="let e of events" [routerLink]="['/events', e.id]">
+      <div class="thumb" *ngIf="e.image">
+        <img [src]="e.image" alt="" />
+      </div>
+      <div class="meta">
+        <div class="cat">{{ e.category }}</div>
+        <div class="title2">{{ e.title }}</div>
+      </div>
+    </a>
+  </div>
+</div>
+

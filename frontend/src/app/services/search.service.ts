@@ -1,59 +1,72 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../environments/environment';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
-import { OrganisationResultDto } from '../dtos/search/organisation-result.dto';
-import { LocationResultDto } from '../dtos/search/location-result.dto';
-import { PerformanceResultDto } from '../dtos/search/performance-result.dto';
-import { EventSearchDto } from '../dtos/search/event-search.dto';
-import { PerformanceSearchDto } from '../dtos/search/performance-search.dto';
-import { EventDto } from '../dtos/event';
-import { EventCategory } from '../dtos/search/search.enums';
+export type SearchMode = 'EVENTS' | 'ARTISTS' | 'LOCATION' | 'TIME';
 
-@Injectable({
-  providedIn: 'root',
-})
+export interface EventDto {
+  id: number;
+  title: string;
+  category: string;
+  duration?: number;
+  organizationName?: string;
+  image?: string;
+}
+
+export interface EventSearchDto {
+  name?: string;
+  category?: string;
+  durationMinutes?: number;
+  durationToleranceMinutes?: number;
+  keyword?: string;
+  query?: string;
+}
+
+export interface PerformanceSearchDto {
+  eventName?: string;
+  city?: string;
+  venue?: string;
+
+  date?: string;            // 'YYYY-MM-DD'
+  dateToleranceDays?: number;
+
+  time?: string;            // 'HH:mm'
+  timeToleranceMinutes?: number;
+
+  minPrice?: number;
+  maxPrice?: number;
+
+  query?: string;
+}
+
+@Injectable({ providedIn: 'root' })
 export class SearchService {
-  private readonly baseUrl = `${environment.apiBaseUrl}/search`; // /api/search
+  private base = `${environment.apiBaseUrl}/search`;
 
   constructor(private http: HttpClient) {}
 
-  // TODO: implement real endpoints + mappings later
-
-  searchOrganizations(query: string): Observable<OrganisationResultDto[]> {
-    throw new Error('Not implemented');
-  }
-
-  getEventsByOrganization(organizationName: string): Observable<EventDto[]> {
-    throw new Error('Not implemented');
-  }
-
-  searchLocations(city?: string, venue?: string): Observable<LocationResultDto[]> {
-    throw new Error('Not implemented');
-  }
-
-  getPerformancesByLocation(city: string, venue: string): Observable<PerformanceResultDto[]> {
-    throw new Error('Not implemented');
-  }
-
+  // Events tab
   searchEvents(criteria: EventSearchDto): Observable<EventDto[]> {
-    throw new Error('Not implemented');
+    return this.http.post<EventDto[]>(`${this.base}/events`, criteria);
   }
 
-  getPerformancesByEvent(eventId: number): Observable<PerformanceResultDto[]> {
-    throw new Error('Not implemented');
+  // Organisations tab
+  searchArtists(query: string): Observable<{ organisationName: string }[]> {
+    const params = new HttpParams().set('query', query);
+    return this.http.get<{ organisationName: string }[]>(`${this.base}/organizations`, { params });
   }
 
-  searchPerformances(criteria: PerformanceSearchDto): Observable<PerformanceResultDto[]> {
-    throw new Error('Not implemented');
+  // Location tab
+  searchLocations(city: string, venue: string): Observable<{ city: string; venue: string }[]> {
+    let params = new HttpParams();
+    if (city) params = params.set('city', city);
+    if (venue) params = params.set('venue', venue);
+    return this.http.get<{ city: string; venue: string }[]>(`${this.base}/locations`, { params });
   }
 
-  filterPerformancesByPrice(minPrice?: number, maxPrice?: number): Observable<PerformanceResultDto[]> {
-    throw new Error('Not implemented');
-  }
-
-  filterEventsByCategory(category: EventCategory): Observable<EventDto[]> {
-    throw new Error('Not implemented');
+  // Time tab (like performances)
+  searchPerformances(criteria: PerformanceSearchDto): Observable<any[]> {
+    return this.http.post<any[]>(`${this.base}/performances`, criteria);
   }
 }

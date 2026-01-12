@@ -1,25 +1,30 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-
-type SearchMode = 'EVENTS' | 'ARTISTS' | 'LOCATION' | 'TIME';
+import { SearchService, SearchMode, EventDto } from '../../services/search.service';
+import {RouterModule} from "@angular/router";
 
 @Component({
   selector: 'app-search-filter',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './search-filter.component.html',
   styleUrls: ['./search-filter.component.scss'],
 })
-export class SearchFilterComponent {
+export class SearchFilterComponent implements OnInit {
   mode: SearchMode = 'EVENTS';
   showAdvancedFilters = false;
+
+  // events grid/list below
+  events: EventDto[] = [];
+  loading = false;
+  error: string | null = null;
 
   form = new FormGroup({
     query: new FormControl<string>('', { nonNullable: true }),
   });
 
-  //fast filters
+  // quickFilters пока оставим, но позже привяжем к category
   quickFilters = [
     { label: 'CONCERTS', value: 'CONCERTS' },
     { label: 'THEATRE', value: 'THEATRE' },
@@ -27,8 +32,17 @@ export class SearchFilterComponent {
     { label: 'FAMILY', value: 'FAMILY' },
   ];
 
+  constructor(private searchService: SearchService) {}
+
+  ngOnInit(): void {
+    //default: all events are shown
+    this.runSearch();
+  }
+
   setMode(m: SearchMode) {
     this.mode = m;
+    // when switching tabs, you can leave the current query, but restart the search
+    this.runSearch();
   }
 
   toggleAdvanced() {
@@ -36,17 +50,46 @@ export class SearchFilterComponent {
   }
 
   applyQuickFilter(value: string) {
-    // пока просто подставим в строку — дальше заменим на реальные criteria
     this.form.patchValue({ query: value });
+    this.runSearch();
   }
 
+  // Enter calls ngSubmit (as search icon)
   submit() {
-    const q = this.form.value.query ?? '';
-    // TODO: в следующем шаге — дергать SearchService + отображать результаты
-    console.log('search submit:', { mode: this.mode, query: q });
+    this.runSearch();
   }
 
   clear() {
     this.form.reset({ query: '' });
+    this.runSearch();
+  }
+
+  runSearch() {
+    const q = (this.form.value.query ?? '').trim();
+
+    this.loading = true;
+    this.error = null;
+
+    // Пока реализуем реально только EVENTS -> возвращаем EventDto[]
+    // Остальные табы подключим на следующем шаге, когда будут UI поля под них.
+    if (this.mode === 'EVENTS') {
+      // Пустой q => хотим "все events".
+      // Самый удобный контракт: backend трактует пустой query как "все".
+      this.searchService.searchEvents({ query: q }).subscribe({
+        next: (res) => {
+          this.events = res ?? [];
+          this.loading = false;
+        },
+        error: (e) => {
+          this.loading = false;
+          this.error = 'Search failed';
+          console.error(e);
+        }
+      });
+      return;
+    }
+
+    // временно для остальных табов — не ломаем UI
+    this.loading = false;
   }
 }

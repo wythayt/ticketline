@@ -1,0 +1,34 @@
+<nav class="journal-tabs" aria-label="Journal sections">
+  <div class="journal-tabs__group">
+    <a
+      class="journal-tab"
+      routerLink="/journal/purchased"
+      routerLinkActive="is-active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      Upcoming events
+    </a>
+    <button class="journal-tab journal-tab--ghost" type="button">Active reservations</button>
+  </div>
+
+  <a class="journal-logo" routerLink="/">Ticketline 4.0</a>
+
+  <div class="journal-tabs__group journal-tabs__group--right">
+    <a
+      class="journal-tab"
+      routerLink="/journal/past"
+      routerLinkActive="is-active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      Past events
+    </a>
+    <button class="journal-tab journal-tab--ghost" type="button">Canceled</button>
+    <a class="journal-icon" routerLink="/account" aria-label="Account">
+      <img src="assets/icons/user.svg" alt="" />
+    </a>
+  </div>
+</nav>
+
+<div class="journal-content">
+  <router-outlet></router-outlet>
+</div>

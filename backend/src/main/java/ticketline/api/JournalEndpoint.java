@@ -35,7 +35,11 @@ public class JournalEndpoint {
      */
     @GetMapping
     public List<JournalTicketDto> getAllPurchasedTickets(Authentication authentication) {
-        return journalService.getAllPurchasedTickets(resolveUserId(authentication));
+        Long userId = resolveUserId(authentication);
+        LOG.info("Journal purchased tickets request userId={}", userId);
+        List<JournalTicketDto> tickets = journalService.getAllPurchasedTickets(userId);
+        LOG.info("Journal purchased tickets response count={}", tickets != null ? tickets.size() : 0);
+        return tickets;
     }
 
     /**
@@ -46,7 +50,11 @@ public class JournalEndpoint {
      */
     @GetMapping("/canceled")
     public List<JournalTicketDto> getAllCanceledTickets(Authentication authentication) {
-        return journalService.getAllCanceledTickets(resolveUserId(authentication));
+        Long userId = resolveUserId(authentication);
+        LOG.info("Journal canceled tickets request userId={}", userId);
+        List<JournalTicketDto> tickets = journalService.getAllCanceledTickets(userId);
+        LOG.info("Journal canceled tickets response count={}", tickets != null ? tickets.size() : 0);
+        return tickets;
     }
 
     /**
@@ -58,7 +66,14 @@ public class JournalEndpoint {
      */
     @GetMapping("/receiptId")
     public long getReceiptId(Authentication authentication, @RequestParam("ticketId") long ticketId) {
-        return journalService.getReceiptId(ticketId);
+        Long userId = resolveUserId(authentication);
+        LOG.info("Journal receiptId authName={} ticketId={}",
+            authentication != null ? authentication.getName() : "null",
+            ticketId);
+        LOG.info("Journal receiptId request userId={} ticketId={}", userId, ticketId);
+        long receiptId = journalService.getReceiptId(ticketId);
+        LOG.info("Journal receiptId response ticketId={} receiptId={}", ticketId, receiptId);
+        return receiptId;
     }
 
 

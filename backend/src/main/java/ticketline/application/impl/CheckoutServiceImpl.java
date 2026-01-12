@@ -220,15 +220,14 @@ public class CheckoutServiceImpl implements CheckoutService {
         // 4) Send email with invoice and merged tickets.
         purchaseEmailService.sendPurchaseEmail(resolvedEmail, receiptPdf, combinedTicketPdf);
 
-
-        // 5) Clear purchased items from cart.
-        cartService.deleteAllTickets(userId);
-
-        // 6) Safe puchased tickets to journal
+        // 5) Safe puchased tickets to journal
 
         for (CartItem cartItem : cartItems) {
             journalService.addPurchasedTicketToJournal(userId, cartItem, invoiceDto.invoiceId());
         }
+
+        // 6) Clear purchased items from cart.
+        cartService.deleteAllTickets(userId);
 
     }
 

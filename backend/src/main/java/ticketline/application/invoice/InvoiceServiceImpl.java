@@ -318,6 +318,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public InvoiceDTO getInvoiceForUser(Long invoiceId, String jwtSubject) {
         Invoice invoice = invoiceRepo.findById(invoiceId)
             .orElseThrow(() -> new RuntimeException("Invoice not found"));

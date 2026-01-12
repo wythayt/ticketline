@@ -35,7 +35,7 @@ public class InvoicePdfEndpoint {
      *   GET /api/invoices/123/pdf
      */
     @GetMapping("/{invoiceId}/pdf")
-    public ResponseEntity<Resource> downloadInvoicePdf(@PathVariable Long invoiceId) {
+    public ResponseEntity<Resource> downloadInvoicePdf(@PathVariable("invoiceId") Long invoiceId) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String principalName = authentication != null ? authentication.getName() : null;
 

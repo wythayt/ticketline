@@ -19,6 +19,9 @@ import { CartComponent } from './components/cart/cart.component';
 import { CheckoutShellComponent } from './components/checkout/checkout-shell/checkout-shell.component';
 import { PaymentMethodListComponent } from './components/checkout/payment-method-list/payment-method-list.component';
 import { NewCardPaymentComponent } from './components/checkout/new-card-payment/new-card-payment.component';
+import { JournalPageComponent } from './components/journal/journal-page.component';
+import { PurchasedJournalComponent } from './components/journal/pages/purchased/purchased-journal.component';
+import { PastJournalComponent } from './components/journal/pages/past/past-journal.component';
 
 import { AuthGuard } from './guards/auth.guard';
 import { UserAuthGuard } from './guards/user-auth/user-auth.guard';
@@ -86,6 +89,20 @@ const routes: Routes = [
           import('./components/user-account/payment/add-payment-method.component')
             .then(m => m.AddPaymentMethodComponent)
       }
+    ]
+  },
+
+  // ------------------------------------------------------------------
+  // Journal
+  // ------------------------------------------------------------------
+  {
+    path: 'journal',
+    component: JournalPageComponent,
+    data: { hideHeader: true },
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'purchased', data: { hideHeader: true } },
+      { path: 'purchased', component: PurchasedJournalComponent, data: { hideHeader: true } },
+      { path: 'past', component: PastJournalComponent, data: { hideHeader: true } }
     ]
   },
 

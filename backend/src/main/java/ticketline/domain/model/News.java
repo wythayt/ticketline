@@ -29,7 +29,7 @@ public class News {
     @Column(name = "full_text", nullable = false, columnDefinition = "TEXT")
     private String fullText;
 
-    protected News() {
+    public News() {
         // JPA
     }
 

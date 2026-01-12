@@ -24,8 +24,8 @@ import { AlreadyAuthedGuard } from './guards/user-auth/already-authed.guard';
 
 // NEWS components (standalone)
 import { NewsOverviewComponent } from './components/news/news-overview/news-overview.component';
-import { NewsArchivedComponent } from './components/news/news-archived/news-archived.component';
 import { NewsDetailComponent } from './components/news/news-detail/news-detail.component';
+import {NewsPastComponent} from "./components/news/news-past/news-past.component";
 
 const routes: Routes = [
 
@@ -51,7 +51,7 @@ const routes: Routes = [
   },
   {
     path: 'news/past',
-    component: NewsArchivedComponent,
+    component: NewsPastComponent,
     canActivate: [UserAuthGuard]
   },
   {

@@ -1,0 +1,29 @@
+<section class="news-past">
+  <header class="news-past__header">
+    <h1 class="news-past__title">NEWS ARCHIVE</h1>
+  </header>
+
+  <!-- loading state -->
+  <div *ngIf="loading" class="news-past__state">
+    Loading archived news…
+  </div>
+
+  <!-- empty state -->
+  <div *ngIf="!loading && news.length === 0" class="news-past__state">
+    No archived news yet.
+  </div>
+
+  <!-- list -->
+  <div *ngIf="!loading && news.length > 0" class="news-past__list">
+    <button
+      *ngFor="let item of news"
+      type="button"
+      class="news-past__item-button"
+      (click)="openNews(item.id)"
+    >
+      <!-- та же фигма-карточка, только без NEW-бейджа,
+           потому что item.read = true -->
+      <app-news-card [news]="item"></app-news-card>
+    </button>
+  </div>
+</section>

@@ -91,3 +91,28 @@
   background: #16A34A;
   color: white;
 }
+
+.resolved-label {
+  color: #16A34A;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.actions button,
+.actions a[mat-raised-button],
+.actions a[mat-stroked-button] {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.3px;
+  padding: 8px 24px;
+  border-radius: 4px !important;
+  text-transform: none;
+  min-width: 160px;
+}
+.actions button[color="primary"],
+.actions a[color="primary"] {
+  background-color: #16A34A !important;
+  color: #fff !important;
+  border: none !important;
+}

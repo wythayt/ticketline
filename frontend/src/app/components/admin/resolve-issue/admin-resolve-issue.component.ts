@@ -18,9 +18,10 @@ import { Router } from '@angular/router';
 export class AdminResolveIssueComponent implements OnInit{
   loading = false;
   issues: UnlockRequestDto[] = [];
+  resolvingId: number | null = null;
 
   constructor(
-    private adminUnlockRequests: AdminUnlockRequestService,
+    private api: AdminUnlockRequestService,
     private notify: NotificationService,
     private router: Router
   ) {}
@@ -32,7 +33,7 @@ export class AdminResolveIssueComponent implements OnInit{
   load(): void {
     this.loading = true;
 
-    this.adminUnlockRequests.list().subscribe({
+    this.api.list().subscribe({
       next: (data) => {
         this.issues = data;
         this.loading = false;
@@ -52,5 +53,25 @@ export class AdminResolveIssueComponent implements OnInit{
   openInfo(issue: UnlockRequestDto): void {
     console.log('clicked', issue.id);
     this.router.navigate(['/admin/resolve-issue', issue.id]);
+  }
+
+  resolveIssue(issue: UnlockRequestDto): void {
+    if (issue.status === 'RESOLVED') return;
+    if (this.resolvingId === issue.id) return;
+
+    this.resolvingId = issue.id;
+
+    this.api.resolve(issue.id).subscribe({
+      next: () => {
+        issue.status = 'RESOLVED';
+
+        this.resolvingId = null;
+        this.notify.success('User unlocked and reset email sent');
+      },
+      error: (rawErr) => {
+        this.resolvingId = null;
+        this.notify.error('Failed to resolve issue');
+      }
+    });
   }
 }

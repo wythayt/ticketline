@@ -23,7 +23,22 @@
 
           <div class="actions">
             <button class="btn btn-info" type="button" (click)="openInfo(issue)">INFO</button>
-            <button class="btn btn-resolve" type="button">RESOLVE</button>
+            @if (issue.status !== 'RESOLVED') {
+              <button
+                mat-raised-button
+                color="primary"
+                type="button"
+                (click)="resolveIssue(issue)"
+              >
+                {{ resolvingId === issue.id ? 'RESOLVING…' : 'RESOLVE' }}
+              </button>
+            }
+
+            @if (issue.status === 'RESOLVED') {
+              <span class="resolved-label">
+                ✔ Issue resolved
+              </span>
+            }
           </div>
         </div>
       </div>

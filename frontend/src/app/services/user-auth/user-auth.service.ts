@@ -127,4 +127,12 @@ export class UserAuthService {
       { params: { token } }
     );
   }
+
+  getEmail(): string | null {
+    const token = this.getToken();
+    if (!token) return null;
+
+    const payload = this.decodeJwt(token);
+    return payload?.sub ?? null;
+  }
 }

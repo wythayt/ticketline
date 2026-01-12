@@ -39,14 +39,35 @@ public class NewsEndpoint {
     }
 
     /**
-     * Returns read (past) news for the authenticated user.
-     * @return list of read news summaries
+     * Returns read (archived) news for the authenticated user.
+     *
+     * Supports optional pagination via "page" and "size" query parameters.
+     *
+     * @param page zero-based page index (optional, default 0)
+     * @param size page size (optional, default 50)
+     * @return list of read news summaries for the given page
      */
     @GetMapping("/news/past")
-    public ResponseEntity<List<NewsSummaryDto>> getPast() {
+    public ResponseEntity<List<NewsSummaryDto>> getPast(
+        @RequestParam(name = "page", defaultValue = "0") int page,
+        @RequestParam(name = "size", defaultValue = "50") int size) {
+
         AuthenticatedUser user = currentUserProvider.get();
-        List<NewsSummaryDto> result = newsService.findReadByUser(user.getEmail());
-        return ResponseEntity.ok(result);
+        List<NewsSummaryDto> allRead = newsService.findReadByUser(user.getEmail());
+
+        // simple in-memory pagination (sufficient for our use case)
+        if (page < 0) page = 0;
+        if (size <= 0) size = 50;
+
+        int fromIndex = page * size;
+        if (fromIndex >= allRead.size()) {
+            return ResponseEntity.ok(List.of());
+        }
+
+        int toIndex = Math.min(fromIndex + size, allRead.size());
+        List<NewsSummaryDto> slice = allRead.subList(fromIndex, toIndex);
+
+        return ResponseEntity.ok(slice);
     }
 
     /**

@@ -155,6 +155,53 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
+    public void sendPasswordResetAdminMail(User user, PasswordResetToken token) {
+        String to = user.getEmail();
+        String subject = "Your account has been unlocked – password reset required";
+
+        // Decide base URL at runtime
+        String baseUrl;
+        String kubeHost = System.getenv("KUBERNETES_SERVICE_HOST");
+        if (kubeHost != null && !kubeHost.isBlank()) {
+            // running in k8s
+            baseUrl = "https://25ws-se-pr-inso-04-lmwdubcm3zjecnnwpm6it.apps.student.inso-w.at";
+        } else {
+            // local dev
+            baseUrl = "http://localhost:4200";
+        }
+
+        // normalize (no trailing slash)
+        if (baseUrl.endsWith("/")) {
+            baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
+        }
+
+        String resetLink = baseUrl + "/#/reset-password?token=" + token.getToken();
+
+        String greeting = (user.getFirstName() != null && !user.getFirstName().isBlank())
+            ? user.getFirstName()
+            : "there";
+
+        String body = """
+            Hello %s,
+
+            We’re happy to inform you that your account has been successfully unlocked.
+
+            For security reasons, you are required to reset your password before accessing your account. Please use the link below to set a new password:
+            %s
+
+            This link is valid for a limited time.
+
+            Best regards,
+            Ticketline Support
+            """.formatted(greeting, resetLink);
+
+        log.info("Sending admin initiated password reset email due to unlock-request to user id={}, email={} with link {}",
+            user.getId(), to, resetLink);
+
+        sendEmail(to, subject, body, List.of());
+    }
+
+    @Override
     public void sendLockedAccountMail(User user) {
         String to = user.getEmail();
         String subject = "Your Ticketline account is locked";

@@ -9,6 +9,6 @@ import java.util.List;
 public interface UnlockRequestService {
     UnlockResponseDto create(UnlockRequestCreateDto dto);
     List<UnlockRequestDto> list();
-    void resolve(Long id);
+    void resolve(Long id, String adminEmail);
     UnlockRequestDto getById(Long id);
 }

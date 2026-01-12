@@ -1,12 +1,11 @@
 package ticketline.api.endpoint.admin;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import ticketline.api.dto.unlock.UnlockRequestDto;
 import ticketline.application.unlock.UnlockRequestService;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -27,5 +26,11 @@ public class AdminUnlockRequestEndpoint {
     @GetMapping("/{id}")
     public UnlockRequestDto getById(@PathVariable("id") Long id) {
         return unlockRequestService.getById(id);
+    }
+
+    @PostMapping("/{id}/resolve")
+    public ResponseEntity<Void> resolve(@PathVariable("id") Long id, Principal principal) {
+        unlockRequestService.resolve(id, principal.getName());
+        return ResponseEntity.ok().build();
     }
 }

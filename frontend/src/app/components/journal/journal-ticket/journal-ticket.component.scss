@@ -16,9 +16,6 @@
   background-color: white;
   gap: 16px;
 
-  &.unavailable {
-    background-color: #e4e4e4;
-  }
 }
 
 .date-block {
@@ -52,7 +49,7 @@
   }
 }
 
-.unavailable-text {
+.details {
   min-width: 180px;
   text-align: center;
   font-size: 18px;
@@ -60,10 +57,6 @@
   line-height: 1.2;
   color: #333;
   font-family: Roboto, "Helvetica Neue", sans-serif;
-
-  &.hidden {
-    visibility: hidden;
-  }
 }
 
 .price {
@@ -104,7 +97,8 @@
 }
 
 .pdf,
-.cancel {
+.cancel,
+.buy {
   background: #2c2825;
   color: #ffffff;
   border: none;
@@ -120,5 +114,13 @@
 
   &:hover {
     background: #000000;
+  }
+}
+
+.buy {
+  background: #1d5c4f;
+
+  &:hover {
+    background: #124038;
   }
 }

@@ -33,6 +33,22 @@ public interface JournalService {
     List<JournalTicketDto> getAllCanceledTickets(long userId);
 
     /**
+     * Retrieve all past tickets from the user's journal.
+     *
+     * @param userId id of the user whose past tickets are requested
+     * @return list of past journal ticket DTOs
+     */
+    List<JournalTicketDto> getAllPastTickets(long userId);
+
+    /**
+     * Retrieve all reserved tickets from the user's journal.
+     *
+     * @param userId id of the user whose reserved tickets are requested
+     * @return list of reserved journal ticket DTOs
+     */
+    List<JournalTicketDto> getAllReservedTickets(long userId);
+
+    /**
      * Retrieve the receipt id for a given journal ticket entry.
      *
      * @param ticketId id of the journal ticket entry
@@ -40,5 +56,18 @@ public interface JournalService {
      */
     long getReceiptId(long ticketId);
 
+    /**
+     * Cancel a ticket in the user's journal.
+     *
+     * @param userId id of the user requesting the cancellation
+     * @param ticketId id of the ticket to be canceled
+     */
+    void cancelTicket(long userId, long ticketId);
+
+    /**
+     * Refresh the statuses of all tickets in the journal.
+     * This might involve checking external systems or databases
+     * to update the current status of each ticket.
+     */
     void refreshTicketStatuses();
 }

@@ -1,4 +1,4 @@
-<div class="ticket" [class.unavailable]="item.unavailable">
+<div class="ticket">
   <!-- DATE -->
   <div class="date-block">
     <div class="month">{{ month }}</div>
@@ -11,32 +11,20 @@
     <div class="place">{{ formattedDateTime }} - {{ item.place }}</div>
   </div>
 
-  <!-- STATUS / CATEGORY / SEATS -->
-  <div class="unavailable-text">
-
-    <!-- UNAVAILABLE -->
-    <span *ngIf="item.unavailable">
-    No longer available
-  </span>
-
-    <!-- AVAILABLE -->
-    <ng-container *ngIf="!item.unavailable">
-
-      <!-- CATEGORIES -->
-      <span *ngIf="categorySummary" [title]="categorySummary">
+  <!-- CATEGORY / SEATS -->
+  <div class="details">
+    <!-- CATEGORIES -->
+    <span *ngIf="categorySummary" [title]="categorySummary">
       {{ categorySummary }}
     </span>
 
-      <!-- SEATS -->
-      <span *ngIf="!categorySummary && item.seats?.length"
-            [title]="item.seats.join(', ')">
+    <!-- SEATS -->
+    <span *ngIf="!categorySummary && item.seats?.length"
+          [title]="item.seats.join(', ')">
       Seats:
-        {{ item.seats.slice(0, 3).join(', ') }}
-        <span *ngIf="item.seats.length > 3">…</span>
+      {{ item.seats.slice(0, 3).join(', ') }}
+      <span *ngIf="item.seats.length > 3">…</span>
     </span>
-
-    </ng-container>
-
   </div>
 
   <!-- PRICE -->
@@ -49,7 +37,8 @@
 
   <!-- PDF RECEIPT / CANCEL -->
   <div class="actions">
-    <button class="cancel" *ngIf="canCancel">CANCEL</button>
-    <button class="pdf" (click)="onDownloadReceipt()">PDF RECEIPT</button>
+    <button class="buy" *ngIf="showBuy" type="button">BUY TICKET</button>
+    <button class="cancel" *ngIf="showCancel && canCancel" (click)="onCancel()">CANCEL</button>
+    <button class="pdf" *ngIf="showPdf" (click)="onDownloadReceipt()">PDF RECEIPT</button>
   </div>
 </div>

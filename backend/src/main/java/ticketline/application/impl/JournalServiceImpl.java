@@ -6,12 +6,18 @@ import org.springframework.stereotype.Service;
 import ticketline.api.dto.JournalTicketDto;
 import ticketline.api.mapper.JournalMapper;
 import ticketline.application.JournalService;
+import ticketline.application.SeatMapService;
 import ticketline.domain.model.CartItem;
+import ticketline.domain.model.Performance;
 import ticketline.domain.model.TicketInfo;
 import ticketline.domain.repository.JournalRepository;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.Types.JournalItemType;
+import ticketline.infrastructure.Types.VenueType;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 @Service
@@ -21,15 +27,18 @@ public class JournalServiceImpl implements JournalService {
     private final JournalMapper journalMapper;
     private final JournalRepository journalRepository;
     private final  UserRepository userRepository;
+    private final SeatMapService seatMapService;
 
     public JournalServiceImpl(
         JournalMapper journalMapper,
         JournalRepository journalRepository,
-        UserRepository userRepository
+        UserRepository userRepository,
+        SeatMapService seatMapService
     ) {
         this.journalMapper = journalMapper;
         this.journalRepository = journalRepository;
         this.userRepository = userRepository;
+        this.seatMapService = seatMapService;
     }
 
     @Override
@@ -56,8 +65,32 @@ public class JournalServiceImpl implements JournalService {
 
     @Override
     public List<JournalTicketDto> getAllCanceledTickets(long userId) {
-        LOG.info("Get canceled tickets userId={} (not implemented)", userId);
-        return List.of();
+        LOG.info("Get canceled tickets userId={}", userId);
+        List<JournalTicketDto> result = journalRepository.findAllByUser_IdAndType(userId, JournalItemType.CANCELED).stream()
+            .map(journalMapper::ticketInfoToDto)
+            .toList();
+        LOG.info("Get canceled tickets result count={} userId={}", result.size(), userId);
+        return result;
+    }
+
+    @Override
+    public List<JournalTicketDto> getAllPastTickets(long userId) {
+        LOG.info("Get past tickets userId={}", userId);
+        List<JournalTicketDto> result = journalRepository.findAllByUser_IdAndType(userId, JournalItemType.PAST).stream()
+            .map(journalMapper::ticketInfoToDto)
+            .toList();
+        LOG.info("Get past tickets result count={} userId={}", result.size(), userId);
+        return result;
+    }
+
+    @Override
+    public List<JournalTicketDto> getAllReservedTickets(long userId) {
+        LOG.info("Get reserved tickets userId={}", userId);
+        List<JournalTicketDto> result = journalRepository.findAllByUser_IdAndType(userId, JournalItemType.RESERVATION).stream()
+            .map(journalMapper::ticketInfoToDto)
+            .toList();
+        LOG.info("Get reserved tickets result count={} userId={}", result.size(), userId);
+        return result;
     }
 
     @Override
@@ -65,6 +98,53 @@ public class JournalServiceImpl implements JournalService {
         LOG.info("Get receiptId ticketId={}", ticketId);
         Long receiptId = journalRepository.findReceiptIdById(ticketId);
         return receiptId != null ? receiptId : 0L;
+    }
+
+    @Override
+    public void cancelTicket(long userId, long ticketId) {
+        TicketInfo ticket = journalRepository.findTicketInfoById(ticketId);
+
+        Performance performance = ticket.getPerformance();
+        LocalDate performanceDate = performance.getDate();
+        LocalTime performanceTime = performance.getTime();
+
+        LocalDateTime performanceDateTime = LocalDateTime.of(
+            performanceDate,
+            performanceTime != null ? performanceTime : LocalTime.MIDNIGHT
+        );
+
+        if (!performanceDateTime.isAfter(LocalDateTime.now().plusHours(24))) {
+            LOG.warn("Cancel ticket failed userId={} ticketId={} - performance too soon", userId, ticketId);
+            throw new IllegalArgumentException("Cancellation is only allowed more than 24 hours before performance");
+        }
+
+        if(userId != ticket.getUser().getId()) {
+            LOG.warn("Cancel ticket failed userId={} ticketId={} - ticket does not belong to user", userId, ticketId);
+            throw new IllegalArgumentException("Ticket does not belong to user");
+        }
+
+        ticket.setType(JournalItemType.CANCELED);
+        journalRepository.save(ticket);
+
+        VenueType type = ticket.getPerformance().getVenueLayout().getType();
+
+        switch (type) {
+            case STANDING:
+                seatMapService.releaseStanding(userId, ticket.getPerformance().getPerformanceId(), ticket.getQuantity());
+                break;
+
+            case SEATED:
+                for (Long seatId : ticket.getSeatIds()) {
+                    seatMapService.releaseSeat(userId, ticket.getPerformance().getPerformanceId(), seatId);
+                }
+                break;
+
+            case SECTOR:
+                seatMapService.releaseSector(userId, ticket.getPerformance().getPerformanceId(), ticket.getSectorId(), ticket.getQuantity());
+                break;
+        }
+
+        LOG.info("Ticket canceled userId={} ticketId={}", userId, ticketId);
     }
 
     @Override

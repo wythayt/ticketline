@@ -4,6 +4,10 @@
   </header>
 
   <div class="ticket-list">
-    <app-journal-ticket *ngFor="let ticket of tickets" [item]="ticket"></app-journal-ticket>
+    <app-journal-ticket
+      *ngFor="let ticket of tickets"
+      [item]="ticket"
+      (canceled)="removeTicket($event)"
+    ></app-journal-ticket>
   </div>
 </section>

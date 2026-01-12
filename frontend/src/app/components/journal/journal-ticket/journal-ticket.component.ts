@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { switchMap } from 'rxjs';
 import { CartItemDto } from '../../../dtos/cart-item';
 import { JournalService } from '../../../services/journal.service';
@@ -11,6 +11,10 @@ import { JournalService } from '../../../services/journal.service';
 })
 export class JournalTicketComponent {
   @Input() item!: CartItemDto;
+  @Input() showPdf = true;
+  @Input() showCancel = true;
+  @Input() showBuy = false;
+  @Output() canceled = new EventEmitter<number>();
 
   constructor(private journalService: JournalService) {}
 
@@ -38,8 +42,7 @@ export class JournalTicketComponent {
   }
 
   get formattedPrice() {
-    const price = this.item.unavailable ? 0 : this.item.price;
-    return price.toFixed(2);
+    return this.item.price.toFixed(2);
   }
 
   get canCancel(): boolean {
@@ -93,6 +96,21 @@ export class JournalTicketComponent {
           popup.close();
         }
         console.error('[journal] failed to load receipt pdf', err);
+      }
+    });
+  }
+
+  onCancel(): void {
+    if (!this.item?.id) {
+      return;
+    }
+
+    this.journalService.cancelTicket(this.item.id).subscribe({
+      next: () => {
+        this.canceled.emit(this.item.id);
+      },
+      error: (err) => {
+        console.error('[journal] failed to cancel ticket', err);
       }
     });
   }

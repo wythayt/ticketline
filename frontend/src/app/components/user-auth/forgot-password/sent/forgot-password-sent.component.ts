@@ -2,6 +2,7 @@ import {Component, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {NgIf} from '@angular/common';
 import {NotificationService} from "../../../../core/notification.service";
+import {UserAuthService} from "../../../../services/user-auth/user-auth.service";
 
 @Component({
   selector: 'app-forgot-password-sent',
@@ -23,7 +24,8 @@ export class ForgotPasswordSentComponent implements OnInit, OnDestroy {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private notify: NotificationService
+    private notify: NotificationService,
+    private auth: UserAuthService
   ) {
   }
 
@@ -70,11 +72,22 @@ export class ForgotPasswordSentComponent implements OnInit, OnDestroy {
   }
 
   onResend(): void {
-    if (!this.canResend) return;
-    // TODO: call real forgot-password endpoint
-    this.notify.success(
-      'If an account exists for this email, a reset link was sent.'
-    );
-    this.startCountdown();
+    if (!this.canResend || !this.email) return;
+
+    this.canResend = false;
+
+    this.auth.forgotPassword({ email: this.email })
+      .subscribe({
+        next: (res) => {
+          this.notify.success(
+            res.message ?? 'If an account exists for this email, a reset link was sent.'
+          );
+          this.startCountdown();
+        },
+        error: () => {
+          this.notify.error('Could not resend reset link. Please try again.');
+          this.startCountdown();
+        }
+      });
   }
 }

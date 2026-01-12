@@ -24,4 +24,6 @@ public interface PasswordResetService {
     ForgotPasswordResponseDto requestReset(String email, ResetInitiator initiator);
 
     ResetPasswordResponseDto resetPassword(String token, String newPassword);
+
+    long getRemainingSeconds(String token);
 }

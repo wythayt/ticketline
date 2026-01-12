@@ -141,6 +141,43 @@ public class PasswordResetServiceImpl implements PasswordResetService {
         return new ResetPasswordResponseDto("Password has been reset.");
     }
 
+    @Override
+    public long getRemainingSeconds(String tokenValue) {
+        // 1) Validate token format first – same as resetPassword
+        tokenValidator.validate(tokenValue);
+
+        // 2) Load token
+        PasswordResetToken token = tokenRepository.findByToken(tokenValue)
+            .orElseThrow(() -> {
+                log.warn("Remaining time requested with unknown token");
+                return new IllegalArgumentException("Invalid reset token");
+            });
+
+        // 3) State checks (single-use, not expired)
+        if (token.isUsed()) {
+            log.warn("Remaining time requested for already used password reset token id={}", token.getId());
+            throw new IllegalStateException("Reset token has already been used");
+        }
+
+        Instant now = Instant.now();
+        Instant expiresAt = token.getExpiresAt();
+
+        if (expiresAt == null || !expiresAt.isAfter(now)) {
+            log.warn("Remaining time requested for expired password reset token id={}", token.getId());
+            throw new IllegalStateException("Reset token has expired");
+        }
+
+        // 4) Compute remaining seconds (non-negative)
+        long remaining = Duration.between(now, expiresAt).getSeconds();
+
+        if (remaining < 0) {
+            remaining = 0;
+        }
+
+        log.debug("Remaining time for password reset token id={} is {} seconds", token.getId(), remaining);
+        return remaining;
+    }
+
 
     protected PasswordResetToken createTokenForUser(User user) {
         String rawToken = tokenGenerator.generateToken();

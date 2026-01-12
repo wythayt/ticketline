@@ -57,6 +57,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/unlock-requests").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/forgot-password").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/reset-password").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/reset-password/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/reset-password/remaining").permitAll()
 
                 .requestMatchers("/scan", "/scan/**").permitAll()
 

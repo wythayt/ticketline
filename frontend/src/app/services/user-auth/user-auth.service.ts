@@ -11,6 +11,7 @@ import {ResetPasswordResponseDto} from "../../dtos/auth/reset-password-response.
 import {ResetPasswordRequestDto} from "../../dtos/auth/reset-password-request.dto";
 import {ForgotPasswordResponseDto} from "../../dtos/auth/forgot-password-response.dto";
 import {ForgotPasswordRequestDto} from "../../dtos/auth/forgot-password-request.dto";
+import {ResetTokenRemainingResponseDto} from "../../dtos/auth/reset-token-remaining.dto";
 
 @Injectable({providedIn: 'root'})
 export class UserAuthService {
@@ -99,19 +100,31 @@ export class UserAuthService {
   forgotPassword(
     req: ForgotPasswordRequestDto
   ): Observable<ForgotPasswordResponseDto> {
-    // TODO: implement real call
-    return this.http.post<ForgotPasswordResponseDto>(`${this.apiBase}/forgot`, req);
+    return this.http.post<ForgotPasswordResponseDto>(
+      `${this.apiBase}/forgot-password`,
+      req
+    );
   }
 
   resetPassword(
     req: ResetPasswordRequestDto
   ): Observable<ResetPasswordResponseDto> {
-    // TODO: implement real call
-    return this.http.post<ResetPasswordResponseDto>(`${this.apiBase}/forgot/reset`, req);
+    return this.http.post<ResetPasswordResponseDto>(
+      `${this.apiBase}/reset-password`,
+      req
+    );
   }
 
   onForgotPasswordClick(): void {
-    // TODO: navigate to /forgot-password
     this.router.navigate(['/forgot-password']);
+  }
+
+  getResetTokenRemaining(
+    token: string
+  ): Observable<ResetTokenRemainingResponseDto> {
+    return this.http.get<ResetTokenRemainingResponseDto>(
+      `${this.apiBase}/reset-password/remaining`,
+      { params: { token } }
+    );
   }
 }

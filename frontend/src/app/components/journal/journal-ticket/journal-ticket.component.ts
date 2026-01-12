@@ -42,6 +42,14 @@ export class JournalTicketComponent {
     return price.toFixed(2);
   }
 
+  get canCancel(): boolean {
+    if (!this.item?.date) return false;
+    const eventTime = new Date(this.item.date).getTime();
+    if (Number.isNaN(eventTime)) return false;
+
+    return eventTime - Date.now() > 24 * 60 * 60 * 1000;
+  }
+
   get categorySummary() {
     const categories = this.item.categories;
     if (!categories) return null;

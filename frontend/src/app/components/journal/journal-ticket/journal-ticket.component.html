@@ -47,6 +47,9 @@
   <!-- QUANTITY -->
   <input type="number" class="qty" [value]="item.quantity" readonly />
 
-  <!-- PDF RECEIPT -->
-  <button class="pdf" (click)="onDownloadReceipt()">PDF RECEIPT</button>
+  <!-- PDF RECEIPT / CANCEL -->
+  <div class="actions">
+    <button class="cancel" *ngIf="canCancel">CANCEL</button>
+    <button class="pdf" (click)="onDownloadReceipt()">PDF RECEIPT</button>
+  </div>
 </div>

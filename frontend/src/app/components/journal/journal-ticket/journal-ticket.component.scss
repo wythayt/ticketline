@@ -97,8 +97,14 @@
   }
 }
 
-.pdf {
+.actions {
   justify-self: end;
+  display: flex;
+  gap: 12px;
+}
+
+.pdf,
+.cancel {
   background: #2c2825;
   color: #ffffff;
   border: none;

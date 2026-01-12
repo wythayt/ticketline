@@ -49,7 +49,7 @@ export class UserLoginComponent {
       next: () => {
         this.loading = false;
         this.notify.success('Welcome back!');
-        this.router.navigate(['/']);
+        this.router.navigate(['/news']);
       },
       error: (rawErr) => {
         this.loading = false;

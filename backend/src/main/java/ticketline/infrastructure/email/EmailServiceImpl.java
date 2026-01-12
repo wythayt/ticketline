@@ -205,4 +205,119 @@ public class EmailServiceImpl implements EmailService {
 
         sendEmail(to, subject, body, Collections.emptyList());
     }
+
+    @Override
+    public void sendUnlockConfirmationMail(User user) {
+        String to = user.getEmail();
+        String subject = "Your account unlock request is being processed";
+
+        String greeting = (user.getFirstName() != null && !user.getFirstName().isBlank())
+            ? user.getFirstName()
+            : "there";
+
+        String body = """
+            Hello %s,
+
+            Thank you for contacting us.
+
+            We have received your request to unlock your account. Your request has been successfully submitted and is currently under review by our team.
+
+            Please note that the verification process may take some time. We kindly ask you to wait for further instructions.
+
+            Thank you for your patience and understanding.
+
+            Best regards,
+            Ticketline Support
+            """.formatted(greeting);
+
+        log.info(
+            "Sending locked account confirmation email about unlock-request to user id={}, email={}",
+            user.getId(), to
+        );
+
+        sendEmail(to, subject, body, Collections.emptyList());
+    }
+
+    @Override
+    public void sendUnlockNotLockedMail(User user) {
+        String to = user.getEmail();
+        String subject = "Your account unlock request – no action required";
+
+        // Decide base URL at runtime (no profiles)
+        String baseUrl;
+        String kubeHost = System.getenv("KUBERNETES_SERVICE_HOST");
+        if (kubeHost != null && !kubeHost.isBlank()) {
+            // Running on Kubernetes
+            baseUrl = "https://25ws-se-pr-inso-04-lmwdubcm3zjecnnwpm6it.apps.student.inso-w.at";
+        } else {
+            // Local dev
+            baseUrl = "http://localhost:4200";
+        }
+
+        // Normalize: remove trailing slash if present
+        if (baseUrl.endsWith("/")) {
+            baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
+        }
+
+        // Append unlock request page (hash route)
+        String loginLink = baseUrl + "/#/login";
+
+        String greeting = (user.getFirstName() != null && !user.getFirstName().isBlank())
+            ? user.getFirstName()
+            : "there";
+
+        String body = """
+            Hello %s,
+
+            Thank you for contacting us.
+
+            We have reviewed your request and confirmed that your account is not locked. You should be able to access your account without any issues.
+
+            Please use the link below to log in:
+
+            %s
+
+            Best regards,
+            Ticketline Support
+            """.formatted(greeting, loginLink);
+
+        log.info(
+            "Sending not locked account notification email about unlock-request to user id={}, email={} with unlock-link={}",
+            user.getId(), to, loginLink
+        );
+
+        sendEmail(to, subject, body, Collections.emptyList());
+    }
+
+    @Override
+    public void sendUnlockAlreadyOpenRequestMail(User user) {
+        String to = user.getEmail();
+        String subject = "Your request to unlock your account is still open";
+
+        String greeting = (user.getFirstName() != null && !user.getFirstName().isBlank())
+            ? user.getFirstName()
+            : "there";
+
+        String body = """
+            Hello %s,
+
+            Thank you for contacting us.
+
+            Our records show that you already have an open request regarding your account access. This request is currently being reviewed by our support team.
+
+            There is no need to submit a new request at this time. Please wait for further updates — we will notify you as soon as there is any progress.
+
+            Thank you for your patience and understanding.
+
+            Best regards,
+            Ticketline Support
+            """.formatted(greeting);
+
+        log.info(
+            "Sending email about existing unlock-request to user id={}, email={}",
+            user.getId(), to
+        );
+
+        sendEmail(to, subject, body, Collections.emptyList());
+    }
 }

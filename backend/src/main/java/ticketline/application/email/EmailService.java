@@ -25,7 +25,13 @@ public interface EmailService {
         List<EmailAttachment> attachments
     );
 
-  void sendPasswordResetMail(User user, PasswordResetToken token);
+    void sendPasswordResetMail(User user, PasswordResetToken token);
 
     void sendLockedAccountMail(User user);
+
+    void sendUnlockConfirmationMail(User user);
+
+    void sendUnlockNotLockedMail(User user);
+
+    void sendUnlockAlreadyOpenRequestMail(User user);
 }

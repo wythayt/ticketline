@@ -9,10 +9,9 @@ import {
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {UserAuthService} from '../../../../services/user-auth/user-auth.service';
 import {NotificationService} from '../../../../core/notification.service';
-import {passwordValidator} from "../../validators/password.validator";
-import {NgIf} from "@angular/common";
+import {passwordValidator} from '../../validators/password.validator';
+import {NgIf} from '@angular/common';
 
-//http://localhost:4200/#/reset-password?token=test123
 @Component({
   selector: 'app-reset-password-page',
   templateUrl: './reset-password-page.component.html',
@@ -64,7 +63,29 @@ export class ResetPasswordPageComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.startExpiryCountdown();
+    this.auth.getResetTokenRemaining(this.token).subscribe({
+      next: (res) => {
+        const remaining = res?.remainingSeconds ?? 0;
+        if (remaining <= 0) {
+          this.markAsExpired();
+          return;
+        }
+        this.startExpiryCountdown(remaining);
+      },
+      error: (err) => {
+        const status = err?.status;
+        const backendMessage = err?.error?.message as string | undefined;
+
+        if (status === 400 || status === 409) {
+          this.markTokenInvalid(
+            backendMessage || 'This reset link is invalid or has expired. Please request a new one.'
+          );
+          return;
+        }
+
+        this.startExpiryCountdown(this.expiryTotalSeconds);
+      }
+    });
   }
 
   ngOnDestroy(): void {
@@ -84,8 +105,8 @@ export class ResetPasswordPageComponent implements OnInit, OnDestroy {
     return `${m}:${s.toString().padStart(2, '0')}`;
   }
 
-  private startExpiryCountdown(): void {
-    this.expiryRemainingSeconds = this.expiryTotalSeconds;
+  private startExpiryCountdown(initialSeconds: number): void {
+    this.expiryRemainingSeconds = initialSeconds;
     this.isExpired = false;
 
     if (this.timerId !== null) {

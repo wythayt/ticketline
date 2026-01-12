@@ -6,6 +6,7 @@ import ticketline.api.dto.auth.ForgotPasswordRequestDto;
 import ticketline.api.dto.auth.ForgotPasswordResponseDto;
 import ticketline.api.dto.auth.ResetPasswordRequestDto;
 import ticketline.api.dto.auth.ResetPasswordResponseDto;
+import ticketline.api.dto.auth.ResetTokenRemainingResponseDto;
 import ticketline.application.auth.password_reset.PasswordResetService;
 import ticketline.application.auth.password_reset.ResetInitiator;
 
@@ -59,5 +60,18 @@ public class PasswordResetEndpoint {
         ResetPasswordResponseDto response =
             new ResetPasswordResponseDto("Password has been reset.");
         return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Returns remaining validity time (in seconds) for a given reset token.
+     * Returns 0 if the token is expired. For invalid tokens, the service
+     * should throw the same exceptions as the reset endpoint (mapped to 400/409).
+     */
+    @GetMapping("/reset-password/remaining")
+    public ResponseEntity<ResetTokenRemainingResponseDto> getRemaining(
+        @RequestParam("token") String token
+    ) {
+        long remaining = passwordResetService.getRemainingSeconds(token);
+        return ResponseEntity.ok(new ResetTokenRemainingResponseDto(remaining));
     }
 }

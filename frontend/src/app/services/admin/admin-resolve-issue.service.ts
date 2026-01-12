@@ -16,6 +16,10 @@ export class AdminUnlockRequestService {
   }
 
   getById(id: number): Observable<UnlockRequestDto> {
-    return this.http.get<UnlockRequestDto>(`/api/admin/unlock-requests/${id}`);
+    return this.http.get<UnlockRequestDto>(`${this.url}/${id}`);
+  }
+
+  resolve(id: number): Observable<void> {
+    return this.http.post<void>(`${this.url}/${id}/resolve`, {});
   }
 }

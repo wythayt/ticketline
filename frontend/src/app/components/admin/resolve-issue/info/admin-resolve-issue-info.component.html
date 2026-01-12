@@ -28,7 +28,22 @@
   </div>
 
   <div class="actions right">
-    <button mat-raised-button color="primary" type="button" (click)="resolve()">RESOLVE</button>
+    @if (dto.status !== 'RESOLVED') {
+      <button
+        mat-raised-button
+        color="primary"
+        type="button"
+        (click)="resolve()"
+      >
+        {{ resolving ? 'RESOLVING…' : 'RESOLVE' }}
+      </button>
+    }
+
+    @if (dto.status === 'RESOLVED') {
+      <span class="resolved-label">
+      ✔ Issue resolved
+    </span>
+    }
   </div>
 }
 </section>

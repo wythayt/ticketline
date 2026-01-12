@@ -6,6 +6,7 @@ import { UnlockRequestDto } from '../../../../dtos/unlock-request';
 import {NotificationService} from "../../../../core/notification.service";
 import {normalizeHttpError} from "../../../user-auth";
 import { RouterModule } from '@angular/router';
+import { UserAuthService } from '../../../../services/user-auth/user-auth.service';
 
 @Component({
   selector: 'app-admin-resolve-issue-info',
@@ -19,12 +20,14 @@ export class AdminResolveIssueInfoComponent implements OnInit {
   loading = false;
   dto?: UnlockRequestDto;
   issueId!: number;
+  resolving = false;
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private api: AdminUnlockRequestService,
-    private notify: NotificationService
+    private notify: NotificationService,
+    private auth: UserAuthService
   ) {}
 
   ngOnInit(): void {
@@ -51,7 +54,29 @@ export class AdminResolveIssueInfoComponent implements OnInit {
 
 
   resolve(): void {
-    // TODO: backend resolve
-    console.log('RESOLVE', this.issueId);
+    if (!this.dto || this.dto.status === 'RESOLVED') return;
+    if (this.resolving) return;
+
+    this.resolving = true;
+
+    this.api.resolve(this.dto.id).subscribe({
+      next: () => {
+        this.resolving = false;
+
+        this.dto.status = 'RESOLVED';
+        this.dto.resolvedAt = new Date().toISOString();
+        const adminEmail = this.auth.getEmail();
+        if (adminEmail) {
+          this.dto.resolvedBy = adminEmail;
+        }
+        this.notify.success(
+          'User unlocked and password reset email sent'
+        );
+        },
+      error: () => {
+        this.resolving = false;
+        this.notify.error('Failed to resolve issue');
+      }
+    });
   }
 }

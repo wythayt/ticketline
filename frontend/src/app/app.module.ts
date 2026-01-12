@@ -30,8 +30,9 @@ import { UserAuthInterceptor } from './interceptors/user-auth/user-auth.intercep
 
 // NEWS standalone components
 import { NewsOverviewComponent } from './components/news/news-overview/news-overview.component';
-import { NewsArchivedComponent } from './components/news/news-archived/news-archived.component';
 import { NewsDetailComponent } from './components/news/news-detail/news-detail.component';
+import {NewsPastComponent} from "./components/news/news-past/news-past.component";
+import {NewsCardComponent} from "./components/news/news-card/news-card.component";
 
 @NgModule({
   declarations: [
@@ -60,8 +61,9 @@ import { NewsDetailComponent } from './components/news/news-detail/news-detail.c
     HomeComponent,
     EventsComponent,
     NewsOverviewComponent,
-    NewsArchivedComponent,
-    NewsDetailComponent
+    NewsDetailComponent,
+    NewsCardComponent,
+    NewsPastComponent
   ],
   providers: [
     provideHttpClient(withInterceptorsFromDi()),

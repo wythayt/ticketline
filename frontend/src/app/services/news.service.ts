@@ -22,7 +22,8 @@ export class NewsService {
   /**
    * Loads past (read) news for the authenticated user.
    */
-  getPastNews(): Observable<NewsSummaryDto[]> {
-    return this.http.get<NewsSummaryDto[]>(`${this.baseUrl}/past`);
+  getPast(): Observable<NewsSummaryDto[]> {
+    return this.http.get<NewsSummaryDto[]>('/api/news/past');
   }
+
 }

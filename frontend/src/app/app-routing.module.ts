@@ -44,7 +44,7 @@ const routes: Routes = [
   { path: 'unlock-request', component: UnlockRequestComponent, canActivate: [AlreadyAuthedGuard] },
   {path: 'forgot-password', component: ForgotPasswordPageComponent, canActivate: [AlreadyAuthedGuard]},
   {path: 'forgot-password/sent', component: ForgotPasswordSentComponent, canActivate: [AlreadyAuthedGuard]},
-  {path: 'reset-password', component: ResetPasswordPageComponent, canActivate: [AlreadyAuthedGuard]},
+  {path: 'reset-password', component: ResetPasswordPageComponent},
   // ---------------------------------------------------
   // USER AREA (with UserLayout + header)
   // ---------------------------------------------------

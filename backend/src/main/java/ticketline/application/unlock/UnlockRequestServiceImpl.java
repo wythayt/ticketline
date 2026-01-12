@@ -7,11 +7,14 @@ import ticketline.api.dto.unlock.UnlockRequestCreateDto;
 import ticketline.api.dto.unlock.UnlockRequestDto;
 import ticketline.api.dto.unlock.UnlockResponseDto;
 import ticketline.application.auth.login.UserLoginServiceImpl;
+import ticketline.application.auth.password_reset.PasswordResetService;
+import ticketline.application.auth.password_reset.ResetInitiator;
 import ticketline.application.auth.validation.AuthFieldValidatorImpl;
 import ticketline.application.email.EmailService;
 import ticketline.domain.model.UnlockRequest;
 import ticketline.domain.model.User;
 import ticketline.api.dto.unlock.UnlockRequestStatus;
+import ticketline.domain.repository.PasswordResetTokenRepository;
 import ticketline.domain.repository.UnlockRequestRepository;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.exception.NotFoundException;
@@ -30,15 +33,18 @@ public class UnlockRequestServiceImpl implements UnlockRequestService {
     private final UserRepository userRepository;
     private final AuthFieldValidatorImpl validator;
     private final EmailService emailService;
+    private final PasswordResetService passwordResetService;
 
     public UnlockRequestServiceImpl(UserRepository userRepository,
                                     UnlockRequestRepository unlockRequestRepository,
                                     AuthFieldValidatorImpl validator,
-                                    EmailService emailService) {
+                                    EmailService emailService,
+                                    PasswordResetService passwordResetService) {
         this.userRepository = userRepository;
         this.unlockRequestRepository = unlockRequestRepository;
         this.validator = validator;
         this.emailService = emailService;
+        this.passwordResetService = passwordResetService;
     }
     @Override
     public UnlockResponseDto create(UnlockRequestCreateDto dto) {
@@ -134,7 +140,36 @@ public class UnlockRequestServiceImpl implements UnlockRequestService {
     }
 
     @Override
-    public void resolve(Long id) {
+    public void resolve(Long id, String adminEmail) {
+        UnlockRequest request = unlockRequestRepository.findById(id)
+            .orElseThrow(() ->
+                new NotFoundException("Unlock request not found: " + id)
+            );
+
+        if (request.getStatus() == UnlockRequestStatus.RESOLVED) {
+            LOG.info("Unlock request already resolved: {}", id);
+            return;
+        }
+
+        User user = userRepository.findById(request.getUserId())
+            .orElseThrow(() -> new NotFoundException("User not found"));
+
+        user.setLocked(false);
+        user.setFailedAttempts(0);
+        user.setLockReason(null);
+        user.setLockTimestamp(null);
+
+        user.setTokenVersion(user.getTokenVersion() + 1);
+
+        userRepository.save(user);
+
+        request.setStatus(UnlockRequestStatus.RESOLVED);
+        request.setResolvedAt(OffsetDateTime.now());
+        request.setResolvedBy(adminEmail);
+
+        unlockRequestRepository.save(request);
+
+        passwordResetService.requestReset(user.getEmail(), ResetInitiator.ADMIN);
 
     }
 

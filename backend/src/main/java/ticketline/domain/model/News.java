@@ -33,6 +33,19 @@ public class News {
         // JPA
     }
 
+    public News(String title,
+                String imageUrl,
+                OffsetDateTime publicationDate,
+                String summary,
+                String fullText) {
+
+        this.title = title;
+        this.imageUrl = imageUrl;
+        this.publicationDate = publicationDate;
+        this.summary = summary;
+        this.fullText = fullText;
+    }
+
     public Long getId() {
         return id;
     }

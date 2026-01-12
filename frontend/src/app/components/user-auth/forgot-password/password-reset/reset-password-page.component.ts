@@ -131,12 +131,43 @@ export class ResetPasswordPageComponent implements OnInit, OnDestroy {
     this.errorMessage = null;
     this.successMessage = null;
 
-    window.setTimeout(() => {
-      this.isSubmitting = false;
-      this.successMessage = 'Your password has been updated. You can now sign in.';
-      this.notify.success(this.successMessage!);
-      this.router.navigate(['/login']);
-    }, 800);
+    const newPassword = this.form.value.newPassword;
+    const confirmPassword = this.form.value.confirmPassword;
+
+    this.auth.resetPassword({
+      token: this.token,
+      newPassword,
+      confirmPassword
+    }).subscribe({
+      next: (res) => {
+        this.isSubmitting = false;
+        this.successMessage = res.message ?? 'Your password has been updated. You can now sign in.';
+        this.notify.success(this.successMessage!);
+        this.router.navigate(['/login']);
+      },
+      error: (err) => {
+        this.isSubmitting = false;
+
+        const status = err?.status;
+        const backendMessage = err?.error?.message as string | undefined;
+
+        if (status === 400 || status === 409) {
+          this.markTokenInvalid(
+            backendMessage || 'This reset link is invalid or has expired. Please request a new one.'
+          );
+          return;
+        }
+
+        if (status === 422) {
+          this.errorMessage = backendMessage || 'Your new password does not meet the security requirements.';
+          this.notify.error(this.errorMessage);
+          return;
+        }
+
+        this.errorMessage = backendMessage || 'Something went wrong while resetting your password.';
+        this.notify.error(this.errorMessage);
+      }
+    });
   }
 
   onRequestNewLink(): void {

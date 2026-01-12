@@ -4,6 +4,7 @@ import {NotificationService} from '../../../core/notification.service';
 import {emailValidator} from '../validators/email.validator';
 import {NavigationStart, Router, RouterLink, ActivatedRoute} from '@angular/router';
 import {NgIf} from '@angular/common';
+import {UserAuthService} from "../../../services/user-auth/user-auth.service";
 
 @Component({
   selector: 'app-forgot-password-page',
@@ -29,7 +30,8 @@ export class ForgotPasswordPageComponent implements OnInit {
     private notify: NotificationService,
     private router: Router,
     private renderer: Renderer2,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private auth: UserAuthService
   ) {
     router.events.subscribe(ev => {
       if (ev instanceof NavigationStart) {
@@ -57,16 +59,28 @@ export class ForgotPasswordPageComponent implements OnInit {
     }
 
     this.loading = true;
-    // TODO: this.auth.forgotPassword({email: this.form.value.email }).subscribe(...)
-    setTimeout(() => {
-      this.loading = false;
-      const email = this.form.value.email;
-      this.router.navigate(
-        ['/forgot-password/sent'],
-        {queryParams: {email}}
-      );
-    }, 400);
+
+    const email = this.form.value.email;
+
+    this.auth.forgotPassword({email})
+      .subscribe({
+        next: (res) => {
+          this.loading = false;
+          this.notify.success(res.message ?? 'If an account exists for this email, a reset link was sent.');
+
+          this.router.navigate(
+            ['/forgot-password/sent'],
+            {queryParams: {email}}
+          );
+        },
+        error: (err) => {
+          this.loading = false;
+          const msg = err?.error?.message || 'Could not process password reset request. Please try again.';
+          this.notify.error(msg);
+        }
+      });
   }
+
 
   get f() {
     return this.form.controls;

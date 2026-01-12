@@ -1,4 +1,28 @@
 <section class="news-overview">
-  <h1>NEWS</h1>
-  <p>News overview works (skeleton).</p>
+  <header class="news-overview__header">
+    <h1 class="news-overview__title">NEWS</h1>
+  </header>
+
+  <div *ngIf="loading" class="news-overview__state">
+    Loading news…
+  </div>
+
+  <div *ngIf="!loading && error" class="news-overview__state news-overview__state--error">
+    {{ error }}
+  </div>
+
+  <div *ngIf="!loading && !error && news.length === 0" class="news-overview__state">
+    No new news at the moment.
+  </div>
+
+  <div *ngIf="!loading && !error && news.length > 0" class="news-overview__list">
+    <button
+      *ngFor="let item of news"
+      type="button"
+      class="news-overview__item-button"
+      (click)="openDetail(item.id)"
+    >
+      <app-news-card [news]="item"></app-news-card>
+    </button>
+  </div>
 </section>

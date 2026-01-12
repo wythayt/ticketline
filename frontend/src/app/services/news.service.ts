@@ -1,27 +1,28 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { NewsSummaryDto } from '../dtos/news/news-summary';
-import { NewsDetailDto } from '../dtos/news/news-detail';
 
 @Injectable({
   providedIn: 'root'
 })
 export class NewsService {
 
-  constructor() {}
+  private readonly baseUrl = '/api/news';
 
+  constructor(private http: HttpClient) {}
+
+  /**
+   * Loads unread (current) news for the authenticated user.
+   */
   getCurrentNews(): Observable<NewsSummaryDto[]> {
-    // TODO: replace with real HTTP call
-    return of([]);
+    return this.http.get<NewsSummaryDto[]>(`${this.baseUrl}/current`);
   }
 
+  /**
+   * Loads past (read) news for the authenticated user.
+   */
   getPastNews(): Observable<NewsSummaryDto[]> {
-    // TODO: replace with real HTTP call
-    return of([]);
-  }
-
-  getNewsById(id: string): Observable<NewsDetailDto | null> {
-    // TODO: replace with real HTTP call
-    return of(null);
+    return this.http.get<NewsSummaryDto[]>(`${this.baseUrl}/past`);
   }
 }

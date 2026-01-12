@@ -1,5 +1,5 @@
 export interface NewsDetailDto {
-  id: string;
+  id: number;
   title: string;
   imageUrl: string;
   publicationDate: string;

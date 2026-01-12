@@ -4,6 +4,7 @@ import { UnlockRequestDto } from '../../../dtos/unlock-request';
 import {NotificationService} from "../../../core/notification.service";
 import {normalizeHttpError} from "../../user-auth";
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 
 
 
@@ -20,7 +21,8 @@ export class AdminResolveIssueComponent implements OnInit{
 
   constructor(
     private adminUnlockRequests: AdminUnlockRequestService,
-    private notify: NotificationService
+    private notify: NotificationService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -45,5 +47,10 @@ export class AdminResolveIssueComponent implements OnInit{
 
   trackById(_: number, item: UnlockRequestDto): number {
     return item.id;
+  }
+
+  openInfo(issue: UnlockRequestDto): void {
+    console.log('clicked', issue.id);
+    this.router.navigate(['/admin/resolve-issue', issue.id]);
   }
 }

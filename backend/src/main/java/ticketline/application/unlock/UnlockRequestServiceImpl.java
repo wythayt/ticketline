@@ -13,6 +13,7 @@ import ticketline.domain.model.User;
 import ticketline.api.dto.unlock.UnlockRequestStatus;
 import ticketline.domain.repository.UnlockRequestRepository;
 import ticketline.domain.repository.UserRepository;
+import ticketline.infrastructure.exception.NotFoundException;
 
 
 import java.time.OffsetDateTime;
@@ -128,5 +129,20 @@ public class UnlockRequestServiceImpl implements UnlockRequestService {
     @Override
     public void resolve(Long id) {
 
+    }
+
+    @Override
+    public UnlockRequestDto getById(Long id) {
+        UnlockRequest request = unlockRequestRepository.findById(id)
+            .orElseThrow(() ->
+                new NotFoundException("Unlock request not found: " + id)
+            );
+
+        User user = userRepository.findById(request.getUserId())
+            .orElseThrow(() ->
+                new NotFoundException("User not found for unlock request: " + id)
+            );
+
+        return toDto(request, user);
     }
 }

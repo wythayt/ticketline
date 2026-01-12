@@ -1,0 +1,34 @@
+<section class="info-wrap">
+  <a class="back" [routerLink]="['/admin/resolve-issue']">‹ Back</a>
+  <h1 class="title">Issue info</h1>
+
+
+@if (loading) {
+  <p class="muted">Loading...</p>
+}
+
+@if (!loading && dto) {
+
+  <div class="form">
+    <h3 class="section-title">{{ dto.email }}</h3>
+
+    <p><b>Status:</b> {{ dto.status }}</p>
+    <p><b>Created:</b> {{ dto.createdAt }}</p>
+
+    <p><b>Resolved at:</b> {{ dto.resolvedAt ? (dto.resolvedAt ) : '-' }}</p>
+    <p><b>Resolved by:</b> {{ dto.resolvedBy || '-' }}</p>
+
+    <hr />
+
+    <p><b>User lock reason:</b> {{ dto.userLockReason || '-' }}</p>
+    <p><b>User lock timestamp:</b> {{ dto.userLockTimestamp ? (dto.userLockTimestamp) : '-' }}</p>
+    <p><b>User last login:</b> {{ dto.userLastLoginAt ? (dto.userLastLoginAt ) : '-' }}</p>
+    <p><b>User created:</b> {{ dto.userCreatedAt }}</p>
+    <p><b>User updated:</b> {{ dto.userUpdatedAt }}</p>
+  </div>
+
+  <div class="actions right">
+    <button mat-raised-button color="primary" type="button" (click)="resolve()">RESOLVE</button>
+  </div>
+}
+</section>

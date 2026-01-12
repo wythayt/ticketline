@@ -1,6 +1,7 @@
 package ticketline.api.endpoint.admin;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ticketline.api.dto.unlock.UnlockRequestDto;
@@ -21,5 +22,10 @@ public class AdminUnlockRequestEndpoint {
     @GetMapping
     public List<UnlockRequestDto> list() {
         return unlockRequestService.list();
+    }
+
+    @GetMapping("/{id}")
+    public UnlockRequestDto getById(@PathVariable("id") Long id) {
+        return unlockRequestService.getById(id);
     }
 }

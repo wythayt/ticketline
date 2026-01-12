@@ -10,4 +10,5 @@ public interface UnlockRequestService {
     UnlockResponseDto create(UnlockRequestCreateDto dto);
     List<UnlockRequestDto> list();
     void resolve(Long id);
+    UnlockRequestDto getById(Long id);
 }

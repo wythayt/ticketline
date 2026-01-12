@@ -32,7 +32,7 @@ import {AuthGuard} from './guards/auth.guard';
 import {UserAuthGuard} from './guards/user-auth/user-auth.guard';
 import {AlreadyAuthedGuard} from './guards/user-auth/already-authed.guard';
 import {AdminRedirectGuard} from './guards/user-auth/admin-redirect.guard';
-
+import { SearchFilterComponent } from './components/search/search-filter.component';
 import {UserLayoutComponent} from './layouts/user-layout/user-layout.component';
 import {AdminLayoutComponent} from './layouts/admin-layout/admin-layout.component';
 import {AdminGuard} from './guards/user-auth/admin-auth.guard';
@@ -99,6 +99,9 @@ const routes: Routes = [
       {path: 'news', component: NewsOverviewComponent},
       {path: 'news/past', component: NewsPastComponent, canActivate: [UserAuthGuard]},
       {path: 'news/:id', component: NewsDetailComponent},
+      {path: 'search-filter', component: SearchFilterComponent },
+
+
       {
         path: 'account',
         canActivate: [UserAuthGuard],

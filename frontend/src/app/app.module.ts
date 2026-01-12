@@ -48,6 +48,7 @@ import {NewsCardComponent} from "./components/news/news-card/news-card.component
   declarations: [
     AppComponent,
     HeaderComponent,
+    FooterComponent,
     LoginComponent,
     MessageComponent,
     UserLoginComponent,

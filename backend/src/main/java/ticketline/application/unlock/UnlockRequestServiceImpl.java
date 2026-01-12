@@ -8,6 +8,7 @@ import ticketline.api.dto.unlock.UnlockRequestDto;
 import ticketline.api.dto.unlock.UnlockResponseDto;
 import ticketline.application.auth.login.UserLoginServiceImpl;
 import ticketline.application.auth.validation.AuthFieldValidatorImpl;
+import ticketline.application.email.EmailService;
 import ticketline.domain.model.UnlockRequest;
 import ticketline.domain.model.User;
 import ticketline.api.dto.unlock.UnlockRequestStatus;
@@ -28,13 +29,16 @@ public class UnlockRequestServiceImpl implements UnlockRequestService {
     private final UnlockRequestRepository unlockRequestRepository;
     private final UserRepository userRepository;
     private final AuthFieldValidatorImpl validator;
+    private final EmailService emailService;
 
     public UnlockRequestServiceImpl(UserRepository userRepository,
                                     UnlockRequestRepository unlockRequestRepository,
-                                    AuthFieldValidatorImpl validator)  {
+                                    AuthFieldValidatorImpl validator,
+                                    EmailService emailService) {
         this.userRepository = userRepository;
         this.unlockRequestRepository = unlockRequestRepository;
         this.validator = validator;
+        this.emailService = emailService;
     }
     @Override
     public UnlockResponseDto create(UnlockRequestCreateDto dto) {
@@ -58,6 +62,7 @@ public class UnlockRequestServiceImpl implements UnlockRequestService {
         if (!user.isLocked()) {
             LOG.info("Unlock request ignored because user is not locked. userId={}, email={}", user.getId(), email);
             response.setId(null);
+            emailService.sendUnlockNotLockedMail(user);
             return response;
         }
 
@@ -73,6 +78,7 @@ public class UnlockRequestServiceImpl implements UnlockRequestService {
                 .findFirstByUserIdAndStatusOrderByCreatedAtDesc(
                     user.getId(), UnlockRequestStatus.OPEN
                 );
+            emailService.sendUnlockAlreadyOpenRequestMail(user);
         } else {
             request = new UnlockRequest();
             request.setUserId(user.getId());
@@ -81,6 +87,7 @@ public class UnlockRequestServiceImpl implements UnlockRequestService {
             request.setCreatedAt(OffsetDateTime.now());
 
             request = unlockRequestRepository.save(request);
+            emailService.sendUnlockConfirmationMail(user);
         }
 
         response.setId(request.getId());

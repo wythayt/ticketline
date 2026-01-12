@@ -128,7 +128,7 @@ public class EmailServiceImpl implements EmailService {
             baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
         }
 
-        String resetLink = baseUrl + "/reset-password?token=" + token.getToken();
+        String resetLink = baseUrl + "/#/reset-password?token=" + token.getToken();
 
         String greeting = (user.getFirstName() != null && !user.getFirstName().isBlank())
             ? user.getFirstName()

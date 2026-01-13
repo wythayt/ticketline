@@ -127,6 +127,7 @@ public class JournalServiceImpl implements JournalService {
             throw new IllegalArgumentException("Ticket does not belong to user");
         }
 
+        // Create cancellation invoice
         if (ticket.getReceiptId() > 0) {
             var cancellationInvoice = invoiceService.createCancellationInvoice(ticket.getReceiptId());
             if (cancellationInvoice != null && cancellationInvoice.cancellationInvoiceId() != null) {

@@ -1,0 +1,119 @@
+:host {
+  display: block;
+  padding: 24px 28px;
+  overflow: visible;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  align-items: center;
+  column-gap: 12px;
+  margin-bottom: 12px;
+}
+
+.icon {
+  height: 36px;
+  width: 36px;
+  display: grid;
+  place-items: center;
+  background: #f4f0ec;
+  border-radius: 4px;
+}
+
+.title {
+  margin: 0;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 25px;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: #171615;
+}
+
+.message {
+  margin: 12px 0 8px;
+  font-size: 16px;
+  line-height: 1.6;
+  background: #faf7f7;
+  border: 1px solid #e9e1dd;
+  border-radius: 4px;
+  padding: 14px 16px;
+}
+
+.divider {
+  height: 1px;
+  background: rgba(23, 22, 21, 0.08);
+  margin: 18px 0 10px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.tl-btn {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.4px;
+  padding: 14px 28px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  min-width: 160px;
+  line-height: 1;
+  border: none;
+
+  transition: none !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.tl-btn.outlined {
+  background: #fff;
+  border: 2px solid #2c2825;
+  color: #2c2825;
+}
+
+.tl-btn.outlined:hover {
+  border-color: #000;
+  color: #000;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .08);
+}
+
+.tl-btn.danger {
+  background-color: #2c2825;
+  color: #fff;
+}
+
+.tl-btn.danger:hover {
+  background-color: #000;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .25);
+}
+
+.close-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 35px;
+  line-height: 1;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 4px;
+  font-weight: 300;
+  opacity: .6;
+  transition: opacity .15s ease;
+}
+
+.close-btn:hover {
+  opacity: 1;
+}
+
+.close-btn:focus {
+  outline: none;
+}

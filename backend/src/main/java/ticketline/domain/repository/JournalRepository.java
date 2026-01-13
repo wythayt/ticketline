@@ -14,5 +14,7 @@ public interface JournalRepository extends JpaRepository<TicketInfo, Long> {
     @Query("select t.receiptId from TicketInfo t where t.id = :id")
     Long findReceiptIdById(@Param("id") Long id);
 
-  List<TicketInfo> findTicketInfosByType(JournalItemType journalItemType);
+    List<TicketInfo> findTicketInfosByType(JournalItemType journalItemType);
+
+    TicketInfo findTicketInfoById(Long id);
 }

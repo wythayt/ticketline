@@ -8,7 +8,14 @@
     >
       Upcoming events
     </a>
-    <button class="journal-tab journal-tab--ghost" type="button">Active reservations</button>
+    <a
+      class="journal-tab"
+      routerLink="/journal/reservations"
+      routerLinkActive="is-active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      Active reservations
+    </a>
   </div>
 
   <a class="journal-logo" routerLink="/">Ticketline 4.0</a>
@@ -22,7 +29,14 @@
     >
       Past events
     </a>
-    <button class="journal-tab journal-tab--ghost" type="button">Canceled</button>
+    <a
+      class="journal-tab"
+      routerLink="/journal/canceled"
+      routerLinkActive="is-active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      Canceled
+    </a>
     <a class="journal-icon" routerLink="/account" aria-label="Account">
       <img src="assets/icons/user.svg" alt="" />
     </a>

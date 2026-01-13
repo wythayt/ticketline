@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -58,6 +59,36 @@ public class JournalEndpoint {
     }
 
     /**
+     * Retrieve all past tickets for the authenticated user.
+     *
+     * @param authentication current authentication
+     * @return list of past journal tickets
+     */
+    @GetMapping("/past")
+    public List<JournalTicketDto> getAllPastTickets(Authentication authentication) {
+        Long userId = resolveUserId(authentication);
+        LOG.info("Journal past tickets request userId={}", userId);
+        List<JournalTicketDto> tickets = journalService.getAllPastTickets(userId);
+        LOG.info("Journal past tickets response count={}", tickets != null ? tickets.size() : 0);
+        return tickets;
+    }
+
+    /**
+     * Retrieve all reserved tickets for the authenticated user.
+     *
+     * @param authentication current authentication
+     * @return list of reserved journal tickets
+     */
+    @GetMapping("/reservations")
+    public List<JournalTicketDto> getAllReservedTickets(Authentication authentication) {
+        Long userId = resolveUserId(authentication);
+        LOG.info("Journal reservations request userId={}", userId);
+        List<JournalTicketDto> tickets = journalService.getAllReservedTickets(userId);
+        LOG.info("Journal reservations response count={}", tickets != null ? tickets.size() : 0);
+        return tickets;
+    }
+
+    /**
      * Retrieve the receipt id for a specific journal ticket entry.
      *
      * @param authentication current authentication
@@ -74,6 +105,14 @@ public class JournalEndpoint {
         long receiptId = journalService.getReceiptId(ticketId);
         LOG.info("Journal receiptId response ticketId={} receiptId={}", ticketId, receiptId);
         return receiptId;
+    }
+
+    @PostMapping("/cancel")
+    public void cancelTicket(Authentication authentication, @RequestParam("ticketId") long ticketId) {
+        Long userId = resolveUserId(authentication);
+        LOG.info("Journal cancel ticket request userId={} ticketId={}", userId, ticketId);
+        journalService.cancelTicket(userId, ticketId);
+        LOG.info("Journal cancel ticket completed userId={} ticketId={}", userId, ticketId);
     }
 
 

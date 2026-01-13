@@ -24,6 +24,20 @@ export class JournalService {
     );
   }
 
+  getPastTickets(): Observable<CartItemDto[]> {
+    return this.http.get<JournalTicketDto[]>('/api/journal/past').pipe(
+      tap(items => console.debug('[journal] past tickets response', items)),
+      map(items => items.map(item => this.mapToCartItem(item)))
+    );
+  }
+
+  getReservedTickets(): Observable<CartItemDto[]> {
+    return this.http.get<JournalTicketDto[]>('/api/journal/reservations').pipe(
+      tap(items => console.debug('[journal] reservations response', items)),
+      map(items => items.map(item => this.mapToCartItem(item)))
+    );
+  }
+
   getReceiptId(ticketId: number): Observable<number> {
     return this.http.get<number>('/api/journal/receiptId', {
       params: { ticketId: ticketId.toString() }
@@ -33,6 +47,18 @@ export class JournalService {
   getReceiptPdf(receiptId: number): Observable<Blob> {
     return this.http.get(`/api/invoices/${receiptId}/pdf`, {
       responseType: 'blob'
+    });
+  }
+
+  getCancellationReceiptPdf(receiptId: number): Observable<Blob> {
+    return this.http.get(`/api/invoice/cancellation/${receiptId}/pdf`, {
+      responseType: 'blob'
+    });
+  }
+
+  cancelTicket(ticketId: number): Observable<void> {
+    return this.http.post<void>('/api/journal/cancel', null, {
+      params: { ticketId: ticketId.toString() }
     });
   }
 
@@ -52,7 +78,7 @@ export class JournalService {
       date: item.data,
       price: item.price,
       quantity: item.quantity,
-      unavailable: item.type === 'CANCELED',
+      unavailable: false,
       seats: item.seats ?? undefined,
       categories
     };

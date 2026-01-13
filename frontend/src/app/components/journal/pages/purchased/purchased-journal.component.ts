@@ -23,4 +23,8 @@ export class PurchasedJournalComponent implements OnInit {
       }
     });
   }
+
+  removeTicket(ticketId: number) {
+    this.tickets = this.tickets.filter(ticket => ticket.id !== ticketId);
+  }
 }

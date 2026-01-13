@@ -22,6 +22,8 @@ import { NewCardPaymentComponent } from './components/checkout/new-card-payment/
 import { JournalPageComponent } from './components/journal/journal-page.component';
 import { PurchasedJournalComponent } from './components/journal/pages/purchased/purchased-journal.component';
 import { PastJournalComponent } from './components/journal/pages/past/past-journal.component';
+import { CanceledJournalComponent } from './components/journal/pages/canceled/canceled-journal.component';
+import { ReservationsJournalComponent } from './components/journal/pages/reservations/reservations-journal.component';
 
 import { AuthGuard } from './guards/auth.guard';
 import { UserAuthGuard } from './guards/user-auth/user-auth.guard';
@@ -102,7 +104,9 @@ const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'purchased', data: { hideHeader: true } },
       { path: 'purchased', component: PurchasedJournalComponent, data: { hideHeader: true } },
-      { path: 'past', component: PastJournalComponent, data: { hideHeader: true } }
+      { path: 'past', component: PastJournalComponent, data: { hideHeader: true } },
+      { path: 'canceled', component: CanceledJournalComponent, data: { hideHeader: true } },
+      { path: 'reservations', component: ReservationsJournalComponent, data: { hideHeader: true } }
     ]
   },
 

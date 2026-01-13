@@ -14,12 +14,12 @@ export class PastJournalComponent implements OnInit {
   constructor(private journalService: JournalService) {}
 
   ngOnInit() {
-    this.journalService.getCanceledTickets().subscribe({
+    this.journalService.getPastTickets().subscribe({
       next: tickets => {
         this.tickets = tickets;
       },
       error: err => {
-        console.error('[journal] failed to load canceled tickets', err);
+        console.error('[journal] failed to load past tickets', err);
       }
     });
   }

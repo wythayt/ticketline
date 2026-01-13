@@ -61,9 +61,35 @@ export class SearchFilterComponent implements OnInit {
   loading = false;
   error: string | null = null;
 
+  categoryOptions = [
+    'CONCERT',
+    'THEATER',
+    'SPORTS',
+    'COMEDY',
+    'FESTIVAL',
+    'EXHIBITION',
+    'OTHER',
+  ];
+
   form = new FormGroup({
     query: new FormControl<string>('', { nonNullable: true }),
+
+    // PRICE
+    minPrice: new FormControl<number | null>(null),
+    maxPrice: new FormControl<number | null>(null),
+
+    // CATEGORY
+    categories: new FormControl<string[]>([], { nonNullable: true }),
+
+    // LOCATION
+    city: new FormControl<string>('', { nonNullable: true }),
+    venue: new FormControl<string>('', { nonNullable: true }),
+
+    // TIME (for PERFORMANCES)
+    date: new FormControl<string>('', { nonNullable: true }), // 'YYYY-MM-DD'
+    time: new FormControl<string>('', { nonNullable: true }), // 'HH:mm'
   });
+
 
   constructor(private searchService: SearchService) {}
 
@@ -140,7 +166,18 @@ export class SearchFilterComponent implements OnInit {
   }
 
   clear() {
-    this.form.reset({ query: '' });
+    //clear button
+    this.form.reset({
+      query: '',
+      minPrice: null,
+      maxPrice: null,
+      categories: [],
+      city: '',
+      venue: '',
+      date: '',
+      time: '',
+    });
+    this.triggerSearch();
   }
 
   searchByOrganization(name?: string) {
@@ -175,4 +212,103 @@ export class SearchFilterComponent implements OnInit {
   }
 
   protected readonly String = String;
+
+
+  applyFilters() {
+    this.runSearchWithCriteria();
+  }
+
+  clearFiltersOnly() {
+    // сбрасываем только фильтры (не строку поиска)
+    this.form.patchValue({
+      minPrice: null,
+      maxPrice: null,
+      categories: [],
+      city: '',
+      venue: '',
+      date: '',
+      time: '',
+    });
+  }
+
+  private runSearchWithCriteria() {
+    const q = this.form.controls.query.value.trim();
+
+    this.loading = true;
+    this.error = null;
+
+    if (this.primaryMode === 'EVENTS') {
+      const criteria: any = { query: q };
+
+      // category (если выбраны)
+      const cats = this.form.controls.categories.value;
+      if (cats?.length) {
+        criteria.category = cats[0];
+      }
+
+      // duration / keyword
+
+      this.searchService.searchEvents(criteria).subscribe({
+        next: (res) => {
+          this.events = res ?? [];
+          this.allEventsCache = this.events;
+          this.performances = [];
+          this.loading = false;
+        },
+        error: (e) => {
+          console.error(e);
+          this.error = 'Search failed';
+          this.loading = false;
+        }
+      });
+
+      return;
+    }
+
+    // PERFORMANCES
+    const pCriteria: any = { query: q };
+
+    const city = this.form.controls.city.value.trim();
+    const venue = this.form.controls.venue.value.trim();
+    if (city) pCriteria.city = city;
+    if (venue) pCriteria.venue = venue;
+
+    const date = this.form.controls.date.value.trim();
+    const time = this.form.controls.time.value.trim();
+    if (date) pCriteria.date = date;
+    if (time) pCriteria.time = time;
+
+    const minPrice = this.form.controls.minPrice.value;
+    const maxPrice = this.form.controls.maxPrice.value;
+    if (minPrice != null) pCriteria.minPrice = minPrice;
+    if (maxPrice != null) pCriteria.maxPrice = maxPrice;
+
+    this.searchService.searchPerformances(pCriteria).subscribe({
+      next: (res) => {
+        this.performances = (res ?? []) as any;
+        this.events = [];
+        this.loading = false;
+      },
+      error: (e) => {
+        console.error(e);
+        this.error = 'Search failed';
+        this.loading = false;
+      }
+    });
+  }
+
+  onCategoryToggle(category: string, checked: boolean) {
+    const current = this.form.controls.categories.value ?? [];
+
+    if (checked) {
+      if (!current.includes(category)) {
+        this.form.controls.categories.setValue([...current, category]);
+      }
+    } else {
+      this.form.controls.categories.setValue(current.filter(c => c !== category));
+    }
+  }
+
+
+  protected readonly HTMLInputElement = HTMLInputElement;
 }

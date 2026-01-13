@@ -73,8 +73,82 @@
         <button type="button" class="link" (click)="clear()">Clear</button>
       </div>
       <div class="advanced-body">
-        <p class="hint">TODO: advanced filters for {{ primaryMode }}</p>
+
+        <!-- PRICE -->
+        <div class="filter-section" *ngIf="activeFilters.has('PRICE')">
+          <div class="filter-title">Price</div>
+
+          <div class="range-row">
+            <label>Min</label>
+            <input type="number" class="num" [formControl]="form.controls.minPrice" placeholder="0" />
+            <label>Max</label>
+            <input type="number" class="num" [formControl]="form.controls.maxPrice" placeholder="200" />
+          </div>
+
+          <!-- позже можно заменить на range slider -->
+          <div class="hint2">Tip: set min/max and press Apply</div>
+        </div>
+
+        <!-- CATEGORY (only makes sense for EVENTS) -->
+        <div class="filter-section"
+             *ngIf="activeFilters.has('CATEGORY') && primaryMode==='EVENTS'">
+          <div class="filter-title">Category</div>
+
+          <div class="chips">
+            <label class="chip" *ngFor="let c of categoryOptions">
+              <input
+                #cb
+                type="checkbox"
+                [checked]="form.controls.categories.value.includes(c)"
+                (change)="onCategoryToggle(c, cb.checked)"
+              />
+
+
+              />
+              <span>{{ c }}</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- LOCATION -->
+        <div class="filter-section" *ngIf="activeFilters.has('LOCATION')">
+          <div class="filter-title">Location</div>
+
+          <div class="field-row">
+            <label>City</label>
+            <input class="text" type="text" [formControl]="form.controls.city" placeholder="e.g. Vienna" />
+          </div>
+
+          <div class="field-row">
+            <label>Venue</label>
+            <input class="text" type="text" [formControl]="form.controls.venue" placeholder="e.g. Stadthalle" />
+          </div>
+        </div>
+
+        <!-- TIME (only makes sense for PERFORMANCES) -->
+        <div class="filter-section"
+             *ngIf="activeFilters.has('TIME') && primaryMode==='PERFORMANCES'">
+          <div class="filter-title">Time</div>
+
+          <div class="field-row">
+            <label>Date</label>
+            <input class="text" type="date" [formControl]="form.controls.date" />
+          </div>
+
+          <div class="field-row">
+            <label>Time</label>
+            <input class="text" type="time" [formControl]="form.controls.time" />
+          </div>
+        </div>
+
+        <!-- FOOTER BUTTONS -->
+        <div class="filter-actions">
+          <button type="button" class="btn secondary" (click)="clearFiltersOnly()">Reset filters</button>
+          <button type="button" class="btn primary" (click)="applyFilters()">Apply</button>
+        </div>
+
       </div>
+
     </div>
   </div>
 </div>

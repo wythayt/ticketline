@@ -11,4 +11,8 @@ import { NewsSummaryDto } from '../../../dtos/news/news-summary';
 })
 export class NewsCardComponent {
   @Input() news!: NewsSummaryDto;
+
+  get backgroundImageUrl(): string | null {
+    return this.news?.imageUrl || null;
+  }
 }

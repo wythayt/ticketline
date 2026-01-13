@@ -2,18 +2,19 @@
   class="news-card"
   [class.news-card--unread]="!news.read"
 >
+  <span *ngIf="!news.read" class="news-card__badge">NEW</span>
+
   <div
     class="news-card__image"
-    [style.backgroundImage]="'url(' + news.imageUrl + ')'"
-  >
-    <span *ngIf="!news.read" class="news-card__badge">NEW</span>
-  </div>
+    *ngIf="backgroundImageUrl"
+    [style.backgroundImage]="'url(' + backgroundImageUrl + ')'"
+  ></div>
 
   <div class="news-card__text">
     <h2 class="news-card__title">{{ news.title }}</h2>
-    <p class="news-card__date">{{ news.publicationDate | date: 'mediumDate' }}</p>
+    <p class="news-card__date">{{ news.publicationDate | date:'mediumDate' }}</p>
     <p class="news-card__summary">{{ news.summary }}</p>
-  </div>
 
-  <div class="news-card__divider"></div>
+    <div class="news-card__button">MORE</div>
+  </div>
 </article>

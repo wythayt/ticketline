@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+
 import { NewsSummaryDto } from '../dtos/news/news-summary';
+import { NewsDetailDto } from '../dtos/news/news-detail';
 
 @Injectable({
   providedIn: 'root'
@@ -23,7 +25,13 @@ export class NewsService {
    * Loads past (read) news for the authenticated user.
    */
   getPast(): Observable<NewsSummaryDto[]> {
-    return this.http.get<NewsSummaryDto[]>('/api/news/past');
+    return this.http.get<NewsSummaryDto[]>(`${this.baseUrl}/past`);
   }
 
+  /**
+   * Loads single news entry by id.
+   */
+  getDetail(id: number): Observable<NewsDetailDto> {
+    return this.http.get<NewsDetailDto>(`${this.baseUrl}/${id}`);
+  }
 }

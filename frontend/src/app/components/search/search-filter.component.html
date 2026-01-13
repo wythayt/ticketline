@@ -58,15 +58,51 @@
   </div>
 
   <div class="events-grid" *ngIf="!loading && !error && events.length > 0">
-    <a class="event" *ngFor="let e of events" [routerLink]="['/events', e.id]">
+
+    <!-- keep your card wrapper as <a class="event"> so your CSS stays the same -->
+    <a class="event" *ngFor="let e of events" href="javascript:void(0)">
+
+      <!-- Image + hover (like on events page). Only the button navigates. -->
       <div class="thumb" *ngIf="e.image">
-        <img [src]="e.image" alt="" />
+        <div class="image-wrapper">
+          <img class="image" [src]="e.image" alt="" />
+
+          <div class="hover-overlay">
+            <button
+              type="button"
+              class="buy-btn"
+              [routerLink]="['/events', e.id]">
+              BUY TICKETS
+            </button>
+          </div>
+        </div>
       </div>
+
       <div class="meta">
         <div class="cat">{{ e.category }}</div>
-        <div class="title2">{{ e.title }}</div>
+
+        <div
+          class="title2"
+          [innerHTML]="e.title | highlight:(form.controls.query.value ?? '')">
+        </div>
+
+        <div
+          class="desc"
+          *ngIf="e.description"
+          [innerHTML]="String((e.description | slice:0:140)) | highlight:(form.controls.query.value ?? '')">
+        </div>
+
+        <!-- Organization is clickable for filtering (not navigation) -->
+        <button
+          type="button"
+          class="org"
+          *ngIf="e.organizationName"
+          (click)="searchByOrganization(e.organizationName)">
+          By <span [innerHTML]="e.organizationName | highlight:(form.controls.query.value ?? '')"></span>
+        </button>
       </div>
+
     </a>
+
   </div>
 </div>
-

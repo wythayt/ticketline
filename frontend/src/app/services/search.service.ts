@@ -9,6 +9,7 @@ export interface EventDto {
   id: number;
   title: string;
   category: string;
+  description?: string;
   duration?: number;
   organizationName?: string;
   image?: string;

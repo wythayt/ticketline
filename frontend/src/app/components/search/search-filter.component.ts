@@ -1,17 +1,30 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, DestroyRef, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { SearchService, SearchMode, EventDto } from '../../services/search.service';
-import {RouterModule} from "@angular/router";
+import { RouterModule } from '@angular/router';
+import { HighlightPipe } from '../../pipes/highlight.pipe';
+import {
+  debounceTime,
+  distinctUntilChanged,
+  map,
+  startWith,
+  switchMap,
+  tap,
+  catchError,
+  of,
+} from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-search-filter',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, HighlightPipe],
   templateUrl: './search-filter.component.html',
   styleUrls: ['./search-filter.component.scss'],
 })
 export class SearchFilterComponent implements OnInit {
+  private destroyRef = inject(DestroyRef);
   mode: SearchMode = 'EVENTS';
   showAdvancedFilters = false;
 
@@ -35,14 +48,45 @@ export class SearchFilterComponent implements OnInit {
   constructor(private searchService: SearchService) {}
 
   ngOnInit(): void {
-    //default: all events are shown
-    this.runSearch();
+    // life search
+    this.form.controls.query.valueChanges
+      .pipe(
+        startWith(this.form.controls.query.value),
+        map((v) => (v ?? '').trim()),
+        debounceTime(300),
+        distinctUntilChanged(),
+        tap(() => {
+          this.loading = true;
+          this.error = null;
+        }),
+        switchMap((q) => {
+          // пока реально работает только EVENTS
+          if (this.mode !== 'EVENTS') {
+            this.loading = false;
+            return of([] as EventDto[]);
+          }
+
+          // empty query => all events are shown
+          return this.searchService.searchEvents({ query: q }).pipe(
+            catchError((e) => {
+              console.error(e);
+              this.error = 'Search failed';
+              return of([] as EventDto[]);
+            })
+          );
+        }),
+        tap(() => (this.loading = false)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((res) => {
+        this.events = res ?? [];
+      });
   }
 
   setMode(m: SearchMode) {
     this.mode = m;
     // when switching tabs, you can leave the current query, but restart the search
-    this.runSearch();
+    this.triggerSearch();
   }
 
   toggleAdvanced() {
@@ -51,17 +95,15 @@ export class SearchFilterComponent implements OnInit {
 
   applyQuickFilter(value: string) {
     this.form.patchValue({ query: value });
-    this.runSearch();
   }
 
   // Enter calls ngSubmit (as search icon)
   submit() {
-    this.runSearch();
+    this.triggerSearch();
   }
 
   clear() {
     this.form.reset({ query: '' });
-    this.runSearch();
   }
 
   runSearch() {
@@ -92,4 +134,17 @@ export class SearchFilterComponent implements OnInit {
     // временно для остальных табов — не ломаем UI
     this.loading = false;
   }
+
+  searchByOrganization(name?: string) {
+    if (!name) return;
+    this.form.patchValue({ query: name });
+    this.runSearch();
+  }
+
+  private triggerSearch() {
+    const q = this.form.controls.query.value.trim();
+    this.form.controls.query.setValue(q);
+  }
+
+  protected readonly String = String;
 }

@@ -1,80 +1,86 @@
-.news-past {
-  padding: 0 40px 100px;
-  max-width: 1500px;
-  margin: 0 auto;
+.news-page {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 80px 40px 100px;
   gap: 40px;
   isolation: isolate;
 }
 
-.news-past__header {
+.news-page__header {
   width: 100%;
   max-width: 1120px;
-  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
 }
 
-.news-past__title {
+.news-page__title {
   font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  font-style: normal;
   font-weight: 700;
   font-size: 50px;
-  line-height: 110%;
   letter-spacing: -0.02em;
   text-transform: uppercase;
-  color: #f7f7f7;
-  text-align: left;
+  color: #171615;
+  margin: 0;
 }
 
-.news-past__state {
-  text-align: center;
-  padding: 2rem 0;
-  font-size: 0.95rem;
-  color: #f7f7f7;
-  opacity: 0.9;
-}
-
-.news-past__list {
+.news-page__tabs {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 40px;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
 
+.news-page__tab {
+  cursor: pointer;
+  text-decoration: none;
+  color: #797979;
+  transition: color .2s;
+}
+
+.news-page__tab:hover {
+  color: #171615;
+}
+
+.news-page__tab-separator {
+  color: #b3b3b3;
+}
+
+.news-page__tab--active {
+  color: #171615;
+  font-weight: 600;
+}
+
+.news-page__state {
+  text-align: center;
+  width: 100%;
+  padding: 2rem 0;
+  color: #171615;
+  font-size: 0.95rem;
+}
+
+.news-page__state--error {
+  color: #ff4d4d;
+}
+
+.news-page__list {
   width: 100%;
   max-width: 1120px;
-  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
 }
 
-.news-past__item-button {
+.news-page__item-button {
   padding: 0;
-  margin: 0;
   border: none;
   background: none;
   width: 100%;
   cursor: pointer;
-}
-
-.news-past .news-card {
-  opacity: 0.8;
-}
-
-.news-past .news-card:hover {
-  opacity: 1;
-}
-
-/* mobile */
-@media (max-width: 768px) {
-  .news-past {
-    padding: 0 16px 60px;
-    gap: 24px;
-  }
-
-  .news-past__title {
-    font-size: 32px;
-    text-align: center;
-  }
-
-  .news-past__list {
-    gap: 24px;
-  }
 }

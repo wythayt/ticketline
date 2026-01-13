@@ -1,22 +1,27 @@
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import {Component, OnInit} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {Router, RouterModule} from '@angular/router';
 
-import { NewsSummaryDto } from '../../../dtos/news/news-summary';
-import { NewsService } from '../../../services/news.service';
-import { NewsCardComponent } from '../news-card/news-card.component';
+import {NewsService} from '../../../services/news.service';
+import {NewsSummaryDto} from '../../../dtos/news/news-summary';
+import {NewsCardComponent} from '../news-card/news-card.component';
 
 @Component({
   selector: 'app-news-past',
   standalone: true,
-  imports: [CommonModule, NewsCardComponent],
+  imports: [
+    CommonModule,
+    RouterModule,
+    NewsCardComponent
+  ],
   templateUrl: './news-past.component.html',
   styleUrls: ['./news-past.component.scss']
 })
 export class NewsPastComponent implements OnInit {
 
-  loading = false;
   news: NewsSummaryDto[] = [];
+  loading = false;
+  error: string | null = null;
 
   constructor(
     private readonly newsService: NewsService,
@@ -24,23 +29,29 @@ export class NewsPastComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.load();
+    this.loadPastNews();
   }
 
-  load(): void {
+  /**
+   * Loads all read (archived) news for current user
+   */
+  private loadPastNews(): void {
     this.loading = true;
+    this.error = null;
+
     this.newsService.getPast().subscribe({
-      next: data => {
-        this.news = data ?? [];
+      next: (items) => {
+        this.news = items ?? [];
         this.loading = false;
       },
       error: () => {
+        this.error = 'Could not load archived news.';
         this.loading = false;
       }
     });
   }
 
-  openNews(id: number): void {
+  openDetail(id: number): void {
     this.router.navigate(['/news', id]);
   }
 }

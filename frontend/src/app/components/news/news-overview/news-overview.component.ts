@@ -1,15 +1,19 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import {Component, OnInit} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {Router, RouterModule} from '@angular/router';
 
-import { NewsService } from '../../../services/news.service';
-import { NewsSummaryDto } from '../../../dtos/news/news-summary';
-import { NewsCardComponent } from '../news-card/news-card.component';
+import {NewsService} from '../../../services/news.service';
+import {NewsSummaryDto} from '../../../dtos/news/news-summary';
+import {NewsCardComponent} from '../news-card/news-card.component';
 
 @Component({
   selector: 'app-news-overview',
   standalone: true,
-  imports: [CommonModule, NewsCardComponent],
+  imports: [
+    CommonModule,
+    RouterModule,
+    NewsCardComponent
+  ],
   templateUrl: './news-overview.component.html',
   styleUrls: ['./news-overview.component.scss']
 })
@@ -37,7 +41,7 @@ export class NewsOverviewComponent implements OnInit {
 
     this.newsService.getCurrentNews().subscribe({
       next: (items) => {
-        // backend уже отдаёт только непрочитанные
+        // backend already returns only unread news
         this.news = items ?? [];
         this.loading = false;
       },

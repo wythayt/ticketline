@@ -50,6 +50,12 @@ export class JournalService {
     });
   }
 
+  getCancellationReceiptPdf(receiptId: number): Observable<Blob> {
+    return this.http.get(`/api/invoice/cancellation/${receiptId}/pdf`, {
+      responseType: 'blob'
+    });
+  }
+
   cancelTicket(ticketId: number): Observable<void> {
     return this.http.post<void>('/api/journal/cancel', null, {
       params: { ticketId: ticketId.toString() }

@@ -14,6 +14,7 @@ export class JournalTicketComponent {
   @Input() showPdf = true;
   @Input() showCancel = true;
   @Input() showBuy = false;
+  @Input() useCancellationPdf = false;
   @Output() canceled = new EventEmitter<number>();
 
   constructor(private journalService: JournalService) {}
@@ -79,7 +80,10 @@ export class JournalTicketComponent {
     const popup = window.open('', '_blank');
 
     this.journalService.getReceiptId(this.item.id).pipe(
-      switchMap(receiptId => this.journalService.getReceiptPdf(receiptId))
+      switchMap(receiptId => this.useCancellationPdf
+        ? this.journalService.getCancellationReceiptPdf(receiptId)
+        : this.journalService.getReceiptPdf(receiptId)
+      )
     ).subscribe({
       next: (pdfBlob) => {
         const url = URL.createObjectURL(pdfBlob);

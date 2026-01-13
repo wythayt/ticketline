@@ -7,6 +7,7 @@ import ticketline.api.dto.JournalTicketDto;
 import ticketline.api.mapper.JournalMapper;
 import ticketline.application.JournalService;
 import ticketline.application.SeatMapService;
+import ticketline.application.invoice.InvoiceService;
 import ticketline.domain.model.CartItem;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.TicketInfo;
@@ -28,17 +29,20 @@ public class JournalServiceImpl implements JournalService {
     private final JournalRepository journalRepository;
     private final  UserRepository userRepository;
     private final SeatMapService seatMapService;
+    private final InvoiceService invoiceService;
 
     public JournalServiceImpl(
         JournalMapper journalMapper,
         JournalRepository journalRepository,
         UserRepository userRepository,
-        SeatMapService seatMapService
+        SeatMapService seatMapService,
+        InvoiceService invoiceService
     ) {
         this.journalMapper = journalMapper;
         this.journalRepository = journalRepository;
         this.userRepository = userRepository;
         this.seatMapService = seatMapService;
+        this.invoiceService = invoiceService;
     }
 
     @Override
@@ -121,6 +125,16 @@ public class JournalServiceImpl implements JournalService {
         if(userId != ticket.getUser().getId()) {
             LOG.warn("Cancel ticket failed userId={} ticketId={} - ticket does not belong to user", userId, ticketId);
             throw new IllegalArgumentException("Ticket does not belong to user");
+        }
+
+        if (ticket.getReceiptId() > 0) {
+            var cancellationInvoice = invoiceService.createCancellationInvoice(ticket.getReceiptId());
+            if (cancellationInvoice != null && cancellationInvoice.cancellationInvoiceId() != null) {
+                invoiceService.getCancellationInvoicePdf(cancellationInvoice.cancellationInvoiceId());
+                ticket.setReceiptId(cancellationInvoice.cancellationInvoiceId());
+            }
+        } else {
+            LOG.warn("Cancel ticket invoice skipped userId={} ticketId={} - missing receipt id", userId, ticketId);
         }
 
         ticket.setType(JournalItemType.CANCELED);

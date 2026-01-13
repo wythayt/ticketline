@@ -21,29 +21,59 @@
     </form>
 
     <!-- Tabs / modes -->
+    <!-- Primary modes (ALWAYS visible) -->
     <div class="modes">
-      <button type="button" class="mode" [class.active]="mode==='EVENTS'" (click)="setMode('EVENTS')">
+      <button type="button"
+              class="mode"
+              [class.active]="primaryMode==='EVENTS'"
+              (click)="setPrimaryMode('EVENTS')">
         EVENTS
       </button>
-      <button type="button" class="mode" [class.active]="mode==='ARTISTS'" (click)="setMode('ARTISTS')">
-        ARTISTS
+
+      <button type="button"
+              class="mode"
+              [class.active]="primaryMode==='PERFORMANCES'"
+              (click)="setPrimaryMode('PERFORMANCES')">
+        PERFORMANCES
       </button>
-      <button type="button" class="mode" [class.active]="mode==='LOCATION'" (click)="setMode('LOCATION')">
+    </div>
+
+    <!-- Extra filters (ONLY when filter icon is toggled) -->
+    <div class="modes extra" *ngIf="showAdvancedFilters">
+      <button type="button" class="mode"
+              [class.active]="activeFilters.has('PRICE')"
+              (click)="$event.preventDefault(); $event.stopPropagation(); toggleFilter('PRICE')">
+        PRICE
+      </button>
+
+      <button type="button" class="mode"
+              [class.active]="activeFilters.has('CATEGORY')"
+              (click)="$event.preventDefault(); $event.stopPropagation(); toggleFilter('CATEGORY')">
+        CATEGORY
+      </button>
+
+      <button type="button" class="mode"
+              [class.active]="activeFilters.has('LOCATION')"
+              (click)="$event.preventDefault(); $event.stopPropagation(); toggleFilter('LOCATION')">
         LOCATION
       </button>
-      <button type="button" class="mode" [class.active]="mode==='TIME'" (click)="setMode('TIME')">
+
+      <button type="button" class="mode"
+              [class.active]="activeFilters.has('TIME')"
+              (click)="$event.preventDefault(); $event.stopPropagation(); toggleFilter('TIME')">
         TIME
       </button>
     </div>
 
-    <!-- Optional: панель фильтров (пока просто заглушка) -->
+
+    <!-- FilterPanel -->
     <div class="advanced" *ngIf="showAdvancedFilters">
       <div class="advanced-header">
         <div class="advanced-title">Filters</div>
         <button type="button" class="link" (click)="clear()">Clear</button>
       </div>
       <div class="advanced-body">
-        <p class="hint">TODO: advanced filters for {{ mode }}</p>
+        <p class="hint">TODO: advanced filters for {{ primaryMode }}</p>
       </div>
     </div>
   </div>
@@ -53,11 +83,15 @@
   <div class="status" *ngIf="loading">Loading…</div>
   <div class="status error" *ngIf="error">{{ error }}</div>
 
-  <div class="empty" *ngIf="!loading && !error && events.length === 0">
-    No events found
+  <div class="empty"
+       *ngIf="!loading && !error && (
+       (primaryMode === 'EVENTS' && events.length === 0) ||
+       (primaryMode === 'PERFORMANCES' && performances.length === 0)
+     )">
+    No results found
   </div>
 
-  <div class="events-grid" *ngIf="!loading && !error && events.length > 0">
+  <div class="events-grid" *ngIf="!loading && !error && events.length > 0 && primaryMode==='EVENTS'">
 
     <!-- keep your card wrapper as <a class="event"> so your CSS stays the same -->
     <a class="event" *ngFor="let e of events" href="javascript:void(0)">
@@ -105,4 +139,78 @@
     </a>
 
   </div>
+
+  <div *ngIf="primaryMode==='PERFORMANCES'">
+
+
+    <ng-container *ngFor="let perf of performances; let i = index">
+
+      <!-- EVENT TITLE (shown once per event) -->
+      <div class="perf-event-header"
+           *ngIf="i === 0 || performances[i - 1].eventName !== perf.eventName">
+
+        <h3 class="performance-event-title">
+          <span [innerHTML]="perf.eventName | highlight:(form.controls.query.value ?? '')"></span>
+        </h3>
+
+        <div class="performance-event-desc"
+             *ngIf="getEventDescription(perf.eventName)">
+    <span
+      [innerHTML]="
+        String((getEventDescription(perf.eventName) | slice:0:140))
+        | highlight:(form.controls.query.value ?? '')
+      ">
+    </span>
+        </div>
+
+        <button
+          type="button"
+          class="org"
+          *ngIf="getEventOrganization(perf.eventName)"
+          (click)="searchByOrganization(getEventOrganization(perf.eventName))">
+          By
+          <span
+            [innerHTML]="getEventOrganization(perf.eventName) | highlight:(form.controls.query.value ?? '')">
+  </span>
+        </button>
+
+
+      </div>
+
+
+      <!-- PERFORMANCE ROW -->
+      <div class="perf-row">
+
+        <!-- DATE -->
+        <div class="perf-date">
+          <div class="month">{{ perf.date | date:'MMM' | uppercase }}</div>
+          <div class="day">{{ perf.date | date:'dd' }}</div>
+        </div>
+
+        <!-- INFO -->
+        <div class="perf-info">
+          <div class="city">{{ perf.city }}</div>
+
+          <div class="details">
+            {{ formatTime(perf.time) }} – {{ perf.venue }}
+          </div>
+        </div>
+
+        <button
+          class="perf-btn"
+          type="button"
+          [routerLink]="['/performances', perf.performanceId]"
+          (click)="$event.stopPropagation(); $event.preventDefault()">
+          BUY TICKETS
+        </button>
+
+      </div>
+
+    </ng-container>
+
+  </div>
+
+
+
+
 </div>

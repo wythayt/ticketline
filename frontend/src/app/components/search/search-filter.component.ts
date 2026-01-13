@@ -1,10 +1,12 @@
 import { Component, OnInit, DestroyRef, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { SearchService, SearchMode, EventDto } from '../../services/search.service';
 import { RouterModule } from '@angular/router';
 import { HighlightPipe } from '../../pipes/highlight.pipe';
+import { SearchService, EventDto, PerformanceSearchDto } from '../../services/search.service';
 import {
+  BehaviorSubject,
+  combineLatest,
   debounceTime,
   distinctUntilChanged,
   map,
@@ -16,6 +18,26 @@ import {
 } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
+type PrimaryMode = 'EVENTS' | 'PERFORMANCES';
+type FilterKey = 'PRICE' | 'CATEGORY' | 'LOCATION' | 'TIME';
+
+
+export interface PerformanceResultDto {
+  performanceId: number;
+  eventName: string;
+
+  date: string;
+  time: string;
+
+  city: string;
+  venue: string;
+
+
+  venueType?: string;
+  fromPrice?: number;
+  availability?: number;
+}
+
 @Component({
   selector: 'app-search-filter',
   standalone: true,
@@ -25,11 +47,17 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 })
 export class SearchFilterComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
-  mode: SearchMode = 'EVENTS';
-  showAdvancedFilters = false;
 
-  // events grid/list below
+  primaryMode: PrimaryMode = 'EVENTS';
+  private primaryMode$ = new BehaviorSubject<PrimaryMode>(this.primaryMode);
+
+  showAdvancedFilters = false;
+  activeFilters = new Set<FilterKey>();
+
   events: EventDto[] = [];
+  performances: PerformanceResultDto[] = [];
+  allEventsCache: EventDto[] = [];
+
   loading = false;
   error: string | null = null;
 
@@ -37,67 +65,76 @@ export class SearchFilterComponent implements OnInit {
     query: new FormControl<string>('', { nonNullable: true }),
   });
 
-  // quickFilters пока оставим, но позже привяжем к category
-  quickFilters = [
-    { label: 'CONCERTS', value: 'CONCERTS' },
-    { label: 'THEATRE', value: 'THEATRE' },
-    { label: 'COMEDY', value: 'COMEDY' },
-    { label: 'FAMILY', value: 'FAMILY' },
-  ];
-
   constructor(private searchService: SearchService) {}
 
   ngOnInit(): void {
-    // life search
-    this.form.controls.query.valueChanges
+    const query$ = this.form.controls.query.valueChanges.pipe(
+      startWith(this.form.controls.query.value),
+      map((v) => (v ?? '').trim()),
+      debounceTime(300),
+      distinctUntilChanged()
+    );
+
+    // looking after query, and switch of EVENTS/PERFORMANCES
+    combineLatest([query$, this.primaryMode$])
       .pipe(
-        startWith(this.form.controls.query.value),
-        map((v) => (v ?? '').trim()),
-        debounceTime(300),
-        distinctUntilChanged(),
         tap(() => {
           this.loading = true;
           this.error = null;
         }),
-        switchMap((q) => {
-          // пока реально работает только EVENTS
-          if (this.mode !== 'EVENTS') {
-            this.loading = false;
-            return of([] as EventDto[]);
+        switchMap(([q, mode]) => {
+          if (mode === 'EVENTS') {
+            return this.searchService.searchEvents({ query: q }).pipe(
+              map((res) => ({ mode, res })),
+              catchError((e) => {
+                console.error(e);
+                this.error = 'Search failed';
+                return of({ mode, res: [] as any[] });
+              })
+            );
           }
 
-          // empty query => all events are shown
-          return this.searchService.searchEvents({ query: q }).pipe(
+          //SearchService: searchPerformances(criteria: PerformanceSearchDto)
+          const criteria: PerformanceSearchDto = { query: q };
+          return this.searchService.searchPerformances(criteria).pipe(
+            map((res) => ({ mode, res })),
             catchError((e) => {
               console.error(e);
               this.error = 'Search failed';
-              return of([] as EventDto[]);
+              return of({ mode, res: [] as any[] });
             })
           );
         }),
         tap(() => (this.loading = false)),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe((res) => {
-        this.events = res ?? [];
+      .subscribe(({ mode, res }) => {
+        if (mode === 'EVENTS') {
+          this.events = (res ?? []) as EventDto[];
+          this.allEventsCache = this.events;       // cash for desc
+          this.performances = [];
+        } else {
+          this.performances = (res ?? []) as PerformanceResultDto[];
+          this.events = [];
+        }
       });
+
   }
 
-  setMode(m: SearchMode) {
-    this.mode = m;
-    // when switching tabs, you can leave the current query, but restart the search
-    this.triggerSearch();
+  getEventDescription(eventName: string): string {
+    const e = this.allEventsCache.find(x => (x.title ?? '').toLowerCase() === (eventName ?? '').toLowerCase());
+    return e?.description ?? '';
+  }
+
+  setPrimaryMode(m: PrimaryMode) {
+    this.primaryMode = m;
+    this.primaryMode$.next(m);
   }
 
   toggleAdvanced() {
     this.showAdvancedFilters = !this.showAdvancedFilters;
   }
 
-  applyQuickFilter(value: string) {
-    this.form.patchValue({ query: value });
-  }
-
-  // Enter calls ngSubmit (as search icon)
   submit() {
     this.triggerSearch();
   }
@@ -106,44 +143,35 @@ export class SearchFilterComponent implements OnInit {
     this.form.reset({ query: '' });
   }
 
-  runSearch() {
-    const q = (this.form.value.query ?? '').trim();
-
-    this.loading = true;
-    this.error = null;
-
-    // Пока реализуем реально только EVENTS -> возвращаем EventDto[]
-    // Остальные табы подключим на следующем шаге, когда будут UI поля под них.
-    if (this.mode === 'EVENTS') {
-      // Пустой q => хотим "все events".
-      // Самый удобный контракт: backend трактует пустой query как "все".
-      this.searchService.searchEvents({ query: q }).subscribe({
-        next: (res) => {
-          this.events = res ?? [];
-          this.loading = false;
-        },
-        error: (e) => {
-          this.loading = false;
-          this.error = 'Search failed';
-          console.error(e);
-        }
-      });
-      return;
-    }
-
-    // временно для остальных табов — не ломаем UI
-    this.loading = false;
-  }
-
   searchByOrganization(name?: string) {
     if (!name) return;
     this.form.patchValue({ query: name });
-    this.runSearch();
+    this.triggerSearch();
+  }
+
+  toggleFilter(f: FilterKey) {
+    if (this.activeFilters.has(f)) this.activeFilters.delete(f);
+    else this.activeFilters.add(f);
+
+    // пока фильтры не подключены к criteria — просто перезапустим поиск
+    this.triggerSearch();
   }
 
   private triggerSearch() {
     const q = this.form.controls.query.value.trim();
     this.form.controls.query.setValue(q);
+  }
+
+  formatTime(t?: string): string {
+    if (!t) return '';
+    return t.length >= 5 ? t.slice(0,5) : t; // "19:30:00" -> "19:30"
+  }
+
+  getEventOrganization(eventName: string): string {
+    const e = this.allEventsCache.find(
+      x => (x.title ?? '').toLowerCase() === (eventName ?? '').toLowerCase()
+    );
+    return e?.organizationName ?? '';
   }
 
   protected readonly String = String;

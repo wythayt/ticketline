@@ -304,3 +304,216 @@
 .buy-btn:hover {
   opacity: 0.9;
 }
+
+
+/* ================================================================
+   PERFORMANCE TITLE
+   ================================================================ */
+
+.performances-title {
+  width: min(1168px, 100%);
+  margin: 60px auto 20px;
+  padding-left: 10px;
+
+  font-family: 'Outfit', sans-serif;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+
+  color: #171615;
+}
+
+/* ================================================================
+   PERFORMANCE ROW
+   ================================================================ */
+
+.perf-row {
+  width: min(1168px, 100%);
+  margin: 0 auto;
+  padding: 20px 0;
+
+  display: flex;
+  align-items: center;
+  gap: 20px;
+
+  border-top: 1px solid #595959;
+  position: relative; /* allow button positioning */
+}
+
+/* DATE BLOCK */
+.perf-date {
+  width: 179px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+
+  font-family: 'Outfit', sans-serif;
+  color: #171615;
+}
+
+.perf-date .month {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.perf-date .day {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+/* ================================================================
+   INFO BLOCK
+   ================================================================ */
+
+.perf-info {
+  width: 328px;
+  max-width: 500px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  font-family: 'Outfit', sans-serif;
+  color: #171615;
+}
+
+.perf-info .city {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.perf-info .details {
+  font-size: 17px;
+  color: #2C2825;
+  letter-spacing: -0.02em;
+}
+
+/* ================================================================
+   BUY BUTTON
+   ================================================================ */
+
+.perf-btn {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+
+  padding: 6px 12px;
+  min-width: 115px;
+  height: 32px;
+
+  border-radius: 4px;
+  border: none;
+
+  background: #2C2825;
+  color: #F7F7F7;
+
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.perf-btn:hover {
+  background: #000;
+}
+
+/* Bottom border for last element if needed */
+.perf-row:last-child {
+  border-bottom: 1px solid #595959;
+}
+
+/* ================================================================
+   EVENT TITLE (grouped performances)
+   ================================================================ */
+
+.performance-event-title {
+  width: min(1168px, 100%);
+  margin: 50px auto 10px;
+  padding-left: 10px;
+
+  font-family: 'Outfit', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+
+  color: #171615;
+}
+
+/* ================================================================
+   EMPTY STATE (No results)
+   ================================================================ */
+
+.empty {
+  width: min(1168px, 100%);
+  margin: 80px auto 0;
+  padding-left: 10px;
+
+  font-family: 'Outfit', sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+
+  color: #595959; /* мягкий серый, как бордеры */
+
+  /* optional: лёгкое визуальное "спокойствие" */
+  line-height: 1.4;
+}
+
+.status {
+  width: min(1168px, 100%);
+  margin: 80px auto 0;
+  padding-left: 10px;
+
+  font-family: 'Outfit', sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+
+  color: #595959; /* мягкий серый, как бордеры */
+
+  /* optional: лёгкое визуальное "спокойствие" */
+  line-height: 1.4;
+}
+
+/* ================================================================
+   EVENT HEADER (title + description in performances mode)
+   ================================================================ */
+
+.perf-event-header {
+  width: min(1168px, 100%);
+  margin: 50px auto 10px;
+  padding-left: 10px;
+}
+
+.performance-event-title {
+  margin: 0;
+
+  font-family: 'Outfit', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #171615;
+}
+
+.performance-event-desc {
+  margin-top: 8px;
+  max-width: 900px;
+
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: #2C2825;
+
+  line-height: 1.35;
+}

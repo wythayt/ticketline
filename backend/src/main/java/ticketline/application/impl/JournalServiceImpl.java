@@ -164,13 +164,25 @@ public class JournalServiceImpl implements JournalService {
 
     @Override
     public void refreshTicketStatuses() {
-        List<TicketInfo> tickets = journalRepository.findTicketInfosByType(JournalItemType.PAST);
+        List<TicketInfo> tickets = journalRepository.findTicketInfosByType(JournalItemType.PURCHASED);
+        if (tickets == null || tickets.isEmpty()) {
+            tickets = journalRepository.findTicketInfosByType(JournalItemType.PAST);
+        }
         LOG.info("Refresh ticket statuses candidateCount={}", tickets.size());
 
         for (TicketInfo ticketInfo : tickets) {
-            if (ticketInfo.getPerformance().getDate().isBefore(java.time.LocalDate.now())) {
+            Performance performance = ticketInfo.getPerformance();
+            LocalDate performanceDate = performance.getDate();
+            LocalTime performanceTime = performance.getTime();
+            LocalDateTime performanceDateTime = LocalDateTime.of(
+                performanceDate,
+                performanceTime != null ? performanceTime : LocalTime.MIDNIGHT
+            );
+
+            if (performanceDateTime.isBefore(LocalDateTime.now())) {
                 ticketInfo.setType(JournalItemType.PAST);
                 journalRepository.save(ticketInfo);
+                LOG.info("Ticket status updated to PAST ticketId={}", ticketInfo.getId());
             }
         }
         LOG.info("Refresh ticket statuses completed");

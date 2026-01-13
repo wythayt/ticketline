@@ -1,7 +1,12 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { switchMap } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
 import { CartItemDto } from '../../../dtos/cart-item';
 import { JournalService } from '../../../services/journal.service';
+import {
+  ConfirmCancelDialogComponent,
+  ConfirmCancelDialogData
+} from '../confirm-cancel-dialog/confirm-cancel-dialog.component';
 
 @Component({
   selector: 'app-journal-ticket',
@@ -17,7 +22,10 @@ export class JournalTicketComponent {
   @Input() useCancellationPdf = false;
   @Output() canceled = new EventEmitter<number>();
 
-  constructor(private journalService: JournalService) {}
+  constructor(
+    private journalService: JournalService,
+    private dialog: MatDialog
+  ) {}
 
   get month() {
     const date = new Date(this.item.date);
@@ -109,13 +117,34 @@ export class JournalTicketComponent {
       return;
     }
 
-    this.journalService.cancelTicket(this.item.id).subscribe({
-      next: () => {
-        this.canceled.emit(this.item.id);
-      },
-      error: (err) => {
-        console.error('[journal] failed to cancel ticket', err);
+    const ref = this.dialog.open<ConfirmCancelDialogComponent, ConfirmCancelDialogData, boolean>(
+      ConfirmCancelDialogComponent,
+      {
+        width: '520px',
+        autoFocus: false,
+        restoreFocus: true,
+        disableClose: true,
+        panelClass: 'tl-dialog-surface',
+        data: {
+          title: 'Cancel ticket',
+          message: 'Are you sure you want to cancel this ticket? This action cannot be undone.',
+          confirmText: 'CANCEL TICKET',
+          cancelText: 'KEEP TICKET'
+        }
       }
+    );
+
+    ref.afterClosed().subscribe(ok => {
+      if (!ok) return;
+
+      this.journalService.cancelTicket(this.item.id).subscribe({
+        next: () => {
+          this.canceled.emit(this.item.id);
+        },
+        error: (err) => {
+          console.error('[journal] failed to cancel ticket', err);
+        }
+      });
     });
   }
 }

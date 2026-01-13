@@ -30,6 +30,7 @@ import { JournalTicketComponent } from './components/journal/journal-ticket/jour
 
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatDialogModule } from '@angular/material/dialog';
 
 import { UserAuthInterceptor } from './interceptors/user-auth/user-auth.interceptor';
 
@@ -62,6 +63,7 @@ import { UserAuthInterceptor } from './interceptors/user-auth/user-auth.intercep
 
     NgbModule,
     MatSnackBarModule,
+    MatDialogModule,
 
     // standalone components
     HomeComponent,

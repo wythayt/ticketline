@@ -45,10 +45,8 @@ export class NewsService {
 
   /**
    * Loads single public news entry by id (for guests).
-   * Должен ходить на публичный эндпоинт на backend'е.
    */
   getPublicDetail(id: number): Observable<NewsDetailDto> {
     return this.http.get<NewsDetailDto>(`${this.baseUrl}/public/${id}`);
-    // если у тебя другой URL на backend'е – поправь здесь
   }
 }

@@ -46,6 +46,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/events", "/api/events/**", "/api/performances/", "/api/events/performances/**").permitAll()
                 .requestMatchers("/api/seatmap", "/api/seatmap/**").permitAll()
                 .requestMatchers("/media/**").permitAll()
+                .requestMatchers("/api/journal", "/api/journal/**").permitAll()
+                .requestMatchers("/api/invoices", "/api/invoices/**").permitAll()
                 .requestMatchers("/api/checkout/**").authenticated()
                 .requestMatchers("/api/cart", "/api/cart/**").permitAll()
                 .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()

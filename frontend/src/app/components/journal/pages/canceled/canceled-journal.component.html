@@ -1,0 +1,14 @@
+<section class="journal-page">
+  <header class="journal-header">
+    <h1>Canceled tickets</h1>
+  </header>
+
+  <div class="ticket-list">
+    <app-journal-ticket
+      *ngFor="let ticket of tickets"
+      [item]="ticket"
+      [showCancel]="false"
+      [useCancellationPdf]="true"
+    ></app-journal-ticket>
+  </div>
+</section>

@@ -9,6 +9,7 @@ import ticketline.api.dto.CheckoutDto;
 import ticketline.api.dto.invoice.InvoiceDTO;
 import ticketline.api.mapper.CheckoutMapper;
 import ticketline.application.CartService;
+import ticketline.application.JournalService;
 import ticketline.application.SeatMapService;
 import ticketline.application.email.PurchaseEmailService;
 import ticketline.application.impl.CheckoutServiceImpl;
@@ -50,6 +51,7 @@ class CheckoutServiceTest {
     @Mock private PurchaseEmailService purchaseEmailService;
     @Mock private PerformanceRepository performanceRepository;
     @Mock private PdfMergeService pdfMergeService;
+    @Mock private JournalService journalService;
 
     @InjectMocks
     private CheckoutServiceImpl checkoutService;

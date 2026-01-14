@@ -3,7 +3,8 @@
   <header class="news-page__header">
     <h1 class="news-page__title">NEWS</h1>
 
-    <nav class="news-page__tabs">
+
+    <nav class="news-page__tabs" *ngIf="isAuthenticated">
       <a
         routerLink="/news"
         [routerLinkActiveOptions]="{ exact: true }"

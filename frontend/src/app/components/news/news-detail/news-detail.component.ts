@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 
 import { NewsService } from '../../../services/news.service';
 import { NewsDetailDto } from '../../../dtos/news/news-detail';
+import { UserAuthService } from '../../../services/user-auth/user-auth.service';
 
 @Component({
   selector: 'app-news-detail',
@@ -21,7 +22,8 @@ export class NewsDetailComponent implements OnInit {
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
-    private readonly newsService: NewsService
+    private readonly newsService: NewsService,
+    private readonly auth: UserAuthService
   ) {}
 
   ngOnInit(): void {
@@ -41,7 +43,11 @@ export class NewsDetailComponent implements OnInit {
     this.loading = true;
     this.error = null;
 
-    this.newsService.getDetail(id).subscribe({
+    const source$ = this.auth.isAuthenticated()
+      ? this.newsService.getDetail(id)
+      : this.newsService.getPublicDetail(id);
+
+    source$.subscribe({
       next: (dto) => {
         this.news = dto;
         this.loading = false;
@@ -53,11 +59,9 @@ export class NewsDetailComponent implements OnInit {
     });
   }
 
-
   get heroImageUrl(): string | null {
     return this.news?.imageUrl || null;
   }
-
 
   get paragraphs(): string[] {
     if (!this.news?.fullText) {

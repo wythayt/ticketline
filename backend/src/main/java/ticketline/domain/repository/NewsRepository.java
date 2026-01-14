@@ -13,6 +13,11 @@ import java.util.List;
 public interface NewsRepository extends JpaRepository<News, Long> {
 
     /**
+     * Public list: returns all news ordered by publication date.
+     */
+    List<News> findAllByOrderByPublicationDateDesc();
+
+    /**
      * Returns unread news for the given user.
      * @param email user email
      * @return list of unread news

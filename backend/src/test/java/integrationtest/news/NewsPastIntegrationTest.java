@@ -5,7 +5,6 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -22,14 +21,12 @@ import ticketline.domain.repository.NewsRepository;
 import ticketline.domain.repository.NewsUserStatusRepository;
 import ticketline.domain.repository.UserRepository;
 
-
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -37,14 +34,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @Transactional
 @TestPropertySource(properties = {
+
     "spring.datasource.url=jdbc:h2:mem:testdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
     "spring.datasource.driver-class-name=org.h2.Driver",
     "spring.jpa.hibernate.ddl-auto=create-drop",
-
     "security.jwt.secret=a-very-very-very-very-long-64byte-secret-for-tests-xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
     "security.jwt.issuer=ticketline",
     "security.jwt.audience=test",
     "security.jwt.expiration-time=900000",
+    "stripe.secret-key=test-secret-key",
+    "stripe.publishable-key=test-publishable-key",
+    "security.auth.header=Authorization",
+    "security.auth.prefix=Bearer "
 })
 class NewsPastIntegrationTest {
 
@@ -74,9 +75,9 @@ class NewsPastIntegrationTest {
     void setup() {
         statusRepository.deleteAll();
         newsRepository.deleteAll();
-        users.deleteAll();
+        // users.deleteAll();
 
-        // create test users
+
         var hash = org.springframework.security.crypto.bcrypt.BCrypt
             .hashpw("CorrectPass1!", org.springframework.security.crypto.bcrypt.BCrypt.gensalt());
 
@@ -99,7 +100,7 @@ class NewsPastIntegrationTest {
         this.userToken = buildJwt("john@example.com", List.of("CUSTOMER"));
         this.otherToken = buildJwt("alice@example.com", List.of("CUSTOMER"));
 
-        // create news entries
+
         readNews1Id = newsRepository.save(buildNews(
             "Read 1", "https://img/1.png", "Summary 1"
         )).getId();
@@ -112,11 +113,11 @@ class NewsPastIntegrationTest {
             "Unread", "https://img/3.png", "Summary 3"
         )).getId();
 
-        // mark two as read for john@example.com
+
         statusRepository.save(new NewsUserStatus(readNews1Id, "john@example.com", OffsetDateTime.now()));
         statusRepository.save(new NewsUserStatus(readNews2Id, "john@example.com", OffsetDateTime.now()));
 
-        // mark only one as read for alice@example.com, to check user scoping
+
         statusRepository.save(new NewsUserStatus(readNews1Id, "alice@example.com", OffsetDateTime.now()));
     }
 
@@ -128,12 +129,12 @@ class NewsPastIntegrationTest {
             setField(n, "publicationDate", OffsetDateTime.parse("2025-01-01T10:00:00Z"));
             setField(n, "summary", summary);
             setField(n, "fullText", summary + " full text");
-
             return newsRepository.save(n);
         } catch (ReflectiveOperationException e) {
             throw new RuntimeException("Failed to build News entity for tests", e);
         }
     }
+
     private void setField(Object target, String fieldName, Object value) throws ReflectiveOperationException {
         var field = target.getClass().getDeclaredField(fieldName);
         field.setAccessible(true);
@@ -146,6 +147,7 @@ class NewsPastIntegrationTest {
                 .getBytes(StandardCharsets.UTF_8);
         SecretKey key = Keys.hmacShaKeyFor(keyBytes);
 
+
         return "Bearer " + Jwts.builder()
             .issuer("ticketline")
             .audience().add("test").and()
@@ -157,21 +159,21 @@ class NewsPastIntegrationTest {
     }
 
     @Test
-    @DisplayName("GET /api/news/past returns only read news for current user")
+    @DisplayName("GET /api/news/past возвращает только прочитанные новости текущего пользователя")
     void getPast_returnsReadNewsForCurrentUser() throws Exception {
         mvc.perform(get("/api/news/past")
                 .header("Authorization", userToken)
                 .accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-            // only two items, both read by john@example.com
+            // у John две прочитанные новости
             .andExpect(jsonPath("$.length()").value(2))
             .andExpect(jsonPath("$[0].id").isNumber())
             .andExpect(jsonPath("$[0].title").isString())
             .andExpect(jsonPath("$[0].imageUrl").isString())
             .andExpect(jsonPath("$[0].summary").isString());
 
-        // sanity check: for alice only one read
+
         mvc.perform(get("/api/news/past")
                 .header("Authorization", otherToken)
                 .accept(MediaType.APPLICATION_JSON))
@@ -180,9 +182,9 @@ class NewsPastIntegrationTest {
     }
 
     @Test
-    @DisplayName("GET /api/news/past supports basic pagination")
+    @DisplayName("GET /api/news/past поддерживает базовую пагинацию")
     void getPast_supportsPagination() throws Exception {
-        // page 0, size 1 -> first item
+
         mvc.perform(get("/api/news/past")
                 .header("Authorization", userToken)
                 .param("page", "0")
@@ -190,7 +192,7 @@ class NewsPastIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.length()").value(1));
 
-        // page 1, size 1 -> second item
+
         mvc.perform(get("/api/news/past")
                 .header("Authorization", userToken)
                 .param("page", "1")
@@ -198,7 +200,7 @@ class NewsPastIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.length()").value(1));
 
-        // page too large -> empty list
+
         mvc.perform(get("/api/news/past")
                 .header("Authorization", userToken)
                 .param("page", "10")
@@ -208,7 +210,7 @@ class NewsPastIntegrationTest {
     }
 
     @Test
-    @DisplayName("GET /api/news/past requires JWT")
+    @DisplayName("GET /api/news/past требует JWT")
     void getPast_requiresJwt() throws Exception {
         mvc.perform(get("/api/news/past"))
             .andExpect(status().isForbidden());

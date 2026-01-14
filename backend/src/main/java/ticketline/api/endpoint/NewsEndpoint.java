@@ -28,6 +28,31 @@ public class NewsEndpoint {
     }
 
     /**
+     * Public list of news (no user-specific read/unread).
+     * Accessible without authentication.
+     */
+    @GetMapping("/news")
+    public ResponseEntity<List<NewsSummaryDto>> getPublicNews() {
+        List<NewsSummaryDto> result = newsService.findPublic();
+        return ResponseEntity.ok(result);
+    }
+
+    /**
+     * Public detail of a single news item (for guests).
+     * Does NOT depend on current user or read-status.
+     */
+    @GetMapping("/news/public/{id}")
+    public ResponseEntity<NewsDetailDto> getPublicDetail(@PathVariable("id") Long id) {
+        NewsDetailDto detail = newsService.findPublicDetail(id);
+
+        if (detail == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        return ResponseEntity.ok(detail);
+    }
+
+    /**
      * Returns unread (current) news for the authenticated user.
      * @return list of unread news summaries
      */
@@ -71,9 +96,8 @@ public class NewsEndpoint {
     }
 
     /**
-     * Returns detail information for a single news item.
-     * @param id news identifier
-     * @return detailed news DTO or 404 if not found
+     * Returns detail information for a single news item for authenticated user.
+     * This version can учитывать пользователя (например, помечать как прочитанное).
      */
     @GetMapping("/news/{id}")
     public ResponseEntity<NewsDetailDto> getDetail(@PathVariable("id") Long id) {

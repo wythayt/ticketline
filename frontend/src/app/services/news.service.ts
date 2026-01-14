@@ -15,6 +15,14 @@ export class NewsService {
   constructor(private http: HttpClient) {}
 
   /**
+   * Loads public news list (for guests).
+   * No auth required.
+   */
+  getPublicNews(): Observable<NewsSummaryDto[]> {
+    return this.http.get<NewsSummaryDto[]>(`${this.baseUrl}`);
+  }
+
+  /**
    * Loads unread (current) news for the authenticated user.
    */
   getCurrentNews(): Observable<NewsSummaryDto[]> {
@@ -29,9 +37,18 @@ export class NewsService {
   }
 
   /**
-   * Loads single news entry by id.
+   * Loads single news entry by id for authenticated users.
    */
   getDetail(id: number): Observable<NewsDetailDto> {
     return this.http.get<NewsDetailDto>(`${this.baseUrl}/${id}`);
+  }
+
+  /**
+   * Loads single public news entry by id (for guests).
+   * Должен ходить на публичный эндпоинт на backend'е.
+   */
+  getPublicDetail(id: number): Observable<NewsDetailDto> {
+    return this.http.get<NewsDetailDto>(`${this.baseUrl}/public/${id}`);
+    // если у тебя другой URL на backend'е – поправь здесь
   }
 }

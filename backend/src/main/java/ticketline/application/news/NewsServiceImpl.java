@@ -11,7 +11,6 @@ import ticketline.domain.model.NewsUserStatus;
 import ticketline.domain.repository.NewsRepository;
 import ticketline.domain.repository.NewsUserStatusRepository;
 
-
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -33,7 +32,21 @@ public class NewsServiceImpl implements NewsService {
     }
 
     /**
+     * Returns public news list (no user-specific read/unread status).
+     * Sorted by publication date descending.
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public List<NewsSummaryDto> findPublic() {
+        List<News> all = newsRepository.findAllByOrderByPublicationDateDesc();
+        return all.stream()
+            .map(news -> NewsMapper.toSummaryDto(news, false))
+            .toList();
+    }
+
+    /**
      * Returns unread news for the given user (no entry in NewsUserStatus).
+     *
      * @param userEmail authenticated user email
      * @return list of unread news summaries
      */
@@ -48,6 +61,7 @@ public class NewsServiceImpl implements NewsService {
 
     /**
      * Returns read news for the given user (entry exists in NewsUserStatus).
+     *
      * @param userEmail authenticated user email
      * @return list of read news summaries
      */
@@ -62,9 +76,10 @@ public class NewsServiceImpl implements NewsService {
 
     /**
      * Returns detail view and marks the news as read for the user.
-     * @param newsId news identifier
+     *
+     * @param newsId    news identifier
      * @param userEmail authenticated user email
-     * @return detailed DTO or null if not found
+     * @return detailed DTO or {@code null} if not found
      */
     @Override
     public NewsDetailDto findDetail(Long newsId, String userEmail) {
@@ -78,13 +93,33 @@ public class NewsServiceImpl implements NewsService {
         // mark as read on detail view open
         markNewsAsRead(news.getId(), userEmail);
 
-        // detail: read = true
+        // detail for authenticated user: read = true
         return NewsMapper.toDetailDto(news, true);
     }
 
     /**
+     * Returns public detail view for guests.
+     * No read-status changes, no user-specific logic.
+     *
+     * @param newsId news identifier
+     * @return detailed DTO or {@code null} if not found
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public NewsDetailDto findPublicDetail(Long newsId) {
+        Optional<News> optionalNews = newsRepository.findById(newsId);
+        if (optionalNews.isEmpty()) {
+            return null;
+        }
+
+        News news = optionalNews.get();
+        // public detail: we do not track read status, so pass "false"
+        return NewsMapper.toDetailDto(news, false);
+    }
+
+    /**
      * Creates a new news entry.
-     * Сейчас оставляем заглушку — реальную реализацию сделаем в admin-story.
+     *
      * @param request request payload
      * @return id of created item (placeholder)
      */
@@ -96,7 +131,8 @@ public class NewsServiceImpl implements NewsService {
 
     /**
      * Marks a news item as read for a given user.
-     * @param newsId news identifier
+     *
+     * @param newsId    news identifier
      * @param userEmail authenticated user email
      */
     private void markNewsAsRead(Long newsId, String userEmail) {

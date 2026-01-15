@@ -62,6 +62,12 @@ export class JournalService {
     });
   }
 
+  releaseTicket(ticketId: number): Observable<void> {
+    return this.http.post<void>('/api/journal/release', null, {
+      params: { ticketId: ticketId.toString() }
+    });
+  }
+
   private mapToCartItem(item: JournalTicketDto): CartItemDto {
     const hasSeats = !!(item.seats && item.seats.length);
     const normalizedCategory = item.category && item.category.toLowerCase().includes('standing')

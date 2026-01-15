@@ -14,5 +14,5 @@ public interface ReservationService {
 
     LocalDateTime getExpirationDate(long ticketInfoId);
 
-    void buyTicket(long userId, long reservationId);
+    long buyTicket(long userId, long ticketId);
 }

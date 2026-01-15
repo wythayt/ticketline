@@ -10,6 +10,7 @@ import ticketline.domain.model.CartItem;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.TicketInfo;
 import ticketline.domain.model.User;
+import ticketline.domain.repository.CheckoutSessionRepository;
 import ticketline.domain.repository.JournalRepository;
 import ticketline.domain.repository.PerformanceRepository;
 import ticketline.domain.repository.UserRepository;
@@ -32,6 +33,7 @@ public class JournalServiceTest {
     private SeatMapService seatMapService;
     private InvoiceService invoiceService;
     private PerformanceRepository performanceRepository;
+    private CheckoutSessionRepository checkoutSessionRepository;
     private JournalServiceImpl service;
 
     @BeforeEach
@@ -42,13 +44,15 @@ public class JournalServiceTest {
         seatMapService = mock(SeatMapService.class);
         invoiceService = mock(InvoiceService.class);
         performanceRepository = mock(PerformanceRepository.class);
+        checkoutSessionRepository = mock(CheckoutSessionRepository.class);
 
         service = new JournalServiceImpl(
             journalMapper,
             journalRepository,
             userRepository,
             seatMapService,
-            invoiceService
+            invoiceService,
+            checkoutSessionRepository
         );
     }
 

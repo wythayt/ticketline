@@ -1,6 +1,7 @@
 package ticketline.application.impl;
 
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import ticketline.application.CartService;
 import ticketline.application.CheckoutService;
 import ticketline.application.JournalService;
@@ -18,6 +19,7 @@ import ticketline.infrastructure.Types.JournalItemType;
 import ticketline.infrastructure.Types.VenueType;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -45,9 +47,10 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
+    @Transactional
     public void reserveTickets(User user) {
         Long userId = user.getId();
-        List<CartItem> cartItems = cartService.getCartItemsByUserId(userId);
+        List<CartItem> cartItems = new ArrayList<>(cartService.getCartItemsByUserId(userId));
         for (CartItem cartItem : cartItems) {
 
             TicketInfo ticketInfo = new TicketInfo();
@@ -95,6 +98,7 @@ public class ReservationServiceImpl implements ReservationService {
             reservation.setExpiredAt(LocalDateTime.now().minusDays(1));
             reservationRepository.save(reservation);
 
+            cartService.deleteAllTickets(userId);
         }
     }
 
@@ -102,6 +106,9 @@ public class ReservationServiceImpl implements ReservationService {
     public void releaseTicket(long userIdToCheck, long ticketInfoId) {
 
         TicketInfo ticketInfo = journalService.getTicketInfo(ticketInfoId);
+        if (ticketInfo == null) {
+            throw new IllegalArgumentException("Reservation ticket not found.");
+        }
         Long userId = ticketInfo.getUser().getId();
         if (userIdToCheck != userId) {
             throw new IllegalArgumentException("User ID does not match the ticket info owner.");
@@ -126,8 +133,11 @@ public class ReservationServiceImpl implements ReservationService {
                 break;
         }
 
+        Reservation reservation = reservationRepository.findReservationByTicketInfo(ticketInfo);
+        if (reservation != null) {
+            reservationRepository.delete(reservation);
+        }
         journalService.deleteReservationFromJournal(ticketInfo.getId());
-        reservationRepository.delete(reservationRepository.findReservationByTicketInfo(ticketInfo));
     }
 
     @Override
@@ -138,14 +148,21 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
-    public void buyTicket(long userId, long reservationId) {
-        Reservation reservation = reservationRepository.findById(reservationId).orElseThrow(() -> new IllegalArgumentException("Reservation not found"));
-        TicketInfo ticketInfo = reservation.getTicketInfo();
+    public long buyTicket(long userId, long ticketId) {
+        TicketInfo ticketInfo = journalService.getTicketInfo(ticketId);
+        if (ticketInfo == null) {
+            throw new IllegalArgumentException("Reservation ticket not found.");
+        }
         if (ticketInfo.getUser().getId() != userId) {
             throw new IllegalArgumentException("User ID does not match the reservation owner.");
         }
 
-        checkoutService.buyReservedTicket(ticketInfo);
+        Reservation reservation = reservationRepository.findReservationByTicketInfo(ticketInfo);
+        if (reservation == null) {
+            throw new IllegalArgumentException("Reservation not found.");
+        }
+
+        return checkoutService.buyReservedTicket(ticketInfo);
     }
 
 }

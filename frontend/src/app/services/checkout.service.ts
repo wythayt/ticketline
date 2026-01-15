@@ -30,6 +30,10 @@ export class CheckoutService {
     return this.http.post<number>(this.baseUrl, {});
   }
 
+  getOpenCartCheckoutId(): Observable<number | null> {
+    return this.http.get<number | null>(`${this.baseUrl}/open/cart`);
+  }
+
   getCheckout(checkoutId: number): Observable<CheckoutDto> {
     return this.http.get<CheckoutDto>(`${this.baseUrl}/${checkoutId}`);
   }

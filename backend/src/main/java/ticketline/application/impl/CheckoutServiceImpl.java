@@ -249,8 +249,13 @@ public class CheckoutServiceImpl implements CheckoutService {
             cartService.deleteAllTickets(userId);
         }
         else  {
-            journalService.deleteReservationFromJournal(checkoutSession.getTicketInfo().getId());
-            reservationRepository.delete(reservationRepository.findReservationByTicketInfo(checkoutSession.getTicketInfo()));
+            TicketInfo reservedTicket = checkoutSession.getTicketInfo();
+            checkoutSession.setTicketInfo(null);
+            checkoutSessionRepository.save(checkoutSession);
+            if (reservedTicket != null) {
+                journalService.deleteReservationFromJournal(reservedTicket.getId());
+                reservationRepository.delete(reservationRepository.findReservationByTicketInfo(reservedTicket));
+            }
         }
 
     }
@@ -298,6 +303,9 @@ public class CheckoutServiceImpl implements CheckoutService {
 
         for (CheckoutSession checkoutSession : expiredCheckouts) {
             checkoutSession.setStatus(CheckoutStatus.EXPIRED);
+            if (checkoutSession.getCheckoutType() == CheckoutType.RESERVATION) {
+                checkoutSession.setTicketInfo(null);
+            }
             checkoutSessionRepository.save(checkoutSession);
             if(checkoutSession.getCheckoutType() == CheckoutType.CARTCHECKOUT) {
                 releaseTickets(checkoutSession.getUser().getId());
@@ -317,9 +325,21 @@ public class CheckoutServiceImpl implements CheckoutService {
             ticketInfo.getReservationPrice(),
             CheckoutType.RESERVATION
         );
+        checkoutSession.setTicketInfo(ticketInfo);
         CheckoutSession saved = checkoutSessionRepository.save(checkoutSession);
 
         return  saved.getId();
+    }
+
+    @Override
+    public Long getOpenCartCheckoutId(Long userId) {
+        CheckoutSession checkoutSession =
+            checkoutSessionRepository.findFirstByUser_IdAndStatusAndCheckoutTypeOrderByCreatedAtDesc(
+                userId,
+                CheckoutStatus.OPEN,
+                CheckoutType.CARTCHECKOUT
+            );
+        return checkoutSession != null ? checkoutSession.getId() : null;
     }
 
 

@@ -13,9 +13,14 @@
 
   <div class="total-row">
     <div class="total">Total: {{ formattedTotal }} €</div>
-    <button class="checkout-btn" (click)="goToCheckout()" [disabled]="!canCheckout">
-      CHECKOUT
-    </button>
+    <div class="actions">
+      <button class="reserve-btn" (click)="reserveTickets()" [disabled]="!canCheckout">
+        RESERVE
+      </button>
+      <button class="checkout-btn" (click)="goToCheckout()" [disabled]="!canCheckout">
+        CHECKOUT
+      </button>
+    </div>
 
   </div>
 

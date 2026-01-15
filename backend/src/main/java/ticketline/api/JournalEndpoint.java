@@ -127,11 +127,12 @@ public class JournalEndpoint {
     }
 
     @PostMapping("/buyReserved")
-    public void buyReservedTicket(Authentication authentication, @RequestParam("reservationId") long reservationId) {
+    public long buyReservedTicket(Authentication authentication, @RequestParam("ticketId") long ticketId) {
         Long userId = resolveUserId(authentication);
-        LOG.info("Journal buy reserved ticket request userId={} reservationId={}", userId, reservationId);
-        reservationService.buyTicket(userId, reservationId);
-        LOG.info("Journal buy reserved ticket completed userId={} reservationId={}", userId, reservationId);
+        LOG.info("Journal buy reserved ticket request userId={} ticketId={}", userId, ticketId);
+        long id = reservationService.buyTicket(userId, ticketId);
+        LOG.info("Journal buy reserved ticket completed userId={} ticketId={}", userId, ticketId);
+        return id;
     }
 
     /**

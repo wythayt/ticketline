@@ -37,6 +37,8 @@ public class TicketInfo {
 
     private long receiptId;
 
+    private Double reservationPrice;
+
     public Performance getPerformance() {
         return performance;
     }
@@ -69,6 +71,8 @@ public class TicketInfo {
         return receiptId;
     }
 
+    public double getReservationPrice() { return reservationPrice; }
+
     public void setPerformance(Performance performance) {
         this.performance = performance;
     }
@@ -96,4 +100,6 @@ public class TicketInfo {
     public void setReceiptId(long receiptId) {
         this.receiptId = receiptId;
     }
+
+    public  void setReservationPrice(double reservationPrice) {this.reservationPrice = reservationPrice;}
 }

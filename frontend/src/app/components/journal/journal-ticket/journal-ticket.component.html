@@ -38,7 +38,14 @@
   <!-- PDF RECEIPT / CANCEL -->
   <div class="actions">
     <button class="buy" *ngIf="showBuy" type="button">BUY TICKET</button>
-    <button class="cancel" *ngIf="showCancel && canCancel" (click)="onCancel()">CANCEL</button>
+    <ng-container *ngIf="showCancel && canCancel; else cancelPlaceholder">
+      <button class="cancel" type="button" (click)="onCancel()">CANCEL</button>
+    </ng-container>
+    <ng-template #cancelPlaceholder>
+      <button class="cancel" type="button" style="visibility: hidden;" aria-hidden="true" tabindex="-1">
+        CANCEL
+      </button>
+    </ng-template>
     <button class="pdf" *ngIf="showPdf" (click)="onDownloadReceipt()">PDF RECEIPT</button>
   </div>
 </div>

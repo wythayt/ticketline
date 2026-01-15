@@ -29,6 +29,7 @@ import ticketline.infrastructure.Types.VenueType;
 import ticketline.infrastructure.datagenerator.FakeEventAndPerformanceLoader;
 import ticketline.infrastructure.pdf.dto.InvoicePdfData;
 import ticketline.infrastructure.persistence.InvoiceNumberGeneratorService;
+import ticketline.infrastructure.storage.DocumentStorage;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -72,6 +73,8 @@ public class InvoiceFlowIntegrationTest {
     @MockBean private PerformanceRepository performanceRepository;
     @MockBean private InvoicePdfGeneratorService pdfGenerator;
     @MockBean private InvoiceNumberGeneratorService invoiceNumberGenerator;
+    @MockBean private DocumentStorage documentStorage;
+
 
     private User owner;
     private User other;

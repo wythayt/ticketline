@@ -104,4 +104,8 @@ public class Event {
     public void setImage(String image) {
         this.image = image;
     }
+
+    public void setEventId(Long eventId) {
+        this.eventId = eventId;
+    }
 }

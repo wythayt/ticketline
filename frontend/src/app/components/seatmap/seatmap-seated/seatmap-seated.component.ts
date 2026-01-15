@@ -1,13 +1,13 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 // @ts-ignore
 import { SeatDto } from '../../../models/seat.dto';
-import {CommonModule, NgClass, NgForOf, NgIf} from "@angular/common";
+import {CommonModule, NgClass, NgForOf} from "@angular/common";
 
 @Component({
   selector: 'app-seatmap-seated',
   templateUrl: './seatmap-seated.component.html',
   imports: [
-    NgClass, CommonModule, NgIf, NgForOf
+    NgClass, CommonModule, NgForOf
   ],
   styleUrls: ['./seatmap-seated.component.scss']
 })

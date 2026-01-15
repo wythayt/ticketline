@@ -45,12 +45,15 @@ export class TicketComponent {
     const categories = this.item.categories;
     if (!categories) return null;
 
-    const entries = Object.entries(categories).filter(([c, n]) => c && n > 0);
+    const entries = Object.entries(categories).filter(
+      (entry): entry is [string, number] =>
+        Boolean(entry[0]) && typeof entry[1] === 'number' && entry[1] > 0
+    );
     if (!entries.length) return null;
 
     return entries
       .map(([category, count]) => {
-        if (category.toLowerCase() === 'standing') return 'Standing';
+        if (category.toLowerCase() === 'standing') return 'Standing Area';
         return `${category} x${count}`;
       })
       .join(', ');

@@ -1,0 +1,14 @@
+<section class="journal-page">
+  <header class="journal-header">
+    <h1>Active reservations</h1>
+  </header>
+
+  <div class="ticket-list">
+    <app-journal-ticket
+      *ngFor="let ticket of tickets"
+      [item]="ticket"
+      [showPdf]="false"
+      [showBuy]="true"
+    ></app-journal-ticket>
+  </div>
+</section>

@@ -1,0 +1,44 @@
+<div class="ticket">
+  <!-- DATE -->
+  <div class="date-block">
+    <div class="month">{{ month }}</div>
+    <div class="day">{{ day }}</div>
+  </div>
+
+  <!-- INFO -->
+  <div class="info">
+    <div class="title">{{ item.title }}</div>
+    <div class="place">{{ formattedDateTime }} - {{ item.place }}</div>
+  </div>
+
+  <!-- CATEGORY / SEATS -->
+  <div class="details">
+    <!-- CATEGORIES -->
+    <span *ngIf="categorySummary" [title]="categorySummary">
+      {{ categorySummary }}
+    </span>
+
+    <!-- SEATS -->
+    <span *ngIf="!categorySummary && item.seats?.length"
+          [title]="item.seats.join(', ')">
+      Seats:
+      {{ item.seats.slice(0, 3).join(', ') }}
+      <span *ngIf="item.seats.length > 3">…</span>
+    </span>
+  </div>
+
+  <!-- PRICE -->
+  <div class="price">
+    {{ formattedPrice }} €
+  </div>
+
+  <!-- QUANTITY -->
+  <input type="number" class="qty" [value]="item.quantity" readonly />
+
+  <!-- PDF RECEIPT / CANCEL -->
+  <div class="actions">
+    <button class="buy" *ngIf="showBuy" type="button">BUY TICKET</button>
+    <button class="cancel" *ngIf="showCancel && canCancel" (click)="onCancel()">CANCEL</button>
+    <button class="pdf" *ngIf="showPdf" (click)="onDownloadReceipt()">PDF RECEIPT</button>
+  </div>
+</div>

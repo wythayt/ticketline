@@ -188,4 +188,19 @@ public class JournalServiceImpl implements JournalService {
         LOG.info("Refresh ticket statuses completed");
     }
 
+    @Override
+    public void addReservationToJournal(TicketInfo ticketInfo) {
+        journalRepository.save(ticketInfo);
+    }
+
+    @Override
+    public void deleteReservationFromJournal(long ticketInfoId) {
+        journalRepository.deleteById(ticketInfoId);
+    }
+
+    @Override
+    public TicketInfo getTicketInfo(long ticketId) {
+        return journalRepository.findTicketInfoById(ticketId);
+    }
+
 }

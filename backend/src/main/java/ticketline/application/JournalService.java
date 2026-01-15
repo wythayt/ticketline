@@ -2,6 +2,7 @@ package ticketline.application;
 
 import ticketline.api.dto.JournalTicketDto;
 import ticketline.domain.model.CartItem;
+import ticketline.domain.model.TicketInfo;
 
 import java.util.List;
 
@@ -70,4 +71,26 @@ public interface JournalService {
      * to update the current status of each ticket.
      */
     void refreshTicketStatuses();
+
+    /**
+     * Add a reservation entry to the journal.
+     *
+     * @param ticketInfo ticket information to be added as a reservation
+     */
+    void addReservationToJournal(TicketInfo ticketInfo);
+
+    /**
+     * Delete a reservation entry from the journal.
+     *
+     * @param ticketInfoId id of the ticket information to be deleted
+     */
+    void deleteReservationFromJournal(long ticketInfoId);
+
+    /**
+     * Retrieve ticket information by its id.
+     *
+     * @param ticketId id of the ticket information
+     * @return TicketInfo object corresponding to the given id
+     */
+    TicketInfo getTicketInfo(long ticketId);
 }

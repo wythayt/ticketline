@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import ticketline.api.dto.CartItemDto;
 import ticketline.application.CartService;
+import ticketline.application.ReservationService;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
 
@@ -22,10 +23,12 @@ public class CartEndpoint {
     private static final Logger LOG = LoggerFactory.getLogger(CartEndpoint.class);
     private final CartService cartService;
     private final UserRepository userRepository;
+    private final ReservationService reservationService;
 
-    public CartEndpoint(CartService cartService, UserRepository userRepository) {
+    public CartEndpoint(CartService cartService, UserRepository userRepository, ReservationService reservationService) {
         this.cartService = cartService;
         this.userRepository = userRepository;
+        this.reservationService = reservationService;
     }
 
     /**
@@ -42,6 +45,20 @@ public class CartEndpoint {
             return List.of();
         }
         return cartService.getCartByUserId(userId);
+    }
+
+    /**
+     * Reserve all tickets currently in the user's cart.
+     *
+     */
+    @PostMapping("/reserveTickets")
+    public void reserveTickets(Authentication authentication) {
+        Long userId = resolveUserId(authentication);
+        if (userId == null) {
+            return;
+        }
+        LOG.info("POST /api/cart/reserveTickets - userId={}", userId);
+        reservationService.reserveTickets(userRepository.findById(userId).orElse(null));
     }
 
     /**

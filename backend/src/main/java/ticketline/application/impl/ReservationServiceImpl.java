@@ -2,6 +2,7 @@ package ticketline.application.impl;
 
 import org.springframework.stereotype.Component;
 import ticketline.application.CartService;
+import ticketline.application.CheckoutService;
 import ticketline.application.JournalService;
 import ticketline.application.ReservationService;
 import ticketline.application.SeatMapService;
@@ -9,7 +10,10 @@ import ticketline.domain.model.CartItem;
 import ticketline.domain.model.Reservation;
 import ticketline.domain.model.TicketInfo;
 import ticketline.domain.model.User;
+import ticketline.domain.model.seatmap.PerformanceSector;
 import ticketline.domain.repository.ReservationRepository;
+import ticketline.domain.repository.SeatmapSeatJpaRepository;
+import ticketline.domain.repository.SeatmapSectorJpaRepository;
 import ticketline.infrastructure.Types.JournalItemType;
 import ticketline.infrastructure.Types.VenueType;
 
@@ -23,14 +27,20 @@ public class ReservationServiceImpl implements ReservationService {
     private final SeatMapService seatMapService;
     private final JournalService journalService;
     private final ReservationRepository reservationRepository;
+    private final SeatmapSectorJpaRepository performanceSectorRepository;
+    private final SeatmapSeatJpaRepository performanceSeatRepository;
+    private final CheckoutService checkoutService;
 
 
     public ReservationServiceImpl(CartService cartService, SeatMapService seatMapService, JournalService journalService,
-                                  ReservationRepository reservationRepository) {
+                                  ReservationRepository reservationRepository, SeatmapSectorJpaRepository performanceSectorRepository, SeatmapSeatJpaRepository performanceSeatRepository, CheckoutService checkoutService) {
         this.cartService = cartService;
         this.seatMapService = seatMapService;
         this.journalService = journalService;
         this.reservationRepository = reservationRepository;
+        this.performanceSectorRepository = performanceSectorRepository;
+        this.performanceSeatRepository = performanceSeatRepository;
+        this.checkoutService = checkoutService;
 
     }
 
@@ -55,19 +65,25 @@ public class ReservationServiceImpl implements ReservationService {
                 case STANDING:
                     seatMapService.buyStanding(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getQuantity());
                     ticketInfo.setQuantity(cartItem.getQuantity());
+                    ticketInfo.setReservationPrice(cartItem.getQuantity() * cartItem.getPerformance().getStandingPrice());
                     break;
 
                 case SEATED:
+                    double price = 0;
                     for (Long seatId : cartItem.getSeatIds()) {
                         seatMapService.buySeat(userId, cartItem.getPerformance().getPerformanceId(), seatId);
+                        price += performanceSeatRepository.findSeat(cartItem.getPerformance().getPerformanceId(), seatId).getPrice();
                     }
                     ticketInfo.setSeatIds(cartItem.getSeatIds());
+                    ticketInfo.setReservationPrice(price);
                     break;
 
                 case SECTOR:
                     seatMapService.buySector(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getSectorId(), cartItem.getQuantity());
                     ticketInfo.setSectorId(cartItem.getSectorId());
                     ticketInfo.setQuantity(cartItem.getQuantity());
+                    PerformanceSector performanceSector = performanceSectorRepository.findSector(cartItem.getPerformance().getPerformanceId(), cartItem.getSectorId());
+                    ticketInfo.setReservationPrice(cartItem.getQuantity() * performanceSector.getPrice());
                     break;
 
             }
@@ -123,7 +139,13 @@ public class ReservationServiceImpl implements ReservationService {
 
     @Override
     public void buyTicket(long userId, long reservationId) {
+        Reservation reservation = reservationRepository.findById(reservationId).orElseThrow(() -> new IllegalArgumentException("Reservation not found"));
+        TicketInfo ticketInfo = reservation.getTicketInfo();
+        if (ticketInfo.getUser().getId() != userId) {
+            throw new IllegalArgumentException("User ID does not match the reservation owner.");
+        }
 
-
+        checkoutService.buyReservedTicket(ticketInfo);
     }
+
 }

@@ -1,6 +1,7 @@
 package ticketline.application;
 
 import ticketline.api.dto.CheckoutDto;
+import ticketline.domain.model.TicketInfo;
 import ticketline.domain.model.User;
 
 /**
@@ -18,4 +19,6 @@ public interface CheckoutService {
     void cancel(long checkoutId, Long userId);
 
     void expireExpiredCheckouts();
+
+    long buyReservedTicket(TicketInfo ticketInfo);
 }

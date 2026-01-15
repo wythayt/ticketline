@@ -5,13 +5,12 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import ticketline.api.dto.news.NewsDetailDto;
 import ticketline.api.dto.news.NewsSummaryDto;
-import ticketline.api.dto.news.CreateNewsRequest;
+
 import ticketline.application.news.NewsServiceImpl;
 import ticketline.domain.model.News;
 import ticketline.domain.model.NewsUserStatus;
 import ticketline.domain.repository.NewsRepository;
 import ticketline.domain.repository.NewsUserStatusRepository;
-
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -45,6 +44,28 @@ class NewsServiceImplTest {
     }
 
     @Test
+    void findPublic_returnsSummariesWithReadFalse() {
+        News n1 = buildNews(1L);
+        News n2 = buildNews(2L);
+
+        when(newsRepository.findAllByOrderByPublicationDateDesc())
+            .thenReturn(List.of(n1, n2));
+
+        List<NewsSummaryDto> result = newsService.findPublic();
+
+        assertThat(result).hasSize(2);
+        assertThat(result)
+            .extracting(NewsSummaryDto::id)
+            .containsExactly(1L, 2L);
+        assertThat(result)
+            .extracting(NewsSummaryDto::read)
+            .containsOnly(false);
+
+        verify(newsRepository).findAllByOrderByPublicationDateDesc();
+        verifyNoInteractions(statusRepository);
+    }
+
+    @Test
     void findUnreadByUser_returnsSummariesWithReadFalse() {
         String email = "user@test.com";
         News n1 = buildNews(1L);
@@ -63,6 +84,7 @@ class NewsServiceImplTest {
             .containsOnly(false);
 
         verify(newsRepository).findUnreadForUser(email);
+        verifyNoMoreInteractions(newsRepository);
         verifyNoInteractions(statusRepository);
     }
 
@@ -78,11 +100,12 @@ class NewsServiceImplTest {
         assertThat(result).hasSize(1);
         assertThat(result.get(0).read()).isTrue();
         verify(newsRepository).findReadForUser(email);
+        verifyNoMoreInteractions(newsRepository);
         verifyNoInteractions(statusRepository);
     }
 
     @Test
-    void findDetail_marksNewsAsReadAndReturnsDetailDto() {
+    void findDetail_whenNoStatus_createsNewStatusAndReturnsDetailDto() {
         String email = "user@test.com";
         Long newsId = 10L;
         News news = buildNews(newsId);
@@ -107,13 +130,62 @@ class NewsServiceImplTest {
     }
 
     @Test
+    void findDetail_whenExistingStatusWithoutReadAt_setsReadAtButDoesNotSaveNewEntity() {
+        String email = "user@test.com";
+        Long newsId = 11L;
+        News news = buildNews(newsId);
+
+        NewsUserStatus existingStatus = mock(NewsUserStatus.class);
+        when(existingStatus.getReadAt()).thenReturn(null);
+
+        when(newsRepository.findById(newsId)).thenReturn(Optional.of(news));
+        when(statusRepository.findByNewsIdAndUserEmail(newsId, email))
+            .thenReturn(Optional.of(existingStatus));
+
+        NewsDetailDto detail = newsService.findDetail(newsId, email);
+
+        assertThat(detail).isNotNull();
+        assertThat(detail.id()).isEqualTo(newsId);
+        assertThat(detail.read()).isTrue();
+
+        // existing status should be updated, but repository.save() must NOT be called
+        verify(existingStatus).setReadAt(any(OffsetDateTime.class));
+        verify(statusRepository, never()).save(any());
+    }
+
+    @Test
+    void findDetail_whenExistingStatusAlreadyHasReadAt_doesNotTouchStatus() {
+        String email = "user@test.com";
+        Long newsId = 12L;
+        News news = buildNews(newsId);
+
+        NewsUserStatus existingStatus = mock(NewsUserStatus.class);
+        when(existingStatus.getReadAt()).thenReturn(OffsetDateTime.parse("2025-01-01T12:00:00Z"));
+
+        when(newsRepository.findById(newsId)).thenReturn(Optional.of(news));
+        when(statusRepository.findByNewsIdAndUserEmail(newsId, email))
+            .thenReturn(Optional.of(existingStatus));
+
+        NewsDetailDto detail = newsService.findDetail(newsId, email);
+
+        assertThat(detail).isNotNull();
+        assertThat(detail.id()).isEqualTo(newsId);
+        assertThat(detail.read()).isTrue();
+
+        // readAt is already set, so we must not update or save it
+        verify(existingStatus, never()).setReadAt(any());
+        verify(statusRepository, never()).save(any());
+    }
+
+    @Test
     void findDetail_returnsNullWhenNewsNotFound() {
         when(newsRepository.findById(999L)).thenReturn(Optional.empty());
 
         NewsDetailDto detail = newsService.findDetail(999L, "user@test.com");
 
         assertThat(detail).isNull();
+        verify(newsRepository).findById(999L);
+        verifyNoMoreInteractions(newsRepository);
         verifyNoInteractions(statusRepository);
     }
 }
-

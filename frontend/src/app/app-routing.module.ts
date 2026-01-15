@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { mapToCanActivate, RouterModule, Routes } from '@angular/router';
+import { RouterModule, Routes, mapToCanActivate } from '@angular/router';
 
 import { HomeComponent } from './components/home/home.component';
 import { MessageComponent } from './components/message/message.component';
@@ -29,6 +29,10 @@ import { AuthGuard } from './guards/auth.guard';
 import { UserAuthGuard } from './guards/user-auth/user-auth.guard';
 import { AlreadyAuthedGuard } from './guards/user-auth/already-authed.guard';
 
+// NEWS (standalone)
+import { NewsOverviewComponent } from './components/news/news-overview/news-overview.component';
+import { NewsDetailComponent } from './components/news/news-detail/news-detail.component';
+import { NewsPastComponent } from './components/news/news-past/news-past.component';
 
 const routes: Routes = [
 
@@ -44,6 +48,27 @@ const routes: Routes = [
   { path: 'events/:id', component: PerformancesComponent },
 
   { path: 'message', component: MessageComponent, canActivate: mapToCanActivate([AuthGuard]) },
+
+  // ------------------------------------------------------------------
+  // News
+  // ------------------------------------------------------------------
+  {
+    path: 'news',
+    component: NewsOverviewComponent
+  },
+
+
+  {
+    path: 'news/past',
+    component: NewsPastComponent,
+    canActivate: [UserAuthGuard]
+  },
+
+
+  {
+    path: 'news/:id',
+    component: NewsDetailComponent
+  },
 
   // ------------------------------------------------------------------
   // Seatmap / Tickets

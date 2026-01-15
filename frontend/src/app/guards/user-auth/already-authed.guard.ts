@@ -11,8 +11,10 @@ export class AlreadyAuthedGuard implements CanActivate {
     // If NOT authenticated, allow access to /login or /register
     if (!this.auth.isAuthenticated()) return true;
 
-    // If already authenticated, bounce to returnUrl or /account
-    const ret = route.queryParams['returnUrl'] || '/account';
-    return this.router.createUrlTree([ret]);
+    // If already authenticated:
+    // 1) If a returnUrl is present (guard redirect), go there
+    // 2) Otherwise go to /account (account settings)
+    const returnUrl = route.queryParams['returnUrl'] || '/account';
+    return this.router.createUrlTree([returnUrl]);
   }
 }

@@ -1,8 +1,8 @@
 import {Component} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {ActivatedRoute, Router} from "@angular/router";
 import {UserAuthService} from '../../../services/user-auth/user-auth.service';
-import {Router} from "@angular/router";
-import {ErrorResponse, LoginRequest, normalizeHttpError} from "../index";
+import {LoginRequest, normalizeHttpError} from "../index";
 import {emailValidator} from "../validators/email.validator";
 import {passwordValidator} from "../validators/password.validator";
 import {NotificationService} from "../../../core/notification.service";
@@ -27,9 +27,9 @@ export class UserLoginComponent {
     private fb: FormBuilder,
     private auth: UserAuthService,
     private router: Router,
+    private route: ActivatedRoute,
     private notify: NotificationService
-  ) {
-  }
+  ) {}
 
   submit(): void {
     this.submitted = true;
@@ -49,7 +49,15 @@ export class UserLoginComponent {
       next: () => {
         this.loading = false;
         this.notify.success('Welcome back!');
-        this.router.navigate(['/']);
+
+
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+
+        if (returnUrl) {
+          this.router.navigateByUrl(returnUrl);
+        } else {
+          this.router.navigate(['/news']);
+        }
       },
       error: (rawErr) => {
         this.loading = false;
@@ -58,7 +66,6 @@ export class UserLoginComponent {
       }
     });
   }
-
 
   get f() {
     return this.form.controls;

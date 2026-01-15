@@ -34,6 +34,11 @@ import { MatDialogModule } from '@angular/material/dialog';
 
 import { UserAuthInterceptor } from './interceptors/user-auth/user-auth.interceptor';
 
+// NEWS standalone components
+import { NewsOverviewComponent } from './components/news/news-overview/news-overview.component';
+import { NewsDetailComponent } from './components/news/news-detail/news-detail.component';
+import {NewsPastComponent} from "./components/news/news-past/news-past.component";
+import {NewsCardComponent} from "./components/news/news-card/news-card.component";
 
 @NgModule({
   declarations: [
@@ -67,7 +72,11 @@ import { UserAuthInterceptor } from './interceptors/user-auth/user-auth.intercep
 
     // standalone components
     HomeComponent,
-    EventsComponent
+    EventsComponent,
+    NewsOverviewComponent,
+    NewsDetailComponent,
+    NewsCardComponent,
+    NewsPastComponent
   ],
   providers: [
     provideHttpClient(withInterceptorsFromDi()),

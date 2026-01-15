@@ -10,9 +10,9 @@ public interface ReservationService {
 
     void reserveTickets(User user);
 
-    void releaseTicket(long ticketInfoId);
+    void releaseTicket(long userId, long ticketInfoId);
 
     LocalDateTime getExpirationDate(long ticketInfoId);
 
-    void buyTicket(long reservationId);
+    void buyTicket(long userId, long reservationId);
 }

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import ticketline.api.dto.JournalTicketDto;
 import ticketline.application.JournalService;
+import ticketline.application.ReservationService;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
 
@@ -21,10 +22,12 @@ public class JournalEndpoint {
 
     private final JournalService journalService;
     private final UserRepository userRepository;
+    private final ReservationService reservationService;
     private static final Logger LOG = LoggerFactory.getLogger(CartEndpoint.class);
 
-    public JournalEndpoint(JournalService journalService, UserRepository userRepository) {
+    public JournalEndpoint(JournalService journalService, UserRepository userRepository, ReservationService reservationService) {
         this.journalService = journalService;
+        this.reservationService = reservationService;
         this.userRepository = userRepository;
     }
 
@@ -115,6 +118,21 @@ public class JournalEndpoint {
         LOG.info("Journal cancel ticket completed userId={} ticketId={}", userId, ticketId);
     }
 
+    @PostMapping("/release")
+    public void releaseTicket(Authentication authentication, @RequestParam("ticketId") long ticketId) {
+        Long userId = resolveUserId(authentication);
+        LOG.info("Journal release ticket request userId={} ticketId={}", userId, ticketId);
+        reservationService.releaseTicket(userId, ticketId);
+        LOG.info("Journal release ticket completed userId={} ticketId={}", userId, ticketId);
+    }
+
+    @PostMapping("/buyReserved")
+    public void buyReservedTicket(Authentication authentication, @RequestParam("reservationId") long reservationId) {
+        Long userId = resolveUserId(authentication);
+        LOG.info("Journal buy reserved ticket request userId={} reservationId={}", userId, reservationId);
+        reservationService.buyTicket(userId, reservationId);
+        LOG.info("Journal buy reserved ticket completed userId={} reservationId={}", userId, reservationId);
+    }
 
     /**
      * Resolves the user ID from the given Authentication.

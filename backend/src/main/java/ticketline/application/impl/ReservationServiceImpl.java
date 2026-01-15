@@ -12,7 +12,6 @@ import ticketline.domain.model.User;
 import ticketline.domain.repository.ReservationRepository;
 import ticketline.infrastructure.Types.JournalItemType;
 import ticketline.infrastructure.Types.VenueType;
-import ticketline.infrastructure.exception.unchecked.NotFoundException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -84,11 +83,15 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
-    public void releaseTicket(long reservationId) {
-        TicketInfo ticketInfo = journalService.getTicketInfo(reservationId);
+    public void releaseTicket(long userIdToCheck, long ticketInfoId) {
+
+        TicketInfo ticketInfo = journalService.getTicketInfo(ticketInfoId);
+        Long userId = ticketInfo.getUser().getId();
+        if (userIdToCheck != userId) {
+            throw new IllegalArgumentException("User ID does not match the ticket info owner.");
+        }
 
         VenueType type = ticketInfo.getPerformance().getVenueLayout().getType();
-        Long userId = ticketInfo.getUser().getId();
         Long performanceId = ticketInfo.getPerformance().getPerformanceId();
 
         switch (type) {
@@ -119,7 +122,8 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
-    public void buyTicket(long reservationId) {
+    public void buyTicket(long userId, long reservationId) {
+
 
     }
 }

@@ -135,6 +135,17 @@ public class JournalEndpoint {
         return id;
     }
 
+    @GetMapping("/reservationExpiration")
+    public java.time.LocalDateTime getReservationExpiration(Authentication authentication,
+                                                           @RequestParam("ticketId") long ticketId) {
+        Long userId = resolveUserId(authentication);
+        LOG.info("Journal reservation expiration request userId={} ticketId={}", userId, ticketId);
+        if (userId == null) {
+            return null;
+        }
+        return reservationService.getExpirationDate(ticketId);
+    }
+
     /**
      * Resolves the user ID from the given Authentication.
      * Takes the authenticated user's email from Spring Security

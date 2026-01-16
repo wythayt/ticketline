@@ -19,6 +19,8 @@ export class JournalTicketComponent {
   @Input() showPdf = true;
   @Input() showCancel = true;
   @Input() showBuy = false;
+  @Input() showReservationUntil = false;
+  @Input() reservationUntil?: string;
   @Input() useCancellationPdf = false;
   @Input() useRelease = false;
   @Output() canceled = new EventEmitter<number>();

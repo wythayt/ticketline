@@ -9,6 +9,8 @@
       [item]="ticket"
       [showPdf]="false"
       [showBuy]="true"
+      [showReservationUntil]="true"
+      [reservationUntil]="ticket.reservationUntil"
       [useRelease]="true"
       (released)="onReleaseTicket($event)"
       (buy)="onBuyTicket($event)"

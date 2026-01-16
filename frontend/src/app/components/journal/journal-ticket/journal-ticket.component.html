@@ -25,6 +25,10 @@
       {{ item.seats.slice(0, 3).join(', ') }}
       <span *ngIf="item.seats.length > 3">…</span>
     </span>
+
+    <div class="reservation-until" *ngIf="showReservationUntil && reservationUntil">
+      Reservation until {{ reservationUntil | date:'MMM d, HH:mm' }}
+    </div>
   </div>
 
   <!-- PRICE -->

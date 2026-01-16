@@ -1,5 +1,7 @@
 package ticketline.application.impl;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import ticketline.application.CartService;
@@ -25,6 +27,7 @@ import java.util.List;
 @Component
 public class ReservationServiceImpl implements ReservationService {
 
+    private static final Logger LOG = LoggerFactory.getLogger(ReservationServiceImpl.class);
     private final CartService cartService;
     private final SeatMapService seatMapService;
     private final JournalService journalService;
@@ -50,6 +53,16 @@ public class ReservationServiceImpl implements ReservationService {
     @Transactional
     public void reserveTickets(User user) {
         Long userId = user.getId();
+
+        int ticketQuantity = cartService.getTotalQuantity(userId);
+        int existingReservations = getNumberOfReservationsForUser(user);
+        LOG.info("Reserve tickets counts userId={} cartQuantity={} reservationQuantity={}",
+            userId, ticketQuantity, existingReservations);
+
+        if(ticketQuantity + existingReservations > 10){
+            throw new IllegalArgumentException("Reservation limit exceeded. You can only have a maximum of 10 reserved tickets.");
+        }
+
         List<CartItem> cartItems = new ArrayList<>(cartService.getCartItemsByUserId(userId));
         for (CartItem cartItem : cartItems) {
 
@@ -78,6 +91,7 @@ public class ReservationServiceImpl implements ReservationService {
                         price += performanceSeatRepository.findSeat(cartItem.getPerformance().getPerformanceId(), seatId).getPrice();
                     }
                     ticketInfo.setSeatIds(cartItem.getSeatIds());
+                    ticketInfo.setQuantity(cartItem.getSeatIds().size());
                     ticketInfo.setReservationPrice(price);
                     break;
 
@@ -95,7 +109,13 @@ public class ReservationServiceImpl implements ReservationService {
             Reservation reservation = new Reservation();
             reservation.setUser(user);
             reservation.setTicketInfo(ticketInfo);
-            reservation.setExpiredAt(LocalDateTime.now().minusDays(1));
+            LocalDateTime performanceDateTime = LocalDateTime.of(
+                cartItem.getPerformance().getDate(),
+                cartItem.getPerformance().getTime() != null
+                    ? cartItem.getPerformance().getTime()
+                    : java.time.LocalTime.MIDNIGHT
+            );
+            reservation.setExpiredAt(performanceDateTime.minusHours(24));
             reservationRepository.save(reservation);
 
             cartService.deleteAllTickets(userId);
@@ -163,6 +183,31 @@ public class ReservationServiceImpl implements ReservationService {
         }
 
         return checkoutService.buyReservedTicket(ticketInfo);
+    }
+
+    @Override
+    public void checkReservationsExpiration() {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime windowEnd = now.plusHours(24);
+        List<Reservation> expiringReservations =
+            reservationRepository.findReservationsByPerformanceDateTimeBetween(
+                now.toLocalDate(),
+                now.toLocalTime(),
+                windowEnd.toLocalDate(),
+                windowEnd.toLocalTime()
+            );
+
+        for (Reservation reservation : expiringReservations) {
+            TicketInfo ticketInfo = reservation.getTicketInfo();
+            Long userId = ticketInfo.getUser().getId();
+            Long ticketInfoId = ticketInfo.getId();
+
+            releaseTicket(userId, ticketInfoId);
+        }
+    }
+
+    private int getNumberOfReservationsForUser(User user){
+        return reservationRepository.countReservationsByUserId(user.getId());
     }
 
 }

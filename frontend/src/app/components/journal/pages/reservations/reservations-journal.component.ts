@@ -25,6 +25,16 @@ export class ReservationsJournalComponent implements OnInit {
     this.journalService.getReservedTickets().subscribe({
       next: tickets => {
         this.tickets = tickets;
+        this.tickets.forEach(ticket => {
+          this.journalService.getReservationExpiration(ticket.id).subscribe({
+            next: expiration => {
+              ticket.reservationUntil = expiration;
+            },
+            error: err => {
+              console.error('[journal] failed to load reservation expiration', err);
+            }
+          });
+        });
       },
       error: err => {
         console.error('[journal] failed to load reserved tickets', err);

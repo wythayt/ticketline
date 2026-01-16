@@ -15,4 +15,6 @@ public interface ReservationService {
     LocalDateTime getExpirationDate(long ticketInfoId);
 
     long buyTicket(long userId, long ticketId);
+
+    void checkReservationsExpiration();
 }

@@ -248,6 +248,19 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
+    public int getTotalQuantity(long userId) {
+        if (checkoutSessionRepository.existsOpenCartCheckoutByUserId(userId)) {
+            return 0;
+        }
+        List<CartItem> cartItems = getCart(userId).getCartItems();
+        int totalQuantity = 0;
+        for (CartItem item : cartItems) {
+            totalQuantity += item.getQuantity();
+        }
+        return totalQuantity;
+    }
+
+    @Override
     public boolean checkThatCartItemIsAvailable(CartItem cartItem) {
         VenueType type = cartItem.getPerformance().getVenueLayout().getType();
         switch (type) {

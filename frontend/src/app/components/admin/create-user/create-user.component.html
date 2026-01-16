@@ -1,0 +1,108 @@
+<div class="edit-wrap">
+
+  <h1 class="title">Create account</h1>
+
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="two-columns">
+      <div class="field">
+        <label class="label" for="firstName">First name</label>
+        <input
+          id="firstName"
+          type="text"
+          class="input"
+          formControlName="firstName"
+          [class.invalid]="fc.firstName.invalid && (fc.firstName.dirty || fc.firstName.touched)">
+        <div class="hint"
+             [class.visible]="fc.firstName.invalid && (fc.firstName.dirty || fc.firstName.touched)"
+             aria-live="polite">
+          <span *ngIf="fc.firstName.errors?.required">First name is required.</span>
+          <span *ngIf="fc.firstName.errors?.nameTooShort">Must be at least 2 characters long.</span>
+          <span *ngIf="fc.firstName.errors?.nameHasEdgeSpaces">Remove leading or trailing spaces.</span>
+          <span *ngIf="fc.firstName.errors?.nameInvalidChars">Allowed: letters, hyphens (-), apostrophes ('), and spaces.</span>
+          <span *ngIf="fc.firstName.errors?.nameDoubleSpace">No consecutive spaces.</span>
+          <span *ngIf="fc.firstName.errors?.nameDoubleHyphen">No consecutive hyphens (--).</span>
+          <span *ngIf="fc.firstName.errors?.nameDoubleApostrophe">No consecutive apostrophes ('').</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="lastName">Last name</label>
+        <input
+          id="lastName"
+          type="text"
+          class="input"
+          formControlName="lastName"
+          [class.invalid]="fc.lastName.invalid && (fc.lastName.dirty || fc.lastName.touched)">
+        <div class="hint"
+             [class.visible]="fc.lastName.invalid && (fc.lastName.dirty || fc.lastName.touched)"
+             aria-live="polite">
+          <span *ngIf="fc.lastName.errors?.required">Last name is required.</span>
+          <span *ngIf="fc.lastName.errors?.nameTooShort">Must be at least 2 characters long.</span>
+          <span *ngIf="fc.lastName.errors?.nameHasEdgeSpaces">Remove leading or trailing spaces.</span>
+          <span *ngIf="fc.lastName.errors?.nameInvalidChars">Allowed: letters, hyphens (-), apostrophes ('), and spaces.</span>
+          <span *ngIf="fc.lastName.errors?.nameDoubleSpace">No consecutive spaces.</span>
+          <span *ngIf="fc.lastName.errors?.nameDoubleHyphen">No consecutive hyphens (--).</span>
+          <span *ngIf="fc.lastName.errors?.nameDoubleApostrophe">No consecutive apostrophes ('').</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-columns">
+    <div class="field">
+      <label class="label" for="email">E-mail address</label>
+      <input
+        id="email"
+        type="email"
+        class="input"
+        formControlName="email"
+        [class.invalid]="fc.email.invalid && (fc.email.dirty || fc.email.touched)"
+        autocomplete="email">
+      <div class="hint"
+           [class.visible]="fc.email.invalid && (fc.email.dirty || fc.email.touched)"
+           aria-live="polite">
+        <span *ngIf="fc.email.errors?.required">Email is required.</span>
+
+        <span *ngIf="fc.email.errors?.emailMissingAt">Email must contain “&#64;”.</span>
+        <span *ngIf="fc.email.errors?.emailMissingLocal">Missing the part before “&#64;”.</span>
+        <span *ngIf="fc.email.errors?.emailMissingDomain">Missing the domain after “&#64;”.</span>
+        <span *ngIf="fc.email.errors?.emailMissingTld">Domain must include a TLD (e.g., “.com”).</span>
+        <span *ngIf="fc.email.errors?.emailIpDomainNotAllowed">IP address domains are not allowed.</span>
+        <span *ngIf="fc.email.errors?.emailHasSpaces">Email cannot contain spaces.</span>
+        <span *ngIf="fc.email.errors?.emailDotAtEdgeLocal">Local part cannot start/end with “.”</span>
+        <span *ngIf="fc.email.errors?.emailDoubleDotLocal">Local part cannot contain “..”.</span>
+        <span *ngIf="fc.email.errors?.emailDoubleDotDomain">Domain cannot contain “..”.</span>
+        <span *ngIf="fc.email.errors?.emailHyphenAtEdgeDomain">Domain labels cannot start/end with “-”.</span>
+
+        <span *ngIf="fc.email.errors?.emailInvalid">Enter a valid email.</span>
+      </div>
+    </div>
+
+      <div class="field">
+        <label class="label" for="role">Role</label>
+        <select
+          id="role"
+          type="text"
+          class="input"
+          formControlName="role"
+          [class.invalid]="fc.role.invalid && (fc.role.dirty || fc.role.touched)">
+        <option value="" disabled selected>Choose role...</option>
+        <option *ngFor="let r of roles" [value]="r.value">{{ r.label }}</option>
+        </select>
+        <div class="hint"
+             [class.visible]="fc.role.invalid && (fc.role.dirty || fc.role.touched)"
+             aria-live="polite">
+          <span *ngIf="fc.role.errors?.required">Role is required.</span>
+        </div>
+      </div>
+
+    </div>
+  </form>
+
+  <div class="actions right">
+
+    <button mat-raised-button color="primary" type="submit"
+            (click)="submit()" [disabled]="form.invalid || loading">
+      {{ loading ? 'CREATING...' : 'CREATE' }}
+    </button>
+  </div>
+</div>

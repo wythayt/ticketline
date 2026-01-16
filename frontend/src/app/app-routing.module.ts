@@ -31,6 +31,7 @@ import {ForgotPasswordSentComponent} from "./components/user-auth/forgot-passwor
 import {ResetPasswordPageComponent} from "./components/user-auth/forgot-password/password-reset/reset-password-page.component";
 import { UnlockRequestComponent } from './components/unlock-request/unlock-request.component';
 import { AdminResolveIssueInfoComponent } from './components/admin/resolve-issue/info/admin-resolve-issue-info.component';
+import { CreateUserComponent } from './components/admin/create-user/create-user.component';
 
 
 const routes: Routes = [
@@ -96,7 +97,8 @@ const routes: Routes = [
     children: [
       {path: '', pathMatch: 'full', redirectTo: 'resolve-issue'},
       {path: 'resolve-issue', component: AdminResolveIssueComponent},
-      { path: 'resolve-issue/:id', component: AdminResolveIssueInfoComponent }
+      {path: 'resolve-issue/:id', component: AdminResolveIssueInfoComponent},
+      {path: 'create-user', component: CreateUserComponent}
     ]
   },
   {path: '**', redirectTo: ''}

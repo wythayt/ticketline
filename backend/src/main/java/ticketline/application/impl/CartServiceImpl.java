@@ -10,6 +10,7 @@ import ticketline.api.mapper.CartMapper;
 import ticketline.application.CartService;
 import ticketline.domain.model.Cart;
 import ticketline.domain.model.CartItem;
+import ticketline.domain.model.Merch;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.User;
 import ticketline.domain.model.seatmap.PerformanceSeat;
@@ -18,6 +19,7 @@ import ticketline.domain.model.seatmap.VenueSector;
 import ticketline.domain.repository.CartItemRepository;
 import ticketline.domain.repository.CartRepository;
 import ticketline.domain.repository.CheckoutSessionRepository;
+import ticketline.domain.repository.MerchRepository;
 import ticketline.domain.repository.PerformanceRepository;
 import ticketline.domain.repository.SeatmapSeatJpaRepository;
 import ticketline.domain.repository.SeatmapSectorJpaRepository;
@@ -43,11 +45,12 @@ public class CartServiceImpl implements CartService {
     private final SeatmapSeatJpaRepository performanceSeatRepository;
     private final VenueSectorRepository venueSectorRepository;
     private final CheckoutSessionRepository checkoutSessionRepository;
+    private final MerchRepository merchRepository;
 
     public CartServiceImpl(CartRepository cartRepository, CartItemRepository cartItemRepository, PerformanceRepository performanceRepository,
                            CartMapper cartMapper, UserRepository userRepository, SeatmapSectorJpaRepository performanceSectorRepository,
                            SeatmapSeatJpaRepository performanceSeatRepository, VenueSectorRepository venueSectorRepository,
-                           CheckoutSessionRepository checkoutSessionRepository) {
+                           CheckoutSessionRepository checkoutSessionRepository, MerchRepository merchRepository) {
         this.cartRepository = cartRepository;
         this.cartItemRepository = cartItemRepository;
         this.performanceRepository = performanceRepository;
@@ -57,6 +60,7 @@ public class CartServiceImpl implements CartService {
         this.performanceSeatRepository = performanceSeatRepository;
         this.venueSectorRepository = venueSectorRepository;
         this.checkoutSessionRepository = checkoutSessionRepository;
+        this.merchRepository = merchRepository;
     }
 
     @Transactional
@@ -133,6 +137,24 @@ public class CartServiceImpl implements CartService {
             updateSectorCategory(cartItem, sectorId, quantity);
             cartItemRepository.save(cartItem);
             LOG.info("Created new cart item for userId={}, performanceId={}, sectorId={}, quantity={}", userId, performanceId, sectorId, quantity);
+        }
+    }
+
+    @Override
+    public void addMerchToCart(Long userId, long merchId, int quantity) {
+        User user = getUser(userId);
+        Cart cart = getOrCreateCart(user);
+
+        CartItem currentItem = cartItemRepository.findByCartAndMerchMerchId(cart, merchId);
+        if (currentItem != null) {
+            currentItem.setQuantity(currentItem.getQuantity() + quantity);
+            cartItemRepository.save(currentItem);
+            LOG.debug("Updated merch cart item quantity (userId={}, merchId={}) newQuantity={}", userId, merchId, currentItem.getQuantity());
+        } else {
+            Merch merch = merchRepository.findMerchByMerchId(merchId);
+            CartItem cartItem = new CartItem(cart, merch, quantity);
+            cartItemRepository.save(cartItem);
+            LOG.info("Created new merch cart item for userId={}, merchId={}, quantity={}", userId, merchId, quantity);
         }
     }
 

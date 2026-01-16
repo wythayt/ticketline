@@ -30,6 +30,13 @@ public class CartItem {
         this.unavailable = false;
     }
 
+    public CartItem(Cart cart, Merch merch, int quantity){
+        this.cart = cart;
+        this.merch = merch;
+        this.quantity = quantity;
+        this.unavailable = false;
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long cartItemId;
@@ -61,6 +68,9 @@ public class CartItem {
 
     @Positive
     private int quantity;
+
+    @ManyToOne
+    private Merch merch;
 
     public Long getCartItemId() {
         return cartItemId;

@@ -39,7 +39,6 @@ public class CartEndpoint {
      */
     @GetMapping
     public List<CartItemDto> getCartByUserId(Authentication authentication) {
-        //todo get userId from service layer
         Long userId = resolveUserId(authentication);
         if (userId == null) {
             return List.of();
@@ -109,6 +108,14 @@ public class CartEndpoint {
         cartService.addSectorToCart(userId, performanceId, sectorId, quantity);
     }
 
+    @PostMapping("/api/addMerch")
+    public void addMerchToCart(Authentication authentication, @RequestParam("merchId") long merchId, @RequestParam("quantity") int quantity) {
+        Long userId = resolveUserId(authentication);
+
+        LOG.info("POST /api/cart/addMerch - userId={}, merchId={}, quantity={}", userId, merchId, quantity);
+        cartService.addMerchToCart(userId, merchId, quantity);
+    }
+
     /**
      * Change the quantity of a specific ticket in the user's cart.
      *
@@ -157,6 +164,8 @@ public class CartEndpoint {
         LOG.info("GET /api/cart/total - userId={}, total={}", userId, total);
         return total;
     }
+
+
 
     /**
      * Resolves the user ID from the given Authentication.

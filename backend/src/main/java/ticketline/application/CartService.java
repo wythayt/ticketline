@@ -107,4 +107,7 @@ public interface CartService {
      * @return total ticket quantity across all cart items
      */
     int getTotalQuantity(long userId);
+
+
+    void addMerchToCart(Long userId, long merchId, int quantity);
 }

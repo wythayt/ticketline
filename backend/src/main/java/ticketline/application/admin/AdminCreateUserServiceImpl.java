@@ -1,18 +1,15 @@
 package ticketline.application.admin;
 
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import ticketline.api.dto.admin.CreateUserRequestDto;
 import ticketline.api.dto.admin.CreateUserResponseDto;
 import ticketline.api.mapper.UserMapper;
 import ticketline.application.auth.password_reset.PasswordResetService;
 import ticketline.application.auth.password_reset.ResetInitiator;
 import ticketline.application.auth.validation.AuthFieldValidator;
-import ticketline.application.email.EmailService;
 import ticketline.domain.model.User;
-import ticketline.domain.repository.PasswordResetTokenRepository;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.exception.unchecked.EmailAlreadyExistsException;
 import ticketline.infrastructure.security.registration.PasswordHasher;
@@ -28,6 +25,7 @@ public class AdminCreateUserServiceImpl implements  AdminCreateUserService {
     private final AuthFieldValidator validator;
     private final PasswordHasher passwordHasher;
     private static final SecureRandom RNG = new SecureRandom();
+    private final Logger log = LoggerFactory.getLogger(AdminCreateUserServiceImpl.class);
 
     public AdminCreateUserServiceImpl(
         UserRepository userRepository,
@@ -43,11 +41,13 @@ public class AdminCreateUserServiceImpl implements  AdminCreateUserService {
         this.passwordHasher = passwordHasher;
     }
 
-    @Transactional
+    @Override
     public CreateUserResponseDto create(CreateUserRequestDto req) {
         if (userRepository.existsByEmailIgnoreCase(req.getEmail())) {
+            log.warn("User creation failed: email already exists, email={}", req.getEmail());
             throw new EmailAlreadyExistsException(req.getEmail());
         }
+        log.debug("Validating admin user creation request for email={}", req.getEmail());
         validator.validateUserFromAdmin(req);
 
         String randomPassword = generatePassword();
@@ -55,6 +55,7 @@ public class AdminCreateUserServiceImpl implements  AdminCreateUserService {
         user.setActivationPending(true);
         userRepository.save(user);
 
+        log.info("Password reset email requested by ADMIN for userId={}, email={}", user.getId(), user.getEmail());
         passwordResetService.requestReset(user.getEmail(), ResetInitiator.ADMIN);
 
         return new CreateUserResponseDto(user.getId(), "User created. Reset email sent.");

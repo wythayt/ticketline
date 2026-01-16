@@ -16,4 +16,6 @@ public interface UnlockRequestRepository extends JpaRepository<UnlockRequest, Lo
     List<UnlockRequest> findAllByStatusOrderByCreatedAtDesc(UnlockRequestStatus status);
 
     List<UnlockRequest> findAllByOrderByCreatedAtDesc();
+
+    void deleteByUserId(Long userId);
 }

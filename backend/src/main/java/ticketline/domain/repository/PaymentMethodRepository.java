@@ -3,6 +3,7 @@ package ticketline.domain.repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import ticketline.domain.model.PaymentMethod;
+import ticketline.domain.model.User;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,5 +31,5 @@ public interface PaymentMethodRepository extends JpaRepository<PaymentMethod, Lo
      */
     Optional<PaymentMethod> findByUserIdAndPaymentRef(Long userId, String paymentRef);
 
-    // save and delete are inherited from JpaRepository
+    void deleteByUser(User user);
 }

@@ -159,6 +159,13 @@
   border: none !important;
 }
 
+.actions button[color="primary"].mat-mdc-button-disabled {
+  background-color: #1A56DB !important;
+  color: #fff !important;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .actions button[color="warn"],
 .actions a[color="warn"] {
   background-color: #D64545 !important;

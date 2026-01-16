@@ -135,16 +135,16 @@ public class CartEndpoint {
     /**
      * Remove a specific ticket from the user's cart.
      *
-     * @param performanceId id of the performance to remove
+     * @param cartItemId id of the cart item to remove
      */
     @PostMapping("/delete")
-    public void deleteTicket(Authentication authentication, @RequestParam("performanceId") long performanceId) {
+    public void deleteTicket(Authentication authentication, @RequestParam("cartItemId") long cartItemId) {
         Long userId = resolveUserId(authentication);
         if (userId == null) {
             return;
         }
-        LOG.info("POST /api/cart/delete - userId={}, performanceId={}", userId, performanceId);
-        cartService.deleteTicket(userId, performanceId);
+        LOG.info("POST /api/cart/delete - userId={}, cartItemId={}", userId, cartItemId);
+        cartService.deleteTicket(userId, cartItemId);
     }
 
 

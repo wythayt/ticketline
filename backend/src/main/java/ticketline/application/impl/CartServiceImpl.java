@@ -200,19 +200,22 @@ public class CartServiceImpl implements CartService {
 
 
     @Override
-    public void deleteTicket(long userId, long performanceId) {
-        LOG.debug("deleteTicket called with userId={}, performanceId={}", userId, performanceId);
-        Performance performance = getPerformance(performanceId);
+    public void deleteTicket(long userId, long cartItemId) {
+        LOG.debug("deleteTicket called with userId={}, cartItemId={}", userId, cartItemId);
+        CartItem currentItem = cartItemRepository.findById(cartItemId)
+            .orElseThrow(() -> {
+                LOG.warn("No such cart item for userId={} and cartItemId={}", userId, cartItemId);
+                return new NotFoundException("No such cart item in cart");
+            });
 
-        Cart cart = getCart(userId);
-        CartItem currentItem = cartItemRepository.findByCartAndPerformance(cart, performance);
-        if (currentItem == null) {
-            LOG.warn("No such ticket in cart for userId={} and performanceId={}", userId, performanceId);
-            throw new NotFoundException("No such ticket in cart");
+        Cart cart = currentItem.getCart();
+        if (cart == null || cart.getUser() == null || !cart.getUser().getId().equals(userId)) {
+            LOG.warn("Cart item does not belong to userId={} (cartItemId={})", userId, cartItemId);
+            throw new NotFoundException("No such cart item in cart");
         }
 
         cartItemRepository.delete(currentItem);
-        LOG.info("Deleted cart item for userId={}, performanceId={}", userId, performanceId);
+        LOG.info("Deleted cart item for userId={}, cartItemId={}", userId, cartItemId);
 
     }
 

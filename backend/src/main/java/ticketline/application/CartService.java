@@ -46,7 +46,7 @@ public interface CartService {
      * @throws NotFoundException if the user or performance with the specified id does not exist
      *
      */
-    void deleteTicket(long userId, long performanceId);
+    void deleteTicket(long userId, long cartItemId);
 
     /**
      * This operation clears the cart contents for the given user.

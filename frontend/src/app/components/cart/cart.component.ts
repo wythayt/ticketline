@@ -96,8 +96,8 @@ export class CartComponent implements OnInit {
   }
 
   // delete item
-  onDeleteItem(performanceId: number): void {
-    this.cartService.deleteItem(performanceId).subscribe({
+  onDeleteItem(cartItemId: number): void {
+    this.cartService.deleteItem(cartItemId).subscribe({
       next: () => this.loadCart(),
       error: (err) => {
         console.error('Failed to delete item', err);

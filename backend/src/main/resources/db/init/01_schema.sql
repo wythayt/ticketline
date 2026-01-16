@@ -38,5 +38,6 @@ CREATE TABLE IF NOT EXISTS app_user
     created_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     stripe_customer_id VARCHAR(255),
+    activation_pending BOOLEAN      NOT NULL DEFAULT FALSE,
     CONSTRAINT ux_app_user_email UNIQUE (email)
     );

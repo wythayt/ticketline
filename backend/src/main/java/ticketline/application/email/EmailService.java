@@ -36,4 +36,6 @@ public interface EmailService {
     void sendUnlockNotLockedMail(User user);
 
     void sendUnlockAlreadyOpenRequestMail(User user);
+
+    void sendActivationPendingAdminMail(User user, PasswordResetToken token);
 }

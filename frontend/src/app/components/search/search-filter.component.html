@@ -91,7 +91,7 @@
 
         <!-- CATEGORY (only makes sense for EVENTS) -->
         <div class="filter-section"
-             *ngIf="activeFilters.has('CATEGORY') && primaryMode==='EVENTS'">
+             *ngIf="activeFilters.has('CATEGORY')">
           <div class="filter-title">Category</div>
 
           <div class="chips">
@@ -103,8 +103,6 @@
                 (change)="onCategoryToggle(c, cb.checked)"
               />
 
-
-              />
               <span>{{ c }}</span>
             </label>
           </div>
@@ -127,7 +125,7 @@
 
         <!-- TIME (only makes sense for PERFORMANCES) -->
         <div class="filter-section"
-             *ngIf="activeFilters.has('TIME') && primaryMode==='PERFORMANCES'">
+             *ngIf="activeFilters.has('TIME')">
           <div class="filter-title">Time</div>
 
           <div class="field-row">
@@ -273,8 +271,7 @@
         <button
           class="perf-btn"
           type="button"
-          [routerLink]="['/performances', perf.performanceId]"
-          (click)="$event.stopPropagation(); $event.preventDefault()">
+          (click)="goToPerformanceTickets(perf)">
           BUY TICKETS
         </button>
 

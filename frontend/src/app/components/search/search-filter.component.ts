@@ -2,6 +2,7 @@ import { Component, OnInit, DestroyRef, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { Router } from '@angular/router';
 import { HighlightPipe } from '../../pipes/highlight.pipe';
 import { SearchService, EventDto, PerformanceSearchDto } from '../../services/search.service';
 import {
@@ -91,7 +92,7 @@ export class SearchFilterComponent implements OnInit {
   });
 
 
-  constructor(private searchService: SearchService) {}
+  constructor(private searchService: SearchService, private router: Router) {}
 
   ngOnInit(): void {
     const query$ = this.form.controls.query.valueChanges.pipe(
@@ -240,20 +241,54 @@ export class SearchFilterComponent implements OnInit {
     if (this.primaryMode === 'EVENTS') {
       const criteria: any = { query: q };
 
-      // category (если выбраны)
+      // CATEGORY
       const cats = this.form.controls.categories.value;
       if (cats?.length) {
         criteria.category = cats[0];
       }
 
-      // duration / keyword
+      const date = this.form.controls.date.value.trim();
+      const time = this.form.controls.time.value.trim();
+      const hasTimeFilter = !!date || !!time;
 
+      // first got the events
       this.searchService.searchEvents(criteria).subscribe({
-        next: (res) => {
-          this.events = res ?? [];
-          this.allEventsCache = this.events;
-          this.performances = [];
-          this.loading = false;
+        next: (eventsRes) => {
+          let events = eventsRes ?? [];
+          this.allEventsCache = events;
+
+          // TIME inactive — just events
+          if (!hasTimeFilter || !this.activeFilters.has('TIME')) {
+            this.events = events;
+            this.performances = [];
+            this.loading = false;
+            return;
+          }
+
+          // time is active → look for performances
+          const pCriteria: any = { query: q };
+          if (date) pCriteria.date = date;
+          if (time) pCriteria.time = time;
+
+          this.searchService.searchPerformances(pCriteria).subscribe({
+            next: (perfs) => {
+              const matchingEventNames = new Set(
+                (perfs ?? []).map((p: any) => (p.eventName ?? '').toLowerCase())
+              );
+
+              this.events = events.filter(e =>
+                matchingEventNames.has((e.title ?? '').toLowerCase())
+              );
+
+              this.performances = [];
+              this.loading = false;
+            },
+            error: (e) => {
+              console.error(e);
+              this.error = 'Search failed';
+              this.loading = false;
+            }
+          });
         },
         error: (e) => {
           console.error(e);
@@ -264,6 +299,7 @@ export class SearchFilterComponent implements OnInit {
 
       return;
     }
+
 
     // PERFORMANCES
     const pCriteria: any = { query: q };
@@ -285,10 +321,22 @@ export class SearchFilterComponent implements OnInit {
 
     this.searchService.searchPerformances(pCriteria).subscribe({
       next: (res) => {
-        this.performances = (res ?? []) as any;
+        let list = (res ?? []) as any[];
+
+        //CATEGORY filter for PERFORMANCES
+        const cats = this.form.controls.categories.value;
+        if (cats?.length) {
+          list = list.filter(p => {
+            const cat = this.getEventCategory(p.eventName ?? '');
+            return cat && cats.includes(cat);
+          });
+        }
+
+        this.performances = list as any;
         this.events = [];
         this.loading = false;
       },
+
       error: (e) => {
         console.error(e);
         this.error = 'Search failed';
@@ -309,6 +357,17 @@ export class SearchFilterComponent implements OnInit {
     }
   }
 
+  getEventCategory(eventName: string): string {
+    const e = this.allEventsCache.find(
+      x => (x.title ?? '').toLowerCase() === (eventName ?? '').toLowerCase()
+    );
+    return (e as any)?.category ?? '';
+  }
+
+
+  goToPerformanceTickets(perf: PerformanceResultDto) {
+    this.router.navigate(['/seatmap', perf.performanceId]);
+  }
 
   protected readonly HTMLInputElement = HTMLInputElement;
 }

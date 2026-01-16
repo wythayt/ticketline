@@ -1,6 +1,8 @@
 package ticketline.application.auth.validation;
 
 import org.springframework.stereotype.Component;
+import ticketline.api.dto.admin.CreateUserRequestDto;
+import ticketline.api.dto.admin.CreateUserResponseDto;
 import ticketline.api.dto.login.LoginRequestDto;
 import ticketline.api.dto.registration.RegistrationRequestDto;
 import ticketline.infrastructure.exception.unchecked.ValidationException;
@@ -68,5 +70,11 @@ public class AuthFieldValidatorImpl implements AuthFieldValidator {
     public void validateLogin(LoginRequestDto dto) {
         validateEmail(dto.getEmail());
         validatePassword(dto.getPassword().toString());
+    }
+
+    @Override
+    public void validateUserFromAdmin(CreateUserRequestDto dto) {
+        validateName(dto.getFirstName(), dto.getLastName());
+        validateEmail(dto.getEmail());
     }
 }

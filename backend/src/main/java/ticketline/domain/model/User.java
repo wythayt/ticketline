@@ -80,6 +80,9 @@ public class User {
     @Column(name = "stripe_customer_id", unique = true)
     private String stripeCustomerId;
 
+    @Column(name = "activation_pending", nullable = false)
+    private boolean activationPending = false;
+
     @PreUpdate
     protected void onUpdate() {
         this.updatedAt = OffsetDateTime.now();
@@ -191,4 +194,8 @@ public class User {
     public String getStripeCustomerId() {return stripeCustomerId;}
 
     public void setStripeCustomerId(String stripeCustomerId) {this.stripeCustomerId = stripeCustomerId;}
+
+    public boolean isActivationPending() {return activationPending;}
+
+    public void setActivationPending(boolean activationPending) {this.activationPending = activationPending;}
 }

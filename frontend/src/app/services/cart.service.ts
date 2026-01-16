@@ -27,6 +27,20 @@ export class CartService {
     return this.http.post<void>(`/api/cart/checkout`, {});
   }
 
+  reserveTickets(): Observable<void> {
+    return this.http.post<void>(`/api/cart/reserveTickets`, {});
+  }
+
+  buyReservedTicket(ticketId: number): Observable<number> {
+    return this.http.post<number>(
+      '/api/journal/buyReserved',
+      null,
+      {
+        params: { ticketId: ticketId.toString() }
+      }
+    );
+  }
+
   getTotal(): Observable<number> {
     return this.http.get<number>(`/api/cart/total`);
   }

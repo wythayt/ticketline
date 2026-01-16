@@ -121,17 +121,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     protected ResponseEntity<Object> handleIllegalArgument(IllegalArgumentException ex, WebRequest request) {
         LOGGER.warn("Illegal argument: {}", ex.getMessage());
-
         Map<String, Object> body = new LinkedHashMap<>();
+        body.put("code", ErrorCode.VALIDATION_FAILED);
+        body.put("message", ex.getMessage());
         body.put("error", ex.getMessage());
-
-        return handleExceptionInternal(
-            ex,
-            body,
-            new HttpHeaders(),
-            HttpStatus.BAD_REQUEST,
-            request
-        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
     @ExceptionHandler(NotFoundException.class)

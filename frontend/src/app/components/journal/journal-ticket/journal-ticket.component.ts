@@ -19,8 +19,13 @@ export class JournalTicketComponent {
   @Input() showPdf = true;
   @Input() showCancel = true;
   @Input() showBuy = false;
+  @Input() showReservationUntil = false;
+  @Input() reservationUntil?: string;
   @Input() useCancellationPdf = false;
+  @Input() useRelease = false;
   @Output() canceled = new EventEmitter<number>();
+  @Output() buy = new EventEmitter<number>();
+  @Output() released = new EventEmitter<number>();
 
   constructor(
     private journalService: JournalService,
@@ -117,6 +122,11 @@ export class JournalTicketComponent {
       return;
     }
 
+    if (this.useRelease) {
+      this.confirmRelease();
+      return;
+    }
+
     const ref = this.dialog.open<ConfirmCancelDialogComponent, ConfirmCancelDialogData, boolean>(
       ConfirmCancelDialogComponent,
       {
@@ -146,5 +156,45 @@ export class JournalTicketComponent {
         }
       });
     });
+  }
+
+  private confirmRelease(): void {
+    const ref = this.dialog.open<ConfirmCancelDialogComponent, ConfirmCancelDialogData, boolean>(
+      ConfirmCancelDialogComponent,
+      {
+        width: '520px',
+        autoFocus: false,
+        restoreFocus: true,
+        disableClose: true,
+        panelClass: 'tl-dialog-surface',
+        data: {
+          title: 'Cancel reservation',
+          message: 'Are you sure you want to cancel this reservation?',
+          confirmText: 'CANCEL',
+          cancelText: 'KEEP RESERVATION'
+        }
+      }
+    );
+
+    ref.afterClosed().subscribe(ok => {
+      if (!ok || !this.item?.id) return;
+
+      this.journalService.releaseTicket(this.item.id).subscribe({
+        next: () => {
+          this.released.emit(this.item.id);
+        },
+        error: (err) => {
+          console.error('[journal] failed to release ticket', err);
+        }
+      });
+    });
+  }
+
+  onBuy(): void {
+    if (!this.item?.id) {
+      return;
+    }
+
+    this.buy.emit(this.item.id);
   }
 }

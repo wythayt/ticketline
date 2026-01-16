@@ -21,4 +21,6 @@ public interface CheckoutService {
     void expireExpiredCheckouts();
 
     long buyReservedTicket(TicketInfo ticketInfo);
+
+    Long getOpenCartCheckoutId(Long userId);
 }

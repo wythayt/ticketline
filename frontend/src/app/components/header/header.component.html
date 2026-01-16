@@ -16,7 +16,7 @@
   <nav class="header-right">
     <button><img src="assets/icons/search.svg"/></button>
     <button routerLink="/journal/purchased"><img src="assets/icons/star.svg"/></button>
-    <button routerLink="/cart"><img src="assets/icons/cart.svg"/></button>
+    <button type="button" (click)="onCartClick()"><img src="assets/icons/cart.svg"/></button>
     <!-- <button><img src="assets/icons/user.svg"/></button> -->
 
     @if (!authService.isLoggedIn()) {

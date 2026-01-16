@@ -25,6 +25,10 @@
       {{ item.seats.slice(0, 3).join(', ') }}
       <span *ngIf="item.seats.length > 3">…</span>
     </span>
+
+    <div class="reservation-until" *ngIf="showReservationUntil && reservationUntil">
+      Reservation until {{ reservationUntil | date:'MMM d, HH:mm' }}
+    </div>
   </div>
 
   <!-- PRICE -->
@@ -37,7 +41,7 @@
 
   <!-- PDF RECEIPT / CANCEL -->
   <div class="actions">
-    <button class="buy" *ngIf="showBuy" type="button">BUY TICKET</button>
+    <button class="buy" *ngIf="showBuy" type="button" (click)="onBuy()">BUY TICKET</button>
     <ng-container *ngIf="showCancel && canCancel; else cancelPlaceholder">
       <button class="cancel" type="button" (click)="onCancel()">CANCEL</button>
     </ng-container>

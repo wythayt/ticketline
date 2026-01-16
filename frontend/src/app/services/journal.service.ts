@@ -38,6 +38,12 @@ export class JournalService {
     );
   }
 
+  getReservationExpiration(ticketId: number): Observable<string> {
+    return this.http.get<string>('/api/journal/reservationExpiration', {
+      params: { ticketId: ticketId.toString() }
+    });
+  }
+
   getReceiptId(ticketId: number): Observable<number> {
     return this.http.get<number>('/api/journal/receiptId', {
       params: { ticketId: ticketId.toString() }
@@ -58,6 +64,12 @@ export class JournalService {
 
   cancelTicket(ticketId: number): Observable<void> {
     return this.http.post<void>('/api/journal/cancel', null, {
+      params: { ticketId: ticketId.toString() }
+    });
+  }
+
+  releaseTicket(ticketId: number): Observable<void> {
+    return this.http.post<void>('/api/journal/release', null, {
       params: { ticketId: ticketId.toString() }
     });
   }

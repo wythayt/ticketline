@@ -99,4 +99,12 @@ public interface CartService {
      * @param quantity      number of tickets to add
      */
     void addSectorToCart(Long userId, long performanceId, long sectorId, int quantity);
+
+    /**
+     * Calculates total number of tickets in the user's cart.
+     *
+     * @param userId id of the user whose cart quantity will be calculated
+     * @return total ticket quantity across all cart items
+     */
+    int getTotalQuantity(long userId);
 }

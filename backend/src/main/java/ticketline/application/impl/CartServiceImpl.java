@@ -17,6 +17,7 @@ import ticketline.domain.model.seatmap.PerformanceSector;
 import ticketline.domain.model.seatmap.VenueSector;
 import ticketline.domain.repository.CartItemRepository;
 import ticketline.domain.repository.CartRepository;
+import ticketline.domain.repository.CheckoutSessionRepository;
 import ticketline.domain.repository.PerformanceRepository;
 import ticketline.domain.repository.SeatmapSeatJpaRepository;
 import ticketline.domain.repository.SeatmapSectorJpaRepository;
@@ -41,10 +42,12 @@ public class CartServiceImpl implements CartService {
     private final SeatmapSectorJpaRepository performanceSectorRepository;
     private final SeatmapSeatJpaRepository performanceSeatRepository;
     private final VenueSectorRepository venueSectorRepository;
+    private final CheckoutSessionRepository checkoutSessionRepository;
 
     public CartServiceImpl(CartRepository cartRepository, CartItemRepository cartItemRepository, PerformanceRepository performanceRepository,
                            CartMapper cartMapper, UserRepository userRepository, SeatmapSectorJpaRepository performanceSectorRepository,
-                           SeatmapSeatJpaRepository performanceSeatRepository, VenueSectorRepository venueSectorRepository) {
+                           SeatmapSeatJpaRepository performanceSeatRepository, VenueSectorRepository venueSectorRepository,
+                           CheckoutSessionRepository checkoutSessionRepository) {
         this.cartRepository = cartRepository;
         this.cartItemRepository = cartItemRepository;
         this.performanceRepository = performanceRepository;
@@ -53,12 +56,16 @@ public class CartServiceImpl implements CartService {
         this.performanceSectorRepository = performanceSectorRepository;
         this.performanceSeatRepository = performanceSeatRepository;
         this.venueSectorRepository = venueSectorRepository;
+        this.checkoutSessionRepository = checkoutSessionRepository;
     }
 
     @Transactional
     @Override
     public List<CartItemDto> getCartByUserId(long userId) {
         LOG.debug("getCartByUserId called with userId={}", userId);
+        if (checkoutSessionRepository.existsOpenCartCheckoutByUserId(userId)) {
+            return List.of();
+        }
         Cart cart = getCart(userId);
 
         List<CartItem> cartItems = cart.getCartItems();
@@ -204,6 +211,9 @@ public class CartServiceImpl implements CartService {
     @Override
     public double getTotal(long userId) {
         double total = 0.0;
+        if (checkoutSessionRepository.existsOpenCartCheckoutByUserId(userId)) {
+            return total;
+        }
 
         List<CartItem> cartItems = getCart(userId).getCartItems();
         for (CartItem item : cartItems) {
@@ -235,6 +245,19 @@ public class CartServiceImpl implements CartService {
         }
 
         return total;
+    }
+
+    @Override
+    public int getTotalQuantity(long userId) {
+        if (checkoutSessionRepository.existsOpenCartCheckoutByUserId(userId)) {
+            return 0;
+        }
+        List<CartItem> cartItems = getCart(userId).getCartItems();
+        int totalQuantity = 0;
+        for (CartItem item : cartItems) {
+            totalQuantity += item.getQuantity();
+        }
+        return totalQuantity;
     }
 
     @Override

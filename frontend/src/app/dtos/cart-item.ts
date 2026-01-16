@@ -8,4 +8,5 @@ export interface CartItemDto {
   unavailable: boolean;
   seats?: string[];
   categories?: Record<string, number>;
+  reservationUntil?: string;
 }

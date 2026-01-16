@@ -11,6 +11,7 @@ import ticketline.application.invoice.InvoiceService;
 import ticketline.domain.model.CartItem;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.TicketInfo;
+import ticketline.domain.repository.CheckoutSessionRepository;
 import ticketline.domain.repository.JournalRepository;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.Types.JournalItemType;
@@ -19,7 +20,9 @@ import ticketline.infrastructure.Types.VenueType;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class JournalServiceImpl implements JournalService {
@@ -30,19 +33,22 @@ public class JournalServiceImpl implements JournalService {
     private final  UserRepository userRepository;
     private final SeatMapService seatMapService;
     private final InvoiceService invoiceService;
+    private final CheckoutSessionRepository checkoutSessionRepository;
 
     public JournalServiceImpl(
         JournalMapper journalMapper,
         JournalRepository journalRepository,
         UserRepository userRepository,
         SeatMapService seatMapService,
-        InvoiceService invoiceService
+        InvoiceService invoiceService,
+        CheckoutSessionRepository checkoutSessionRepository
     ) {
         this.journalMapper = journalMapper;
         this.journalRepository = journalRepository;
         this.userRepository = userRepository;
         this.seatMapService = seatMapService;
         this.invoiceService = invoiceService;
+        this.checkoutSessionRepository = checkoutSessionRepository;
     }
 
     @Override
@@ -90,7 +96,10 @@ public class JournalServiceImpl implements JournalService {
     @Override
     public List<JournalTicketDto> getAllReservedTickets(long userId) {
         LOG.info("Get reserved tickets userId={}", userId);
+        List<Long> hiddenTicketIds = checkoutSessionRepository.findOpenReservationTicketIdsByUserId(userId);
+        Set<Long> hiddenSet = new HashSet<>(hiddenTicketIds);
         List<JournalTicketDto> result = journalRepository.findAllByUser_IdAndType(userId, JournalItemType.RESERVATION).stream()
+            .filter(ticketInfo -> !hiddenSet.contains(ticketInfo.getId()))
             .map(journalMapper::ticketInfoToDto)
             .toList();
         LOG.info("Get reserved tickets result count={} userId={}", result.size(), userId);
@@ -186,6 +195,21 @@ public class JournalServiceImpl implements JournalService {
             }
         }
         LOG.info("Refresh ticket statuses completed");
+    }
+
+    @Override
+    public void addReservationToJournal(TicketInfo ticketInfo) {
+        journalRepository.save(ticketInfo);
+    }
+
+    @Override
+    public void deleteReservationFromJournal(long ticketInfoId) {
+        journalRepository.deleteById(ticketInfoId);
+    }
+
+    @Override
+    public TicketInfo getTicketInfo(long ticketId) {
+        return journalRepository.findTicketInfoById(ticketId);
     }
 
 }

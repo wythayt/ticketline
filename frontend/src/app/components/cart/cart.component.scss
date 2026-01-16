@@ -47,6 +47,37 @@ h1 {
   color: #333;
 }
 
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* ---------- RESERVE BUTTON ---------- */
+
+.reserve-btn {
+  background: #1d4ed8;
+  color: white;
+  border: none;
+  padding: 8px 24px;
+  font-size: 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  font-weight: 700;
+  text-transform: uppercase;
+  transition: 0.2s ease;
+  min-width: 120px;
+
+  &:hover {
+    background: #1e40af;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
 /* ---------- CHECKOUT BUTTON ---------- */
 
 .checkout-btn {
@@ -61,6 +92,7 @@ h1 {
   font-weight: 700;
   text-transform: uppercase;
   transition: 0.2s ease;
+  min-width: 120px;
 
   &:hover {
     background: #000;

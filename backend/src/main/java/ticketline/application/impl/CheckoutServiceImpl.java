@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ticketline.api.dto.CheckoutDto;
 import ticketline.api.mapper.CheckoutMapper;
+import ticketline.api.mapper.JournalMapper;
 import ticketline.application.CartService;
 import ticketline.application.CheckoutService;
 import ticketline.application.JournalService;
@@ -15,16 +16,20 @@ import ticketline.application.ticket.TicketCreationService;
 import ticketline.domain.model.CartItem;
 import ticketline.domain.model.CheckoutSession;
 import ticketline.domain.model.Performance;
+import ticketline.domain.model.TicketInfo;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.CheckoutSessionRepository;
 import ticketline.domain.repository.PerformanceRepository;
+import ticketline.domain.repository.ReservationRepository;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.Types.CheckoutStatus;
+import ticketline.infrastructure.Types.CheckoutType;
 import ticketline.infrastructure.Types.VenueType;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 import ticketline.infrastructure.pdf.PdfMergeService;
 
 import java.time.LocalDateTime;
+import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -51,7 +56,8 @@ public class CheckoutServiceImpl implements CheckoutService {
     private final PerformanceRepository performanceRepository;
     private final PdfMergeService pdfMergeService;
     private final JournalService journalService;
-
+    private final JournalMapper journalMapper;
+    private final ReservationRepository reservationRepository;
     /**
      * Creates a new checkout service instance.
      *
@@ -80,7 +86,9 @@ public class CheckoutServiceImpl implements CheckoutService {
         PurchaseEmailService purchaseEmailService,
         PerformanceRepository performanceRepository,
         PdfMergeService pdfMergeService,
-        JournalService journalService
+        JournalService journalService,
+        JournalMapper journalMapper,
+        ReservationRepository reservationRepository
     ) {
         this.checkoutSessionRepository = checkoutSessionRepository;
         this.cartService = cartService;
@@ -94,6 +102,8 @@ public class CheckoutServiceImpl implements CheckoutService {
         this.performanceRepository = performanceRepository;
         this.pdfMergeService = pdfMergeService;
         this.journalService = journalService;
+        this.journalMapper = journalMapper;
+        this.reservationRepository = reservationRepository;
     }
 
     /**
@@ -116,7 +126,8 @@ public class CheckoutServiceImpl implements CheckoutService {
             LocalDateTime.now(),
             LocalDateTime.now().plusMinutes(10),
             CheckoutStatus.OPEN,
-            cartService.getTotal(userId)
+            cartService.getTotal(userId),
+            CheckoutType.CARTCHECKOUT
         );
 
         CheckoutSession saved = checkoutSessionRepository.save(checkoutSession);
@@ -171,9 +182,16 @@ public class CheckoutServiceImpl implements CheckoutService {
             throw new IllegalStateException("Checkout is not open");
         }
 
-        List<CartItem> cartItems = cartService.getCartItemsByUserId(userId);
-        if (cartItems.isEmpty()) {
-            throw new IllegalStateException("Cart is empty");
+
+        List<CartItem> cartItems = new LinkedList<>();
+
+        if(checkoutSession.getCheckoutType() == CheckoutType.CARTCHECKOUT) {
+            cartItems = cartService.getCartItemsByUserId(userId);
+            if (cartItems.isEmpty()) {
+                throw new IllegalStateException("Cart is empty");
+            }
+        } else{
+            cartItems.add(journalMapper.ticketInfoToCartItem(checkoutSession.getTicketInfo()));
         }
 
         checkoutSession.setStatus(CheckoutStatus.PAID);
@@ -220,14 +238,25 @@ public class CheckoutServiceImpl implements CheckoutService {
         // 4) Send email with invoice and merged tickets.
         purchaseEmailService.sendPurchaseEmail(resolvedEmail, receiptPdf, combinedTicketPdf);
 
-        // 5) Safe puchased tickets to journal
+        // 5) Safe purchased tickets to journal
 
         for (CartItem cartItem : cartItems) {
             journalService.addPurchasedTicketToJournal(userId, cartItem, invoiceDto.invoiceId());
         }
 
         // 6) Clear purchased items from cart.
-        cartService.deleteAllTickets(userId);
+        if(checkoutSession.getCheckoutType() == CheckoutType.CARTCHECKOUT) {
+            cartService.deleteAllTickets(userId);
+        }
+        else  {
+            TicketInfo reservedTicket = checkoutSession.getTicketInfo();
+            checkoutSession.setTicketInfo(null);
+            checkoutSessionRepository.save(checkoutSession);
+            if (reservedTicket != null) {
+                journalService.deleteReservationFromJournal(reservedTicket.getId());
+                reservationRepository.delete(reservationRepository.findReservationByTicketInfo(reservedTicket));
+            }
+        }
 
     }
 
@@ -274,10 +303,45 @@ public class CheckoutServiceImpl implements CheckoutService {
 
         for (CheckoutSession checkoutSession : expiredCheckouts) {
             checkoutSession.setStatus(CheckoutStatus.EXPIRED);
+            if (checkoutSession.getCheckoutType() == CheckoutType.RESERVATION) {
+                checkoutSession.setTicketInfo(null);
+            }
             checkoutSessionRepository.save(checkoutSession);
-            releaseTickets(checkoutSession.getUser().getId());
+            if(checkoutSession.getCheckoutType() == CheckoutType.CARTCHECKOUT) {
+                releaseTickets(checkoutSession.getUser().getId());
+            }
         }
     }
+
+
+    @Override
+    @Transactional
+    public long buyReservedTicket(TicketInfo ticketInfo) {
+        CheckoutSession checkoutSession = new CheckoutSession(
+            ticketInfo.getUser(),
+            LocalDateTime.now(),
+            LocalDateTime.now().plusMinutes(10),
+            CheckoutStatus.OPEN,
+            ticketInfo.getReservationPrice(),
+            CheckoutType.RESERVATION
+        );
+        checkoutSession.setTicketInfo(ticketInfo);
+        CheckoutSession saved = checkoutSessionRepository.save(checkoutSession);
+
+        return  saved.getId();
+    }
+
+    @Override
+    public Long getOpenCartCheckoutId(Long userId) {
+        CheckoutSession checkoutSession =
+            checkoutSessionRepository.findFirstByUser_IdAndStatusAndCheckoutTypeOrderByCreatedAtDesc(
+                userId,
+                CheckoutStatus.OPEN,
+                CheckoutType.CARTCHECKOUT
+            );
+        return checkoutSession != null ? checkoutSession.getId() : null;
+    }
+
 
     /**
      * Ensures the checkout session exists and belongs to the given user.

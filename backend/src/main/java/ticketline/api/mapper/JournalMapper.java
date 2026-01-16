@@ -53,6 +53,29 @@ public class JournalMapper {
         return ticketInfo;
     }
 
+    /**
+     * Converts a journal ticket entry back into a cart item.
+     *
+     * @param ticketInfo ticket info to convert
+     * @return mapped CartItem or null if input is null
+     */
+    public CartItem ticketInfoToCartItem(TicketInfo ticketInfo) {
+        if (ticketInfo == null) {
+            return null;
+        }
+
+        CartItem cartItem = new CartItem();
+        cartItem.setPerformance(ticketInfo.getPerformance());
+        cartItem.setQuantity(ticketInfo.getQuantity());
+        List<Long> seatIds = ticketInfo.getSeatIds();
+        cartItem.setSeatIds(seatIds != null ? List.copyOf(seatIds) : null);
+        long sectorId = ticketInfo.getSectorId();
+        if (sectorId > 0) {
+            cartItem.setSectorId(sectorId);
+        }
+        return cartItem;
+    }
+
     public JournalTicketDto ticketInfoToDto(TicketInfo ticketInfo) {
         if (ticketInfo == null) {
             return null;

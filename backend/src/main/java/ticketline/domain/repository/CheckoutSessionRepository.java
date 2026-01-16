@@ -4,6 +4,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import ticketline.domain.model.CheckoutSession;
+import ticketline.infrastructure.Types.CheckoutStatus;
+import ticketline.infrastructure.Types.CheckoutType;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -29,4 +31,29 @@ public interface CheckoutSessionRepository extends JpaRepository<CheckoutSession
     List<CheckoutSession> findAllOpenExpired(@Param("now") LocalDateTime now);
 
     CheckoutSession findCheckoutSessionById(Long id);
+
+    @Query("""
+    select cs.ticketInfo.id
+    from CheckoutSession cs
+    where cs.status = ticketline.infrastructure.Types.CheckoutStatus.OPEN
+      and cs.checkoutType = ticketline.infrastructure.Types.CheckoutType.RESERVATION
+      and cs.user.id = :userId
+      and cs.ticketInfo is not null
+""")
+    List<Long> findOpenReservationTicketIdsByUserId(@Param("userId") Long userId);
+
+    @Query("""
+    select count(cs) > 0
+    from CheckoutSession cs
+    where cs.status = ticketline.infrastructure.Types.CheckoutStatus.OPEN
+      and cs.checkoutType = ticketline.infrastructure.Types.CheckoutType.CARTCHECKOUT
+      and cs.user.id = :userId
+""")
+    boolean existsOpenCartCheckoutByUserId(@Param("userId") Long userId);
+
+    CheckoutSession findFirstByUser_IdAndStatusAndCheckoutTypeOrderByCreatedAtDesc(
+        Long userId,
+        CheckoutStatus status,
+        CheckoutType checkoutType
+    );
 }

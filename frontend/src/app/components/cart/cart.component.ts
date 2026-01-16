@@ -32,7 +32,27 @@ export class CartComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.loadCart();
+    this.redirectToOpenCheckoutOrLoadCart();
+  }
+
+  private redirectToOpenCheckoutOrLoadCart(): void {
+    if (!this.authService.isAuthenticated()) {
+      this.loadCart();
+      return;
+    }
+
+    this.checkoutService.getOpenCartCheckoutId().subscribe({
+      next: (checkoutId) => {
+        if (checkoutId) {
+          this.router.navigate(['/checkout', checkoutId]);
+        } else {
+          this.loadCart();
+        }
+      },
+      error: () => {
+        this.loadCart();
+      }
+    });
   }
 
   // load cart items
@@ -91,7 +111,7 @@ export class CartComponent implements OnInit {
       if (!this.items.length) {
         this.notify.info('Your cart is empty.');
       } else {
-        this.notify.info('Remove unavailable items before checkout.');
+        this.notify.info('Remove unavailable items before reserving.');
       }
       return;
     }
@@ -110,6 +130,34 @@ export class CartComponent implements OnInit {
         const message = err?.error?.message ?? 'Checkout failed. Please try again.';
         this.notify.error(message);
         console.error('Checkout failed', err);
+      }
+    });
+  }
+
+  // reserve tickets and navigate to reservations journal
+  reserveTickets(): void {
+    if (!this.canCheckout) {
+      if (!this.items.length) {
+        this.notify.info('Your cart is empty.');
+      } else {
+        this.notify.info('Remove unavailable items before checkout.');
+      }
+      return;
+    }
+
+    if (!this.authService.isAuthenticated()) {
+      this.router.navigate(['/login'], { queryParams: { returnUrl: '/cart' } });
+      return;
+    }
+
+    this.cartService.reserveTickets().subscribe({
+      next: () => {
+        this.router.navigate(['/journal/reservations']);
+      },
+      error: (err) => {
+        const message = err?.error?.message ?? 'Reservation failed. Please try again.';
+        this.notify.error(message);
+        console.error('Reservation failed', err);
       }
     });
   }

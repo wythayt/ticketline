@@ -59,6 +59,14 @@
   font-family: Roboto, "Helvetica Neue", sans-serif;
 }
 
+.reservation-until {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #666;
+  text-transform: none;
+}
+
 .price {
   font-size: 20px;
   font-weight: 700;
@@ -118,9 +126,9 @@
 }
 
 .buy {
-  background: #1d5c4f;
+  background: #000000;
 
   &:hover {
-    background: #124038;
+    background: #000000;
   }
 }

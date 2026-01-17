@@ -29,6 +29,11 @@ public class EventEndpoint {
         return eventService.getAllEvents();
     }
 
+    @GetMapping("/top10")
+    public Stream<EventDto> getTop10Events(){
+        return eventService.getTop10Events();
+    }
+
 
     /**
      * Returns the event identified by the given id.

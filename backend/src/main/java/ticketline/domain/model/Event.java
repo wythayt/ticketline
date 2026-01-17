@@ -49,6 +49,8 @@ public class Event {
 
     private String image;
 
+    private int popularityScore;
+
     public Long getEventId() {
         return eventId;
     }
@@ -107,5 +109,13 @@ public class Event {
 
     public void setEventId(Long eventId) {
         this.eventId = eventId;
+    }
+
+    public int getPopularityScore() {
+        return popularityScore;
+    }
+
+    public void setPopularityScore(int popularityScore) {
+        this.popularityScore = popularityScore;
     }
 }

@@ -8,6 +8,7 @@ import ticketline.api.mapper.CheckoutMapper;
 import ticketline.api.mapper.JournalMapper;
 import ticketline.application.CartService;
 import ticketline.application.CheckoutService;
+import ticketline.application.EventService;
 import ticketline.application.JournalService;
 import ticketline.application.MerchService;
 import ticketline.application.SeatMapService;
@@ -17,6 +18,7 @@ import ticketline.application.pdf.TicketPdfService;
 import ticketline.application.ticket.TicketCreationService;
 import ticketline.domain.model.CartItem;
 import ticketline.domain.model.CheckoutSession;
+import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.TicketInfo;
 import ticketline.domain.model.User;
@@ -61,6 +63,8 @@ public class CheckoutServiceImpl implements CheckoutService {
     private final JournalMapper journalMapper;
     private final ReservationRepository reservationRepository;
     private final MerchService merchService;
+    private final EventService eventService;
+
     /**
      * Creates a new checkout service instance.
      *
@@ -92,8 +96,8 @@ public class CheckoutServiceImpl implements CheckoutService {
         JournalService journalService,
         JournalMapper journalMapper,
         ReservationRepository reservationRepository,
-        MerchService merchService
-    ) {
+        MerchService merchService,
+        EventService eventService) {
         this.checkoutSessionRepository = checkoutSessionRepository;
         this.cartService = cartService;
         this.checkoutMapper = checkoutMapper;
@@ -109,6 +113,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         this.journalMapper = journalMapper;
         this.reservationRepository = reservationRepository;
         this.merchService = merchService;
+        this.eventService = eventService;
     }
 
     /**
@@ -263,7 +268,18 @@ public class CheckoutServiceImpl implements CheckoutService {
             journalService.addPurchasedTicketToJournal(userId, cartItem, invoiceId);
         }
 
-        // 6) Clear purchased items from cart.
+        // 6) Update event popularity scores
+        for (CartItem cartItem : cartItems) {
+            if(cartItem.getMerch() != null){
+                continue;
+            }
+
+            Event event = cartItem.getPerformance().getEvent();
+
+            eventService.setPopularityScore(event, event.getPopularityScore() + cartItem.getQuantity());
+        }
+
+        // 7) Clear purchased items from cart.
         if(checkoutSession.getCheckoutType() == CheckoutType.CARTCHECKOUT) {
             merchService.takePointsFromUser(user, cartService.getTotalRewardPoints(userId));
             merchService.addPointsToUser(user, cartService.getTotal(userId));

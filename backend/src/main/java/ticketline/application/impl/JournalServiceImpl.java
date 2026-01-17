@@ -5,11 +5,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import ticketline.api.dto.JournalTicketDto;
 import ticketline.api.mapper.JournalMapper;
+import ticketline.application.EventService;
 import ticketline.application.JournalService;
 import ticketline.application.MerchService;
 import ticketline.application.SeatMapService;
 import ticketline.application.invoice.InvoiceService;
 import ticketline.domain.model.CartItem;
+import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.TicketInfo;
 import ticketline.domain.repository.CheckoutSessionRepository;
@@ -42,6 +44,7 @@ public class JournalServiceImpl implements JournalService {
     private final MerchService merchService;
     private final SeatmapSeatJpaRepository seatmapSeatJpaRepository;
     private final SeatmapSectorJpaRepository seatmapSectorJpaRepository;
+    private final EventService eventService;
 
     public JournalServiceImpl(
         JournalMapper journalMapper,
@@ -52,7 +55,8 @@ public class JournalServiceImpl implements JournalService {
         CheckoutSessionRepository checkoutSessionRepository,
         MerchService merchService,
         SeatmapSeatJpaRepository seatmapSeatJpaRepository,
-        SeatmapSectorJpaRepository seatmapSectorJpaRepository
+        SeatmapSectorJpaRepository seatmapSectorJpaRepository,
+        EventService eventService
     ) {
         this.journalMapper = journalMapper;
         this.journalRepository = journalRepository;
@@ -63,6 +67,8 @@ public class JournalServiceImpl implements JournalService {
         this.merchService = merchService;
         this.seatmapSeatJpaRepository = seatmapSeatJpaRepository;
         this.seatmapSectorJpaRepository = seatmapSectorJpaRepository;
+        this.eventService = eventService;
+
     }
 
     @Override
@@ -194,6 +200,8 @@ public class JournalServiceImpl implements JournalService {
                 break;
         }
 
+        Event event = performance.getEvent();
+        eventService.setPopularityScore(event, event.getPopularityScore() - ticket.getQuantity());
         LOG.info("Ticket canceled userId={} ticketId={}", userId, ticketId);
 
         merchService.takePointsFromUser(userRepository.findById(userId), Math.toIntExact(Math.round(total * 0.1)));

@@ -13,6 +13,7 @@ import ticketline.application.CartService;
 import ticketline.application.JournalService;
 import ticketline.application.MerchService;
 import ticketline.application.SeatMapService;
+import ticketline.application.EventService;
 import ticketline.application.email.PurchaseEmailService;
 import ticketline.application.impl.CheckoutServiceImpl;
 import ticketline.application.invoice.InvoiceService;
@@ -20,6 +21,7 @@ import ticketline.application.pdf.TicketPdfService;
 import ticketline.application.ticket.TicketCreationService;
 import ticketline.domain.model.CartItem;
 import ticketline.domain.model.CheckoutSession;
+import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.CheckoutSessionRepository;
@@ -59,6 +61,7 @@ class CheckoutServiceTest {
     @Mock private JournalMapper journalMapper;
     @Mock private ReservationRepository reservationRepository;
     @Mock private MerchService merchService;
+    @Mock private EventService eventService;
 
     @InjectMocks
     private CheckoutServiceImpl checkoutService;
@@ -80,6 +83,12 @@ class CheckoutServiceTest {
 
         // Cart must NOT be empty, otherwise pay() throws "Cart is empty"
         CartItem cartItem = mock(CartItem.class);
+        Performance cartPerformance = mock(Performance.class);
+        Event event = mock(Event.class);
+        when(cartItem.getPerformance()).thenReturn(cartPerformance);
+        when(cartItem.getQuantity()).thenReturn(1);
+        when(cartPerformance.getEvent()).thenReturn(event);
+        when(event.getPopularityScore()).thenReturn(10);
         when(cartService.getCartItemsByUserId(1L)).thenReturn(List.of(cartItem));
 
         // --- ticket creation ---

@@ -2,6 +2,7 @@ package ticketline.application;
 
 import ticketline.api.dto.EventDto;
 import ticketline.api.dto.PerformanceDto;
+import ticketline.domain.model.Event;
 import  ticketline.infrastructure.exception.unchecked.NotFoundException;
 
 
@@ -46,4 +47,8 @@ public interface EventService {
 
 
     void reserveTickets(long userId, long performanceId, int quantity);
+
+    void setPopularityScore(Event event, int score);
+
+    Stream<EventDto> getTop10Events();
 }

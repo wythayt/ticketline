@@ -4,10 +4,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ticketline.api.dto.invoice.CancellationInvoiceDTO;
 import ticketline.api.mapper.JournalMapper;
+import ticketline.application.EventService;
 import ticketline.application.MerchService;
 import ticketline.application.SeatMapService;
 import ticketline.application.impl.JournalServiceImpl;
 import ticketline.application.invoice.InvoiceService;
+import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.TicketInfo;
 import ticketline.domain.model.User;
@@ -46,6 +48,7 @@ class JournalServiceCancelTest {
         MerchService merchService = mock(MerchService.class);
         SeatmapSeatJpaRepository seatmapSeatJpaRepository = mock(SeatmapSeatJpaRepository.class);
         SeatmapSectorJpaRepository seatmapSectorJpaRepository = mock(SeatmapSectorJpaRepository.class);
+        EventService eventService = mock(EventService.class);
         service = new JournalServiceImpl(
             journalMapper,
             journalRepository,
@@ -55,7 +58,8 @@ class JournalServiceCancelTest {
             checkoutSessionRepository,
             merchService,
             seatmapSeatJpaRepository,
-            seatmapSectorJpaRepository
+            seatmapSectorJpaRepository,
+            eventService
         );
     }
 
@@ -187,6 +191,9 @@ class JournalServiceCancelTest {
 
     private Performance buildPerformance(LocalDateTime dateTime, VenueType venueType) {
         Performance performance = new Performance();
+        Event event = new Event();
+        event.setPopularityScore(10);
+        performance.setEvent(event);
         performance.setDate(dateTime.toLocalDate());
         performance.setTime(dateTime.toLocalTime());
         performance.setPerformanceId(321L);

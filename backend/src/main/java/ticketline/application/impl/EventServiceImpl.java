@@ -52,6 +52,12 @@ public class EventServiceImpl implements EventService {
     }
 
     @Override
+    public Stream<EventDto> getTop10Events() {
+        LOG.debug("getTop10Events called");
+        return eventRepository.findTop10ByOrderByPopularityScoreDesc().stream().map(eventMapper :: eventToDto);
+    }
+
+    @Override
     public EventDto getEventById(long id) {
         LOG.debug("getEventById called with id={}", id);
         Event event = eventRepository.findByEventId(id);
@@ -118,7 +124,12 @@ public class EventServiceImpl implements EventService {
         }
     }
 
-
+    @Override
+    public void setPopularityScore(Event event, int score) {
+        event.setPopularityScore(score);
+        eventRepository.save(event);
+        LOG.debug("setPopularityScore set score={} for eventId={}", score, event.getEventId());
+    }
 
     @Override
     @Transactional

@@ -190,6 +190,7 @@ class ReservationIntegrationTest {
         event.setDuration(120);
         event.setOrganizationName("Org");
         event.setImage("/media/1.jpg");
+        event.setPopularityScore(5);
         event = eventRepository.save(event);
 
         VenueLayout layout = new VenueLayout();

@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ticketline.api.dto.JournalTicketDto;
 import ticketline.api.mapper.JournalMapper;
+import ticketline.application.EventService;
 import ticketline.application.MerchService;
 import ticketline.application.SeatMapService;
 import ticketline.application.impl.JournalServiceImpl;
@@ -40,6 +41,7 @@ class JournalServiceQueryTest {
         MerchService merchService = mock(MerchService.class);
         SeatmapSeatJpaRepository seatmapSeatJpaRepository = mock(SeatmapSeatJpaRepository.class);
         SeatmapSectorJpaRepository seatmapSectorJpaRepository = mock(SeatmapSectorJpaRepository.class);
+        EventService eventService = mock(EventService.class);
         service = new JournalServiceImpl(
             journalMapper,
             journalRepository,
@@ -49,7 +51,8 @@ class JournalServiceQueryTest {
             checkoutSessionRepository,
             merchService,
             seatmapSeatJpaRepository,
-            seatmapSectorJpaRepository
+            seatmapSectorJpaRepository,
+            eventService
         );
     }
 

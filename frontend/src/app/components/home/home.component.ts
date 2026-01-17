@@ -27,7 +27,7 @@ export class HomeComponent implements OnInit {
   }
 
   loadHighlights() {
-    this.eventsService.getHighlights().subscribe({
+    this.eventsService.getTop10().subscribe({
       next: (data) => {
         console.log("BACKEND DATA:", data);
         this.highlights = data.slice(0, 10);

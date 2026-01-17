@@ -16,6 +16,8 @@ import ticketline.application.pdf.TicketPdfService;
 import ticketline.application.ticket.TicketCreationService;
 import ticketline.domain.model.CartItem;
 import ticketline.domain.model.CheckoutSession;
+import ticketline.domain.model.Event;
+import ticketline.domain.model.Performance;
 import ticketline.domain.model.TicketInfo;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.*;
@@ -65,6 +67,8 @@ class CheckoutServiceImplRewardPointsTest {
     ReservationRepository reservationRepository;
     @Mock
     MerchService merchService;
+    @Mock
+    EventService eventService;
 
     CheckoutServiceImpl service;
 
@@ -85,7 +89,8 @@ class CheckoutServiceImplRewardPointsTest {
             journalService,
             journalMapper,
             reservationRepository,
-            merchService
+            merchService,
+            eventService
         );
     }
 
@@ -114,6 +119,12 @@ class CheckoutServiceImplRewardPointsTest {
 
         // Cart must be non-empty for CARTCHECKOUT
         CartItem cartItem = mock(CartItem.class);
+        Performance performance = mock(Performance.class);
+        Event event = mock(Event.class);
+        when(cartItem.getPerformance()).thenReturn(performance);
+        when(cartItem.getQuantity()).thenReturn(1);
+        when(performance.getEvent()).thenReturn(event);
+        when(event.getPopularityScore()).thenReturn(10);
         when(cartService.getCartItemsByUserId(userId)).thenReturn(List.of(cartItem));
 
         // Avoid PDF generation loop (no created tickets)
@@ -177,7 +188,14 @@ class CheckoutServiceImplRewardPointsTest {
 
         when(checkoutSessionRepository.findById(checkoutId)).thenReturn(Optional.of(session));
 
-        when(journalMapper.ticketInfoToCartItem(ticketInfo)).thenReturn(mock(CartItem.class));
+        CartItem reservedCartItem = mock(CartItem.class);
+        Performance reservationPerformance = mock(Performance.class);
+        Event reservationEvent = mock(Event.class);
+        when(reservedCartItem.getPerformance()).thenReturn(reservationPerformance);
+        when(reservedCartItem.getQuantity()).thenReturn(1);
+        when(reservationPerformance.getEvent()).thenReturn(reservationEvent);
+        when(reservationEvent.getPopularityScore()).thenReturn(10);
+        when(journalMapper.ticketInfoToCartItem(ticketInfo)).thenReturn(reservedCartItem);
 
         when(ticketCreationService.createTicketsFromCart(eq(userId), eq(checkoutId), anyList()))
             .thenReturn(List.of());

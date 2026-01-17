@@ -57,6 +57,7 @@ class SearchIntegrationTest {
         eventConcert.setCategory(EventCategory.CONCERT);
 
         eventConcert.setDuration(90); //important: @Positive
+        eventConcert.setPopularityScore(5);
 
         eventConcert = eventRepository.save(eventConcert);
     }

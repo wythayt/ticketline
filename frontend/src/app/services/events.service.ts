@@ -18,8 +18,8 @@ export class EventsService {
     return this.http.get<EventDto[]>(this.base);
   }
 
-  getHighlights(): Observable<EventDto[]> {
-    return this.http.get<EventDto[]>(this.base);
+  getTop10(): Observable<EventDto[]> {
+    return this.http.get<EventDto[]>(this.base + '/top10');
   }
 
   getById(id: number): Observable<EventDto> {

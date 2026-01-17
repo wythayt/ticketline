@@ -99,6 +99,7 @@ class CartIntegrationTest {
         e.setDuration(120);
         e.setOrganizationName("Org");
         e.setImage("/media/1.jpg");
+        e.setPopularityScore(5);
         return eventRepository.save(e);
     }
 

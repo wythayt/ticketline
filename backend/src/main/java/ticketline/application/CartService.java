@@ -42,7 +42,7 @@ public interface CartService {
      * Remove a specific performance entry from the user's cart.
      *
      * @param userId id of the user whose cart will be modified
-     * @param performanceId id of the performance to remove from the cart
+     * @param cartItemId id of the cartItem to remove from the cart
      * @throws NotFoundException if the user or performance with the specified id does not exist
      *
      */
@@ -109,5 +109,8 @@ public interface CartService {
     int getTotalQuantity(long userId);
 
 
+
     void addMerchToCart(Long userId, long merchId, int quantity);
+
+    int getTotalRewardPoints(long userId);
 }

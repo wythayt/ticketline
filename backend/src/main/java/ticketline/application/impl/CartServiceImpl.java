@@ -29,6 +29,7 @@ import ticketline.infrastructure.Types.VenueType;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 
 import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -158,6 +159,18 @@ public class CartServiceImpl implements CartService {
         }
     }
 
+    @Override
+    public int getTotalRewardPoints(long userId) {
+        int total = 0;
+        List<CartItem> cartItems = getCart(userId).getCartItems();
+        for (CartItem item : cartItems) {
+            if (item.getMerch() != null) {
+                total += (int) item.getMerch().getPrice() * item.getQuantity();
+            }
+        }
+        return total;
+    }
+
 
     @Override
     public void addStandingToCart(long userId, long performanceId, int quantity) {
@@ -226,11 +239,25 @@ public class CartServiceImpl implements CartService {
 
         Cart cart = getCart(userId);
 
-        cartItemRepository.deleteAll(cart.getCartItems());
-        cart.getCartItems().clear();
+        List<CartItem> cartItems = new ArrayList<>(cart.getCartItems());
+        List<CartItem> itemsToDelete = new ArrayList<>();
 
+        for (CartItem cartItem : cartItems) {
+            if (cartItem.getMerch() != null) {
+                LOG.debug("Skipping merch item during cart clearance: userId={}, cartItemId={}", userId, cartItem.getCartItemId());
+                continue;
+            }
+            itemsToDelete.add(cartItem);
+        }
+
+        if (!itemsToDelete.isEmpty()) {
+            cartItemRepository.deleteAll(itemsToDelete);
+            cart.getCartItems().removeAll(itemsToDelete);
+        }
         LOG.info("Cleared all cart items for userId={}", userId);
     }
+
+
 
     @Transactional
     @Override
@@ -266,12 +293,18 @@ public class CartServiceImpl implements CartService {
                         total += seat.getPrice();
                     }
                     break;
+
+                default:
+                    total += item.getMerch().getPrice() * item.getQuantity();
+                    break;
             }
         }
 
         return total;
     }
 
+
+    //for ticket reservation limit
     @Override
     public int getTotalQuantity(long userId) {
         if (checkoutSessionRepository.existsOpenCartCheckoutByUserId(userId)) {
@@ -325,6 +358,16 @@ public class CartServiceImpl implements CartService {
                     }
                 }
                 break;
+
+            default:
+                if(cartItem.getMerch().getQuantity() < cartItem.getQuantity())
+                {
+                    LOG.info("Not enough merch available for merchId={}. Requested={}, Available={}",
+                        cartItem.getMerch().getMerchId(),
+                        cartItem.getQuantity(),
+                        cartItem.getMerch().getQuantity());
+                    return false;
+                }
 
         }
         return true;

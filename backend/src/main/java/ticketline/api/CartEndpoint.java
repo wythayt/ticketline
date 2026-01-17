@@ -165,6 +165,15 @@ public class CartEndpoint {
         return total;
     }
 
+    @GetMapping("/api/rewardPointsTotal")
+    public int getRewordPointsTotal(Authentication authentication) {
+        Long userId = resolveUserId(authentication);
+
+        LOG.info("GET /api/cart/itemCount - userId={}", userId);
+        int itemCount = cartService.getTotalRewardPoints(userId);
+        LOG.info("GET /api/cart/itemCount - userId={}, itemCount={}", userId, itemCount);
+        return itemCount;
+    }
 
 
     /**

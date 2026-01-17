@@ -108,6 +108,8 @@ public class CartItem {
         return seatIds;
     }
 
+    public Merch getMerch() {return  merch;}
+
     public void setSeatIds(List<Long> seatIds) {
         this.seatIds = seatIds;
     }
@@ -134,7 +136,9 @@ public class CartItem {
 
     public boolean isUnavailable() {
         return unavailable;
+    }
 
-
+    public void setMerch(Merch merch) {
+        this.merch = merch;
     }
 }

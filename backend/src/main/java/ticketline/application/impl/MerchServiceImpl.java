@@ -15,7 +15,7 @@ public class MerchServiceImpl implements MerchService {
 
     public MerchServiceImpl(MerchRepository merchRepository, MerchMapper merchMapper) {
         this.merchRepository = merchRepository;
-        this.merchMapper = new MerchMapper();
+        this.merchMapper = merchMapper;
     }
 
     @Override

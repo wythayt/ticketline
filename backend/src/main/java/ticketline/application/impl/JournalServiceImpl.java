@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import ticketline.api.dto.JournalTicketDto;
 import ticketline.api.mapper.JournalMapper;
 import ticketline.application.JournalService;
+import ticketline.application.MerchService;
 import ticketline.application.SeatMapService;
 import ticketline.application.invoice.InvoiceService;
 import ticketline.domain.model.CartItem;
@@ -13,7 +14,11 @@ import ticketline.domain.model.Performance;
 import ticketline.domain.model.TicketInfo;
 import ticketline.domain.repository.CheckoutSessionRepository;
 import ticketline.domain.repository.JournalRepository;
+import ticketline.domain.repository.SeatmapSeatJpaRepository;
+import ticketline.domain.repository.SeatmapSectorJpaRepository;
 import ticketline.domain.repository.UserRepository;
+import ticketline.domain.model.seatmap.PerformanceSeat;
+import ticketline.domain.model.seatmap.PerformanceSector;
 import ticketline.infrastructure.Types.JournalItemType;
 import ticketline.infrastructure.Types.VenueType;
 
@@ -34,6 +39,9 @@ public class JournalServiceImpl implements JournalService {
     private final SeatMapService seatMapService;
     private final InvoiceService invoiceService;
     private final CheckoutSessionRepository checkoutSessionRepository;
+    private final MerchService merchService;
+    private final SeatmapSeatJpaRepository seatmapSeatJpaRepository;
+    private final SeatmapSectorJpaRepository seatmapSectorJpaRepository;
 
     public JournalServiceImpl(
         JournalMapper journalMapper,
@@ -41,7 +49,10 @@ public class JournalServiceImpl implements JournalService {
         UserRepository userRepository,
         SeatMapService seatMapService,
         InvoiceService invoiceService,
-        CheckoutSessionRepository checkoutSessionRepository
+        CheckoutSessionRepository checkoutSessionRepository,
+        MerchService merchService,
+        SeatmapSeatJpaRepository seatmapSeatJpaRepository,
+        SeatmapSectorJpaRepository seatmapSectorJpaRepository
     ) {
         this.journalMapper = journalMapper;
         this.journalRepository = journalRepository;
@@ -49,6 +60,9 @@ public class JournalServiceImpl implements JournalService {
         this.seatMapService = seatMapService;
         this.invoiceService = invoiceService;
         this.checkoutSessionRepository = checkoutSessionRepository;
+        this.merchService = merchService;
+        this.seatmapSeatJpaRepository = seatmapSeatJpaRepository;
+        this.seatmapSectorJpaRepository = seatmapSectorJpaRepository;
     }
 
     @Override
@@ -150,25 +164,39 @@ public class JournalServiceImpl implements JournalService {
         ticket.setType(JournalItemType.CANCELED);
         journalRepository.save(ticket);
 
+        double total = 0;
+
         VenueType type = ticket.getPerformance().getVenueLayout().getType();
 
         switch (type) {
             case STANDING:
                 seatMapService.releaseStanding(userId, ticket.getPerformance().getPerformanceId(), ticket.getQuantity());
+                Double standingPrice = ticket.getPerformance().getStandingPrice();
+                total = standingPrice != null ? standingPrice * ticket.getQuantity() : 0.0;
                 break;
 
             case SEATED:
                 for (Long seatId : ticket.getSeatIds()) {
                     seatMapService.releaseSeat(userId, ticket.getPerformance().getPerformanceId(), seatId);
+                    double seatPrice = seatmapSeatJpaRepository.findById(seatId)
+                        .map(PerformanceSeat::getPrice)
+                        .orElse(0.0);
+                    total += seatPrice;
                 }
                 break;
 
             case SECTOR:
                 seatMapService.releaseSector(userId, ticket.getPerformance().getPerformanceId(), ticket.getSectorId(), ticket.getQuantity());
+                double sectorPrice = seatmapSectorJpaRepository.findById(ticket.getSectorId())
+                    .map(PerformanceSector::getPrice)
+                    .orElse(0.0);
+                total = sectorPrice * ticket.getQuantity();
                 break;
         }
 
         LOG.info("Ticket canceled userId={} ticketId={}", userId, ticketId);
+
+        merchService.takePointsFromUser(userRepository.findById(userId), Math.toIntExact(Math.round(total * 0.1)));
     }
 
     @Override

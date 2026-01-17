@@ -8,6 +8,7 @@ import ticketline.api.mapper.JournalMapper;
 import ticketline.application.CartService;
 import ticketline.application.CheckoutService;
 import ticketline.application.JournalService;
+import ticketline.application.MerchService;
 import ticketline.application.SeatMapService;
 import ticketline.application.email.PurchaseEmailService;
 import ticketline.application.invoice.InvoiceService;
@@ -58,6 +59,7 @@ public class CheckoutServiceImpl implements CheckoutService {
     private final JournalService journalService;
     private final JournalMapper journalMapper;
     private final ReservationRepository reservationRepository;
+    private final MerchService merchService;
     /**
      * Creates a new checkout service instance.
      *
@@ -88,7 +90,8 @@ public class CheckoutServiceImpl implements CheckoutService {
         PdfMergeService pdfMergeService,
         JournalService journalService,
         JournalMapper journalMapper,
-        ReservationRepository reservationRepository
+        ReservationRepository reservationRepository,
+        MerchService merchService
     ) {
         this.checkoutSessionRepository = checkoutSessionRepository;
         this.cartService = cartService;
@@ -104,6 +107,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         this.journalService = journalService;
         this.journalMapper = journalMapper;
         this.reservationRepository = reservationRepository;
+        this.merchService = merchService;
     }
 
     /**
@@ -247,6 +251,8 @@ public class CheckoutServiceImpl implements CheckoutService {
         // 6) Clear purchased items from cart.
         if(checkoutSession.getCheckoutType() == CheckoutType.CARTCHECKOUT) {
             cartService.deleteAllTickets(userId);
+            merchService.takePointsFromUser(user, cartService.getTotalRewardPoints(userId));
+            merchService.addPointsToUser(user, cartService.getTotal(userId) );
         }
         else  {
             TicketInfo reservedTicket = checkoutSession.getTicketInfo();
@@ -370,23 +376,28 @@ public class CheckoutServiceImpl implements CheckoutService {
             if (cartItem.isUnavailable()) {
                 continue;
             }
-            VenueType type = cartItem.getPerformance().getVenueLayout().getType();
-
-            switch (type) {
-                case STANDING:
-                    seatMapService.releaseStanding(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getQuantity());
-                    break;
-
-                case SEATED:
-                    for (Long seatId : cartItem.getSeatIds()) {
-                        seatMapService.releaseSeat(userId, cartItem.getPerformance().getPerformanceId(), seatId);
-                    }
-                    break;
-
-                case SECTOR:
-                    seatMapService.releaseSector(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getSectorId(), cartItem.getQuantity());
-                    break;
+            if (cartItem.getPerformance() == null) {
+                merchService.changedMerchQuantity(cartItem.getMerch(), cartItem.getMerch().getQuantity() + cartItem.getQuantity());
+                continue;
             }
+                VenueType type = cartItem.getPerformance().getVenueLayout().getType();
+
+                switch (type) {
+                    case STANDING:
+                        seatMapService.releaseStanding(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getQuantity());
+                        break;
+
+                    case SEATED:
+                        for (Long seatId : cartItem.getSeatIds()) {
+                            seatMapService.releaseSeat(userId, cartItem.getPerformance().getPerformanceId(), seatId);
+                        }
+                        break;
+
+                    case SECTOR:
+                        seatMapService.releaseSector(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getSectorId(), cartItem.getQuantity());
+                        break;
+                }
+
         }
     }
 
@@ -401,23 +412,29 @@ public class CheckoutServiceImpl implements CheckoutService {
             if (cartItem.isUnavailable()) {
                 continue;
             }
-            VenueType type = cartItem.getPerformance().getVenueLayout().getType();
-
-            switch (type) {
-                case STANDING:
-                    seatMapService.buyStanding(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getQuantity());
-                    break;
-
-                case SEATED:
-                    for (Long seatId : cartItem.getSeatIds()) {
-                        seatMapService.buySeat(userId, cartItem.getPerformance().getPerformanceId(), seatId);
-                    }
-                    break;
-
-                case SECTOR:
-                    seatMapService.buySector(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getSectorId(), cartItem.getQuantity());
-                    break;
+            if(cartItem.getPerformance() == null){
+                merchService.changedMerchQuantity(cartItem.getMerch(), cartItem.getMerch().getQuantity() - cartItem.getQuantity());
+                continue;
             }
+
+                VenueType type = cartItem.getPerformance().getVenueLayout().getType();
+
+                switch (type) {
+                    case STANDING:
+                        seatMapService.buyStanding(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getQuantity());
+                        break;
+
+                    case SEATED:
+                        for (Long seatId : cartItem.getSeatIds()) {
+                            seatMapService.buySeat(userId, cartItem.getPerformance().getPerformanceId(), seatId);
+                        }
+                        break;
+
+                    case SECTOR:
+                        seatMapService.buySector(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getSectorId(), cartItem.getQuantity());
+                        break;
+                }
+
         }
     }
 }

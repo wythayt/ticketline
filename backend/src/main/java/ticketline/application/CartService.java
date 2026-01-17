@@ -5,6 +5,7 @@ import ticketline.domain.model.CartItem;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface CartService {
 
@@ -113,4 +114,8 @@ public interface CartService {
     void addMerchToCart(Long userId, long merchId, int quantity);
 
     int getTotalRewardPoints(long userId);
+
+    Optional<CartItem> getMerchCartItem(Long userId, long merchId);
+
+    void changeMerchCartItemQuantity(long userId, long merchId, int quantity);
 }

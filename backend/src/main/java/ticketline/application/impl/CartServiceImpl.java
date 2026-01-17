@@ -33,6 +33,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class CartServiceImpl implements CartService {
@@ -427,6 +428,33 @@ public class CartServiceImpl implements CartService {
             return;
         }
         categories.merge(name, quantity, Integer::sum);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<CartItem> getMerchCartItem(Long userId, long merchId) {
+        Cart cart = getCart(userId);
+        CartItem item = cartItemRepository.findByCartAndMerchMerchId(cart, merchId);
+        return Optional.ofNullable(item);
+    }
+
+    @Override
+    @Transactional
+    public void changeMerchCartItemQuantity(long userId, long merchId, int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be positive.");
+        }
+
+        User user = getUser(userId);
+        Cart cart = getOrCreateCart(user);
+
+        CartItem item = cartItemRepository.findByCartAndMerchMerchId(cart, merchId);
+        if (item == null) {
+            throw new NotFoundException("No such merch in cart");
+        }
+
+        item.setQuantity(quantity);
+        cartItemRepository.save(item);
     }
 
 }

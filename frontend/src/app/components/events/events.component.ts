@@ -44,8 +44,21 @@ import {RouterLink} from "@angular/router";
 export class EventsComponent implements OnInit {
 
   concerts: EventDto[] = [];
-  films: EventDto[] = []; // empty
+  theater: EventDto[] = [];
+  sports: EventDto[] = [];
+  comedy: EventDto[] = [];
+  festival: EventDto[] = [];
+  exhibition: EventDto[] = [];
+  other: EventDto[] = [];
+
+  // show more flags per category
   showAllConcerts = false;
+  showAllTheater = false;
+  showAllSports = false;
+  showAllComedy = false;
+  showAllFestival = false;
+  showAllExhibition = false;
+  showAllOther = false;
 
   constructor(private eventsService: EventsService) {}
 
@@ -58,18 +71,19 @@ export class EventsComponent implements OnInit {
       next: (events) => {
         console.log("BACKEND EVENTS:", events);
 
-        // temporarily — all events are considered concerts
-        this.concerts = events;
+        const data = events ?? [];
 
-        // categories later:
-        // this.concerts = data.filter(e => e.category === 'CONCERT');
-        // this.films = data.filter(e => e.category === 'FILM');
+        this.concerts = data.filter(e => (e as any).category === 'CONCERT');
+        this.theater = data.filter(e => (e as any).category === 'THEATER');
+        this.sports = data.filter(e => (e as any).category === 'SPORTS');
+        this.comedy = data.filter(e => (e as any).category === 'COMEDY');
+        this.festival = data.filter(e => (e as any).category === 'FESTIVAL');
+        this.exhibition = data.filter(e => (e as any).category === 'EXHIBITION');
+        this.other = data.filter(e => (e as any).category === 'OTHER');
       },
       error: error => {
         console.error("ERROR LOADING EVENTS:", error);
       }
     });
   }
-
 }
-

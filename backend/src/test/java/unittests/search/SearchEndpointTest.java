@@ -4,17 +4,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import ticketline.BackendApplication;
 import ticketline.api.dto.EventDto;
 import ticketline.api.dto.search.*;
-import ticketline.api.endpoint.SearchEndpoint;
 import ticketline.application.SearchService;
 import ticketline.infrastructure.Types.EventCategory;
 
@@ -23,7 +20,6 @@ import java.util.List;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
 
 @SpringBootTest(classes = BackendApplication.class)
 @ActiveProfiles("test")
@@ -69,7 +65,7 @@ class SearchEndpointTest {
     @Test
     void filterEventsByCategory_returns200AndJsonArray() throws Exception {
         when(searchService.filterEventsByCategory(EventCategory.CONCERT))
-            .thenReturn(List.of(new EventDto(1L, "Rock", "Desc", "img", 90, "Org")));
+            .thenReturn(List.of(new EventDto(1L, "Rock", "Desc", "img", 90L, "Org", EventCategory.CONCERT)));
 
         mockMvc.perform(get("/api/search/events/category")
                             .param("category", "CONCERT"))
@@ -81,7 +77,6 @@ class SearchEndpointTest {
         verify(searchService).filterEventsByCategory(EventCategory.CONCERT);
     }
 
-
     @Test
     void filterEventsByCategory_invalidEnum_returns400() throws Exception {
         mockMvc.perform(get("/api/search/events/category")
@@ -89,13 +84,12 @@ class SearchEndpointTest {
             .andExpect(status().isBadRequest());
     }
 
-
     // GET /organizations/{organizationName}/events
 
     @Test
     void getEventsByOrganization_returns200AndJsonArray() throws Exception {
         when(searchService.getEventsByOrganization("Org"))
-            .thenReturn(List.of(new EventDto(1L, "Rock", "Desc", "img", 90, "Org")));
+            .thenReturn(List.of(new EventDto(1L, "Rock", "Desc", "img", 90L, "Org", EventCategory.CONCERT)));
 
         mockMvc.perform(get("/api/search/organizations/Org/events"))
             .andExpect(status().isOk())
@@ -166,8 +160,6 @@ class SearchEndpointTest {
             .andExpect(status().isBadRequest());
     }
 
-
-
     // POST /events  (EventSearchDto in body)
     @Test
     void searchEvents_postCriteria_returns200AndJsonArray() throws Exception {
@@ -176,7 +168,7 @@ class SearchEndpointTest {
         criteria.setCategory(EventCategory.CONCERT);
 
         when(searchService.searchEvents(any(EventSearchDto.class)))
-            .thenReturn(List.of(new EventDto(1L, "Rock", "Desc", "img", 90, "Org")));
+            .thenReturn(List.of(new EventDto(1L, "Rock", "Desc", "img", 90L, "Org", EventCategory.CONCERT)));
 
         mockMvc.perform(post("/api/search/events")
                             .contentType(MediaType.APPLICATION_JSON)
@@ -195,7 +187,6 @@ class SearchEndpointTest {
                             .content("{not-valid-json"))
             .andExpect(status().isBadRequest());
     }
-
 
     // GET /events/{eventId}/performances
 
@@ -218,7 +209,6 @@ class SearchEndpointTest {
         mockMvc.perform(get("/api/search/events/abc/performances"))
             .andExpect(status().isBadRequest());
     }
-
 
     // POST /performances  (PerformanceSearchDto in body)
     @Test
@@ -249,7 +239,6 @@ class SearchEndpointTest {
             .andExpect(status().isBadRequest());
     }
 
-
     // GET /performances/price?minPrice&maxPrice
     // -------------------------
 
@@ -277,5 +266,4 @@ class SearchEndpointTest {
                             .param("maxPrice", "50"))
             .andExpect(status().isBadRequest());
     }
-
 }

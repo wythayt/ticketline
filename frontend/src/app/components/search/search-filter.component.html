@@ -70,7 +70,6 @@
     <div class="advanced" *ngIf="showAdvancedFilters">
       <div class="advanced-header">
         <div class="advanced-title">Filters</div>
-        <button type="button" class="link" (click)="clear()">Clear</button>
       </div>
       <div class="advanced-body">
 
@@ -85,11 +84,11 @@
             <input type="number" class="num" [formControl]="form.controls.maxPrice" placeholder="200" />
           </div>
 
-          <!-- позже можно заменить на range slider -->
+
           <div class="hint2">Tip: set min/max and press Apply</div>
         </div>
 
-        <!-- CATEGORY (only makes sense for EVENTS) -->
+        <!-- CATEGORY -->
         <div class="filter-section"
              *ngIf="activeFilters.has('CATEGORY')">
           <div class="filter-title">Category</div>
@@ -123,7 +122,7 @@
           </div>
         </div>
 
-        <!-- TIME (only makes sense for PERFORMANCES) -->
+        <!-- TIME -->
         <div class="filter-section"
              *ngIf="activeFilters.has('TIME')">
           <div class="filter-title">Time</div>

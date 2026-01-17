@@ -241,31 +241,76 @@ export class SearchFilterComponent implements OnInit {
     if (this.primaryMode === 'EVENTS') {
       const criteria: any = { query: q };
 
-      // CATEGORY
-      const cats = this.form.controls.categories.value;
-      if (cats?.length) {
-        criteria.category = cats[0];
-      }
-
-      const date = this.form.controls.date.value.trim();
-      const time = this.form.controls.time.value.trim();
-      const hasTimeFilter = !!date || !!time;
-
-      // first got the events
       this.searchService.searchEvents(criteria).subscribe({
         next: (eventsRes) => {
-          let events = eventsRes ?? [];
-          this.allEventsCache = events;
+          let events = (eventsRes ?? []) as any[];
+          this.allEventsCache = events; // важно для описаний/категорий
 
-          // TIME inactive — just events
-          if (!hasTimeFilter || !this.activeFilters.has('TIME')) {
-            this.events = events;
+          // ===== CATEGORY (local) =====
+          if (this.activeFilters.has('CATEGORY')) {
+            const cats = this.form.controls.categories.value;
+            if (cats?.length) {
+              events = events.filter(e => cats.includes((e?.category ?? '').toString()));
+            }
+          }
+
+          // ===== LOCATION (local) =====
+          if (this.activeFilters.has('LOCATION')) {
+            const city = this.form.controls.city.value.trim().toLowerCase();
+            const venue = this.form.controls.venue.value.trim().toLowerCase();
+
+            if (city) {
+              events = events.filter(e =>
+                ((e?.city ?? e?.location?.city ?? '').toString().toLowerCase()).includes(city)
+              );
+            }
+
+            if (venue) {
+              events = events.filter(e =>
+                ((e?.venue ?? e?.location?.venue ?? '').toString().toLowerCase()).includes(venue)
+              );
+            }
+          }
+
+          // ===== PRICE (local) =====
+          if (this.activeFilters.has('PRICE')) {
+            const minPrice = this.form.controls.minPrice.value;
+            const maxPrice = this.form.controls.maxPrice.value;
+
+            // выбери правильное поле цены для EventDto:
+            // fromPrice / minPrice / priceFrom — я сделал мягко с fallback
+            const getFromPrice = (e: any): number | null => {
+              const v = e?.fromPrice ?? e?.minPrice ?? e?.priceFrom ?? null;
+              return typeof v === 'number' ? v : (v != null ? Number(v) : null);
+            };
+
+            if (minPrice != null) {
+              events = events.filter(e => {
+                const p = getFromPrice(e);
+                return p != null && p >= minPrice;
+              });
+            }
+
+            if (maxPrice != null) {
+              events = events.filter(e => {
+                const p = getFromPrice(e);
+                return p != null && p <= maxPrice;
+              });
+            }
+          }
+
+          // ===== TIME (intersection with performances) =====
+          const date = this.form.controls.date.value.trim();
+          const time = this.form.controls.time.value.trim();
+          const hasTimeFilter = (this.activeFilters.has('TIME')) && (!!date || !!time);
+
+          if (!hasTimeFilter) {
+            this.events = events as any;
             this.performances = [];
             this.loading = false;
             return;
           }
 
-          // time is active → look for performances
           const pCriteria: any = { query: q };
           if (date) pCriteria.date = date;
           if (time) pCriteria.time = time;
@@ -278,7 +323,7 @@ export class SearchFilterComponent implements OnInit {
 
               this.events = events.filter(e =>
                 matchingEventNames.has((e.title ?? '').toLowerCase())
-              );
+              ) as any;
 
               this.performances = [];
               this.loading = false;
@@ -299,6 +344,7 @@ export class SearchFilterComponent implements OnInit {
 
       return;
     }
+
 
 
     // PERFORMANCES

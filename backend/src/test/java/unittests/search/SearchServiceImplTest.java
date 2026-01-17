@@ -61,7 +61,7 @@ public class SearchServiceImplTest {
         when(eventRepository.findByCategory(EventCategory.CONCERT))
             .thenReturn(List.of(e1));
 
-        EventDto dto1 = new EventDto(1L, "t", "d", "img", 90, "org");
+        EventDto dto1 = new EventDto(1L, "t", "d", "img", 90L, "org", EventCategory.CONCERT);
         when(eventMapper.eventToDto(e1)).thenReturn(dto1);
 
         // when
@@ -84,8 +84,8 @@ public class SearchServiceImplTest {
 
         when(eventRepository.findAll()).thenReturn(List.of(e1, e2));
 
-        EventDto dto1 = new EventDto(1L, "t1", "d1", "img1", 90, "org1");
-        EventDto dto2 = new EventDto(2L, "t2", "d2", "img2", 60, "org2");
+        EventDto dto1 = new EventDto(1L, "t1", "d1", "img1", 90L, "org1", EventCategory.CONCERT);
+        EventDto dto2 = new EventDto(2L, "t2", "d2", "img2", 60L, "org2", EventCategory.CONCERT);
 
         when(eventMapper.eventToDto(e1)).thenReturn(dto1);
         when(eventMapper.eventToDto(e2)).thenReturn(dto2);
@@ -217,8 +217,8 @@ public class SearchServiceImplTest {
         when(eventRepository.findByOrganizationNameIgnoreCase(organization))
             .thenReturn(List.of(e1, e2));
 
-        EventDto d1 = new EventDto(1L, "t1", "d1", "img1", 90, organization);
-        EventDto d2 = new EventDto(2L, "t2", "d2", "img2", 60, organization);
+        EventDto d1 = new EventDto(1L, "t1", "d1", "img1", 90L, organization, EventCategory.CONCERT);
+        EventDto d2 = new EventDto(2L, "t2", "d2", "img2", 60L, organization, EventCategory.CONCERT);
 
         when(eventMapper.eventToDto(e1)).thenReturn(d1);
         when(eventMapper.eventToDto(e2)).thenReturn(d2);
@@ -465,7 +465,7 @@ public class SearchServiceImplTest {
 
         when(eventRepository.findAll()).thenReturn(List.of(e1, e2));
 
-        EventDto d1 = new EventDto(1L, "Rock Concert", "Live music in Vienna", "img", 90, "Org A");
+        EventDto d1 = new EventDto(1L, "Rock Concert", "Live music in Vienna", "img", 90L, "Org A", EventCategory.CONCERT);
         when(eventMapper.eventToDto(e1)).thenReturn(d1);
 
         EventSearchDto criteria = new EventSearchDto();
@@ -500,7 +500,7 @@ public class SearchServiceImplTest {
 
         when(eventRepository.findAll()).thenReturn(List.of(e1, e2));
 
-        EventDto d1 = new EventDto(1L, "Rock Concert", "Live", "img", 90, "Org");
+        EventDto d1 = new EventDto(1L, "Rock Concert", "Live", "img", 90L, "Org", EventCategory.CONCERT);
         when(eventMapper.eventToDto(e1)).thenReturn(d1);
 
         EventSearchDto criteria = new EventSearchDto();
@@ -534,7 +534,7 @@ public class SearchServiceImplTest {
 
         when(eventRepository.findAll()).thenReturn(List.of(e1, e2));
 
-        EventDto d1 = new EventDto(1L, "Event 60", "", "img", 60, "Org");
+        EventDto d1 = new EventDto(1L, "Event 60", "", "img", 60L, "Org", EventCategory.CONCERT);
         when(eventMapper.eventToDto(e1)).thenReturn(d1);
 
         EventSearchDto criteria = new EventSearchDto();

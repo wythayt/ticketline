@@ -91,8 +91,15 @@
 }
 
 .expand-wrapper {
-  overflow: hidden; /* it is needed for smooth folding */
+  width: 100%;
+  flex: 0 0 100%;
+  overflow: hidden;
 }
+
+.expand-wrapper .gallery {
+  width: 100%;
+}
+
 .image-wrapper {
   position: relative;
   width: 100%;

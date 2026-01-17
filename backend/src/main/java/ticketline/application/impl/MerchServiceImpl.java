@@ -1,26 +1,33 @@
 package ticketline.application.impl;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import ticketline.api.dto.MerchDto;
 import ticketline.api.mapper.MerchMapper;
 import ticketline.application.MerchService;
+import ticketline.domain.model.CartItem;
 import ticketline.domain.model.Merch;
 import ticketline.domain.model.User;
+import ticketline.domain.repository.CartItemRepository;
 import ticketline.domain.repository.MerchRepository;
 import ticketline.domain.repository.UserRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Component
 public class MerchServiceImpl implements MerchService {
     private final MerchRepository merchRepository;
     private final MerchMapper merchMapper;
     private final UserRepository userRepository;
+    private final CartItemRepository cartItemRepository;
 
-    public MerchServiceImpl(MerchRepository merchRepository, MerchMapper merchMapper, UserRepository userRepository) {
+    public MerchServiceImpl(MerchRepository merchRepository, MerchMapper merchMapper, UserRepository userRepository, CartItemRepository cartItemRepository) {
         this.merchRepository = merchRepository;
         this.merchMapper = merchMapper;
         this.userRepository = userRepository;
+        this.cartItemRepository = cartItemRepository;
     }
 
     @Override
@@ -54,5 +61,10 @@ public class MerchServiceImpl implements MerchService {
     public void changedMerchQuantity(Merch merch, int quantity) {
         merch.setQuantity(quantity);
         merchRepository.save(merch);
+    }
+
+    @Override
+    public Optional<CartItem> getMerchCartItem(Long userId, long merchId) {
+        return cartItemRepository.findMerchItemByUserIdAndMerchId(userId, merchId);
     }
 }

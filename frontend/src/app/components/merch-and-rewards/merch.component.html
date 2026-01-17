@@ -28,72 +28,98 @@
   <div *ngIf="loading" class="state">Loading…</div>
   <div *ngIf="!loading && error" class="state state--error">{{ error }}</div>
 
-  <div *ngIf="!loading && !error" class="grid">
-    <article class="card" *ngFor="let item of visibleItems()">
-      <div class="card__price">{{ priceText(item) }}</div>
+  <div *ngIf="!loading && !error">
+    <!-- EMPTY STATE -->
+    <div *ngIf="filtered.length === 0; else merchGrid" class="empty">
+      <p class="empty__title">
+        {{
+          tab === 'ALL'
+            ? 'NO ITEMS FOUND'
+            : (tab === 'MERCH' ? 'NO MERCH FOUND' : 'NO REWARDS FOUND')
+        }}
+      </p>
 
-      <div class="card__imgWrap">
-        <img
-          *ngIf="imageUrl(item) as url; else merchPlaceholder"
-          class="card__img"
-          [src]="url"
-          [alt]="item.title"
-          loading="lazy"
-        />
-        <ng-template #merchPlaceholder>
-          <div class="placeholderIcon" aria-hidden="true"></div>
-        </ng-template>
-      </div>
+      <p class="empty__text">
+        {{
+          tab === 'ALL'
+            ? 'There are currently no items available.'
+            : (tab === 'MERCH'
+              ? 'There are currently no merch items available.'
+              : 'There are currently no rewards available.')
+        }}
+      </p>
 
+      <button class="more__btn" type="button" [routerLink]="['/']">
+        GO TO HOMEPAGE
+      </button>
+    </div>
 
-      <div class="card__actions">
-        <ng-container *ngIf="getQty(item.id) === 0; else stepper">
-          <button
-            class="btn"
-            type="button"
-            [disabled]="isBusy(item.id) || stock(item) <= 0"
-            (click)="addToCart(item)"
-          >
-            ADD TO CART
-          </button>
-        </ng-container>
+    <!-- GRID -->
+    <ng-template #merchGrid>
+      <div class="grid">
+        <article class="card" *ngFor="let item of visibleItems()">
+          <div class="card__price">{{ priceText(item) }}</div>
 
-        <ng-template #stepper>
-          <div class="stepper" [class.stepper--busy]="isBusy(item.id)">
-            <button
-              class="stepper__btn"
-              type="button"
-              [disabled]="isBusy(item.id) || !canDec(item)"
-              (click)="dec(item)"
-            >−
-            </button>
-
-            <div class="stepper__mid">
-              <div class="stepper__qty">
-                {{ getQty(item.id) }} {{ getQty(item.id) === 1 ? 'ITEM' : 'ITEMS' }}
-              </div>
-            </div>
-
-            <button
-              class="stepper__btn"
-              type="button"
-              [disabled]="isBusy(item.id) || !canInc(item)"
-              (click)="inc(item)"
-            >+
-            </button>
+          <div class="card__imgWrap">
+            <img
+              *ngIf="imageUrl(item) as url; else merchPlaceholder"
+              class="card__img"
+              [src]="url"
+              [alt]="item.title"
+            />
+            <ng-template #merchPlaceholder>
+              <div class="placeholderIcon" aria-hidden="true"></div>
+            </ng-template>
           </div>
-        </ng-template>
-      </div>
-    </article>
-  </div>
 
-  <div class="more" *ngIf="!loading && !error && filtered.length > 6">
-    <button
-      class="more__btn"
-      type="button"
-      (click)="visibleCount < filtered.length ? showMore() : showLess()"
-    >
-      {{ visibleCount < filtered.length ? 'SHOW MORE' : 'SHOW LESS' }}
-    </button>
+          <div class="card__actions">
+            <ng-container *ngIf="getQty(item.id) === 0; else stepper">
+              <button
+                class="btn"
+                type="button"
+                [disabled]="isBusy(item.id) || stock(item) <= 0"
+                (click)="addToCart(item)"
+              >
+                ADD TO CART
+              </button>
+            </ng-container>
+
+            <ng-template #stepper>
+              <div class="stepper" [class.stepper--busy]="isBusy(item.id)">
+                <button
+                  class="stepper__btn"
+                  type="button"
+                  [disabled]="isBusy(item.id) || !canDec(item)"
+                  (click)="dec(item)"
+                >−</button>
+
+                <div class="stepper__mid">
+                  <div class="stepper__qty">
+                    {{ getQty(item.id) }} {{ getQty(item.id) === 1 ? 'ITEM' : 'ITEMS' }}
+                  </div>
+                </div>
+
+                <button
+                  class="stepper__btn"
+                  type="button"
+                  [disabled]="isBusy(item.id) || !canInc(item)"
+                  (click)="inc(item)"
+                >+</button>
+              </div>
+            </ng-template>
+          </div>
+        </article>
+      </div>
+
+      <div class="more" *ngIf="filtered.length > 6">
+        <button
+          class="more__btn"
+          type="button"
+          (click)="visibleCount < filtered.length ? showMore() : showLess()"
+        >
+          {{ visibleCount < filtered.length ? 'SHOW MORE' : 'SHOW LESS' }}
+        </button>
+      </div>
+    </ng-template>
   </div>
 </section>

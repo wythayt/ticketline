@@ -1,7 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import {MerchItem, MerchService, MerchTab} from "../../services/merch-and-rewards/merch.service";
-import {ActivatedRoute, RouterLink} from "@angular/router";
+import {ActivatedRoute, RouterLink} from '@angular/router';
+import {MerchDto, MerchService, MerchTab} from '../../services/merch-and-rewards/merch.service';
 
 type QtyById = Record<number, number>;
 type BusyById = Record<number, boolean>;
@@ -14,58 +14,29 @@ type BusyById = Record<number, boolean>;
   styleUrls: ['./merch.component.scss'],
 })
 export class MerchComponent implements OnInit {
-  points = 0; // DEFAULT for test
+  points = 0;
 
   tab: MerchTab = 'ALL';
-
   loading = true;
   error: string | null = null;
 
-  items: MerchItem[] = [];
-  filtered: MerchItem[] = [];
+  items: MerchDto[] = [];
+  filtered: MerchDto[] = [];
 
   qty: QtyById = {};
   busy: BusyById = {};
 
-  // "Show more" placeholder pagination
   visibleCount = 6;
 
-  constructor(private readonly merchService: MerchService, private route: ActivatedRoute) {
+  constructor(
+    private readonly merchService: MerchService,
+    private readonly route: ActivatedRoute
+  ) {
   }
 
   ngOnInit(): void {
     this.loading = true;
     this.error = null;
-
-    // Fake parallel calls (no backend)
-    this.merchService.getPoints().subscribe({
-      next: (p) => (this.points = p),
-      error: () => (this.points = 0),
-    });
-
-    this.merchService.getMerch().subscribe({
-      next: (items) => {
-        this.items = items;
-        this.applyFilter();
-        this.loading = false;
-      },
-      error: () => {
-        this.error = 'Failed to load merch (placeholder).';
-        this.loading = false;
-      },
-    });
-
-    // start with empty cart (all add-to-cart states)
-    this.merchService.getCart().subscribe({
-      next: (cart) => {
-        const map: QtyById = {};
-        for (const c of cart) map[c.merchId] = c.quantity;
-        this.qty = map;
-      },
-      error: () => {
-        this.qty = {};
-      },
-    });
 
     this.route.queryParamMap.subscribe(p => {
       const t = p.get('tab');
@@ -75,6 +46,34 @@ export class MerchComponent implements OnInit {
       if (t === 'ALL' || t === 'MERCH' || t === 'REWARD') this.tab = t;
       if (v) this.visibleCount = Math.max(6, Number(v) || this.visibleCount);
       if (pts !== null) this.points = Number(pts) || 0;
+    });
+
+    this.merchService.getPoints().subscribe({
+      next: (p) => (this.points = p),
+      error: () => (this.points = 0),
+    });
+
+    this.merchService.getMerch().subscribe({
+      next: (items) => {
+        this.items = items ?? [];
+        this.applyFilter();
+        this.loading = false;
+      },
+      error: () => {
+        this.error = 'Failed to load merch.';
+        this.loading = false;
+      },
+    });
+
+    this.merchService.getCart().subscribe({
+      next: (cart) => {
+        const map: QtyById = {};
+        for (const c of cart) map[c.merchId] = c.quantity;
+        this.qty = map;
+      },
+      error: () => {
+        this.qty = {};
+      },
     });
   }
 
@@ -86,17 +85,29 @@ export class MerchComponent implements OnInit {
 
   applyFilter(): void {
     const all = this.items ?? [];
-    if (this.tab === 'ALL') this.filtered = all;
-    else if (this.tab === 'MERCH') this.filtered = all.filter((i) => i.kind === 'MERCH');
-    else this.filtered = all.filter((i) => i.kind === 'REWARD');
+    if (this.tab === 'ALL') {
+      this.filtered = all;
+      return;
+    }
+
+    if (this.tab === 'MERCH') {
+      this.filtered = all.filter(i => !this.merchService.isReward(i));
+      return;
+    }
+
+    this.filtered = all.filter(i => this.merchService.isReward(i));
   }
 
-  visibleItems(): MerchItem[] {
+  visibleItems(): MerchDto[] {
     return this.filtered.slice(0, this.visibleCount);
   }
 
   showMore(): void {
     this.visibleCount = Math.min(this.visibleCount + 6, this.filtered.length);
+  }
+
+  showLess(): void {
+    this.visibleCount = 6;
   }
 
   getQty(id: number): number {
@@ -107,16 +118,20 @@ export class MerchComponent implements OnInit {
     return this.busy[id] === true;
   }
 
-  canInc(item: MerchItem): boolean {
-    return this.getQty(item.id) < item.availability;
+  stock(item: MerchDto): number {
+    return Number(item.quantity ?? 0);
   }
 
-  canDec(item: MerchItem): boolean {
+  canInc(item: MerchDto): boolean {
+    return this.getQty(item.id) < this.stock(item);
+  }
+
+  canDec(item: MerchDto): boolean {
     return this.getQty(item.id) > 0;
   }
 
-  addToCart(item: MerchItem): void {
-    if (this.isBusy(item.id) || item.availability <= 0) return;
+  addToCart(item: MerchDto): void {
+    if (this.isBusy(item.id) || this.stock(item) <= 0) return;
 
     this.busy[item.id] = true;
     this.merchService.add(item.id, 1).subscribe({
@@ -128,7 +143,7 @@ export class MerchComponent implements OnInit {
     });
   }
 
-  inc(item: MerchItem): void {
+  inc(item: MerchDto): void {
     if (this.isBusy(item.id) || !this.canInc(item)) return;
 
     const nextQty = this.getQty(item.id) + 1;
@@ -143,13 +158,15 @@ export class MerchComponent implements OnInit {
     });
   }
 
-  dec(item: MerchItem): void {
+  dec(item: MerchDto): void {
     if (this.isBusy(item.id) || !this.canDec(item)) return;
 
     const nextQty = this.getQty(item.id) - 1;
     this.busy[item.id] = true;
 
-    const req$ = nextQty > 0 ? this.merchService.setQty(item.id, nextQty) : this.merchService.remove(item.id);
+    const req$ = nextQty > 0
+      ? this.merchService.setQty(item.id, nextQty)
+      : this.merchService.remove(item.id);
 
     req$.subscribe({
       next: () => {
@@ -163,7 +180,11 @@ export class MerchComponent implements OnInit {
     });
   }
 
-  showLess(): void {
-    this.visibleCount = 6;
+  priceText(item: MerchDto): string {
+    return this.merchService.formatPrice(item);
+  }
+
+  imageUrl(item: MerchDto): string | null {
+    return this.merchService.merchImageUrl(item.imageId);
   }
 }

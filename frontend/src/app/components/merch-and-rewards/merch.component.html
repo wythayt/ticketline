@@ -10,7 +10,7 @@
         class="merch__infoBtn"
         type="button"
         aria-label="Points info"
-        title="Points system (placeholder)"
+        title="Points system"
         [routerLink]="['/my-points']"
         [queryParams]="{ tab: tab, visible: visibleCount, points: points }"
       >
@@ -30,19 +30,28 @@
 
   <div *ngIf="!loading && !error" class="grid">
     <article class="card" *ngFor="let item of visibleItems()">
-      <div class="card__price">{{ item.priceEur }}€</div>
+      <div class="card__price">{{ priceText(item) }}</div>
 
       <div class="card__imgWrap">
-        <!-- placeholder icon -->
-        <div class="placeholderIcon" aria-hidden="true"></div>
+        <img
+          *ngIf="imageUrl(item) as url; else merchPlaceholder"
+          class="card__img"
+          [src]="url"
+          [alt]="item.title"
+          loading="lazy"
+        />
+        <ng-template #merchPlaceholder>
+          <div class="placeholderIcon" aria-hidden="true"></div>
+        </ng-template>
       </div>
+
 
       <div class="card__actions">
         <ng-container *ngIf="getQty(item.id) === 0; else stepper">
           <button
             class="btn"
             type="button"
-            [disabled]="isBusy(item.id) || item.availability <= 0"
+            [disabled]="isBusy(item.id) || stock(item) <= 0"
             (click)="addToCart(item)"
           >
             ADD TO CART

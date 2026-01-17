@@ -53,7 +53,8 @@ export class TicketComponent {
 
     return entries
       .map(([category, count]) => {
-        if (category.toLowerCase() === 'standing') return 'Standing Area';
+        const normalized = category.toLowerCase();
+        if (normalized === 'standing' || normalized === 'standing area') return 'Standing Area';
         return `${category} x${count}`;
       })
       .join(', ');

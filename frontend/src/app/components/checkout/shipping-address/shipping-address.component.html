@@ -1,0 +1,123 @@
+<form
+  *ngIf="checkout?.status === 'OPEN'"
+  class="checkout-form"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+
+  <div class="field">
+    <label>Full name</label>
+    <mat-form-field appearance="outline">
+      <input
+        matInput
+        formControlName="fullName"
+        placeholder="Jane Doe"
+        autocomplete="name"
+      />
+    </mat-form-field>
+  </div>
+
+  <div class="field">
+    <label>Phone number</label>
+    <mat-form-field appearance="outline">
+      <input
+        matInput
+        formControlName="phone"
+        placeholder="+1 555 123 456"
+        autocomplete="tel"
+        inputmode="tel"
+      />
+    </mat-form-field>
+  </div>
+
+  <div class="field">
+    <label>Address line 1</label>
+    <mat-form-field appearance="outline">
+      <input
+        matInput
+        formControlName="line1"
+        placeholder="Street and house number"
+        autocomplete="address-line1"
+      />
+    </mat-form-field>
+  </div>
+
+  <div class="field">
+    <label>Address line 2</label>
+    <mat-form-field appearance="outline">
+      <input
+        matInput
+        formControlName="line2"
+        placeholder="Apartment, suite, unit (optional)"
+        autocomplete="address-line2"
+      />
+    </mat-form-field>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label>City</label>
+      <mat-form-field appearance="outline">
+        <input
+          matInput
+          formControlName="city"
+          placeholder="City"
+          autocomplete="address-level2"
+        />
+      </mat-form-field>
+    </div>
+
+    <div class="field">
+      <label>State / Region</label>
+      <mat-form-field appearance="outline">
+        <input
+          matInput
+          formControlName="state"
+          placeholder="State"
+          autocomplete="address-level1"
+        />
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label>Postal code</label>
+      <mat-form-field appearance="outline">
+        <input
+          matInput
+          formControlName="postalCode"
+          placeholder="ZIP / Postal"
+          autocomplete="postal-code"
+          inputmode="numeric"
+        />
+      </mat-form-field>
+    </div>
+
+    <div class="field">
+      <label>Country</label>
+      <mat-form-field appearance="outline">
+        <input
+          matInput
+          formControlName="country"
+          placeholder="Country"
+          autocomplete="country"
+        />
+      </mat-form-field>
+    </div>
+  </div>
+
+  <button
+    mat-raised-button
+    color="primary"
+    class="pay-button"
+    type="submit"
+  >
+    Continue to payment
+  </button>
+
+  <p class="privacy-note">
+    Shipping address is optional and can be added later.
+  </p>
+
+</form>

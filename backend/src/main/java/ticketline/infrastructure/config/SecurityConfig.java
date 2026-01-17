@@ -63,6 +63,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/journal", "/api/journal/**").permitAll()
                 .requestMatchers("/api/invoices", "/api/invoices/**").permitAll()
                 .requestMatchers("/api/checkout/**").authenticated()
+                .requestMatchers("/api/cart/rewardPointsTotal").permitAll()
                 .requestMatchers("/api/cart", "/api/cart/**").permitAll()
                 .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                 .requestMatchers("/health", "/health/**").permitAll()

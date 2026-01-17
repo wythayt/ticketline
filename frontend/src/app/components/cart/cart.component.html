@@ -2,17 +2,74 @@
 
   <h1>Cart</h1>
 
-  <div class="cart-items">
-    @for (item of items; track item.id) {
-      <app-ticket
-        [item]="item"
-        (delete)="onDeleteItem($event)">
-      </app-ticket>
-    }
-  </div>
+  @if (displayTickets.length) {
+    <div class="cart-section" [class.is-demo]="isDemo">
+      <h2 class="section-title">Tickets</h2>
+      <div class="cart-items">
+        @for (item of displayTickets; track item.id) {
+          <app-ticket
+            [item]="item"
+            (delete)="onDeleteItem($event)">
+          </app-ticket>
+        }
+      </div>
+    </div>
+  }
+
+  @if (displayMerchItems.length) {
+    <div class="cart-section" [class.is-demo]="isDemo">
+      <h2 class="section-title">Merch</h2>
+      <div class="merch-items">
+        @for (item of displayMerchItems; track item.id) {
+          <div class="merch-item">
+            <div class="merch-thumb">
+              @if (merchImageUrl(item.imageId)) {
+                <img [src]="merchImageUrl(item.imageId)" [alt]="item.title" />
+              } @else {
+                <span class="merch-placeholder">{{ merchInitial(item.title) }}</span>
+              }
+            </div>
+            <div class="merch-info">
+              <div class="title">{{ item.title }}</div>
+              <div class="description">{{ item.description }}</div>
+            </div>
+            <div class="price">{{ formatMerchPrice(item) }} €</div>
+            <input type="number" class="qty" [value]="item.quantity" readonly />
+            <div class="delete" (click)="onDeleteItem(item.id)"></div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (displayRewardItems.length) {
+    <div class="cart-section" [class.is-demo]="isDemo">
+      <h2 class="section-title">Rewards</h2>
+      <div class="merch-items">
+        @for (item of displayRewardItems; track item.id) {
+          <div class="merch-item">
+            <div class="merch-thumb">
+              @if (merchImageUrl(item.imageId)) {
+                <img [src]="merchImageUrl(item.imageId)" [alt]="item.title" />
+              } @else {
+                <span class="merch-placeholder">{{ merchInitial(item.title) }}</span>
+              }
+            </div>
+            <div class="merch-info">
+              <div class="title">{{ item.title }}</div>
+              <div class="description">{{ item.description }}</div>
+            </div>
+            <div class="price">{{ formatMerchPrice(item) }} €</div>
+            <input type="number" class="qty" [value]="item.quantity" readonly />
+            <div class="delete" (click)="onDeleteItem(item.id)"></div>
+          </div>
+        }
+      </div>
+    </div>
+  }
 
   <div class="total-row">
-    <div class="total">Total: {{ formattedTotal }} €</div>
+    <div class="total">{{ totalLabel }}</div>
     <div class="actions">
       <button class="reserve-btn" (click)="reserveTickets()" [disabled]="!canCheckout">
         RESERVE

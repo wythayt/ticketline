@@ -123,7 +123,7 @@ class CheckoutServiceTest {
             .sendPurchaseEmail(anyString(), any(byte[].class), any(byte[].class));
 
         // --- when ---
-        checkoutService.pay(5L, 1L, "test@mail.com");
+        checkoutService.pay(5L, 1L, "test@mail.com", null);
 
         // --- then ---
         verify(checkoutSession).setStatus(CheckoutStatus.PAID);

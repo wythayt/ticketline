@@ -186,10 +186,16 @@ export class CartComponent implements OnInit {
       return;
     }
 
+    const needsAddress = this.merchItems.length > 0 || this.rewardItems.length > 0;
+
     this.checkoutService.startCheckout().subscribe({
       next: (checkoutId: number) => {
         console.log('Checkout created with id:', checkoutId);
-        this.router.navigate(['/checkout', checkoutId]);
+        this.checkoutService.setShippingAddress(null);
+        const route = needsAddress
+          ? ['/checkout', checkoutId, 'address']
+          : ['/checkout', checkoutId];
+        this.router.navigate(route);
       },
       error: (err) => {
         const message = err?.error?.message ?? 'Checkout failed. Please try again.';

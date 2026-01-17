@@ -1,5 +1,7 @@
 package ticketline.application;
 
+import org.springframework.transaction.annotation.Transactional;
+import ticketline.api.dto.AddressDto;
 import ticketline.api.dto.CheckoutDto;
 import ticketline.domain.model.TicketInfo;
 import ticketline.domain.model.User;
@@ -14,9 +16,10 @@ public interface CheckoutService {
 
     CheckoutDto getStatus(long checkoutId, Long userId);
 
-    void pay(long checkoutId, Long userId, String receiptEmail);
+    void pay(long checkoutId, Long userId, String receiptEmail, AddressDto address);
 
-    void cancel(long checkoutId, Long userId);
+
+  void cancel(long checkoutId, Long userId);
 
     void expireExpiredCheckouts();
 

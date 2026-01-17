@@ -1,0 +1,142 @@
+<form
+  *ngIf="checkout?.status === 'OPEN'"
+  class="checkout-form"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+  <div class="field">
+    <label>Address line 1</label>
+    <mat-form-field appearance="outline">
+      <input
+        matInput
+        formControlName="line1"
+        placeholder="Street and number"
+        autocomplete="address-line1"
+      />
+
+      <mat-error *ngIf="f.line1.hasError('required')">
+        Address line 1 is required
+      </mat-error>
+
+      <mat-error *ngIf="f.line1.hasError('minlength')">
+        Address line 1 is too short
+      </mat-error>
+
+      <mat-error *ngIf="f.line1.hasError('maxlength')">
+        Address line 1 is too long
+      </mat-error>
+
+      <mat-error *ngIf="f.line1.hasError('pattern')">
+        Use only letters, numbers, and basic symbols
+      </mat-error>
+    </mat-form-field>
+  </div>
+
+  <div class="field">
+    <label>Address line 2 (optional)</label>
+    <mat-form-field appearance="outline">
+      <input
+        matInput
+        formControlName="line2"
+        placeholder="Apartment, floor, etc."
+        autocomplete="address-line2"
+      />
+
+      <mat-error *ngIf="f.line2.hasError('maxlength')">
+        Address line 2 is too long
+      </mat-error>
+
+      <mat-error *ngIf="f.line2.hasError('pattern')">
+        Use only letters, numbers, and basic symbols
+      </mat-error>
+    </mat-form-field>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label>City</label>
+      <mat-form-field appearance="outline">
+        <input
+          matInput
+          formControlName="city"
+          placeholder="City"
+          autocomplete="address-level2"
+        />
+
+        <mat-error *ngIf="f.city.hasError('required')">
+          City is required
+        </mat-error>
+
+        <mat-error *ngIf="f.city.hasError('minlength')">
+          City is too short
+        </mat-error>
+
+        <mat-error *ngIf="f.city.hasError('maxlength')">
+          City is too long
+        </mat-error>
+
+        <mat-error *ngIf="f.city.hasError('pattern')">
+          Use only letters and hyphens
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="field">
+      <label>Postal code</label>
+      <mat-form-field appearance="outline">
+        <input
+          matInput
+          formControlName="postalCode"
+          placeholder="Postal code"
+          autocomplete="postal-code"
+        />
+
+        <mat-error *ngIf="f.postalCode.hasError('required')">
+          Postal code is required
+        </mat-error>
+
+        <mat-error *ngIf="f.postalCode.hasError('pattern')">
+          Invalid postal code
+        </mat-error>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Country</label>
+    <mat-form-field appearance="outline">
+      <input
+        matInput
+        formControlName="country"
+        placeholder="Country"
+        autocomplete="country-name"
+      />
+
+      <mat-error *ngIf="f.country.hasError('required')">
+        Country is required
+      </mat-error>
+
+      <mat-error *ngIf="f.country.hasError('maxlength')">
+        Country is too long
+      </mat-error>
+
+      <mat-error *ngIf="f.country.hasError('pattern')">
+        Use only letters and spaces
+      </mat-error>
+    </mat-form-field>
+  </div>
+
+  <button
+    mat-raised-button
+    color="primary"
+    class="pay-button"
+    type="submit"
+    [disabled]="form.invalid"
+  >
+    Continue to payment
+  </button>
+
+  <p class="privacy-note">
+    We only use this address for order delivery and receipts.
+  </p>
+</form>

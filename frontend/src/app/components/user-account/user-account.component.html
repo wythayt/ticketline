@@ -1,8 +1,27 @@
 <section class="account-page">
-
   <header class="page-head">
-    <h1 class="greeting">{{ greeting }}, {{ user?.firstName || 'Placeholder' }}</h1>
-    <p class="subtitle">Manage your personal info and payment methods</p>
+    <div class="page-head__left">
+      <h1 class="greeting">{{ greeting }}, {{ user?.firstName || 'Placeholder' }}</h1>
+      <p class="subtitle">Manage your personal info and payment methods</p>
+    </div>
+
+    <div class="page-head__right">
+      <div class="account__points">
+        <span class="account__pointsLabel">CURRENT BALANCE:</span>
+        <span class="account__pointsValue">{{ points }} POINTS</span>
+
+        <a
+          class="account__infoBtn"
+          mat-icon-button
+          aria-label="Points info"
+          title="Points system"
+          [routerLink]="['/my-points']"
+          [queryParams]="{ points: points, returnUrl: '/account' }"
+        >
+          <mat-icon>info</mat-icon>
+        </a>
+      </div>
+    </div>
   </header>
 
   <section class="section">
@@ -26,7 +45,7 @@
 
     <p class="muted" *ngIf="methods?.length === 0">No payment methods saved.</p>
 
-    <div class="payment-row" *ngFor="let m of methods" >
+    <div class="payment-row" *ngFor="let m of methods">
       <div class="payment-info">
         {{ m.brand?.toUpperCase() }} **** {{ m.last4 }} ({{ m.expiryMonth }}/{{ m.expiryYear }})
       </div>
@@ -34,7 +53,8 @@
         mat-icon-button
         color="warn"
         aria-label="Delete payment method"
-        (click)="deletePaymentMethod(m.paymentRef)">
+        (click)="deletePaymentMethod(m.paymentRef)"
+      >
         <mat-icon>delete</mat-icon>
       </button>
     </div>
@@ -44,5 +64,4 @@
     <button mat-stroked-button color="warn" (click)="onDeleteAccount()">DELETE ACCOUNT</button>
     <button mat-raised-button color="primary" (click)="logout()">SIGN OUT</button>
   </footer>
-
 </section>

@@ -6,9 +6,28 @@
   color: var(--text-main);
 }
 
+/* CHANGED: Simplified page-head structure */
 .page-head {
   margin-bottom: var(--space-lg);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+}
 
+.page-head__left {
+  min-width: 0;
+}
+
+/* CHANGED: Align right section to match section-head buttons */
+.page-head__right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.page-head {
   .greeting {
     font-size: var(--title-md);
     font-weight: 800;
@@ -23,23 +42,93 @@
   }
 }
 
+/* CHANGED: Removed gap and use flex-wrap for better alignment */
+.account__points {
+  display: flex;
+  align-items: center;
+  gap: 6px; /* Reduced from 10px */
+  white-space: nowrap;
+}
+
+.account__pointsLabel {
+  font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #171615;
+  opacity: 1;
+  margin-right: 2px; /* Added small margin instead of gap */
+}
+
+.account__pointsValue {
+  font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #171615;
+}
+
+/* CHANGED: Make info button same height as blue buttons for alignment */
+.account__infoBtn {
+  width: 30px;
+  height: 44px; /* Changed from 30px to match blue button height */
+  border: none;
+  background: transparent;
+  color: #171615;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 4px; /* Changed from 999px to match button radius */
+  margin-left: 4px; /* Added margin instead of gap */
+}
+
+.account__infoBtn .material-icons {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.account__infoBtn:hover {
+  background-color: rgba(0, 0, 0, 0.04); /* Added hover effect */
+}
+
+/* NEW: Add a wrapper to align with blue buttons */
+.account__balanceRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+}
+
 .section {
   margin-bottom: var(--space-lg);
   border: 0;
   padding: 0;
 }
 
+/* CHANGED: Ensure section-head has same right alignment as page-head__right */
 .section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: var(--space-md);
+  width: 100%;
+}
 
-  h2 {
-    margin: 0;
-    font-size: var(--title-md);
-    font-weight: 700;
-  }
+.section-head h2 {
+  margin: 0;
+  font-size: var(--title-md);
+  font-weight: 700;
+}
+
+/* NEW: Style for blue buttons to ensure consistent sizing */
+.section-head a[mat-raised-button] {
+  height: 44px; /* Explicit height for alignment */
+  display: inline-flex;
+  align-items: center;
 }
 
 .rows {
@@ -73,7 +162,6 @@
   gap: var(--space-sm);
   margin-top: var(--space-lg);
 }
-
 
 .account-page button,
 .account-page a[mat-raised-button],
@@ -118,7 +206,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   padding: 12px 0;
   border-bottom: 1px solid #e5e7eb;
 }
@@ -126,6 +213,7 @@
 .payment-info {
   font-size: 16px;
 }
+
 .payment-row {
   display: flex;
   gap: 12px;
@@ -133,19 +221,17 @@
   padding: 12px 0;
   border-bottom: 1px solid #e5e7eb;
 }
+
 .payment-row button[mat-icon-button] {
   width: 40px !important;
   height: 40px !important;
   min-width: 40px !important;
-
   padding: 0 !important;
   border-radius: 8px !important;
   background: #c84d4d !important;
   color: white !important;
-
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
   margin-left: auto;
 }
-

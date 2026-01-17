@@ -282,4 +282,13 @@
   max-width: 60ch;
 }
 
+.card__imgWrap--disabled {
+  opacity: 0.35;
+}
+
+.btn--disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
 

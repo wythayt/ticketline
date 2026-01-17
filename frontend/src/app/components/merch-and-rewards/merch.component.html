@@ -58,7 +58,8 @@
         <article class="card" *ngFor="let item of visibleItems()">
           <div class="card__price">{{ priceText(item) }}</div>
 
-          <div class="card__imgWrap">
+          <div class="card__imgWrap"
+               [class.card__imgWrap--disabled]="merchService.isReward(item) && !hasEnoughPoints(item) && getQty(item.id) === 0">
             <img
               *ngIf="imageUrl(item) as url; else merchPlaceholder"
               class="card__img"
@@ -75,10 +76,11 @@
               <button
                 class="btn"
                 type="button"
-                [disabled]="isBusy(item.id) || stock(item) <= 0"
+                [class.btn--disabled]="!canAdd(item)"
+                [disabled]="!canAdd(item)"
                 (click)="addToCart(item)"
               >
-                ADD TO CART
+                {{ !canAdd(item) && merchService.isReward(item) && !hasEnoughPoints(item) ? 'NOT ENOUGH POINTS' : 'ADD TO CART' }}
               </button>
             </ng-container>
 

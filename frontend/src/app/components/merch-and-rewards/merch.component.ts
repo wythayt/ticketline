@@ -34,7 +34,7 @@ export class MerchComponent implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
 
   constructor(
-    private readonly merchService: MerchService,
+    protected readonly merchService: MerchService,
     private readonly route: ActivatedRoute,
     private readonly router: Router
   ) {
@@ -89,6 +89,19 @@ export class MerchComponent implements OnInit, OnDestroy {
       next: (p) => (this.points = p),
       error: () => (this.points = 0),
     });
+  }
+
+  hasEnoughPoints(item: MerchDto): boolean {
+    if (!this.merchService.isReward(item)) return true;
+    const cost = Number(item.price ?? 0);
+    return this.points >= cost;
+  }
+
+  canAdd(item: MerchDto): boolean {
+    if (this.isBusy(item.id)) return false;
+    if (this.stock(item) <= 0) return false;
+    if (this.getQty(item.id) > 0) return true;
+    return this.hasEnoughPoints(item);
   }
 
   private reloadCart(): void {
@@ -158,6 +171,7 @@ export class MerchComponent implements OnInit, OnDestroy {
   }
 
   canInc(item: MerchDto): boolean {
+    if (!this.canAdd(item)) return false;
     return this.getQty(item.id) < this.stock(item);
   }
 
@@ -166,7 +180,7 @@ export class MerchComponent implements OnInit, OnDestroy {
   }
 
   addToCart(item: MerchDto): void {
-    if (this.isBusy(item.id) || this.stock(item) <= 0) return;
+    if (!this.canAdd(item)) return;
 
     this.busy[item.id] = true;
     this.merchService.add(item.id, 1).subscribe({

@@ -18,7 +18,7 @@ public class MerchEndpoint {
         this.merchService = merchService;
     }
 
-    @GetMapping("/api/merch")
+    @GetMapping
     public List<MerchDto> getAllMerch() {
         return merchService.getAllMerch();
     }

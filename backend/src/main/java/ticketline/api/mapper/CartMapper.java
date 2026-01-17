@@ -4,6 +4,7 @@ import org.springframework.stereotype.Component;
 import ticketline.api.dto.CartItemDto;
 import ticketline.domain.model.CartItem;
 import ticketline.domain.model.Event;
+import ticketline.domain.model.Merch;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.seatmap.PerformanceSeat;
 import ticketline.domain.model.seatmap.PerformanceSector;
@@ -35,11 +36,49 @@ public class CartMapper {
     }
 
     public CartItemDto cartToCartInfoDto(CartItem cartItem) {
+        Merch merch = cartItem.getMerch();
+        if (merch != null) {
+            String imageId = merch.getImageId();
+            String category = merch.getPriceType() != null ? merch.getPriceType().name() : null;
+            double price = merch.getPrice() * cartItem.getQuantity();
+
+            return new CartItemDto(
+                cartItem.getCartItemId(),
+                merch.getTitle(),
+                null,
+                null,
+                price,
+                cartItem.getQuantity(),
+                cartItem.isUnavailable(),
+                null,
+                null,
+                category,
+                imageId,
+                merch.getDescription()
+            );
+        }
+
         Map<String, Integer> categories = cartItem.getCategories();
         Map<String, Integer> categoriesDto = categories != null ? new HashMap<>(categories) : null;
         List<String> seats = null;
 
         Performance perf = cartItem.getPerformance();
+        if (perf == null) {
+            return new CartItemDto(
+                cartItem.getCartItemId(),
+                null,
+                null,
+                null,
+                0.0,
+                cartItem.getQuantity(),
+                cartItem.isUnavailable(),
+                null,
+                categoriesDto,
+                null,
+                null,
+                null
+            );
+        }
         Event event = perf.getEvent();
 
         Long performanceId = perf.getPerformanceId();
@@ -87,6 +126,19 @@ public class CartMapper {
             categoriesDto.put("Standing", quantity);
         }
 
-        return new CartItemDto(cartItemId, title, place, date, price, quantity, unavailable, seats, categoriesDto);
+        return new CartItemDto(
+            cartItemId,
+            title,
+            place,
+            date,
+            price,
+            quantity,
+            unavailable,
+            seats,
+            categoriesDto,
+            null,
+            null,
+            null
+        );
     }
 }

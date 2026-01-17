@@ -41,3 +41,7 @@ CREATE TABLE IF NOT EXISTS app_user
     reword_points   INT          DEFAULT 0,
     CONSTRAINT ux_app_user_email UNIQUE (email)
     );
+
+-- allow merch-only cart items without performance
+ALTER TABLE IF EXISTS cart_item
+    ALTER COLUMN performance_performance_id DROP NOT NULL;

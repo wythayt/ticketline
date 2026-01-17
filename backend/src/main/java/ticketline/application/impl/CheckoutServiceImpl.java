@@ -250,9 +250,9 @@ public class CheckoutServiceImpl implements CheckoutService {
 
         // 6) Clear purchased items from cart.
         if(checkoutSession.getCheckoutType() == CheckoutType.CARTCHECKOUT) {
-            cartService.deleteAllTickets(userId);
             merchService.takePointsFromUser(user, cartService.getTotalRewardPoints(userId));
-            merchService.addPointsToUser(user, cartService.getTotal(userId) );
+            merchService.addPointsToUser(user, cartService.getTotal(userId));
+            cartService.deleteAllTickets(userId);
         }
         else  {
             TicketInfo reservedTicket = checkoutSession.getTicketInfo();
@@ -261,6 +261,7 @@ public class CheckoutServiceImpl implements CheckoutService {
             if (reservedTicket != null) {
                 journalService.deleteReservationFromJournal(reservedTicket.getId());
                 reservationRepository.delete(reservationRepository.findReservationByTicketInfo(reservedTicket));
+                merchService.addPointsToUser(user, cartService.getTotal(userId));
             }
         }
 

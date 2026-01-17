@@ -45,8 +45,8 @@ public class CartItem {
     @JoinColumn
     private Cart cart;
 
-    @ManyToOne(optional = false)
-    @JoinColumn
+    @ManyToOne(optional = true)
+    @JoinColumn(nullable = true)
     private Performance performance;
 
     /** NEW: for SECTOR selection */

@@ -29,8 +29,8 @@ export class MerchService {
 
   private readonly merchBase = `${this.api}/merch`;
   private readonly cartBase = `${this.api}/cart`;
-  private readonly pointsUrl = `${this.api}/my-points`;
   private readonly mediaBase = `${this.api.replace(/\/api$/, '')}/media`;
+  private readonly pointsUrl = `${this.merchBase}/points`;
 
   constructor(private readonly http: HttpClient) {
   }
@@ -97,7 +97,6 @@ export class MerchService {
     if (id.startsWith('/media/')) id = id.substring('/media/'.length);
     if (id.startsWith('media/')) id = id.substring('media/'.length);
 
-    // ✅ IMPORTANT: if apiBaseUrl is absolute, images must also be absolute
     return `${this.mediaBase}/${encodeURIComponent(id)}`;
   }
 

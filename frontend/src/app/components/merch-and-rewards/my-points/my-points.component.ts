@@ -1,5 +1,7 @@
-import {Component, OnInit} from '@angular/core';
-import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {Component, OnDestroy, OnInit} from '@angular/core';
+import {ActivatedRoute, NavigationEnd, Router, RouterLink} from '@angular/router';
+import {filter, Subject, takeUntil} from 'rxjs';
+import {MerchService} from "../../../services/merch-and-rewards/merch.service";
 
 type MerchTab = 'ALL' | 'MERCH' | 'REWARD';
 
@@ -10,22 +12,24 @@ type MerchTab = 'ALL' | 'MERCH' | 'REWARD';
   styleUrls: ['./my-points.component.scss'],
   standalone: true,
 })
-export class MyPointsComponent implements OnInit {
+export class MyPointsComponent implements OnInit, OnDestroy {
   points = 0;
 
   returnUrl = '/account';
-
   returnTab: MerchTab = 'ALL';
   returnVisible = 6;
 
-  constructor(private route: ActivatedRoute, private router: Router) {
+  private readonly destroy$ = new Subject<void>();
+
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private merchService: MerchService
+  ) {
   }
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe(p => {
-      const pts = p.get('points');
-      if (pts !== null) this.points = Number(pts) || 0;
-
       const ru = p.get('returnUrl');
       if (ru) this.returnUrl = ru;
 
@@ -34,6 +38,29 @@ export class MyPointsComponent implements OnInit {
 
       if (t === 'ALL' || t === 'MERCH' || t === 'REWARD') this.returnTab = t;
       if (v) this.returnVisible = Math.max(6, Number(v) || 6);
+    });
+
+    this.router.events
+      .pipe(
+        filter(e => e instanceof NavigationEnd),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        if (this.router.url.startsWith('/my-points')) this.refreshPoints();
+      });
+
+    this.refreshPoints();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private refreshPoints(): void {
+    this.merchService.getPoints().subscribe({
+      next: (p) => (this.points = p),
+      error: () => (this.points = 0),
     });
   }
 

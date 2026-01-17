@@ -12,6 +12,7 @@ import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/merch")
@@ -31,11 +32,11 @@ public class MerchEndpoint {
         return merchService.getAllMerch();
     }
 
-    @GetMapping("/api/account/me")
-    public int getUserRewordPoints(Authentication authentication) {
-        return merchService.getUserPoints(resolveUser(authentication));
+    @GetMapping("/points")
+    public Map<String, Integer> getUserRewardPoints(Authentication authentication) {
+        int points = merchService.getUserPoints(resolveUser(authentication));
+        return Map.of("points", points);
     }
-
 
     /**
      * Resolves the user from the given Authentication.

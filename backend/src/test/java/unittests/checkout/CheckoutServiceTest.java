@@ -11,6 +11,7 @@ import ticketline.api.mapper.CheckoutMapper;
 import ticketline.api.mapper.JournalMapper;
 import ticketline.application.CartService;
 import ticketline.application.JournalService;
+import ticketline.application.MerchService;
 import ticketline.application.SeatMapService;
 import ticketline.application.email.PurchaseEmailService;
 import ticketline.application.impl.CheckoutServiceImpl;
@@ -57,6 +58,7 @@ class CheckoutServiceTest {
     @Mock private JournalService journalService;
     @Mock private JournalMapper journalMapper;
     @Mock private ReservationRepository reservationRepository;
+    @Mock private MerchService merchService;
 
     @InjectMocks
     private CheckoutServiceImpl checkoutService;
@@ -121,7 +123,7 @@ class CheckoutServiceTest {
             .sendPurchaseEmail(anyString(), any(byte[].class), any(byte[].class));
 
         // --- when ---
-        checkoutService.pay(5L, 1L, "test@mail.com");
+        checkoutService.pay(5L, 1L, "test@mail.com", null);
 
         // --- then ---
         verify(checkoutSession).setStatus(CheckoutStatus.PAID);

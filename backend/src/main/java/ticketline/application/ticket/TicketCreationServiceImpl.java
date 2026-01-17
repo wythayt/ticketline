@@ -71,7 +71,9 @@ public class TicketCreationServiceImpl implements TicketCreationService {
             if (cartItem.isUnavailable()) {
                 continue;
             }
-
+            if(cartItem.getMerch() != null){
+                continue;
+            }
             Performance perf = performanceRepository.findByPerformanceId(
                 cartItem.getPerformance().getPerformanceId()
             );
@@ -81,6 +83,7 @@ public class TicketCreationServiceImpl implements TicketCreationService {
                     "Performance not found: " + cartItem.getPerformance().getPerformanceId()
                 );
             }
+
 
             VenueType type = perf.getVenueLayout().getType();
 

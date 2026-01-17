@@ -6,9 +6,11 @@ import { Globals } from '../global/globals';
 import { PaymentMethodDto } from '../dtos/user-account/payment-method.dto';
 import { AddPaymentMethodRequest } from '../dtos/user-account/add-payment-method.request';
 import { AddManualPaymentMethodRequest } from '../dtos/user-account/add-manual-payment-method.request';
+import { AddressDto } from '../dtos/user-account/address.dto';
 
 export type PayRequest = {
-  receiptEmail: string;
+  receiptEmail?: string;
+  address?: AddressDto;
 };
 
 @Injectable({
@@ -20,9 +22,11 @@ export class CheckoutService {
   private readonly paymentsUrl = `${this.globals.backendUri}/api/account/payments`;
   private readonly checkoutSubject = new BehaviorSubject<CheckoutDto | null>(null);
   private readonly checkoutIdSubject = new BehaviorSubject<number | null>(null);
+  private readonly shippingAddressSubject = new BehaviorSubject<AddressDto | null>(null);
 
   readonly checkout$ = this.checkoutSubject.asObservable();
   readonly checkoutId$ = this.checkoutIdSubject.asObservable();
+  readonly shippingAddress$ = this.shippingAddressSubject.asObservable();
 
   constructor(private http: HttpClient, private globals: Globals) {}
 
@@ -39,9 +43,12 @@ export class CheckoutService {
   }
 
   pay(checkoutId: number, payload?: PayRequest): Observable<void> {
+    const address = this.shippingAddressSubject.value;
+    const body: PayRequest = {...(payload ?? {})};
+    if (address) body.address = address;
     return this.http.post<void>(
       `${this.baseUrl}/${checkoutId}/pay`,
-      payload ?? {}
+      body
     );
   }
 
@@ -69,7 +76,14 @@ export class CheckoutService {
   }
 
   setCheckoutId(checkoutId: number | null): void {
+    if (this.checkoutIdSubject.value !== checkoutId) {
+      this.shippingAddressSubject.next(null);
+    }
     this.checkoutIdSubject.next(checkoutId);
+  }
+
+  setShippingAddress(address: AddressDto | null): void {
+    this.shippingAddressSubject.next(address);
   }
 
   get currentCheckout(): CheckoutDto | null {
@@ -78,5 +92,9 @@ export class CheckoutService {
 
   get currentCheckoutId(): number | null {
     return this.checkoutIdSubject.value;
+  }
+
+  get currentShippingAddress(): AddressDto | null {
+    return this.shippingAddressSubject.value;
   }
 }

@@ -5,6 +5,7 @@ import ticketline.domain.model.CartItem;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface CartService {
 
@@ -42,11 +43,11 @@ public interface CartService {
      * Remove a specific performance entry from the user's cart.
      *
      * @param userId id of the user whose cart will be modified
-     * @param performanceId id of the performance to remove from the cart
+     * @param cartItemId id of the cartItem to remove from the cart
      * @throws NotFoundException if the user or performance with the specified id does not exist
      *
      */
-    void deleteTicket(long userId, long performanceId);
+    void deleteTicket(long userId, long cartItemId);
 
     /**
      * This operation clears the cart contents for the given user.
@@ -107,4 +108,14 @@ public interface CartService {
      * @return total ticket quantity across all cart items
      */
     int getTotalQuantity(long userId);
+
+
+
+    void addMerchToCart(Long userId, long merchId, int quantity);
+
+    int getTotalRewardPoints(long userId);
+
+    Optional<CartItem> getMerchCartItem(Long userId, long merchId);
+
+    void changeMerchCartItemQuantity(long userId, long merchId, int quantity);
 }

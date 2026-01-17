@@ -1,8 +1,7 @@
-import {Component, OnInit} from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
+import {Component, OnDestroy, OnInit} from '@angular/core';
+import {MatIconModule} from '@angular/material/icon';
 import {MatButtonModule} from '@angular/material/button';
-import {RouterLink} from '@angular/router';
-
+import {NavigationEnd, Router, RouterLink} from '@angular/router';
 import {UserAuthService} from '../../services/user-auth/user-auth.service';
 import {UserAccountService} from '../../services/user-account/user-account.service';
 import {UserPaymentService} from '../../services/user-account/user-payment.service';
@@ -11,7 +10,9 @@ import {PaymentMethodDto} from '../../dtos/user-account/payment-method.dto';
 import {ConfirmDeleteDialogComponent} from "./edit/delete/confirm-delete-dialog.component";
 import {NotificationService} from "../../core/notification.service";
 import {MatDialog} from "@angular/material/dialog";
-import { CommonModule } from '@angular/common';
+import {CommonModule} from '@angular/common';
+import {filter, Subject, takeUntil} from 'rxjs';
+import {MerchService} from '../../services/merch-and-rewards/merch.service';
 
 @Component({
   selector: 'app-user-account',
@@ -20,18 +21,24 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [MatIconModule, MatButtonModule, RouterLink, CommonModule]
 })
-export class UserAccountComponent implements OnInit {
+export class UserAccountComponent implements OnInit, OnDestroy {
   user!: ProfileDto;
   loading = false;
   methods: PaymentMethodDto[] = [];
   error: string | null = null;
+
+  points = 0;
+
+  private readonly destroy$ = new Subject<void>();
 
   constructor(
     private account: UserAccountService,
     private auth: UserAuthService,
     private payments: UserPaymentService,
     private notify: NotificationService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private router: Router,
+    private merchService: MerchService
   ) {
   }
 
@@ -43,7 +50,29 @@ export class UserAccountComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.router.events
+      .pipe(
+        filter(e => e instanceof NavigationEnd),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        if (this.router.url.startsWith('/account')) this.refreshPoints();
+      });
+
+    this.refreshPoints();
     this.loadOverview();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private refreshPoints(): void {
+    this.merchService.getPoints().subscribe({
+      next: (p) => (this.points = p),
+      error: () => (this.points = 0),
+    });
   }
 
   private loadOverview(): void {

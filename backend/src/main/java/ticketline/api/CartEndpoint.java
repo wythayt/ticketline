@@ -10,8 +10,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import ticketline.api.dto.CartItemDto;
 import ticketline.application.CartService;
+import ticketline.application.MerchService;
 import ticketline.application.ReservationService;
+import ticketline.domain.model.CartItem;
 import ticketline.domain.model.User;
+import ticketline.domain.repository.MerchRepository;
 import ticketline.domain.repository.UserRepository;
 
 import java.util.List;
@@ -25,21 +28,24 @@ public class CartEndpoint {
     private final UserRepository userRepository;
     private final ReservationService reservationService;
 
-    public CartEndpoint(CartService cartService, UserRepository userRepository, ReservationService reservationService) {
+    private final MerchService merchService;
+
+    public CartEndpoint(CartService cartService, UserRepository userRepository, ReservationService reservationService, MerchService merchService) {
         this.cartService = cartService;
         this.userRepository = userRepository;
         this.reservationService = reservationService;
+        this.merchService = merchService;
     }
 
     /**
      * Retrieve cart items for a given user.
+     * <p>
+     * the id of the user whose cart should be returned
      *
-     *  the id of the user whose cart should be returned
      * @return a stream of CartItemDto representing items in the user's cart
      */
     @GetMapping
     public List<CartItemDto> getCartByUserId(Authentication authentication) {
-        //todo get userId from service layer
         Long userId = resolveUserId(authentication);
         if (userId == null) {
             return List.of();
@@ -79,7 +85,8 @@ public class CartEndpoint {
 
     /**
      * Add specific seats for a performance to the user's cart.
-     *f
+     * f
+     *
      * @param performanceId id of the performance to add
      * @param seatIds       list of seat ids to add
      */
@@ -109,6 +116,59 @@ public class CartEndpoint {
         cartService.addSectorToCart(userId, performanceId, sectorId, quantity);
     }
 
+    @PostMapping("/addMerch")
+    public void addMerchToCart(Authentication authentication,
+                               @RequestParam("merchId") long merchId,
+                               @RequestParam("quantity") int quantity) {
+
+        Long userId = resolveUserId(authentication);
+        if (userId == null) {
+            return;
+        }
+
+        LOG.info("POST /api/cart/addMerch - userId={}, merchId={}, quantity={}", userId, merchId, quantity);
+        cartService.addMerchToCart(userId, merchId, quantity);
+    }
+
+
+    /**
+     * Changes the quantity of a merch item already present in the user's cart.
+     * <p>
+     * This endpoint updates the quantity of the underlying {@link ticketline.domain.model.Merch}
+     * using the existing MerchService implementation.
+     * <p>
+     * If the quantity is set to {@code 0} or less, the merch item is removed
+     * from the user's cart entirely.
+     *
+     * @param authentication the current authenticated user
+     * @param merchId        the ID of the merch item
+     * @param quantity       the new quantity to set
+     */
+    @PostMapping("/changeMerch")
+    public void changeMerchQuantity(Authentication authentication,
+                                    @RequestParam("merchId") long merchId,
+                                    @RequestParam("quantity") int quantity) {
+        Long userId = resolveUserId(authentication);
+        if (userId == null) {
+            return;
+        }
+
+        LOG.info("POST /api/cart/changeMerch - userId={}, merchId={}, quantity={}", userId, merchId, quantity);
+
+        CartItem cartItem = cartService
+            .getMerchCartItem(userId, merchId)
+            .orElseThrow(() -> new IllegalArgumentException(
+                "Merch item not found in cart for userId=" + userId + ", merchId=" + merchId
+            ));
+
+        if (quantity <= 0) {
+            cartService.deleteTicket(userId, cartItem.getCartItemId());
+            return;
+        }
+
+        cartService.changeMerchCartItemQuantity(userId, merchId, quantity);
+    }
+
     /**
      * Change the quantity of a specific ticket in the user's cart.
      *
@@ -128,16 +188,16 @@ public class CartEndpoint {
     /**
      * Remove a specific ticket from the user's cart.
      *
-     * @param performanceId id of the performance to remove
+     * @param cartItemId id of the cart item to remove
      */
     @PostMapping("/delete")
-    public void deleteTicket(Authentication authentication, @RequestParam("performanceId") long performanceId) {
+    public void deleteTicket(Authentication authentication, @RequestParam("cartItemId") long cartItemId) {
         Long userId = resolveUserId(authentication);
         if (userId == null) {
             return;
         }
-        LOG.info("POST /api/cart/delete - userId={}, performanceId={}", userId, performanceId);
-        cartService.deleteTicket(userId, performanceId);
+        LOG.info("POST /api/cart/delete - userId={}, cartItemId={}", userId, cartItemId);
+        cartService.deleteTicket(userId, cartItemId);
     }
 
 
@@ -157,6 +217,19 @@ public class CartEndpoint {
         LOG.info("GET /api/cart/total - userId={}, total={}", userId, total);
         return total;
     }
+
+    @GetMapping("/rewardPointsTotal")
+    public int getRewordPointsTotal(Authentication authentication) {
+        Long userId = resolveUserId(authentication);
+        if (userId == null) {
+            return 0;
+        }
+        LOG.info("GET /api/cart/rewardPointsTotal - userId={}", userId);
+        int itemCount = cartService.getTotalRewardPoints(userId);
+        LOG.info("GET /api/cart/rewardPointsTotal - userId={}, itemCount={}", userId, itemCount);
+        return itemCount;
+    }
+
 
     /**
      * Resolves the user ID from the given Authentication.

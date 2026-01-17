@@ -13,12 +13,12 @@ export class CartService {
     return this.http.get<CartItemDto[]>(`/api/cart`);
   }
 
-  deleteItem(performanceId: number): Observable<void> {
+  deleteItem(cartItemId: number): Observable<void> {
     return this.http.post<void>(
       '/api/cart/delete',
       null,
       {
-        params: { performanceId: performanceId.toString() }
+        params: { cartItemId: cartItemId.toString() }
       }
     );
   }
@@ -43,6 +43,10 @@ export class CartService {
 
   getTotal(): Observable<number> {
     return this.http.get<number>(`/api/cart/total`);
+  }
+
+  getRewardPointsTotal(): Observable<number> {
+    return this.http.get<number>(`/api/cart/rewardPointsTotal`);
   }
 
 

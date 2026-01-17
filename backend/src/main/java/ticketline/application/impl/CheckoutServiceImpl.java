@@ -2,12 +2,14 @@ package ticketline.application.impl;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ticketline.api.dto.AddressDto;
 import ticketline.api.dto.CheckoutDto;
 import ticketline.api.mapper.CheckoutMapper;
 import ticketline.api.mapper.JournalMapper;
 import ticketline.application.CartService;
 import ticketline.application.CheckoutService;
 import ticketline.application.JournalService;
+import ticketline.application.MerchService;
 import ticketline.application.SeatMapService;
 import ticketline.application.email.PurchaseEmailService;
 import ticketline.application.invoice.InvoiceService;
@@ -58,6 +60,7 @@ public class CheckoutServiceImpl implements CheckoutService {
     private final JournalService journalService;
     private final JournalMapper journalMapper;
     private final ReservationRepository reservationRepository;
+    private final MerchService merchService;
     /**
      * Creates a new checkout service instance.
      *
@@ -88,7 +91,8 @@ public class CheckoutServiceImpl implements CheckoutService {
         PdfMergeService pdfMergeService,
         JournalService journalService,
         JournalMapper journalMapper,
-        ReservationRepository reservationRepository
+        ReservationRepository reservationRepository,
+        MerchService merchService
     ) {
         this.checkoutSessionRepository = checkoutSessionRepository;
         this.cartService = cartService;
@@ -104,6 +108,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         this.journalService = journalService;
         this.journalMapper = journalMapper;
         this.reservationRepository = reservationRepository;
+        this.merchService = merchService;
     }
 
     /**
@@ -169,9 +174,9 @@ public class CheckoutServiceImpl implements CheckoutService {
      * @throws NotFoundException if the checkout session does not exist
      * @throws IllegalStateException if checkout is not OPEN or cart is empty
      */
-    @Override
     @Transactional
-    public void pay(long checkoutId, Long userId, String receiptEmail) {
+    @Override
+    public void pay(long checkoutId, Long userId, String receiptEmail, AddressDto address) {
         userCheck(checkoutId, userId);
 
         CheckoutSession checkoutSession =
@@ -197,55 +202,71 @@ public class CheckoutServiceImpl implements CheckoutService {
         checkoutSession.setStatus(CheckoutStatus.PAID);
         checkoutSessionRepository.save(checkoutSession);
 
-        // 1) Create tickets from cart before clearing it.
-        List<ticketline.domain.model.Ticket> createdTickets =
-            ticketCreationService.createTicketsFromCart(userId, checkoutId, cartItems);
 
-        // 2) Create invoice (customer info includes receipt email).
+        //todo delete it
+        boolean skip = false;
+        long invoiceId = 0;
         User user = checkoutSession.getUser();
-        String resolvedEmail = (receiptEmail == null || receiptEmail.isBlank())
-            ? user.getEmail()
-            : receiptEmail;
-        String customerInfo =
-            user.getFirstName() + " " + user.getLastName() + " (" + resolvedEmail + ")";
+        for  (CartItem cartItem : cartItems) {
+            if(cartItem.getMerch() != null){
+                skip = true;
+                break;
+            }
+        }
+        if(!skip) {
 
-        Long orderId = checkoutId; // Temporary mapping until a dedicated orderId exists.
+            // 1) Create tickets from cart before clearing it.
+            List<ticketline.domain.model.Ticket> createdTickets =
+                ticketCreationService.createTicketsFromCart(userId, checkoutId, cartItems);
 
-        var invoiceDto = invoiceService.createInvoice(orderId, customerInfo, createdTickets);
-        byte[] receiptPdf = invoiceService.getInvoicePdf(invoiceDto.invoiceId());
+            // 2) Create invoice (customer info includes receipt email).
+            user = checkoutSession.getUser();
+            String resolvedEmail = (receiptEmail == null || receiptEmail.isBlank())
+                ? user.getEmail()
+                : receiptEmail;
+            String customerInfo =
+                user.getFirstName() + " " + user.getLastName() + " (" + resolvedEmail + ")";
 
-        // 3) Generate ticket PDF per performance and merge into one combined PDF.
-        var byPerformance = createdTickets.stream()
-            .collect(java.util.stream.Collectors.groupingBy(ticketline.domain.model.Ticket::getPerformanceId));
+            Long orderId = checkoutId; // Temporary mapping until a dedicated orderId exists.
 
-        var ticketPdfs = new java.util.ArrayList<byte[]>();
+            var invoiceDto = invoiceService.createInvoice(orderId, customerInfo, createdTickets);
+            byte[] receiptPdf = invoiceService.getInvoicePdf(invoiceDto.invoiceId());
 
-        for (var entry : byPerformance.entrySet()) {
-            Long performanceId = entry.getKey();
-            List<ticketline.domain.model.Ticket> ticketsForPerf = entry.getValue();
+            // 3) Generate ticket PDF per performance and merge into one combined PDF.
+            var byPerformance = createdTickets.stream()
+                .collect(java.util.stream.Collectors.groupingBy(ticketline.domain.model.Ticket::getPerformanceId));
 
-            Performance performance = performanceRepository.findByPerformanceId(performanceId);
-            if (performance == null) {
-                throw new IllegalStateException("Performance not found: " + performanceId);
+            var ticketPdfs = new java.util.ArrayList<byte[]>();
+
+            for (var entry : byPerformance.entrySet()) {
+                Long performanceId = entry.getKey();
+                List<ticketline.domain.model.Ticket> ticketsForPerf = entry.getValue();
+
+                Performance performance = performanceRepository.findByPerformanceId(performanceId);
+                if (performance == null) {
+                    throw new IllegalStateException("Performance not found: " + performanceId);
+                }
+
+                byte[] ticketPdf = ticketPdfService.generate(performance, ticketsForPerf);
+                ticketPdfs.add(ticketPdf);
             }
 
-            byte[] ticketPdf = ticketPdfService.generate(performance, ticketsForPerf);
-            ticketPdfs.add(ticketPdf);
+            byte[] combinedTicketPdf = pdfMergeService.merge(ticketPdfs);
+
+            // 4) Send email with invoice and merged tickets.
+            purchaseEmailService.sendPurchaseEmail(resolvedEmail, receiptPdf, combinedTicketPdf);
+
+            // 5) Safe purchased tickets to journal
+            invoiceId = invoiceDto.invoiceId();
         }
-
-        byte[] combinedTicketPdf = pdfMergeService.merge(ticketPdfs);
-
-        // 4) Send email with invoice and merged tickets.
-        purchaseEmailService.sendPurchaseEmail(resolvedEmail, receiptPdf, combinedTicketPdf);
-
-        // 5) Safe purchased tickets to journal
-
         for (CartItem cartItem : cartItems) {
-            journalService.addPurchasedTicketToJournal(userId, cartItem, invoiceDto.invoiceId());
+            journalService.addPurchasedTicketToJournal(userId, cartItem, invoiceId);
         }
 
         // 6) Clear purchased items from cart.
         if(checkoutSession.getCheckoutType() == CheckoutType.CARTCHECKOUT) {
+            merchService.takePointsFromUser(user, cartService.getTotalRewardPoints(userId));
+            merchService.addPointsToUser(user, cartService.getTotal(userId));
             cartService.deleteAllTickets(userId);
         }
         else  {
@@ -255,6 +276,7 @@ public class CheckoutServiceImpl implements CheckoutService {
             if (reservedTicket != null) {
                 journalService.deleteReservationFromJournal(reservedTicket.getId());
                 reservationRepository.delete(reservationRepository.findReservationByTicketInfo(reservedTicket));
+                merchService.addPointsToUser(user, cartService.getTotal(userId));
             }
         }
 
@@ -370,23 +392,28 @@ public class CheckoutServiceImpl implements CheckoutService {
             if (cartItem.isUnavailable()) {
                 continue;
             }
-            VenueType type = cartItem.getPerformance().getVenueLayout().getType();
-
-            switch (type) {
-                case STANDING:
-                    seatMapService.releaseStanding(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getQuantity());
-                    break;
-
-                case SEATED:
-                    for (Long seatId : cartItem.getSeatIds()) {
-                        seatMapService.releaseSeat(userId, cartItem.getPerformance().getPerformanceId(), seatId);
-                    }
-                    break;
-
-                case SECTOR:
-                    seatMapService.releaseSector(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getSectorId(), cartItem.getQuantity());
-                    break;
+            if (cartItem.getPerformance() == null) {
+                merchService.changedMerchQuantity(cartItem.getMerch(), cartItem.getMerch().getQuantity() + cartItem.getQuantity());
+                continue;
             }
+                VenueType type = cartItem.getPerformance().getVenueLayout().getType();
+
+                switch (type) {
+                    case STANDING:
+                        seatMapService.releaseStanding(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getQuantity());
+                        break;
+
+                    case SEATED:
+                        for (Long seatId : cartItem.getSeatIds()) {
+                            seatMapService.releaseSeat(userId, cartItem.getPerformance().getPerformanceId(), seatId);
+                        }
+                        break;
+
+                    case SECTOR:
+                        seatMapService.releaseSector(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getSectorId(), cartItem.getQuantity());
+                        break;
+                }
+
         }
     }
 
@@ -401,23 +428,29 @@ public class CheckoutServiceImpl implements CheckoutService {
             if (cartItem.isUnavailable()) {
                 continue;
             }
-            VenueType type = cartItem.getPerformance().getVenueLayout().getType();
-
-            switch (type) {
-                case STANDING:
-                    seatMapService.buyStanding(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getQuantity());
-                    break;
-
-                case SEATED:
-                    for (Long seatId : cartItem.getSeatIds()) {
-                        seatMapService.buySeat(userId, cartItem.getPerformance().getPerformanceId(), seatId);
-                    }
-                    break;
-
-                case SECTOR:
-                    seatMapService.buySector(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getSectorId(), cartItem.getQuantity());
-                    break;
+            if(cartItem.getPerformance() == null){
+                merchService.changedMerchQuantity(cartItem.getMerch(), cartItem.getMerch().getQuantity() - cartItem.getQuantity());
+                continue;
             }
+
+                VenueType type = cartItem.getPerformance().getVenueLayout().getType();
+
+                switch (type) {
+                    case STANDING:
+                        seatMapService.buyStanding(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getQuantity());
+                        break;
+
+                    case SEATED:
+                        for (Long seatId : cartItem.getSeatIds()) {
+                            seatMapService.buySeat(userId, cartItem.getPerformance().getPerformanceId(), seatId);
+                        }
+                        break;
+
+                    case SECTOR:
+                        seatMapService.buySector(userId, cartItem.getPerformance().getPerformanceId(), cartItem.getSectorId(), cartItem.getQuantity());
+                        break;
+                }
+
         }
     }
 }

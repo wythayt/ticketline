@@ -1,0 +1,45 @@
+<section class="my-points">
+  <header class="my-points__header">
+    <h1 class="my-points__title">MY POINTS</h1>
+
+    <div class="my-points__points">
+      <span class="my-points__pointsLabel">CURRENT BALANCE:</span>
+      <span class="my-points__pointsValue">{{ points }} POINTS</span>
+    </div>
+  </header>
+
+  <button class="my-points__back" type="button" (click)="back()">
+    &lt; Back
+  </button>
+
+  <div class="my-points__content">
+    <p class="my-points__lead">
+      YOU CURRENTLY HAVE <strong>{{ points }}</strong> REWARD POINTS.
+    </p>
+
+    <p>
+      You can use them partially or in full to purchase
+      <a
+        class="my-points__link"
+        [routerLink]="['/merch']"
+        [queryParams]="merchLinkParams()"
+      >
+        merchandise shop
+      </a>
+      items or redeem exclusive reward items available only through reward points.
+      You can find exclusive reward items on merchandise page through filter “rewards”.
+    </p>
+
+    <h2 class="my-points__subtitle">HOW TO EARN REWARD POINTS:</h2>
+
+    <p>
+      You automatically earn reward points with every completed purchase — including ticket and
+      merchandise purchases.
+    </p>
+
+    <p>
+      Reward points are calculated as 10% of the total purchase amount (€) and are added to your
+      account immediately after payment.
+    </p>
+  </div>
+</section>

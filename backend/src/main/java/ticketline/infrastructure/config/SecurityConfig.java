@@ -72,6 +72,9 @@ public class SecurityConfig {
 
                 .requestMatchers("/scan", "/scan/**").permitAll()
 
+                .requestMatchers("/api/merch/**").permitAll()
+                .requestMatchers("/api/my-points/**").permitAll()
+
 
                 .anyRequest().authenticated()
             )

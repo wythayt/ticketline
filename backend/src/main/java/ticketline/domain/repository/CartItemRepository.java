@@ -9,4 +9,6 @@ import java.util.List;
 
 public interface CartItemRepository extends JpaRepository<CartItem, Long> {
     CartItem findByCartAndPerformance(Cart cart, Performance performance);
+
+  CartItem findByCartAndMerchMerchId(Cart cart, Long merchMerchId);
 }

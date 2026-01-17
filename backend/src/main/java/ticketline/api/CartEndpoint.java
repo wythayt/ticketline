@@ -39,7 +39,6 @@ public class CartEndpoint {
      */
     @GetMapping
     public List<CartItemDto> getCartByUserId(Authentication authentication) {
-        //todo get userId from service layer
         Long userId = resolveUserId(authentication);
         if (userId == null) {
             return List.of();
@@ -109,6 +108,14 @@ public class CartEndpoint {
         cartService.addSectorToCart(userId, performanceId, sectorId, quantity);
     }
 
+    @PostMapping("/api/addMerch")
+    public void addMerchToCart(Authentication authentication, @RequestParam("merchId") long merchId, @RequestParam("quantity") int quantity) {
+        Long userId = resolveUserId(authentication);
+
+        LOG.info("POST /api/cart/addMerch - userId={}, merchId={}, quantity={}", userId, merchId, quantity);
+        cartService.addMerchToCart(userId, merchId, quantity);
+    }
+
     /**
      * Change the quantity of a specific ticket in the user's cart.
      *
@@ -128,16 +135,16 @@ public class CartEndpoint {
     /**
      * Remove a specific ticket from the user's cart.
      *
-     * @param performanceId id of the performance to remove
+     * @param cartItemId id of the cart item to remove
      */
     @PostMapping("/delete")
-    public void deleteTicket(Authentication authentication, @RequestParam("performanceId") long performanceId) {
+    public void deleteTicket(Authentication authentication, @RequestParam("cartItemId") long cartItemId) {
         Long userId = resolveUserId(authentication);
         if (userId == null) {
             return;
         }
-        LOG.info("POST /api/cart/delete - userId={}, performanceId={}", userId, performanceId);
-        cartService.deleteTicket(userId, performanceId);
+        LOG.info("POST /api/cart/delete - userId={}, cartItemId={}", userId, cartItemId);
+        cartService.deleteTicket(userId, cartItemId);
     }
 
 
@@ -157,6 +164,17 @@ public class CartEndpoint {
         LOG.info("GET /api/cart/total - userId={}, total={}", userId, total);
         return total;
     }
+
+    @GetMapping("/api/rewardPointsTotal")
+    public int getRewordPointsTotal(Authentication authentication) {
+        Long userId = resolveUserId(authentication);
+
+        LOG.info("GET /api/cart/itemCount - userId={}", userId);
+        int itemCount = cartService.getTotalRewardPoints(userId);
+        LOG.info("GET /api/cart/itemCount - userId={}, itemCount={}", userId, itemCount);
+        return itemCount;
+    }
+
 
     /**
      * Resolves the user ID from the given Authentication.

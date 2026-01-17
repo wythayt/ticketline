@@ -80,6 +80,9 @@ public class User {
     @Column(name = "stripe_customer_id", unique = true)
     private String stripeCustomerId;
 
+    @Column(name = "reword_points")
+    private int rewordPoints;
+
     @PreUpdate
     protected void onUpdate() {
         this.updatedAt = OffsetDateTime.now();
@@ -191,4 +194,12 @@ public class User {
     public String getStripeCustomerId() {return stripeCustomerId;}
 
     public void setStripeCustomerId(String stripeCustomerId) {this.stripeCustomerId = stripeCustomerId;}
+
+    public int getRewordPoints() {
+        return rewordPoints;
+    }
+
+    public void setRewordPoints(int rewordPoints) {
+        this.rewordPoints = rewordPoints;
+    }
 }

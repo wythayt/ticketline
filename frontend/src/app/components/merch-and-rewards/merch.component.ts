@@ -1,0 +1,190 @@
+import {Component, OnInit} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {ActivatedRoute, RouterLink} from '@angular/router';
+import {MerchDto, MerchService, MerchTab} from '../../services/merch-and-rewards/merch.service';
+
+type QtyById = Record<number, number>;
+type BusyById = Record<number, boolean>;
+
+@Component({
+  selector: 'app-merch-page',
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  templateUrl: './merch.component.html',
+  styleUrls: ['./merch.component.scss'],
+})
+export class MerchComponent implements OnInit {
+  points = 0;
+
+  tab: MerchTab = 'ALL';
+  loading = true;
+  error: string | null = null;
+
+  items: MerchDto[] = [];
+  filtered: MerchDto[] = [];
+
+  qty: QtyById = {};
+  busy: BusyById = {};
+
+  visibleCount = 6;
+
+  constructor(
+    private readonly merchService: MerchService,
+    private readonly route: ActivatedRoute
+  ) {
+  }
+
+  ngOnInit(): void {
+    this.loading = true;
+    this.error = null;
+
+    this.route.queryParamMap.subscribe(p => {
+      const t = p.get('tab');
+      const v = p.get('visible');
+      const pts = p.get('points');
+
+      if (t === 'ALL' || t === 'MERCH' || t === 'REWARD') this.tab = t;
+      if (v) this.visibleCount = Math.max(6, Number(v) || this.visibleCount);
+      if (pts !== null) this.points = Number(pts) || 0;
+    });
+
+    this.merchService.getPoints().subscribe({
+      next: (p) => (this.points = p),
+      error: () => (this.points = 0),
+    });
+
+    this.merchService.getMerch().subscribe({
+      next: (items) => {
+        this.items = items ?? [];
+        this.applyFilter();
+        this.loading = false;
+      },
+      error: () => {
+        this.error = 'Failed to load merch.';
+        this.loading = false;
+      },
+    });
+
+    this.merchService.getCart().subscribe({
+      next: (cart) => {
+        const map: QtyById = {};
+        for (const c of cart) map[c.merchId] = c.quantity;
+        this.qty = map;
+      },
+      error: () => {
+        this.qty = {};
+      },
+    });
+  }
+
+  setTab(tab: MerchTab): void {
+    this.tab = tab;
+    this.visibleCount = 6;
+    this.applyFilter();
+  }
+
+  applyFilter(): void {
+    const all = this.items ?? [];
+    if (this.tab === 'ALL') {
+      this.filtered = all;
+      return;
+    }
+
+    if (this.tab === 'MERCH') {
+      this.filtered = all.filter(i => !this.merchService.isReward(i));
+      return;
+    }
+
+    this.filtered = all.filter(i => this.merchService.isReward(i));
+  }
+
+  visibleItems(): MerchDto[] {
+    return this.filtered.slice(0, this.visibleCount);
+  }
+
+  showMore(): void {
+    this.visibleCount = Math.min(this.visibleCount + 6, this.filtered.length);
+  }
+
+  showLess(): void {
+    this.visibleCount = 6;
+  }
+
+  getQty(id: number): number {
+    return this.qty[id] ?? 0;
+  }
+
+  isBusy(id: number): boolean {
+    return this.busy[id] === true;
+  }
+
+  stock(item: MerchDto): number {
+    return Number(item.quantity ?? 0);
+  }
+
+  canInc(item: MerchDto): boolean {
+    return this.getQty(item.id) < this.stock(item);
+  }
+
+  canDec(item: MerchDto): boolean {
+    return this.getQty(item.id) > 0;
+  }
+
+  addToCart(item: MerchDto): void {
+    if (this.isBusy(item.id) || this.stock(item) <= 0) return;
+
+    this.busy[item.id] = true;
+    this.merchService.add(item.id, 1).subscribe({
+      next: () => {
+        this.qty = {...this.qty, [item.id]: 1};
+        this.busy[item.id] = false;
+      },
+      error: () => (this.busy[item.id] = false),
+    });
+  }
+
+  inc(item: MerchDto): void {
+    if (this.isBusy(item.id) || !this.canInc(item)) return;
+
+    const nextQty = this.getQty(item.id) + 1;
+    this.busy[item.id] = true;
+
+    this.merchService.setQty(item.id, nextQty).subscribe({
+      next: () => {
+        this.qty = {...this.qty, [item.id]: nextQty};
+        this.busy[item.id] = false;
+      },
+      error: () => (this.busy[item.id] = false),
+    });
+  }
+
+  dec(item: MerchDto): void {
+    if (this.isBusy(item.id) || !this.canDec(item)) return;
+
+    const nextQty = this.getQty(item.id) - 1;
+    this.busy[item.id] = true;
+
+    const req$ = nextQty > 0
+      ? this.merchService.setQty(item.id, nextQty)
+      : this.merchService.remove(item.id);
+
+    req$.subscribe({
+      next: () => {
+        const copy = {...this.qty};
+        if (nextQty > 0) copy[item.id] = nextQty;
+        else delete copy[item.id];
+        this.qty = copy;
+        this.busy[item.id] = false;
+      },
+      error: () => (this.busy[item.id] = false),
+    });
+  }
+
+  priceText(item: MerchDto): string {
+    return this.merchService.formatPrice(item);
+  }
+
+  imageUrl(item: MerchDto): string | null {
+    return this.merchService.merchImageUrl(item.imageId);
+  }
+}

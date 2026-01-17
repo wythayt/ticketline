@@ -1,0 +1,104 @@
+.my-points {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 80px 40px 100px;
+  gap: 26px;
+  font-family: 'Outfit', sans-serif;
+  color: #171615;
+}
+
+.my-points__header {
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.my-points__title {
+  font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 700;
+  font-size: 50px;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #171615;
+  margin: 0;
+}
+
+.my-points__points {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.my-points__pointsLabel,
+.my-points__pointsValue {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #171615;
+  opacity: 1;
+}
+
+.my-points__back {
+  width: 100%;
+  max-width: 1120px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin-top: 6px;
+  text-align: left;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  font-size: var(--text-md);
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.my-points__back:hover {
+  opacity: 1;
+}
+
+.my-points__content {
+  width: 100%;
+  max-width: 1120px;
+  font-family: 'Outfit', sans-serif;
+  font-size: var(--text-lg);
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+}
+
+.my-points__lead {
+  font-weight: 600;
+  margin: 18px 0 14px;
+}
+
+.my-points__subtitle {
+  margin: 26px 0 10px;
+  font-family: 'Outfit', sans-serif;
+  font-size: var(--text-lg);
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.my-points__link {
+  color: #171615;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+.my-points__link:hover {
+  opacity: 0.85;
+}

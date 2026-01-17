@@ -44,7 +44,6 @@ import {NewsCardComponent} from "./components/news/news-card/news-card.component
   declarations: [
     AppComponent,
     HeaderComponent,
-    FooterComponent,
     LoginComponent,
     MessageComponent,
     UserLoginComponent,
@@ -76,7 +75,8 @@ import {NewsCardComponent} from "./components/news/news-card/news-card.component
     NewsOverviewComponent,
     NewsDetailComponent,
     NewsCardComponent,
-    NewsPastComponent
+    NewsPastComponent,
+    FooterComponent
   ],
   providers: [
     provideHttpClient(withInterceptorsFromDi()),

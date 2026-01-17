@@ -4,6 +4,7 @@ import org.springframework.stereotype.Component;
 import ticketline.api.dto.MerchDto;
 import ticketline.api.mapper.MerchMapper;
 import ticketline.application.MerchService;
+import ticketline.domain.model.Merch;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.MerchRepository;
 import ticketline.domain.repository.UserRepository;
@@ -30,9 +31,10 @@ public class MerchServiceImpl implements MerchService {
     }
 
     @Override
-    public void addPointsToUser(User user, int points) {
+    public void addPointsToUser(User user, double total) {
         int currentPoints = user.getRewordPoints();
-        user.setRewordPoints(currentPoints + points);
+
+        user.setRewordPoints(currentPoints + Math.toIntExact(Math.round(total * 0.1)));
         userRepository.save(user);
     }
 
@@ -46,5 +48,11 @@ public class MerchServiceImpl implements MerchService {
     @Override
     public int getUserPoints(User user) {
         return user.getRewordPoints();
+    }
+
+    @Override
+    public void changedMerchQuantity(Merch merch, int quantity) {
+        merch.setQuantity(quantity);
+        merchRepository.save(merch);
     }
 }

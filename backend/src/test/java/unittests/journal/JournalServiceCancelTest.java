@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ticketline.api.dto.invoice.CancellationInvoiceDTO;
 import ticketline.api.mapper.JournalMapper;
+import ticketline.application.MerchService;
 import ticketline.application.SeatMapService;
 import ticketline.application.impl.JournalServiceImpl;
 import ticketline.application.invoice.InvoiceService;
@@ -13,6 +14,8 @@ import ticketline.domain.model.User;
 import ticketline.domain.model.seatmap.VenueLayout;
 import ticketline.domain.repository.CheckoutSessionRepository;
 import ticketline.domain.repository.JournalRepository;
+import ticketline.domain.repository.SeatmapSeatJpaRepository;
+import ticketline.domain.repository.SeatmapSectorJpaRepository;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.Types.JournalItemType;
 import ticketline.infrastructure.Types.VenueType;
@@ -40,13 +43,19 @@ class JournalServiceCancelTest {
         seatMapService = mock(SeatMapService.class);
         invoiceService = mock(InvoiceService.class);
         CheckoutSessionRepository checkoutSessionRepository = mock(CheckoutSessionRepository.class);
+        MerchService merchService = mock(MerchService.class);
+        SeatmapSeatJpaRepository seatmapSeatJpaRepository = mock(SeatmapSeatJpaRepository.class);
+        SeatmapSectorJpaRepository seatmapSectorJpaRepository = mock(SeatmapSectorJpaRepository.class);
         service = new JournalServiceImpl(
             journalMapper,
             journalRepository,
             userRepository,
             seatMapService,
             invoiceService,
-            checkoutSessionRepository
+            checkoutSessionRepository,
+            merchService,
+            seatmapSeatJpaRepository,
+            seatmapSectorJpaRepository
         );
     }
 

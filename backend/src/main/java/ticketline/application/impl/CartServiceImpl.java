@@ -258,7 +258,6 @@ public class CartServiceImpl implements CartService {
     }
 
 
-
     @Transactional
     @Override
     public double getTotal(long userId) {
@@ -269,10 +268,18 @@ public class CartServiceImpl implements CartService {
 
         List<CartItem> cartItems = getCart(userId).getCartItems();
         for (CartItem item : cartItems) {
-            VenueType type = item.getPerformance().getVenueLayout().getType();
+
             if (item.isUnavailable()) {
                 continue;
             }
+
+            if (item.getMerch() != null) {
+                total += item.getMerch().getPrice() * item.getQuantity();
+                continue;
+            }
+
+            VenueType type = item.getPerformance().getVenueLayout().getType();
+
 
             switch (type) {
                 case STANDING:
@@ -294,9 +301,6 @@ public class CartServiceImpl implements CartService {
                     }
                     break;
 
-                default:
-                    total += item.getMerch().getPrice() * item.getQuantity();
-                    break;
             }
         }
 
@@ -320,6 +324,18 @@ public class CartServiceImpl implements CartService {
 
     @Override
     public boolean checkThatCartItemIsAvailable(CartItem cartItem) {
+
+        if (cartItem.getMerch() != null) {
+            if (cartItem.getMerch().getQuantity() < cartItem.getQuantity()) {
+                LOG.info("Not enough merch available for merchId={}. Requested={}, Available={}",
+                    cartItem.getMerch().getMerchId(),
+                    cartItem.getQuantity(),
+                    cartItem.getMerch().getQuantity());
+                return false;
+            }
+            return true;
+        }
+
         VenueType type = cartItem.getPerformance().getVenueLayout().getType();
         switch (type) {
             case STANDING:
@@ -358,17 +374,6 @@ public class CartServiceImpl implements CartService {
                     }
                 }
                 break;
-
-            default:
-                if(cartItem.getMerch().getQuantity() < cartItem.getQuantity())
-                {
-                    LOG.info("Not enough merch available for merchId={}. Requested={}, Available={}",
-                        cartItem.getMerch().getMerchId(),
-                        cartItem.getQuantity(),
-                        cartItem.getMerch().getQuantity());
-                    return false;
-                }
-
         }
         return true;
     }

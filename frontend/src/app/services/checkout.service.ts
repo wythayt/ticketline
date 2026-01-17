@@ -7,20 +7,8 @@ import { PaymentMethodDto } from '../dtos/user-account/payment-method.dto';
 import { AddPaymentMethodRequest } from '../dtos/user-account/add-payment-method.request';
 import { AddManualPaymentMethodRequest } from '../dtos/user-account/add-manual-payment-method.request';
 
-export type AddressPayload = {
-  fullName?: string;
-  phone?: string;
-  line1?: string;
-  line2?: string;
-  city?: string;
-  state?: string;
-  postalCode?: string;
-  country?: string;
-};
-
 export type PayRequest = {
-  receiptEmail?: string;
-  address?: AddressPayload;
+  receiptEmail: string;
 };
 
 @Injectable({
@@ -32,7 +20,6 @@ export class CheckoutService {
   private readonly paymentsUrl = `${this.globals.backendUri}/api/account/payments`;
   private readonly checkoutSubject = new BehaviorSubject<CheckoutDto | null>(null);
   private readonly checkoutIdSubject = new BehaviorSubject<number | null>(null);
-  private checkoutAddress: AddressPayload | null = null;
 
   readonly checkout$ = this.checkoutSubject.asObservable();
   readonly checkoutId$ = this.checkoutIdSubject.asObservable();
@@ -52,17 +39,9 @@ export class CheckoutService {
   }
 
   pay(checkoutId: number, payload?: PayRequest): Observable<void> {
-    const address = this.checkoutAddress && this.hasAddressValue(this.checkoutAddress)
-      ? this.checkoutAddress
-      : undefined;
-    const mergedPayload = {
-      ...(payload ?? {}),
-      ...(address ? {address} : {})
-    };
-
     return this.http.post<void>(
       `${this.baseUrl}/${checkoutId}/pay`,
-      mergedPayload
+      payload ?? {}
     );
   }
 
@@ -90,22 +69,7 @@ export class CheckoutService {
   }
 
   setCheckoutId(checkoutId: number | null): void {
-    if (checkoutId !== this.checkoutIdSubject.value) {
-      this.checkoutAddress = null;
-    }
     this.checkoutIdSubject.next(checkoutId);
-  }
-
-  setCheckoutAddress(address: AddressPayload): void {
-    this.checkoutAddress = address;
-  }
-
-  clearCheckoutAddress(): void {
-    this.checkoutAddress = null;
-  }
-
-  private hasAddressValue(address: AddressPayload): boolean {
-    return Object.values(address).some(v => Boolean((v ?? '').toString().trim()));
   }
 
   get currentCheckout(): CheckoutDto | null {

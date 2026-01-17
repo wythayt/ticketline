@@ -12,9 +12,6 @@ public record CartItemDto(
     int quantity,
     boolean unavailable,
     List<String> seats,     //only for SEATED
-    Map<String, Integer> categories, //only for SECTOR
-    String category, //only for MERCH
-    long imageId, //only for MERCH
-    String description //only for MERCH
+    Map<String, Integer> categories //only for SECTOR
 ) {
 }

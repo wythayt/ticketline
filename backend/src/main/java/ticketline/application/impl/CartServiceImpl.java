@@ -160,7 +160,6 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
-    @Transactional
     public int getTotalRewardPoints(long userId) {
         int total = 0;
         List<CartItem> cartItems = getCart(userId).getCartItems();

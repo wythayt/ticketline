@@ -4,7 +4,6 @@ import org.springframework.stereotype.Component;
 import ticketline.api.dto.CartItemDto;
 import ticketline.domain.model.CartItem;
 import ticketline.domain.model.Event;
-import ticketline.domain.model.Merch;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.seatmap.PerformanceSeat;
 import ticketline.domain.model.seatmap.PerformanceSector;
@@ -36,28 +35,6 @@ public class CartMapper {
     }
 
     public CartItemDto cartToCartInfoDto(CartItem cartItem) {
-        Merch merch = cartItem.getMerch();
-        if (merch != null) {
-            long imageId = parseImageId(merch.getImageId());
-            String category = merch.getPriceType() != null ? merch.getPriceType().name() : null;
-            double price = merch.getPrice() * cartItem.getQuantity();
-
-            return new CartItemDto(
-                cartItem.getCartItemId(),
-                merch.getTitle(),
-                null,
-                null,
-                price,
-                cartItem.getQuantity(),
-                cartItem.isUnavailable(),
-                null,
-                null,
-                category,
-                imageId,
-                merch.getDescription()
-            );
-        }
-
         Map<String, Integer> categories = cartItem.getCategories();
         Map<String, Integer> categoriesDto = categories != null ? new HashMap<>(categories) : null;
         List<String> seats = null;
@@ -110,36 +87,6 @@ public class CartMapper {
             categoriesDto.put("Standing", quantity);
         }
 
-
-
-        return new CartItemDto(
-            cartItemId,
-            title,
-            place,
-            date,
-            price,
-            quantity,
-            unavailable,
-            seats,
-            categoriesDto,
-            null,
-            0L,
-            null
-        );
-    }
-
-    private long parseImageId(String imageId) {
-        if (imageId == null) {
-            return 0L;
-        }
-        String trimmed = imageId.trim();
-        if (trimmed.isEmpty()) {
-            return 0L;
-        }
-        try {
-            return Long.parseLong(trimmed);
-        } catch (NumberFormatException e) {
-            return 0L;
-        }
+        return new CartItemDto(cartItemId, title, place, date, price, quantity, unavailable, seats, categoriesDto);
     }
 }

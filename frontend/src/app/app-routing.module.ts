@@ -19,7 +19,6 @@ import {CartComponent} from './components/cart/cart.component';
 import {CheckoutShellComponent} from './components/checkout/checkout-shell/checkout-shell.component';
 import {PaymentMethodListComponent} from './components/checkout/payment-method-list/payment-method-list.component';
 import {NewCardPaymentComponent} from './components/checkout/new-card-payment/new-card-payment.component';
-import {ShippingAddressComponent} from './components/checkout/shipping-address/shipping-address.component';
 import {JournalPageComponent} from './components/journal/journal-page.component';
 import {PurchasedJournalComponent} from './components/journal/pages/purchased/purchased-journal.component';
 import {PastJournalComponent} from './components/journal/pages/past/past-journal.component';
@@ -91,7 +90,6 @@ const routes: Routes = [
     component: CheckoutShellComponent,
     children: [
       {path: '', pathMatch: 'full', redirectTo: 'payment-method'},
-      {path: 'address', component: ShippingAddressComponent},
       {path: 'payment-method', component: PaymentMethodListComponent},
       {path: 'payment-method/new', component: NewCardPaymentComponent}
     ]

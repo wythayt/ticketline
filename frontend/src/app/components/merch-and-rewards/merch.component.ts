@@ -5,6 +5,7 @@ import {MerchDto, MerchService, MerchTab} from '../../services/merch-and-rewards
 
 type QtyById = Record<number, number>;
 type BusyById = Record<number, boolean>;
+type CartIdByMerchId = Record<number, number>;
 
 @Component({
   selector: 'app-merch-page',
@@ -24,6 +25,7 @@ export class MerchComponent implements OnInit {
   filtered: MerchDto[] = [];
 
   qty: QtyById = {};
+  cartIdByMerchId: CartIdByMerchId = {};
   busy: BusyById = {};
 
   visibleCount = 6;
@@ -65,14 +67,26 @@ export class MerchComponent implements OnInit {
       },
     });
 
+    this.reloadCart();
+  }
+
+  private reloadCart(): void {
     this.merchService.getCart().subscribe({
       next: (cart) => {
-        const map: QtyById = {};
-        for (const c of cart) map[c.merchId] = c.quantity;
-        this.qty = map;
+        const qtyMap: QtyById = {};
+        const idMap: CartIdByMerchId = {};
+
+        for (const c of cart) {
+          qtyMap[c.merchId] = c.quantity;
+          idMap[c.merchId] = c.cartItemId;
+        }
+
+        this.qty = qtyMap;
+        this.cartIdByMerchId = idMap;
       },
       error: () => {
         this.qty = {};
+        this.cartIdByMerchId = {};
       },
     });
   }
@@ -136,8 +150,18 @@ export class MerchComponent implements OnInit {
     this.busy[item.id] = true;
     this.merchService.add(item.id, 1).subscribe({
       next: () => {
-        this.qty = {...this.qty, [item.id]: 1};
-        this.busy[item.id] = false;
+        this.merchService.getCart().subscribe({
+          next: (cart) => {
+            const found = cart.find(c => c.merchId === item.id);
+            this.qty = {...this.qty, [item.id]: found?.quantity ?? 1};
+            if (found) this.cartIdByMerchId = {...this.cartIdByMerchId, [item.id]: found.cartItemId};
+            this.busy[item.id] = false;
+          },
+          error: () => {
+            this.qty = {...this.qty, [item.id]: 1};
+            this.busy[item.id] = false;
+          }
+        });
       },
       error: () => (this.busy[item.id] = false),
     });
@@ -164,16 +188,32 @@ export class MerchComponent implements OnInit {
     const nextQty = this.getQty(item.id) - 1;
     this.busy[item.id] = true;
 
-    const req$ = nextQty > 0
-      ? this.merchService.setQty(item.id, nextQty)
-      : this.merchService.remove(item.id);
+    if (nextQty > 0) {
+      this.merchService.setQty(item.id, nextQty).subscribe({
+        next: () => {
+          this.qty = {...this.qty, [item.id]: nextQty};
+          this.busy[item.id] = false;
+        },
+        error: () => (this.busy[item.id] = false),
+      });
+      return;
+    }
 
-    req$.subscribe({
+    const cartItemId = this.cartIdByMerchId[item.id];
+    if (!cartItemId) {
+      this.reloadCart();
+      this.busy[item.id] = false;
+      return;
+    }
+
+    this.merchService.remove(cartItemId).subscribe({
       next: () => {
-        const copy = {...this.qty};
-        if (nextQty > 0) copy[item.id] = nextQty;
-        else delete copy[item.id];
-        this.qty = copy;
+        const qtyCopy = {...this.qty};
+        const idCopy = {...this.cartIdByMerchId};
+        delete qtyCopy[item.id];
+        delete idCopy[item.id];
+        this.qty = qtyCopy;
+        this.cartIdByMerchId = idCopy;
         this.busy[item.id] = false;
       },
       error: () => (this.busy[item.id] = false),

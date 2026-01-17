@@ -12,7 +12,7 @@
         aria-label="Points info"
         title="Points system"
         [routerLink]="['/my-points']"
-        [queryParams]="{ tab: tab, visible: visibleCount, points: points }"
+        [queryParams]="{ returnUrl: '/merch', tab: tab, visible: visibleCount, points: points }"
       >
         <span class="material-icons">info</span>
       </button>
@@ -29,7 +29,6 @@
   <div *ngIf="!loading && error" class="state state--error">{{ error }}</div>
 
   <div *ngIf="!loading && !error">
-    <!-- EMPTY STATE -->
     <div *ngIf="filtered.length === 0; else merchGrid" class="empty">
       <p class="empty__title">
         {{
@@ -54,7 +53,6 @@
       </button>
     </div>
 
-    <!-- GRID -->
     <ng-template #merchGrid>
       <div class="grid">
         <article class="card" *ngFor="let item of visibleItems()">
@@ -91,7 +89,8 @@
                   type="button"
                   [disabled]="isBusy(item.id) || !canDec(item)"
                   (click)="dec(item)"
-                >−</button>
+                >−
+                </button>
 
                 <div class="stepper__mid">
                   <div class="stepper__qty">
@@ -104,7 +103,8 @@
                   type="button"
                   [disabled]="isBusy(item.id) || !canInc(item)"
                   (click)="inc(item)"
-                >+</button>
+                >+
+                </button>
               </div>
             </ng-template>
           </div>

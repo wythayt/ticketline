@@ -1,8 +1,7 @@
 import {Component, OnInit} from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
+import {MatIconModule} from '@angular/material/icon';
 import {MatButtonModule} from '@angular/material/button';
-import {RouterLink} from '@angular/router';
-
+import {ActivatedRoute, RouterLink} from '@angular/router';
 import {UserAuthService} from '../../services/user-auth/user-auth.service';
 import {UserAccountService} from '../../services/user-account/user-account.service';
 import {UserPaymentService} from '../../services/user-account/user-payment.service';
@@ -11,7 +10,7 @@ import {PaymentMethodDto} from '../../dtos/user-account/payment-method.dto';
 import {ConfirmDeleteDialogComponent} from "./edit/delete/confirm-delete-dialog.component";
 import {NotificationService} from "../../core/notification.service";
 import {MatDialog} from "@angular/material/dialog";
-import { CommonModule } from '@angular/common';
+import {CommonModule} from '@angular/common';
 
 @Component({
   selector: 'app-user-account',
@@ -26,12 +25,15 @@ export class UserAccountComponent implements OnInit {
   methods: PaymentMethodDto[] = [];
   error: string | null = null;
 
+  points = 0;
+
   constructor(
     private account: UserAccountService,
     private auth: UserAuthService,
     private payments: UserPaymentService,
     private notify: NotificationService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private route: ActivatedRoute
   ) {
   }
 
@@ -43,6 +45,11 @@ export class UserAccountComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.route.queryParamMap.subscribe(p => {
+      const pts = p.get('points');
+      if (pts !== null) this.points = Number(pts) || 0;
+    });
+
     this.loadOverview();
   }
 

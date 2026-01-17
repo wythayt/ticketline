@@ -25,6 +25,7 @@ import ticketline.domain.repository.SeatmapSeatJpaRepository;
 import ticketline.domain.repository.SeatmapSectorJpaRepository;
 import ticketline.domain.repository.UserRepository;
 import ticketline.domain.repository.VenueSectorRepository;
+import ticketline.infrastructure.Types.PriceType;
 import ticketline.infrastructure.Types.VenueType;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 
@@ -161,12 +162,15 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
+    @Transactional
     public int getTotalRewardPoints(long userId) {
         int total = 0;
         List<CartItem> cartItems = getCart(userId).getCartItems();
         for (CartItem item : cartItems) {
             if (item.getMerch() != null) {
-                total += (int) item.getMerch().getPrice() * item.getQuantity();
+                if(item.getMerch().getPriceType() == PriceType.POINTS) {
+                    total += (int) item.getMerch().getPrice() * item.getQuantity();
+                }
             }
         }
         return total;
@@ -275,7 +279,9 @@ public class CartServiceImpl implements CartService {
             }
 
             if (item.getMerch() != null) {
-                total += item.getMerch().getPrice() * item.getQuantity();
+                if(item.getMerch().getPriceType() == PriceType.MONEY) {
+                    total += item.getMerch().getPrice() * item.getQuantity();
+                }
                 continue;
             }
 

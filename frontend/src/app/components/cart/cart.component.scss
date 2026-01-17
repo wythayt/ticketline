@@ -18,14 +18,137 @@ h1 {
   color: #333;
 }
 
+/* ---------- SECTIONS ---------- */
+
+.cart-section {
+  margin-bottom: 32px;
+}
+
+.section-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 110%;
+  letter-spacing: -0.02em;
+  margin: 12px 0 16px;
+  color: #333;
+}
+
 /* ---------- TICKET LIST BLOCK ---------- */
 
 .cart-items {
   width: 100%;
   border-top: 1px solid #dcdcdc;
   border-bottom: 1px solid #dcdcdc;
-  margin-top: 20px;
-  margin-bottom: 40px;
+  margin-top: 8px;
+  margin-bottom: 16px;
+}
+
+/* ---------- MERCH + REWARDS ---------- */
+
+.merch-items {
+  width: 100%;
+  border-top: 1px solid #dcdcdc;
+  border-bottom: 1px solid #dcdcdc;
+  margin-top: 8px;
+}
+
+.merch-item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 120px 1fr 100px 60px 40px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid #dcdcdc;
+  background-color: white;
+  gap: 16px;
+
+  .price {
+    font-size: 20px;
+    font-weight: 700;
+    color: #333;
+    text-align: right;
+  }
+
+  .qty {
+    width: 100%;
+    background: white;
+    border: 1px solid #dcdcdc;
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 16px;
+    color: #333;
+    -moz-appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: #999;
+    }
+  }
+
+  .delete {
+    width: 22px;
+    height: 22px;
+    background-image: url('/assets/icons/delete.svg');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    cursor: pointer;
+    opacity: 0.7;
+    justify-self: end;
+    margin-right: 8px;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+.merch-thumb {
+  width: 88px;
+  height: 88px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 30% 30%, #dfe9d8, #c8d8b5);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.merch-placeholder {
+  font-family: 'Outfit', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: #5e7a4a;
+  text-transform: uppercase;
+}
+
+.merch-info {
+  .title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 4px;
+  }
+
+  .description {
+    font-size: 14px;
+    color: #666;
+    opacity: 0.8;
+  }
 }
 
 /* ---------- TOTAL + CHECKOUT ---------- */

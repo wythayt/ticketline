@@ -27,12 +27,12 @@ public class FakeMerchGenerator implements CommandLineRunner {
         merchRepository.deleteAll();
 
         List<Merch> merchItems = new ArrayList<>();
-        String[] images = {"/media/merch1.png", "/media/merch2.png"};
+        String[] images = {"/media/merch1.png", "/media/merch2.png", "/media/merch3.jpg", "/media/merch4.jpg", "/media/merch5.jpg", "/media/merch6.jpg"};
 
-        merchItems.add(buildMerch("Canvas Tote", "Durable cotton tote with event logo.", 12.99, 120, images[0], PriceType.MONEY));
-        merchItems.add(buildMerch("Sticker Pack", "Set of 8 glossy vinyl stickers.", 4.50, 300, images[1], PriceType.MONEY));
-        merchItems.add(buildMerch("Enamel Pin", "Limited edition enamel pin.", 7.25, 180, images[0], PriceType.MONEY));
-        merchItems.add(buildMerch("Poster A2", "High-quality art print poster.", 9.90, 90, images[1], PriceType.MONEY));
+        merchItems.add(buildMerch("Canvas Tote", "Durable cotton tote with event logo.", 12.99, 120, images[3], PriceType.MONEY));
+        merchItems.add(buildMerch("Sticker Pack", "Set of 8 glossy vinyl stickers.", 4.50, 300, images[4], PriceType.MONEY));
+        merchItems.add(buildMerch("Enamel Pin", "Limited edition enamel pin.", 7.25, 180, images[5], PriceType.MONEY));
+        merchItems.add(buildMerch("Poster A2", "High-quality art print poster.", 9.90, 90, images[6], PriceType.MONEY));
         merchItems.add(buildMerch("Lanyard", "Woven lanyard with metal clasp.", 3.75, 250, images[0], PriceType.MONEY));
 
         merchItems.add(buildMerch("VIP Badge", "Collectible badge for loyal fans.", 250, 50, images[1], PriceType.REWORDS));

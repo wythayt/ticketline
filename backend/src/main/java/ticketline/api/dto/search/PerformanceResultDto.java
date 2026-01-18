@@ -9,7 +9,6 @@ public class PerformanceResultDto {
 
     private Long performanceId;
     private String eventName;
-
     private LocalDate date;
     private LocalTime time;
 
@@ -92,5 +91,6 @@ public class PerformanceResultDto {
     public void setAvailability(Integer availability) {
         this.availability = availability;
     }
+
 }
 

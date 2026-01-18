@@ -127,16 +127,8 @@ export class SearchFilterComponent implements OnInit {
             );
           }
 
-          //SearchService: searchPerformances(criteria: PerformanceSearchDto)
-          const criteria: PerformanceSearchDto = { query: q };
-          return this.searchService.searchPerformances(criteria).pipe(
-            map((res) => ({ mode, res })),
-            catchError((e) => {
-              console.error(e);
-              this.error = 'Search failed';
-              return of({ mode, res: [] as any[] });
-            })
-          );
+          // PERFORMANCES: не грузим автоматически ничего
+          return of({ mode, res: [] as any[] });
         }),
         tap(() => (this.loading = false)),
         takeUntilDestroyed(this.destroyRef)
@@ -144,11 +136,12 @@ export class SearchFilterComponent implements OnInit {
       .subscribe(({ mode, res }) => {
         if (mode === 'EVENTS') {
           this.events = (res ?? []) as EventDto[];
-          this.allEventsCache = this.events;       // cash for desc
+          this.allEventsCache = this.events;
           this.performances = [];
         } else {
-          this.performances = (res ?? []) as PerformanceResultDto[];
+          // чтобы не было пустой страницы "старых" данных:
           this.events = [];
+          // НЕ трогаем this.performances здесь
         }
       });
 
@@ -162,7 +155,11 @@ export class SearchFilterComponent implements OnInit {
   setPrimaryMode(m: PrimaryMode) {
     this.primaryMode = m;
     this.primaryMode$.next(m);
+
+    // чтобы PERFORMANCES не были пустыми
+    this.runSearchWithCriteria();
   }
+
 
   toggleAdvanced() {
     this.showAdvancedFilters = !this.showAdvancedFilters;
@@ -245,7 +242,7 @@ export class SearchFilterComponent implements OnInit {
     this.error = null;
 
     if (this.primaryMode === 'EVENTS') {
-      const criteria: any = { query: q };
+      const criteria: any = {query: q};
 
       this.searchService.searchEvents(criteria).subscribe({
         next: (eventsRes) => {
@@ -317,7 +314,7 @@ export class SearchFilterComponent implements OnInit {
             return;
           }
 
-          const pCriteria: any = { query: q };
+          const pCriteria: any = {query: q};
           if (date) pCriteria.date = date;
           if (time) pCriteria.time = time;
 
@@ -354,77 +351,133 @@ export class SearchFilterComponent implements OnInit {
 
 
     // PERFORMANCES
-    const pCriteria: any = { query: q };
 
-    console.log('pCriteria sent:', pCriteria);
+    const eventsCriteria: any = {query: q};
 
-    this.searchService.searchPerformances(pCriteria).subscribe(res => {
-      console.log('RAW perfs length:', res?.length);
-      console.log('RAW perfs unique events:', Array.from(new Set((res ?? []).map((p:any)=>p.eventName))));
-    });
+    this.searchService.searchEvents(eventsCriteria).subscribe({
+      next: (eventsRes) => {
+        let events = (eventsRes ?? []) as any[];
+        this.allEventsCache = events;
 
-// LOCATION — только если активен
-    if (this.activeFilters.has('LOCATION')) {
-      const city = this.form.controls.city.value.trim();
-      const venue = this.form.controls.venue.value.trim();
-      if (city) pCriteria.city = city;
-      if (venue) pCriteria.venue = venue;
-    }
 
-// TIME — только если активен
-    if (this.activeFilters.has('TIME')) {
-      const date = this.form.controls.date.value.trim();
-      const time = this.form.controls.time.value.trim();
-      if (date) pCriteria.date = date;
-      if (time) pCriteria.time = time;
-    }
-
-// PRICE — только если активен
-    if (this.activeFilters.has('PRICE')) {
-      const minPrice = this.form.controls.minPrice.value;
-      const maxPrice = this.form.controls.maxPrice.value;
-      if (minPrice != null) pCriteria.minPrice = minPrice;
-      if (maxPrice != null) pCriteria.maxPrice = maxPrice;
-    }
-
-// CATEGORY локально → нужен кэш событий
-    const needEventsCache = this.activeFilters.has('CATEGORY');
-
-    const loadCache$ = needEventsCache
-      ? this.fetchEventsCacheForQuery('')   // полный кэш
-      : of(this.allEventsCache);
-
-    loadCache$
-      .pipe(switchMap(() => this.searchService.searchPerformances(pCriteria)))
-      .subscribe({
-        next: (res) => {
-          let list = (res ?? []) as any[];
-
-          if (this.activeFilters.has('CATEGORY')) {
-            const cats = this.form.controls.categories.value;
-            if (cats?.length) {
-              // самое простое: через getEventCategory (или через Map, если ты уже сделала)
-              list = list.filter(p => {
-                const cat = this.getEventCategory(p.eventName ?? '');
-                return !!cat && cats.includes(cat);
-              });
-            }
+        if (this.activeFilters.has('CATEGORY')) {
+          const cats = this.form.controls.categories.value;
+          if (cats?.length) {
+            events = events.filter(e => cats.includes((e?.category ?? '').toString()));
           }
+        }
 
-          this.performances = list as any;
+        // ===== LOCATION (local) =====
+        if (this.activeFilters.has('LOCATION')) {
+          const city = this.form.controls.city.value.trim().toLowerCase();
+          const venue = this.form.controls.venue.value.trim().toLowerCase();
+
+          if (city) {
+            events = events.filter(e =>
+              ((e?.city ?? e?.location?.city ?? '').toString().toLowerCase()).includes(city)
+            );
+          }
+          if (venue) {
+            events = events.filter(e =>
+              ((e?.venue ?? e?.location?.venue ?? '').toString().toLowerCase()).includes(venue)
+            );
+          }
+        }
+
+        // ===== PRICE (local) =====
+        if (this.activeFilters.has('PRICE')) {
+          const minPrice = this.form.controls.minPrice.value;
+          const maxPrice = this.form.controls.maxPrice.value;
+
+          const getFromPrice = (e: any): number | null => {
+            const v = e?.fromPrice ?? e?.minPrice ?? e?.priceFrom ?? null;
+            return typeof v === 'number' ? v : (v != null ? Number(v) : null);
+          };
+
+          if (minPrice != null) {
+            events = events.filter(e => {
+              const p = getFromPrice(e);
+              return p != null && p >= minPrice;
+            });
+          }
+          if (maxPrice != null) {
+            events = events.filter(e => {
+              const p = getFromPrice(e);
+              return p != null && p <= maxPrice;
+            });
+          }
+        }
+
+
+        const eventIds = (events ?? [])
+          .map(e => e?.id ?? e?.eventId)        // <-- ВАЖНО: проверь поле ID в твоём EventDto
+          .filter((id: any) => id != null);
+
+        // если ничего не нашли — просто очищаем список
+        if (!eventIds.length) {
+          this.performances = [];
           this.events = [];
           this.loading = false;
-        },
-        error: (e) => {
-          console.error(e);
-          this.error = 'Search failed';
-          this.loading = false;
+          return;
         }
-      });
 
+        const body: any = {eventIds};
+
+        if (this.activeFilters.has('TIME')) {
+          const date = this.form.controls.date.value.trim();
+          const time = this.form.controls.time.value.trim();
+          if (date) body.date = date;
+          if (time) body.time = time;
+        }
+
+        if (this.activeFilters.has('LOCATION')) {
+          const city = this.form.controls.city.value.trim();
+          const venue = this.form.controls.venue.value.trim();
+          if (city) body.city = city;
+          if (venue) body.venue = venue;
+        }
+
+        if (this.activeFilters.has('PRICE')) {
+          const minPrice = this.form.controls.minPrice.value;
+          const maxPrice = this.form.controls.maxPrice.value;
+          if (minPrice != null) body.minPrice = minPrice;
+          if (maxPrice != null) body.maxPrice = maxPrice;
+        }
+
+
+        this.searchService.searchPerformancesByEventIds(body).subscribe({
+          next: (perfs) => {
+            const list = (perfs ?? []) as PerformanceResultDto[];
+
+            const norm = (s?: string) => (s ?? '').toLowerCase().trim().replace(/\s+/g, ' ');
+            list.sort((a, b) =>
+              norm(a.eventName).localeCompare(norm(b.eventName)) ||
+              String(a.date).localeCompare(String(b.date)) ||
+              String(a.time).localeCompare(String(b.time))
+            );
+
+            this.performances = list;
+            this.events = [];
+            this.loading = false;
+          },
+          error: (e) => {
+            console.error(e);
+            this.error = 'Search failed';
+            this.loading = false;
+          }
+        });
+      },
+      error: (e) => {
+        console.error(e);
+        this.error = 'Search failed';
+        this.loading = false;
+      }
+    });
+
+    return;
   }
 
-  onCategoryToggle(category: string, checked: boolean) {
+    onCategoryToggle(category: string, checked: boolean) {
     const current = this.form.controls.categories.value ?? [];
 
     if (checked) {

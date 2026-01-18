@@ -368,4 +368,52 @@ public class SearchServiceImpl implements SearchService {
         return null;
     }
 
+    @Override
+    public List<PerformanceResultDto> performancesByEventIds(PerformancesByEventIdsRequest req) {
+        if (req.getEventIds() == null || req.getEventIds().isEmpty()) {
+            return List.of();
+        }
+
+        LocalDate date = (req.getDate() == null || req.getDate().isBlank())
+            ? null : LocalDate.parse(req.getDate());
+
+        LocalTime time = (req.getTime() == null || req.getTime().isBlank())
+            ? null : LocalTime.parse(req.getTime());
+
+        String city = blankToNull(req.getCity());
+        String venue = blankToNull(req.getVenue());
+
+        var perfs = performanceRepository.findByEventIdsWithFilters(
+            req.getEventIds(),
+            date,
+            time,
+            city,
+            venue,
+            req.getMinPrice(),
+            req.getMaxPrice()
+        );
+
+        return perfs.stream().map(p -> {
+            PerformanceResultDto dto = new PerformanceResultDto();
+            dto.setPerformanceId(p.getPerformanceId());
+            dto.setEventName(p.getEvent().getTitle());
+            dto.setDate(p.getDate());
+            dto.setTime(p.getTime());
+            dto.setCity(p.getCity());
+            dto.setVenue(p.getVenue());
+
+
+            dto.setFromPrice(p.getStandingPrice());
+            dto.setAvailability(p.getStandingAvailability());
+            dto.setVenueType(p.getVenueLayout().getType());
+
+
+            return dto;
+        }).toList();
+    }
+
+    private static String blankToNull(String s) {
+        return (s == null || s.isBlank()) ? null : s.trim();
+    }
+
 }

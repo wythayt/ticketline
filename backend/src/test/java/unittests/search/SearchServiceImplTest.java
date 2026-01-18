@@ -921,4 +921,145 @@ public class SearchServiceImplTest {
     }
 
 
+
+
+    @Test
+    void performancesByEventIds_nullEventIds_returnsEmptyAndDoesNotHitRepo() {
+        // given
+        PerformancesByEventIdsRequest req = new PerformancesByEventIdsRequest();
+        req.setEventIds(null);
+
+        // when
+        List<PerformanceResultDto> res = searchService.performancesByEventIds(req);
+
+        // then
+        assertNotNull(res);
+        assertTrue(res.isEmpty());
+
+        verifyNoInteractions(performanceRepository);
+    }
+
+    @Test
+    void performancesByEventIds_emptyEventIds_returnsEmptyAndDoesNotHitRepo() {
+        // given
+        PerformancesByEventIdsRequest req = new PerformancesByEventIdsRequest();
+        req.setEventIds(List.of());
+
+        // when
+        List<PerformanceResultDto> res = searchService.performancesByEventIds(req);
+
+        // then
+        assertNotNull(res);
+        assertTrue(res.isEmpty());
+
+        verifyNoInteractions(performanceRepository);
+    }
+
+
+    @Test
+    void performancesByEventIds_validRequest_callsRepoWithParsedFilters_andMapsAllFields() {
+        // given
+        PerformancesByEventIdsRequest req = new PerformancesByEventIdsRequest();
+        req.setEventIds(List.of(10L, 20L));
+        req.setDate("2026-01-18");
+        req.setTime("19:30");
+        req.setCity("  vieNNa  ");   // проверим trim + blankToNull
+        req.setVenue("  Stadthalle ");
+        req.setMinPrice(10.0);
+        req.setMaxPrice(99.0);
+
+        // domain objects
+        Event e = new Event();
+        e.setTitle("Festival Live"); // ты берешь title
+
+        VenueLayout layout = new VenueLayout();
+        layout.setType(VenueType.STANDING);
+
+        Performance p = new Performance();
+        p.setPerformanceId(777L);
+        p.setEvent(e);
+        p.setDate(LocalDate.of(2026, 1, 18));
+        p.setTime(LocalTime.of(19, 30));
+        p.setCity("Vienna");
+        p.setVenue("Stadthalle");
+        p.setStandingPrice(55.0);
+        p.setStandingAvailability(123);
+        p.setVenueLayout(layout);
+
+        when(performanceRepository.findByEventIdsWithFilters(
+            eq(List.of(10L, 20L)),
+            eq(LocalDate.of(2026, 1, 18)),
+            eq(LocalTime.of(19, 30)),
+            eq("vieNNa".trim()),       // после blankToNull + trim остается "vieNNa"
+            eq("Stadthalle"),
+            eq(10.0),
+            eq(99.0)
+        )).thenReturn(List.of(p));
+
+        // when
+        List<PerformanceResultDto> res = searchService.performancesByEventIds(req);
+
+        // then
+        assertEquals(1, res.size());
+        PerformanceResultDto dto = res.get(0);
+
+        assertEquals(777L, dto.getPerformanceId());
+        assertEquals("Festival Live", dto.getEventName());
+        assertEquals(LocalDate.of(2026, 1, 18), dto.getDate());
+        assertEquals(LocalTime.of(19, 30), dto.getTime());
+        assertEquals("Vienna", dto.getCity());
+        assertEquals("Stadthalle", dto.getVenue());
+
+        assertEquals(55.0, dto.getFromPrice());
+        assertEquals(123, dto.getAvailability());
+        assertEquals(VenueType.STANDING, dto.getVenueType());
+
+        // И главное: репо вызван 1 раз с теми же аргументами
+        verify(performanceRepository, times(1)).findByEventIdsWithFilters(
+            eq(List.of(10L, 20L)),
+            eq(LocalDate.of(2026, 1, 18)),
+            eq(LocalTime.of(19, 30)),
+            eq("vieNNa".trim()),
+            eq("Stadthalle"),
+            eq(10.0),
+            eq(99.0)
+        );
+        verifyNoMoreInteractions(performanceRepository);
+    }
+
+    @Test
+    void performancesByEventIds_blankCityVenue_passesNullToRepo() {
+        // given
+        PerformancesByEventIdsRequest req = new PerformancesByEventIdsRequest();
+        req.setEventIds(List.of(1L));
+        req.setCity("   ");   // blank -> null
+        req.setVenue("");     // blank -> null
+
+        when(performanceRepository.findByEventIdsWithFilters(
+            eq(List.of(1L)),
+            isNull(),
+            isNull(),
+            isNull(),
+            isNull(),
+            isNull(),
+            isNull()
+        )).thenReturn(List.of());
+
+        // when
+        List<PerformanceResultDto> res = searchService.performancesByEventIds(req);
+
+        // then
+        assertNotNull(res);
+        assertTrue(res.isEmpty());
+
+        verify(performanceRepository).findByEventIdsWithFilters(
+            eq(List.of(1L)),
+            isNull(),
+            isNull(),
+            isNull(),
+            isNull(),
+            isNull(),
+            isNull()
+        );
+    }
 }

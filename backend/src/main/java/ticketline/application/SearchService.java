@@ -88,5 +88,7 @@ public interface SearchService {
      * @return a list of events belonging to the specified category
      */
     List<EventDto> filterEventsByCategory(EventCategory category);
+
+    List<PerformanceResultDto> performancesByEventIds(PerformancesByEventIdsRequest req);
 }
 

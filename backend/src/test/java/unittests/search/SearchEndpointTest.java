@@ -2,6 +2,7 @@ package unittests.search;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,8 +16,11 @@ import ticketline.api.dto.search.*;
 import ticketline.application.SearchService;
 import ticketline.infrastructure.Types.EventCategory;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -265,5 +269,65 @@ class SearchEndpointTest {
                             .param("minPrice", "abc")
                             .param("maxPrice", "50"))
             .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void performancesByEventIds_endpointExists_returns200() throws Exception {
+        // given
+        PerformancesByEventIdsRequest req = new PerformancesByEventIdsRequest();
+        req.setEventIds(List.of(10L, 20L));
+        req.setDate("2026-01-18");
+        req.setTime("19:30");
+        req.setCity("Vienna");
+        req.setVenue("Stadthalle");
+        req.setMinPrice(10.0);
+        req.setMaxPrice(99.0);
+
+        PerformanceResultDto dto = new PerformanceResultDto();
+        dto.setPerformanceId(777L);
+        dto.setEventName("Festival Live");
+        dto.setDate(LocalDate.of(2026, 1, 18));
+        dto.setTime(LocalTime.of(19, 30));
+        dto.setCity("Vienna");
+        dto.setVenue("Stadthalle");
+        dto.setFromPrice(55.0);
+        dto.setAvailability(123);
+
+        when(searchService.performancesByEventIds(any())).thenReturn(List.of(dto));
+
+        // when/then
+        mockMvc.perform(
+                post("/api/search/performances/by-event-ids")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(req))
+            )
+            .andExpect(status().isOk())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$[0].performanceId").value(777))
+            .andExpect(jsonPath("$[0].eventName").value("Festival Live"));
+
+        verify(searchService, times(1)).performancesByEventIds(any(PerformancesByEventIdsRequest.class));
+    }
+
+    @Test
+    void performancesByEventIds_requestBodyIsBoundCorrectly() throws Exception {
+        PerformancesByEventIdsRequest req = new PerformancesByEventIdsRequest();
+        req.setEventIds(List.of(1L, 2L, 3L));
+
+        when(searchService.performancesByEventIds(any())).thenReturn(List.of());
+
+        mockMvc.perform(
+                post("/api/search/performances/by-event-ids")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(req))
+            )
+            .andExpect(status().isOk());
+
+        ArgumentCaptor<PerformancesByEventIdsRequest> captor =
+            ArgumentCaptor.forClass(PerformancesByEventIdsRequest.class);
+
+        verify(searchService).performancesByEventIds(captor.capture());
+
+        assertEquals(List.of(1L, 2L, 3L), captor.getValue().getEventIds());
     }
 }

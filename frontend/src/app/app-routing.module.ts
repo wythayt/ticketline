@@ -72,7 +72,6 @@ const routes: Routes = [
 
   {
     path: '',
-    component: UserLayoutComponent,
     children: [
       {path: '', component: HomeComponent},
       {path: 'events', component: EventsComponent},
@@ -125,11 +124,12 @@ const routes: Routes = [
     component: AdminLayoutComponent,
     canActivate: [AdminGuard],
     canActivateChild: [AdminGuard],
+    data: {hideHeader: true},
     children: [
-      {path: '', pathMatch: 'full', redirectTo: 'resolve-issue'},
-      {path: 'resolve-issue', component: AdminResolveIssueComponent},
-      {path: 'resolve-issue/:id', component: AdminResolveIssueInfoComponent},
-      {path: 'create-user', component: CreateUserComponent}
+      {path: '', pathMatch: 'full', redirectTo: 'resolve-issue', data: {hideHeader: true},},
+      {path: 'resolve-issue', component: AdminResolveIssueComponent, data: {hideHeader: true},},
+      {path: 'resolve-issue/:id', component: AdminResolveIssueInfoComponent, data: {hideHeader: true},},
+      {path: 'create-user', component: CreateUserComponent, data: {hideHeader: true},}
     ]
   },
 

@@ -19,12 +19,18 @@ import { HomeComponent } from './components/home/home.component';
 import { LoginComponent } from './components/login/login.component';
 import { MessageComponent } from './components/message/message.component';
 import { EventsComponent } from './components/events/events.component';
-
+import { JournalPageComponent } from './components/journal/journal-page.component';
 import { UserLoginComponent } from './components/user-auth/login/user-login.component';
 import { UserRegisterComponent } from './components/user-auth/register/user-register.component';
+import { PurchasedJournalComponent } from './components/journal/pages/purchased/purchased-journal.component';
+import { PastJournalComponent } from './components/journal/pages/past/past-journal.component';
+import { CanceledJournalComponent } from './components/journal/pages/canceled/canceled-journal.component';
+import { ReservationsJournalComponent } from './components/journal/pages/reservations/reservations-journal.component';
+import { JournalTicketComponent } from './components/journal/journal-ticket/journal-ticket.component';
 
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatDialogModule } from '@angular/material/dialog';
 
 import { UserAuthInterceptor } from './interceptors/user-auth/user-auth.interceptor';
 import { UserLayoutComponent } from './layouts/user-layout/user-layout.component';
@@ -32,12 +38,16 @@ import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.compon
 import { AdminHeaderComponent } from './components/header/admin-header/admin-header.component';
 import { UnlockRequestComponent } from './components/unlock-request/unlock-request.component';
 
+// NEWS standalone components
+import { NewsOverviewComponent } from './components/news/news-overview/news-overview.component';
+import { NewsDetailComponent } from './components/news/news-detail/news-detail.component';
+import {NewsPastComponent} from "./components/news/news-past/news-past.component";
+import {NewsCardComponent} from "./components/news/news-card/news-card.component";
 
 @NgModule({
   declarations: [
     AppComponent,
     HeaderComponent,
-    FooterComponent,
     LoginComponent,
     MessageComponent,
     UserLoginComponent,
@@ -45,7 +55,13 @@ import { UnlockRequestComponent } from './components/unlock-request/unlock-reque
     UserLayoutComponent,
     AdminLayoutComponent,
     AdminHeaderComponent,
-    UnlockRequestComponent
+    UnlockRequestComponent,
+    JournalPageComponent,
+    PurchasedJournalComponent,
+    PastJournalComponent,
+    CanceledJournalComponent,
+    ReservationsJournalComponent,
+    JournalTicketComponent
   ],
   imports: [
     BrowserModule,
@@ -59,10 +75,16 @@ import { UnlockRequestComponent } from './components/unlock-request/unlock-reque
 
     NgbModule,
     MatSnackBarModule,
+    MatDialogModule,
 
     // standalone components
     HomeComponent,
-    EventsComponent
+    EventsComponent,
+    NewsOverviewComponent,
+    NewsDetailComponent,
+    NewsCardComponent,
+    NewsPastComponent,
+    FooterComponent
   ],
   providers: [
     provideHttpClient(withInterceptorsFromDi()),

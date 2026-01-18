@@ -1,0 +1,86 @@
+.news-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 80px 40px 100px;
+  gap: 40px;
+  isolation: isolate;
+}
+
+.news-page__header {
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.news-page__title {
+  font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 700;
+  font-size: 50px;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #171615;
+  margin: 0;
+}
+
+.news-page__tabs {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.news-page__tab {
+  cursor: pointer;
+  text-decoration: none;
+  color: #797979;
+  transition: color .2s;
+}
+
+.news-page__tab:hover {
+  color: #171615;
+}
+
+.news-page__tab-separator {
+  color: #b3b3b3;
+}
+
+.news-page__tab--active {
+  color: #171615;
+  font-weight: 600;
+}
+
+.news-page__state {
+  text-align: center;
+  width: 100%;
+  padding: 2rem 0;
+  color: #171615;
+  font-size: 0.95rem;
+}
+
+.news-page__state--error {
+  color: #ff4d4d;
+}
+
+.news-page__list {
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.news-page__item-button {
+  padding: 0;
+  border: none;
+  background: none;
+  width: 100%;
+  cursor: pointer;
+}

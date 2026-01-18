@@ -80,6 +80,9 @@ public class User {
     @Column(name = "stripe_customer_id", unique = true)
     private String stripeCustomerId;
 
+    @Column(name = "reword_points")
+    private int rewordPoints;
+
     @Column(name = "activation_pending", nullable = false)
     private boolean activationPending = false;
 
@@ -194,6 +197,14 @@ public class User {
     public String getStripeCustomerId() {return stripeCustomerId;}
 
     public void setStripeCustomerId(String stripeCustomerId) {this.stripeCustomerId = stripeCustomerId;}
+
+    public int getRewordPoints() {
+        return rewordPoints;
+    }
+
+    public void setRewordPoints(int rewordPoints) {
+        this.rewordPoints = rewordPoints;
+    }
 
     public boolean isActivationPending() {return activationPending;}
 

@@ -14,6 +14,8 @@ import ticketline.domain.model.seatmap.PerformanceSector;
 import ticketline.domain.model.seatmap.VenueLayout;
 import ticketline.domain.repository.CartItemRepository;
 import ticketline.domain.repository.CartRepository;
+import ticketline.domain.repository.CheckoutSessionRepository;
+import ticketline.domain.repository.MerchRepository;
 import ticketline.domain.repository.PerformanceRepository;
 import ticketline.domain.repository.SeatmapSeatJpaRepository;
 import ticketline.domain.repository.SeatmapSectorJpaRepository;
@@ -46,6 +48,8 @@ public class CartServiceTest {
     private SeatmapSectorJpaRepository performanceSectorRepository;
     private SeatmapSeatJpaRepository performanceSeatRepository;
     private VenueSectorRepository venueSectorRepository;
+    private CheckoutSessionRepository checkoutSessionRepository;
+    private MerchRepository merchRepository;
 
 
     /**
@@ -62,8 +66,23 @@ public class CartServiceTest {
         performanceSectorRepository = mock(SeatmapSectorJpaRepository.class);
         performanceSeatRepository = mock(SeatmapSeatJpaRepository.class);
         venueSectorRepository = mock(VenueSectorRepository.class);
+        checkoutSessionRepository = mock(CheckoutSessionRepository.class);
+        merchRepository = mock(MerchRepository.class);
 
-        service = new CartServiceImpl(cartRepository, cartItemRepository, performanceRepository, cartMapper, userRepository, performanceSectorRepository, performanceSeatRepository, venueSectorRepository);
+
+        service = new CartServiceImpl(
+            cartRepository,
+            cartItemRepository,
+            performanceRepository,
+            cartMapper,
+            userRepository,
+            performanceSectorRepository,
+            performanceSeatRepository,
+            venueSectorRepository,
+            checkoutSessionRepository,
+            merchRepository
+
+        );
     }
 
     /**

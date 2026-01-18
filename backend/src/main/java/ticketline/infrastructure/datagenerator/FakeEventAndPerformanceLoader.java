@@ -47,7 +47,7 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
         "Melbourne", List.of("Rod Laver Arena", "Sidney Myer Music Bowl"),
         "London", List.of("Wembley Stadium", "O2 Arena", "Royal Albert Hall"),
         "New York", List.of("Madison Square Garden", "Barclays Center", "Radio City Music Hall"),
-        "Los Angeles", List.of("Hollywood Bowl", "Crypto.com Arena")
+        "Los Angeles", List.of("Hollywood Bowl", "Main City Stage")
     );
 
     private final List<LocalTime> concertTimes = List.of(

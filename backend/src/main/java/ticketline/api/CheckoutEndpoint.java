@@ -40,6 +40,15 @@ public class CheckoutEndpoint {
     }
 
     /**
+     * Returns an open cart checkout session id if one exists.
+     */
+    @GetMapping("/open/cart")
+    public Long getOpenCartCheckoutId(Authentication authentication) {
+        User user = getAuthenticatedUser(authentication);
+        return checkoutService.getOpenCartCheckoutId(user.getId());
+    }
+
+    /**
      * Returns the current state of a checkout session.
      */
     @GetMapping("/{checkoutId}")
@@ -62,7 +71,8 @@ public class CheckoutEndpoint {
     ) {
         User user = getAuthenticatedUser(authentication);
         String receiptEmail = (body == null) ? null : body.receiptEmail();
-        checkoutService.pay(checkoutId, user.getId(), receiptEmail);
+        var address = (body == null) ? null : body.address();
+        checkoutService.pay(checkoutId, user.getId(), receiptEmail, address);
     }
 
     /**

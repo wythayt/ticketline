@@ -16,4 +16,20 @@ public interface SeatmapSectorJpaRepository extends JpaRepository<PerformanceSec
 
     @Query("select ps from PerformanceSector ps where ps.performance.performanceId = :performanceId and ps.sector.sectorId = :sectorId")
     PerformanceSector findSector(@Param("performanceId") long performanceId, @Param("sectorId") long sectorId);
+
+    @Query("""
+           select min(ps.price)
+           from PerformanceSector ps
+           where ps.performance.performanceId = :performanceId
+             and ps.available > 0
+           """)
+    Double findMinAvailableSectorPrice(@Param("performanceId") Long performanceId);
+
+    @Query("""
+           select sum(ps.available)
+           from PerformanceSector ps
+           where ps.performance.performanceId = :performanceId
+             and ps.available > 0
+           """)
+    Long sumAvailableInSectors(@Param("performanceId") Long performanceId);
 }

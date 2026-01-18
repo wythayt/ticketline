@@ -8,7 +8,6 @@ import { SeatMapDto } from "../../dtos/seatmap/SeatMapDto";
 import { Location } from '@angular/common';
 import { SeatmapSeatedComponent } from "./seatmap-seated/seatmap-seated.component";
 import { SeatmapSectorComponent } from "./seatmap-sector/seatmap-sector.component";
-import { StandingModalComponent } from "./standing-modal/standing-modal.component";
 import { PerformanceDto } from '../../dtos/performance-event';
 import {EventsService} from "../../services/events.service";
 import {SeatDto} from "../../dtos/seatmap/SeatDto";
@@ -25,7 +24,6 @@ import {CartService} from "../../services/cart.service";
     CommonModule,
     SeatmapSeatedComponent,
     SeatmapSectorComponent,
-    StandingModalComponent,
   ],
   templateUrl: './seatmap.component.html',
   styleUrls: ['./seatmap.component.scss']

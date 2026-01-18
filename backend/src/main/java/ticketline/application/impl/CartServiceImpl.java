@@ -10,6 +10,7 @@ import ticketline.api.mapper.CartMapper;
 import ticketline.application.CartService;
 import ticketline.domain.model.Cart;
 import ticketline.domain.model.CartItem;
+import ticketline.domain.model.Merch;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.User;
 import ticketline.domain.model.seatmap.PerformanceSeat;
@@ -17,18 +18,23 @@ import ticketline.domain.model.seatmap.PerformanceSector;
 import ticketline.domain.model.seatmap.VenueSector;
 import ticketline.domain.repository.CartItemRepository;
 import ticketline.domain.repository.CartRepository;
+import ticketline.domain.repository.CheckoutSessionRepository;
+import ticketline.domain.repository.MerchRepository;
 import ticketline.domain.repository.PerformanceRepository;
 import ticketline.domain.repository.SeatmapSeatJpaRepository;
 import ticketline.domain.repository.SeatmapSectorJpaRepository;
 import ticketline.domain.repository.UserRepository;
 import ticketline.domain.repository.VenueSectorRepository;
+import ticketline.infrastructure.Types.PriceType;
 import ticketline.infrastructure.Types.VenueType;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 
 import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class CartServiceImpl implements CartService {
@@ -41,10 +47,13 @@ public class CartServiceImpl implements CartService {
     private final SeatmapSectorJpaRepository performanceSectorRepository;
     private final SeatmapSeatJpaRepository performanceSeatRepository;
     private final VenueSectorRepository venueSectorRepository;
+    private final CheckoutSessionRepository checkoutSessionRepository;
+    private final MerchRepository merchRepository;
 
     public CartServiceImpl(CartRepository cartRepository, CartItemRepository cartItemRepository, PerformanceRepository performanceRepository,
                            CartMapper cartMapper, UserRepository userRepository, SeatmapSectorJpaRepository performanceSectorRepository,
-                           SeatmapSeatJpaRepository performanceSeatRepository, VenueSectorRepository venueSectorRepository) {
+                           SeatmapSeatJpaRepository performanceSeatRepository, VenueSectorRepository venueSectorRepository,
+                           CheckoutSessionRepository checkoutSessionRepository, MerchRepository merchRepository) {
         this.cartRepository = cartRepository;
         this.cartItemRepository = cartItemRepository;
         this.performanceRepository = performanceRepository;
@@ -53,12 +62,17 @@ public class CartServiceImpl implements CartService {
         this.performanceSectorRepository = performanceSectorRepository;
         this.performanceSeatRepository = performanceSeatRepository;
         this.venueSectorRepository = venueSectorRepository;
+        this.checkoutSessionRepository = checkoutSessionRepository;
+        this.merchRepository = merchRepository;
     }
 
     @Transactional
     @Override
     public List<CartItemDto> getCartByUserId(long userId) {
         LOG.debug("getCartByUserId called with userId={}", userId);
+        if (checkoutSessionRepository.existsOpenCartCheckoutByUserId(userId)) {
+            return List.of();
+        }
         Cart cart = getCart(userId);
 
         List<CartItem> cartItems = cart.getCartItems();
@@ -129,6 +143,39 @@ public class CartServiceImpl implements CartService {
         }
     }
 
+    @Override
+    public void addMerchToCart(Long userId, long merchId, int quantity) {
+        User user = getUser(userId);
+        Cart cart = getOrCreateCart(user);
+
+        CartItem currentItem = cartItemRepository.findByCartAndMerchMerchId(cart, merchId);
+        if (currentItem != null) {
+            currentItem.setQuantity(currentItem.getQuantity() + quantity);
+            cartItemRepository.save(currentItem);
+            LOG.debug("Updated merch cart item quantity (userId={}, merchId={}) newQuantity={}", userId, merchId, currentItem.getQuantity());
+        } else {
+            Merch merch = merchRepository.findMerchByMerchId(merchId);
+            CartItem cartItem = new CartItem(cart, merch, quantity);
+            cartItemRepository.save(cartItem);
+            LOG.info("Created new merch cart item for userId={}, merchId={}, quantity={}", userId, merchId, quantity);
+        }
+    }
+
+    @Override
+    @Transactional
+    public int getTotalRewardPoints(long userId) {
+        int total = 0;
+        List<CartItem> cartItems = getCart(userId).getCartItems();
+        for (CartItem item : cartItems) {
+            if (item.getMerch() != null) {
+                if(item.getMerch().getPriceType() == PriceType.POINTS) {
+                    total += (int) item.getMerch().getPrice() * item.getQuantity();
+                }
+            }
+        }
+        return total;
+    }
+
 
     @Override
     public void addStandingToCart(long userId, long performanceId, int quantity) {
@@ -171,19 +218,22 @@ public class CartServiceImpl implements CartService {
 
 
     @Override
-    public void deleteTicket(long userId, long performanceId) {
-        LOG.debug("deleteTicket called with userId={}, performanceId={}", userId, performanceId);
-        Performance performance = getPerformance(performanceId);
+    public void deleteTicket(long userId, long cartItemId) {
+        LOG.debug("deleteTicket called with userId={}, cartItemId={}", userId, cartItemId);
+        CartItem currentItem = cartItemRepository.findById(cartItemId)
+            .orElseThrow(() -> {
+                LOG.warn("No such cart item for userId={} and cartItemId={}", userId, cartItemId);
+                return new NotFoundException("No such cart item in cart");
+            });
 
-        Cart cart = getCart(userId);
-        CartItem currentItem = cartItemRepository.findByCartAndPerformance(cart, performance);
-        if (currentItem == null) {
-            LOG.warn("No such ticket in cart for userId={} and performanceId={}", userId, performanceId);
-            throw new NotFoundException("No such ticket in cart");
+        Cart cart = currentItem.getCart();
+        if (cart == null || cart.getUser() == null || !cart.getUser().getId().equals(userId)) {
+            LOG.warn("Cart item does not belong to userId={} (cartItemId={})", userId, cartItemId);
+            throw new NotFoundException("No such cart item in cart");
         }
 
         cartItemRepository.delete(currentItem);
-        LOG.info("Deleted cart item for userId={}, performanceId={}", userId, performanceId);
+        LOG.info("Deleted cart item for userId={}, cartItemId={}", userId, cartItemId);
 
     }
 
@@ -194,23 +244,49 @@ public class CartServiceImpl implements CartService {
 
         Cart cart = getCart(userId);
 
-        cartItemRepository.deleteAll(cart.getCartItems());
-        cart.getCartItems().clear();
+        List<CartItem> cartItems = new ArrayList<>(cart.getCartItems());
+        List<CartItem> itemsToDelete = new ArrayList<>();
 
+        for (CartItem cartItem : cartItems) {
+            if (cartItem.getMerch() != null) {
+                LOG.debug("Skipping merch item during cart clearance: userId={}, cartItemId={}", userId, cartItem.getCartItemId());
+                continue;
+            }
+            itemsToDelete.add(cartItem);
+        }
+
+        if (!itemsToDelete.isEmpty()) {
+            cartItemRepository.deleteAll(itemsToDelete);
+            cart.getCartItems().removeAll(itemsToDelete);
+        }
         LOG.info("Cleared all cart items for userId={}", userId);
     }
+
 
     @Transactional
     @Override
     public double getTotal(long userId) {
         double total = 0.0;
+        if (checkoutSessionRepository.existsOpenCartCheckoutByUserId(userId)) {
+            return total;
+        }
 
         List<CartItem> cartItems = getCart(userId).getCartItems();
         for (CartItem item : cartItems) {
-            VenueType type = item.getPerformance().getVenueLayout().getType();
+
             if (item.isUnavailable()) {
                 continue;
             }
+
+            if (item.getMerch() != null) {
+                if(item.getMerch().getPriceType() == PriceType.MONEY) {
+                    total += item.getMerch().getPrice() * item.getQuantity();
+                }
+                continue;
+            }
+
+            VenueType type = item.getPerformance().getVenueLayout().getType();
+
 
             switch (type) {
                 case STANDING:
@@ -231,14 +307,42 @@ public class CartServiceImpl implements CartService {
                         total += seat.getPrice();
                     }
                     break;
+
             }
         }
 
         return total;
     }
 
+
+    //for ticket reservation limit
+    @Override
+    public int getTotalQuantity(long userId) {
+        if (checkoutSessionRepository.existsOpenCartCheckoutByUserId(userId)) {
+            return 0;
+        }
+        List<CartItem> cartItems = getCart(userId).getCartItems();
+        int totalQuantity = 0;
+        for (CartItem item : cartItems) {
+            totalQuantity += item.getQuantity();
+        }
+        return totalQuantity;
+    }
+
     @Override
     public boolean checkThatCartItemIsAvailable(CartItem cartItem) {
+
+        if (cartItem.getMerch() != null) {
+            if (cartItem.getMerch().getQuantity() < cartItem.getQuantity()) {
+                LOG.info("Not enough merch available for merchId={}. Requested={}, Available={}",
+                    cartItem.getMerch().getMerchId(),
+                    cartItem.getQuantity(),
+                    cartItem.getMerch().getQuantity());
+                return false;
+            }
+            return true;
+        }
+
         VenueType type = cartItem.getPerformance().getVenueLayout().getType();
         switch (type) {
             case STANDING:
@@ -277,7 +381,6 @@ public class CartServiceImpl implements CartService {
                     }
                 }
                 break;
-
         }
         return true;
     }
@@ -331,6 +434,33 @@ public class CartServiceImpl implements CartService {
             return;
         }
         categories.merge(name, quantity, Integer::sum);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<CartItem> getMerchCartItem(Long userId, long merchId) {
+        Cart cart = getCart(userId);
+        CartItem item = cartItemRepository.findByCartAndMerchMerchId(cart, merchId);
+        return Optional.ofNullable(item);
+    }
+
+    @Override
+    @Transactional
+    public void changeMerchCartItemQuantity(long userId, long merchId, int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be positive.");
+        }
+
+        User user = getUser(userId);
+        Cart cart = getOrCreateCart(user);
+
+        CartItem item = cartItemRepository.findByCartAndMerchMerchId(cart, merchId);
+        if (item == null) {
+            throw new NotFoundException("No such merch in cart");
+        }
+
+        item.setQuantity(quantity);
+        cartItemRepository.save(item);
     }
 
 }

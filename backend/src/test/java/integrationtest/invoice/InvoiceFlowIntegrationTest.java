@@ -25,10 +25,12 @@ import ticketline.domain.repository.InvoiceRepository;
 import ticketline.domain.repository.PerformanceRepository;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.Types.CheckoutStatus;
+import ticketline.infrastructure.Types.CheckoutType;
 import ticketline.infrastructure.Types.VenueType;
 import ticketline.infrastructure.datagenerator.FakeEventAndPerformanceLoader;
 import ticketline.infrastructure.pdf.dto.InvoicePdfData;
 import ticketline.infrastructure.persistence.InvoiceNumberGeneratorService;
+import ticketline.infrastructure.storage.DocumentStorage;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -72,6 +74,8 @@ public class InvoiceFlowIntegrationTest {
     @MockBean private PerformanceRepository performanceRepository;
     @MockBean private InvoicePdfGeneratorService pdfGenerator;
     @MockBean private InvoiceNumberGeneratorService invoiceNumberGenerator;
+    @MockBean private DocumentStorage documentStorage;
+
 
     private User owner;
     private User other;
@@ -98,7 +102,8 @@ public class InvoiceFlowIntegrationTest {
             LocalDateTime.now().minusMinutes(1),
             LocalDateTime.now().plusMinutes(10),
             CheckoutStatus.OPEN,
-            55.0
+            55.0,
+            CheckoutType.CARTCHECKOUT
         );
         session = checkoutSessionRepository.save(session);
 

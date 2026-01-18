@@ -4,6 +4,7 @@ import org.springframework.stereotype.Component;
 import ticketline.api.dto.CartItemDto;
 import ticketline.domain.model.CartItem;
 import ticketline.domain.model.Event;
+import ticketline.domain.model.Merch;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.seatmap.PerformanceSeat;
 import ticketline.domain.model.seatmap.PerformanceSector;
@@ -35,14 +36,53 @@ public class CartMapper {
     }
 
     public CartItemDto cartToCartInfoDto(CartItem cartItem) {
+        Merch merch = cartItem.getMerch();
+        if (merch != null) {
+            String imageId = merch.getImageId();
+            String category = merch.getPriceType() != null ? merch.getPriceType().name() : null;
+            double price = merch.getPrice() * cartItem.getQuantity();
+
+            return new CartItemDto(
+                cartItem.getCartItemId(),
+                merch.getTitle(),
+                null,
+                null,
+                price,
+                cartItem.getQuantity(),
+                cartItem.isUnavailable(),
+                null,
+                null,
+                category,
+                imageId,
+                merch.getDescription()
+            );
+        }
+
         Map<String, Integer> categories = cartItem.getCategories();
         Map<String, Integer> categoriesDto = categories != null ? new HashMap<>(categories) : null;
         List<String> seats = null;
 
         Performance perf = cartItem.getPerformance();
+        if (perf == null) {
+            return new CartItemDto(
+                cartItem.getCartItemId(),
+                null,
+                null,
+                null,
+                0.0,
+                cartItem.getQuantity(),
+                cartItem.isUnavailable(),
+                null,
+                categoriesDto,
+                null,
+                null,
+                null
+            );
+        }
         Event event = perf.getEvent();
 
-        Long id = perf.getPerformanceId();
+        Long performanceId = perf.getPerformanceId();
+        Long cartItemId = cartItem.getCartItemId();
         String title = event != null ? event.getTitle() : null;
         String place = String.join(" • ",
             perf.getCity(),
@@ -57,7 +97,7 @@ public class CartMapper {
         boolean unavailable = cartItem.isUnavailable();
 
         if (cartItem.getSectorId() != null) {
-            PerformanceSector perfSector = performanceSectorRepository.findSector(id, cartItem.getSectorId());
+            PerformanceSector perfSector = performanceSectorRepository.findSector(performanceId, cartItem.getSectorId());
             if (perfSector != null) {
                 price = perfSector.getPrice() * quantity;
             }
@@ -65,7 +105,7 @@ public class CartMapper {
         } else if (cartItem.getSeatIds() != null && !cartItem.getSeatIds().isEmpty()) {
             seats = cartItem.getSeatIds().stream()
                 .map(seatId -> {
-                    PerformanceSeat ps = performanceSeatRepository.findSeat(id, seatId);
+                    PerformanceSeat ps = performanceSeatRepository.findSeat(performanceId, seatId);
                     if (ps == null) {
                         return "Seat ID " + seatId;
                     }
@@ -75,7 +115,7 @@ public class CartMapper {
                 .toList();
 
             price = cartItem.getSeatIds().stream()
-                .map(seatId -> performanceSeatRepository.findSeat(id, seatId))
+                .map(seatId -> performanceSeatRepository.findSeat(performanceId, seatId))
                 .filter(seat -> seat != null)
                 .mapToDouble(PerformanceSeat::getPrice)
                 .sum();
@@ -86,6 +126,19 @@ public class CartMapper {
             categoriesDto.put("Standing", quantity);
         }
 
-        return new CartItemDto(id, title, place, date, price, quantity, unavailable, seats, categoriesDto);
+        return new CartItemDto(
+            cartItemId,
+            title,
+            place,
+            date,
+            price,
+            quantity,
+            unavailable,
+            seats,
+            categoriesDto,
+            null,
+            null,
+            null
+        );
     }
 }

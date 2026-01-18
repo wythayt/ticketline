@@ -9,8 +9,11 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import ticketline.infrastructure.Types.CheckoutStatus;
+import ticketline.infrastructure.Types.CheckoutType;
 
 import java.time.LocalDateTime;
 
@@ -43,6 +46,13 @@ public class CheckoutSession {
     @Column(nullable = false)
     private double totalPrice;
 
+    @Enumerated(EnumType.STRING)
+    private CheckoutType checkoutType;
+
+    @OneToOne
+    private TicketInfo ticketInfo;
+
+
     protected CheckoutSession() {
         // JPA only
     }
@@ -51,13 +61,17 @@ public class CheckoutSession {
                            LocalDateTime createdAt,
                            LocalDateTime expiresAt,
                            CheckoutStatus status,
-                           double totalPrice) {
+                           double totalPrice,
+                           CheckoutType checkoutType) {
         this.user = user;
         this.createdAt = createdAt;
         this.expiresAt = expiresAt;
         this.status = status;
         this.totalPrice = totalPrice;
+        this.checkoutType = checkoutType;
     }
+
+    public void setTicketInfo(TicketInfo ticketInfo) { this.ticketInfo = ticketInfo; }
 
     public Long getId() {
         return id;
@@ -86,4 +100,8 @@ public class CheckoutSession {
     public void setStatus(CheckoutStatus status) {
         this.status = status;
     }
+
+    public CheckoutType getCheckoutType() { return checkoutType; }
+
+    public TicketInfo getTicketInfo() { return ticketInfo; }
 }

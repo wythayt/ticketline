@@ -1,0 +1,55 @@
+<div class="ticket">
+  <!-- DATE -->
+  <div class="date-block">
+    <div class="month">{{ month }}</div>
+    <div class="day">{{ day }}</div>
+  </div>
+
+  <!-- INFO -->
+  <div class="info">
+    <div class="title">{{ item.title }}</div>
+    <div class="place">{{ formattedDateTime }} - {{ item.place }}</div>
+  </div>
+
+  <!-- CATEGORY / SEATS -->
+  <div class="details">
+    <!-- CATEGORIES -->
+    <span *ngIf="categorySummary" [title]="categorySummary">
+      {{ categorySummary }}
+    </span>
+
+    <!-- SEATS -->
+    <span *ngIf="!categorySummary && item.seats?.length"
+          [title]="item.seats.join(', ')">
+      Seats:
+      {{ item.seats.slice(0, 3).join(', ') }}
+      <span *ngIf="item.seats.length > 3">…</span>
+    </span>
+
+    <div class="reservation-until" *ngIf="showReservationUntil && reservationUntil">
+      Reservation until {{ reservationUntil | date:'MMM d, HH:mm' }}
+    </div>
+  </div>
+
+  <!-- PRICE -->
+  <div class="price">
+    {{ formattedPrice }} €
+  </div>
+
+  <!-- QUANTITY -->
+  <input type="number" class="qty" [value]="item.quantity" readonly />
+
+  <!-- PDF RECEIPT / CANCEL -->
+  <div class="actions">
+    <button class="buy" *ngIf="showBuy" type="button" (click)="onBuy()">BUY TICKET</button>
+    <ng-container *ngIf="showCancel && canCancel; else cancelPlaceholder">
+      <button class="cancel" type="button" (click)="onCancel()">CANCEL</button>
+    </ng-container>
+    <ng-template #cancelPlaceholder>
+      <button class="cancel" type="button" style="visibility: hidden;" aria-hidden="true" tabindex="-1">
+        CANCEL
+      </button>
+    </ng-template>
+    <button class="pdf" *ngIf="showPdf" (click)="onDownloadReceipt()">PDF RECEIPT</button>
+  </div>
+</div>

@@ -35,7 +35,8 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .cors(Customizer.withDefaults())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .headers(httpSecurityHeadersConfigurer -> httpSecurityHeadersConfigurer.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
+            .headers(headers -> headers
+                .frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers(
@@ -43,9 +44,24 @@ public class SecurityConfig {
                     "/api/logout",
                     "/api/register"
                 ).permitAll()
-                .requestMatchers("/api/events", "/api/events/**", "/api/performances/", "/api/events/performances/**").permitAll()
+
+
+                .requestMatchers(
+                    "/api/events",
+                    "/api/events/**",
+                    "/api/performances/",
+                    "/api/events/performances/**"
+                ).permitAll()
+
                 .requestMatchers("/api/seatmap", "/api/seatmap/**").permitAll()
+
+
+                .requestMatchers(HttpMethod.GET, "/api/news", "/api/news/public/**").permitAll()
+
+
                 .requestMatchers("/media/**").permitAll()
+                .requestMatchers("/api/journal", "/api/journal/**").permitAll()
+                .requestMatchers("/api/invoices", "/api/invoices/**").permitAll()
                 .requestMatchers("/api/checkout/**").authenticated()
                 .requestMatchers("/api/cart", "/api/cart/**").permitAll()
                 .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
@@ -63,7 +79,10 @@ public class SecurityConfig {
 
                 .requestMatchers("/scan", "/scan/**").permitAll()
 
+                .requestMatchers("/api/merch/**").permitAll()
+                .requestMatchers("/api/my-points/**").permitAll()
 
+                .requestMatchers(HttpMethod.POST, "/api/cart/addMerch").permitAll()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)

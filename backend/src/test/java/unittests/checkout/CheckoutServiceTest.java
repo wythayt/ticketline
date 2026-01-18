@@ -8,8 +8,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ticketline.api.dto.CheckoutDto;
 import ticketline.api.dto.invoice.InvoiceDTO;
 import ticketline.api.mapper.CheckoutMapper;
+import ticketline.api.mapper.JournalMapper;
 import ticketline.application.CartService;
+import ticketline.application.JournalService;
+import ticketline.application.MerchService;
 import ticketline.application.SeatMapService;
+import ticketline.application.EventService;
 import ticketline.application.email.PurchaseEmailService;
 import ticketline.application.impl.CheckoutServiceImpl;
 import ticketline.application.invoice.InvoiceService;
@@ -17,11 +21,14 @@ import ticketline.application.pdf.TicketPdfService;
 import ticketline.application.ticket.TicketCreationService;
 import ticketline.domain.model.CartItem;
 import ticketline.domain.model.CheckoutSession;
+import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.CheckoutSessionRepository;
 import ticketline.domain.repository.PerformanceRepository;
+import ticketline.domain.repository.ReservationRepository;
 import ticketline.domain.repository.UserRepository;
+import ticketline.infrastructure.Types.CheckoutType;
 import ticketline.infrastructure.Types.CheckoutStatus;
 import ticketline.infrastructure.pdf.PdfMergeService;
 
@@ -50,6 +57,11 @@ class CheckoutServiceTest {
     @Mock private PurchaseEmailService purchaseEmailService;
     @Mock private PerformanceRepository performanceRepository;
     @Mock private PdfMergeService pdfMergeService;
+    @Mock private JournalService journalService;
+    @Mock private JournalMapper journalMapper;
+    @Mock private ReservationRepository reservationRepository;
+    @Mock private MerchService merchService;
+    @Mock private EventService eventService;
 
     @InjectMocks
     private CheckoutServiceImpl checkoutService;
@@ -65,11 +77,18 @@ class CheckoutServiceTest {
         CheckoutSession checkoutSession = mock(CheckoutSession.class);
         when(checkoutSession.getUser()).thenReturn(user);
         when(checkoutSession.getStatus()).thenReturn(CheckoutStatus.OPEN);
+        when(checkoutSession.getCheckoutType()).thenReturn(CheckoutType.CARTCHECKOUT);
 
         when(checkoutSessionRepository.findById(5L)).thenReturn(Optional.of(checkoutSession));
 
         // Cart must NOT be empty, otherwise pay() throws "Cart is empty"
         CartItem cartItem = mock(CartItem.class);
+        Performance cartPerformance = mock(Performance.class);
+        Event event = mock(Event.class);
+        when(cartItem.getPerformance()).thenReturn(cartPerformance);
+        when(cartItem.getQuantity()).thenReturn(1);
+        when(cartPerformance.getEvent()).thenReturn(event);
+        when(event.getPopularityScore()).thenReturn(10);
         when(cartService.getCartItemsByUserId(1L)).thenReturn(List.of(cartItem));
 
         // --- ticket creation ---
@@ -113,7 +132,7 @@ class CheckoutServiceTest {
             .sendPurchaseEmail(anyString(), any(byte[].class), any(byte[].class));
 
         // --- when ---
-        checkoutService.pay(5L, 1L, "test@mail.com");
+        checkoutService.pay(5L, 1L, "test@mail.com", null);
 
         // --- then ---
         verify(checkoutSession).setStatus(CheckoutStatus.PAID);
@@ -153,6 +172,7 @@ class CheckoutServiceTest {
 
         CheckoutSession cs = mock(CheckoutSession.class);
         when(cs.getUser()).thenReturn(user);
+        when(cs.getCheckoutType()).thenReturn(CheckoutType.CARTCHECKOUT);
 
         when(checkoutSessionRepository.findAllOpenExpired(any(LocalDateTime.class)))
             .thenReturn(List.of(cs));

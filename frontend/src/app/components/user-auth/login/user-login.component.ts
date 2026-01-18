@@ -2,7 +2,7 @@ import {Component} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {UserAuthService} from '../../../services/user-auth/user-auth.service';
 import {Router, ActivatedRoute} from "@angular/router";
-import {ErrorResponse, LoginRequest, normalizeHttpError} from "../index";
+import {LoginRequest, normalizeHttpError} from "../index";
 import {emailValidator} from "../validators/email.validator";
 import {passwordValidator} from "../validators/password.validator";
 import {NotificationService} from "../../../core/notification.service";
@@ -27,8 +27,8 @@ export class UserLoginComponent {
     private fb: FormBuilder,
     private auth: UserAuthService,
     private router: Router,
-    private notify: NotificationService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private notify: NotificationService
   ) {
   }
 
@@ -60,7 +60,7 @@ export class UserLoginComponent {
         if (returnUrl) {
           this.router.navigateByUrl(returnUrl);
         } else {
-          this.router.navigate(['/']);
+          this.router.navigate(['/news']);
         }
       },
       error: (rawErr) => {
@@ -75,7 +75,6 @@ export class UserLoginComponent {
       }
     });
   }
-
 
   get f() {
     return this.form.controls;

@@ -15,8 +15,18 @@ import {SeatmapSectorComponent} from './components/seatmap/seatmap-sector/seatma
 import {StandingModalComponent} from './components/seatmap/standing-modal/standing-modal.component';
 import {SeatmapComponent} from './components/seatmap/seatmap.component';
 
+
+
 import {CartComponent} from './components/cart/cart.component';
-import {CheckoutComponent} from './components/checkout/checkout.component';
+import {CheckoutShellComponent} from './components/checkout/checkout-shell/checkout-shell.component';
+import {PaymentMethodListComponent} from './components/checkout/payment-method-list/payment-method-list.component';
+import {NewCardPaymentComponent} from './components/checkout/new-card-payment/new-card-payment.component';
+import {ShippingAddressComponent} from './components/checkout/shipping-address/shipping-address.component';
+import {JournalPageComponent} from './components/journal/journal-page.component';
+import {PurchasedJournalComponent} from './components/journal/pages/purchased/purchased-journal.component';
+import {PastJournalComponent} from './components/journal/pages/past/past-journal.component';
+import {CanceledJournalComponent} from './components/journal/pages/canceled/canceled-journal.component';
+import {ReservationsJournalComponent} from './components/journal/pages/reservations/reservations-journal.component';
 
 import {AuthGuard} from './guards/auth.guard';
 import {UserAuthGuard} from './guards/user-auth/user-auth.guard';
@@ -33,12 +43,19 @@ import { UnlockRequestComponent } from './components/unlock-request/unlock-reque
 import { AdminResolveIssueInfoComponent } from './components/admin/resolve-issue/info/admin-resolve-issue-info.component';
 import { CreateUserComponent } from './components/admin/create-user/create-user.component';
 
+// NEWS (standalone)
+import {NewsOverviewComponent} from './components/news/news-overview/news-overview.component';
+import {NewsDetailComponent} from './components/news/news-detail/news-detail.component';
+import {NewsPastComponent} from './components/news/news-past/news-past.component';
+import {MerchComponent} from "./components/merch-and-rewards/merch.component";
+import {MyPointsComponent} from "./components/merch-and-rewards/my-points/my-points.component";
 
 const routes: Routes = [
 
   // ------------------------------------------------------------------
-  // Public(no header)
+  // Public
   // ------------------------------------------------------------------
+  {path: '', component: HomeComponent},
 
   { path: 'login', component: UserLoginComponent, canActivate: [AlreadyAuthedGuard] },
   { path: 'register', component: UserRegisterComponent, canActivate: [AlreadyAuthedGuard] },
@@ -49,6 +66,8 @@ const routes: Routes = [
   // ---------------------------------------------------
   // USER AREA (with UserLayout + header)
   // ---------------------------------------------------
+  {path: 'login', component: UserLoginComponent, canActivate: [AlreadyAuthedGuard]},
+  {path: 'register', component: UserRegisterComponent, canActivate: [AlreadyAuthedGuard]},
 
 
   {
@@ -64,7 +83,19 @@ const routes: Routes = [
       {path: 'tickets/:performanceId/standing', component: StandingModalComponent},
       {path: 'seatmap/:performanceId', component: SeatmapComponent},
       {path: 'cart', component: CartComponent},
-      {path: 'checkout/:checkoutId', component: CheckoutComponent, canActivate: [UserAuthGuard]},
+      {
+        path: 'checkout/:checkoutId',
+        component: CheckoutShellComponent,
+        children: [
+          {path: '', pathMatch: 'full', redirectTo: 'payment-method'},
+          {path: 'address', component: ShippingAddressComponent},
+          {path: 'payment-method', component: PaymentMethodListComponent},
+          {path: 'payment-method/new', component: NewCardPaymentComponent}
+        ]
+      },
+      {path: 'news', component: NewsOverviewComponent},
+      {path: 'news/past', component: NewsPastComponent, canActivate: [UserAuthGuard]},
+      {path: 'news/:id', component: NewsDetailComponent},
       {
         path: 'account',
         canActivate: [UserAuthGuard],
@@ -101,6 +132,30 @@ const routes: Routes = [
       {path: 'create-user', component: CreateUserComponent}
     ]
   },
+
+  // ------------------------------------------------------------------
+  // Journal
+  // ------------------------------------------------------------------
+  {
+    path: 'journal',
+    component: JournalPageComponent,
+    data: {hideHeader: true},
+    children: [
+      {path: '', pathMatch: 'full', redirectTo: 'purchased', data: {hideHeader: true}},
+      {path: 'purchased', component: PurchasedJournalComponent, data: {hideHeader: true}},
+      {path: 'past', component: PastJournalComponent, data: {hideHeader: true}},
+      {path: 'canceled', component: CanceledJournalComponent, data: {hideHeader: true}},
+      {path: 'reservations', component: ReservationsJournalComponent, data: {hideHeader: true}}
+    ]
+  },
+
+  {path: 'merch', component: MerchComponent},
+  {path: 'my-points', component: MyPointsComponent},
+
+
+  // ------------------------------------------------------------------
+  // Fallback
+  // ------------------------------------------------------------------
   {path: '**', redirectTo: ''}
 ];
 

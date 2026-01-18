@@ -22,16 +22,25 @@ import ticketline.domain.repository.InvoiceRepository;
 import ticketline.domain.repository.PerformanceRepository;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.Types.VenueType;
+import ticketline.application.invoice.InvoicePdfGeneratorService;
 import ticketline.infrastructure.pdf.dto.InvoicePdfData;
 import ticketline.infrastructure.persistence.InvoiceNumberGeneratorService;
+import ticketline.infrastructure.storage.DocumentStorage;
 
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
 /**
- * Application service responsible for invoice creation and retrieval.
+ * Application service responsible for invoice creation, retrieval
+ * and PDF generation/storage.
+ *
+ * PDF files are generated via InvoicePdfGeneratorService and then
+ * stored using DocumentStorage (e.g. on a Kubernetes PersistentVolume).
+ * The Invoice and CancellationInvoice entities only store a relative
+ * path to the persisted PDF.
  */
 @Service
 public class InvoiceServiceImpl implements InvoiceService {
@@ -46,9 +55,11 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     private final InvoiceMapper invoiceMapper;
     private final InvoicePdfMapper invoicePdfMapper;
-    private final CancellationInvoiceMapper cancellationInvoiceMapper;
 
+    private final CancellationInvoiceMapper cancellationInvoiceMapper;
     private final PerformanceRepository performanceRepository;
+
+    private final DocumentStorage documentStorage;
 
     /** VAT rate used for invoice calculations. */
     private static final double VAT_RATE = 0.10;
@@ -57,20 +68,6 @@ public class InvoiceServiceImpl implements InvoiceService {
     private static final DateTimeFormatter PERF_DT_FMT =
         DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
-    /**
-     * Creates a new invoice service.
-     *
-     * @param invoiceRepo invoice repository
-     * @param invoiceNumberGenerator invoice number generator
-     * @param pdfGenerator PDF generator
-     * @param invoiceMapper invoice mapper
-     * @param invoicePdfMapper invoice-to-PDF mapper
-     * @param cancellationInvoiceRepo cancellation invoice repository
-     * @param cancellationInvoiceMapper cancellation invoice mapper
-     * @param performanceRepository performance repository
-     * @param checkoutSessionRepository checkout session repository
-     * @param userRepository user repository
-     */
     public InvoiceServiceImpl(
         InvoiceRepository invoiceRepo,
         InvoiceNumberGeneratorService invoiceNumberGenerator,
@@ -81,7 +78,8 @@ public class InvoiceServiceImpl implements InvoiceService {
         CancellationInvoiceMapper cancellationInvoiceMapper,
         PerformanceRepository performanceRepository,
         CheckoutSessionRepository checkoutSessionRepository,
-        UserRepository userRepository
+        UserRepository userRepository,
+        DocumentStorage documentStorage
     ) {
         this.invoiceRepo = invoiceRepo;
         this.invoiceNumberGenerator = invoiceNumberGenerator;
@@ -93,17 +91,11 @@ public class InvoiceServiceImpl implements InvoiceService {
         this.performanceRepository = performanceRepository;
         this.checkoutSessionRepository = checkoutSessionRepository;
         this.userRepository = userRepository;
+        this.documentStorage = documentStorage;
     }
-
-
 
     /**
      * Creates an invoice for an order or returns an existing one.
-     *
-     * @param orderId order identifier
-     * @param customerInfo customer billing data
-     * @param tickets purchased tickets
-     * @return created or existing invoice
      */
     @Override
     @Transactional
@@ -126,7 +118,9 @@ public class InvoiceServiceImpl implements InvoiceService {
 
         var perfCache = new HashMap<Long, Performance>();
 
-        List<InvoiceItem> items = tickets.stream().map(t -> {
+        // Use a mutable list for Hibernate-managed collection
+        List<InvoiceItem> items = new ArrayList<>();
+        for (Ticket t : tickets) {
             Performance perf = perfCache.computeIfAbsent(
                 t.getPerformanceId(),
                 pid -> performanceRepository.findByPerformanceId(pid)
@@ -167,8 +161,8 @@ public class InvoiceServiceImpl implements InvoiceService {
             ii.setPriceNet(round2(net));
             ii.setPriceVat(round2(vat));
 
-            return ii;
-        }).toList();
+            items.add(ii);
+        }
 
         invoice.setItems(items);
 
@@ -182,24 +176,10 @@ public class InvoiceServiceImpl implements InvoiceService {
         return invoiceMapper.toDto(saved);
     }
 
-    /**
-     * Rounds a value to two decimal places.
-     *
-     * @param v value to round
-     * @return rounded value
-     */
     private double round2(double v) {
         return Math.round(v * 100.0) / 100.0;
     }
 
-
-
-    /**
-     * Returns an invoice by id.
-     *
-     * @param invoiceId invoice id
-     * @return invoice DTO
-     */
     @Override
     public InvoiceDTO getInvoice(Long invoiceId) {
         Invoice invoice = invoiceRepo.findById(invoiceId)
@@ -207,12 +187,6 @@ public class InvoiceServiceImpl implements InvoiceService {
         return invoiceMapper.toDto(invoice);
     }
 
-    /**
-     * Returns all invoices for an order.
-     *
-     * @param orderId order id
-     * @return list of invoices
-     */
     @Override
     public List<InvoiceDTO> getInvoicesByOrderId(Long orderId) {
         return invoiceRepo.findAllByOrderId(orderId)
@@ -222,25 +196,33 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     /**
-     * Generates an invoice PDF.
+     * Returns the PDF bytes for an invoice.
      *
-     * @param invoiceId invoice id
-     * @return PDF bytes
+     * If a pdfPath is already stored on the Invoice, the PDF is loaded
+     * from DocumentStorage. Otherwise a new PDF is generated, stored,
+     * pdfPath is updated on the managed entity and the generated bytes are returned.
      */
     @Override
+    @Transactional
     public byte[] getInvoicePdf(Long invoiceId) {
         Invoice invoice = invoiceRepo.findById(invoiceId)
             .orElseThrow(() -> new RuntimeException("Invoice not found"));
 
+        if (invoice.getPdfPath() != null) {
+            return documentStorage.load(invoice.getPdfPath());
+        }
+
         InvoicePdfData data = invoicePdfMapper.toPdfData(invoice);
-        return pdfGenerator.generateInvoicePdf(data);
+        byte[] pdfBytes = pdfGenerator.generateInvoicePdf(data);
+
+        String pdfPath = documentStorage.saveInvoicePdf(invoice.getInvoiceNumber(), pdfBytes);
+        invoice.setPdfPath(pdfPath); // managed entity, dirty checking will persist
+
+        return pdfBytes;
     }
 
     /**
      * Creates a cancellation invoice for an invoice.
-     *
-     * @param invoiceId original invoice id
-     * @return cancellation invoice DTO
      */
     @Override
     @Transactional
@@ -269,7 +251,9 @@ public class InvoiceServiceImpl implements InvoiceService {
             invoiceNumberGenerator.generateCancellationInvoiceNumber()
         );
 
-        List<CancellationInvoiceItem> items = original.getItems().stream().map(item -> {
+        // Mutable list for Hibernate
+        List<CancellationInvoiceItem> items = new ArrayList<>();
+        for (InvoiceItem item : original.getItems()) {
             CancellationInvoiceItem ciItem = new CancellationInvoiceItem();
             ciItem.setCancellationInvoice(ci);
 
@@ -284,8 +268,8 @@ public class InvoiceServiceImpl implements InvoiceService {
             ciItem.setPriceVat(-item.getPriceVat());
             ciItem.setPriceGross(-item.getPriceGross());
 
-            return ciItem;
-        }).toList();
+            items.add(ciItem);
+        }
 
         ci.setItems(items);
 
@@ -304,30 +288,37 @@ public class InvoiceServiceImpl implements InvoiceService {
     }
 
     /**
-     * Generates a cancellation invoice PDF.
+     * Returns the PDF bytes for a cancellation invoice.
      *
-     * @param cancellationInvoiceId cancellation invoice id
-     * @return PDF bytes
+     * If a pdfPath is already stored, the PDF is loaded from DocumentStorage.
+     * Otherwise a new PDF is generated, stored and the path is updated
+     * on the managed cancellation invoice entity.
      */
     @Override
+    @Transactional
     public byte[] getCancellationInvoicePdf(Long cancellationInvoiceId) {
+
         CancellationInvoice ci = cancellationInvoiceRepo.findById(cancellationInvoiceId)
             .orElseThrow(() -> new RuntimeException("Cancellation invoice not found"));
 
+        if (ci.getPdfPath() != null) {
+            return documentStorage.load(ci.getPdfPath());
+        }
+
         InvoicePdfData data = invoicePdfMapper.toCancellationPdfData(ci);
-        return pdfGenerator.generateCancellationInvoicePdf(data);
+        byte[] pdfBytes = pdfGenerator.generateCancellationInvoicePdf(data);
+
+        String pdfPath = documentStorage.saveCancellationInvoicePdf(
+            ci.getCancellationInvoiceNumber(),
+            pdfBytes
+        );
+        ci.setPdfPath(pdfPath); // managed entity, dirty checking will persist
+
+        return pdfBytes;
     }
 
-
-
-    /**
-     * Returns an invoice for a user after ownership check.
-     *
-     * @param invoiceId invoice id
-     * @param jwtSubject authenticated user identifier
-     * @return invoice DTO
-     */
     @Override
+    @Transactional(readOnly = true)
     public InvoiceDTO getInvoiceForUser(Long invoiceId, String jwtSubject) {
         Invoice invoice = invoiceRepo.findById(invoiceId)
             .orElseThrow(() -> new RuntimeException("Invoice not found"));
@@ -336,31 +327,12 @@ public class InvoiceServiceImpl implements InvoiceService {
         return invoiceMapper.toDto(invoice);
     }
 
-    /**
-     * Generates an invoice PDF for a user.
-     *
-     * @param invoiceId invoice id
-     * @param jwtSubject authenticated user identifier
-     * @return PDF bytes
-     */
     @Override
     public byte[] getInvoicePdfForUser(Long invoiceId, String jwtSubject) {
         checkRightfulOwner(jwtSubject, invoiceId);
-
-        Invoice invoice = invoiceRepo.findById(invoiceId)
-            .orElseThrow(() -> new RuntimeException("Invoice not found"));
-
-        InvoicePdfData data = invoicePdfMapper.toPdfData(invoice);
-        return pdfGenerator.generateInvoicePdf(data);
+        return getInvoicePdf(invoiceId);
     }
 
-    /**
-     * Creates a cancellation invoice for a user.
-     *
-     * @param invoiceId invoice id
-     * @param jwtSubject authenticated user identifier
-     * @return cancellation invoice DTO
-     */
     @Override
     @Transactional
     public CancellationInvoiceDTO createCancellationInvoiceForUser(
@@ -371,13 +343,6 @@ public class InvoiceServiceImpl implements InvoiceService {
         return createCancellationInvoice(invoiceId);
     }
 
-    /**
-     * Generates a cancellation invoice PDF for a user.
-     *
-     * @param cancellationInvoiceId cancellation invoice id
-     * @param jwtSubject authenticated user identifier
-     * @return PDF bytes
-     */
     @Override
     public byte[] getCancellationInvoicePdfForUser(
         Long cancellationInvoiceId,
@@ -387,18 +352,9 @@ public class InvoiceServiceImpl implements InvoiceService {
             .orElseThrow(() -> new RuntimeException("Cancellation invoice not found"));
 
         checkRightfulOwner(jwtSubject, ci.getOriginalInvoiceId());
-
-        InvoicePdfData data = invoicePdfMapper.toCancellationPdfData(ci);
-        return pdfGenerator.generateCancellationInvoicePdf(data);
+        return getCancellationInvoicePdf(cancellationInvoiceId);
     }
 
-    /**
-     * Checks that the invoice belongs to the authenticated user.
-     *
-     * @param principalName JWT subject (user identifier)
-     * @param invoiceId invoice id
-     * @throws AccessDeniedException if access is denied
-     */
     @Override
     public void checkRightfulOwner(String principalName, Long invoiceId) {
         if (principalName == null || principalName.isBlank()) {

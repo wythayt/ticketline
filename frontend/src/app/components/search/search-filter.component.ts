@@ -21,7 +21,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 type PrimaryMode = 'EVENTS' | 'PERFORMANCES';
 type FilterKey = 'PRICE' | 'CATEGORY' | 'LOCATION' | 'TIME';
-
+type EventWithPerfs = {
+  event: EventDto;
+  perfs: PerformanceResultDto[];
+};
 
 export interface PerformanceResultDto {
   performanceId: number;
@@ -59,6 +62,8 @@ export class SearchFilterComponent implements OnInit {
   performances: PerformanceResultDto[] = [];
   allEventsCache: EventDto[] = [];
 
+  eventGroups: EventWithPerfs[] = [];
+
   loading = false;
   error: string | null = null;
 
@@ -71,6 +76,7 @@ export class SearchFilterComponent implements OnInit {
     'EXHIBITION',
     'OTHER',
   ];
+
 
   form = new FormGroup({
     query: new FormControl<string>('', { nonNullable: true }),
@@ -350,45 +356,72 @@ export class SearchFilterComponent implements OnInit {
     // PERFORMANCES
     const pCriteria: any = { query: q };
 
-    const city = this.form.controls.city.value.trim();
-    const venue = this.form.controls.venue.value.trim();
-    if (city) pCriteria.city = city;
-    if (venue) pCriteria.venue = venue;
+    console.log('pCriteria sent:', pCriteria);
 
-    const date = this.form.controls.date.value.trim();
-    const time = this.form.controls.time.value.trim();
-    if (date) pCriteria.date = date;
-    if (time) pCriteria.time = time;
-
-    const minPrice = this.form.controls.minPrice.value;
-    const maxPrice = this.form.controls.maxPrice.value;
-    if (minPrice != null) pCriteria.minPrice = minPrice;
-    if (maxPrice != null) pCriteria.maxPrice = maxPrice;
-
-    this.searchService.searchPerformances(pCriteria).subscribe({
-      next: (res) => {
-        let list = (res ?? []) as any[];
-
-        //CATEGORY filter for PERFORMANCES
-        const cats = this.form.controls.categories.value;
-        if (cats?.length) {
-          list = list.filter(p => {
-            const cat = this.getEventCategory(p.eventName ?? '');
-            return cat && cats.includes(cat);
-          });
-        }
-
-        this.performances = list as any;
-        this.events = [];
-        this.loading = false;
-      },
-
-      error: (e) => {
-        console.error(e);
-        this.error = 'Search failed';
-        this.loading = false;
-      }
+    this.searchService.searchPerformances(pCriteria).subscribe(res => {
+      console.log('RAW perfs length:', res?.length);
+      console.log('RAW perfs unique events:', Array.from(new Set((res ?? []).map((p:any)=>p.eventName))));
     });
+
+// LOCATION — только если активен
+    if (this.activeFilters.has('LOCATION')) {
+      const city = this.form.controls.city.value.trim();
+      const venue = this.form.controls.venue.value.trim();
+      if (city) pCriteria.city = city;
+      if (venue) pCriteria.venue = venue;
+    }
+
+// TIME — только если активен
+    if (this.activeFilters.has('TIME')) {
+      const date = this.form.controls.date.value.trim();
+      const time = this.form.controls.time.value.trim();
+      if (date) pCriteria.date = date;
+      if (time) pCriteria.time = time;
+    }
+
+// PRICE — только если активен
+    if (this.activeFilters.has('PRICE')) {
+      const minPrice = this.form.controls.minPrice.value;
+      const maxPrice = this.form.controls.maxPrice.value;
+      if (minPrice != null) pCriteria.minPrice = minPrice;
+      if (maxPrice != null) pCriteria.maxPrice = maxPrice;
+    }
+
+// CATEGORY локально → нужен кэш событий
+    const needEventsCache = this.activeFilters.has('CATEGORY');
+
+    const loadCache$ = needEventsCache
+      ? this.fetchEventsCacheForQuery('')   // полный кэш
+      : of(this.allEventsCache);
+
+    loadCache$
+      .pipe(switchMap(() => this.searchService.searchPerformances(pCriteria)))
+      .subscribe({
+        next: (res) => {
+          let list = (res ?? []) as any[];
+
+          if (this.activeFilters.has('CATEGORY')) {
+            const cats = this.form.controls.categories.value;
+            if (cats?.length) {
+              // самое простое: через getEventCategory (или через Map, если ты уже сделала)
+              list = list.filter(p => {
+                const cat = this.getEventCategory(p.eventName ?? '');
+                return !!cat && cats.includes(cat);
+              });
+            }
+          }
+
+          this.performances = list as any;
+          this.events = [];
+          this.loading = false;
+        },
+        error: (e) => {
+          console.error(e);
+          this.error = 'Search failed';
+          this.loading = false;
+        }
+      });
+
   }
 
   onCategoryToggle(category: string, checked: boolean) {
@@ -413,6 +446,29 @@ export class SearchFilterComponent implements OnInit {
 
   goToPerformanceTickets(perf: PerformanceResultDto) {
     this.router.navigate(['/seatmap', perf.performanceId]);
+  }
+
+  private fetchEventsCacheForQuery(q: string) {
+    return this.searchService.searchEvents({ query: q }).pipe(
+      tap((events) => this.allEventsCache = events ?? []),
+      catchError((e) => {
+        console.error(e);
+        this.allEventsCache = [];
+        return of([] as EventDto[]);
+      })
+    );
+  }
+
+  private norm(s?: string): string {
+    return (s ?? '').toLowerCase().trim().replace(/\s+/g, ' ');
+  }
+
+  private buildCategoryMap(events: any[]): Map<string, string> {
+    const m = new Map<string, string>();
+    for (const e of events ?? []) {
+      m.set(this.norm(e?.title), (e?.category ?? '').toString());
+    }
+    return m;
   }
 
   protected readonly HTMLInputElement = HTMLInputElement;

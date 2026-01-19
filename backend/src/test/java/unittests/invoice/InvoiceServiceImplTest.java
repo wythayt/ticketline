@@ -195,13 +195,11 @@ class InvoiceServiceImplTest {
     @Test
     void createInvoice_throwsIfTicketsEmpty() {
         long orderId = 10L;
-        when(invoiceRepo.findFirstByOrderId(orderId)).thenReturn(Optional.empty());
 
         assertThrows(IllegalArgumentException.class, () ->
             service.createInvoice(orderId, "Customer A", List.of())
         );
 
-        verify(invoiceRepo).findFirstByOrderId(orderId);
         verify(invoiceRepo, never()).save(any());
     }
 

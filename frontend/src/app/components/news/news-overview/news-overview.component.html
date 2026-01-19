@@ -3,7 +3,6 @@
   <header class="news-page__header">
     <h1 class="news-page__title">NEWS</h1>
 
-
     <nav class="news-page__tabs" *ngIf="isAuthenticated">
       <a
         routerLink="/news"
@@ -24,19 +23,32 @@
     </nav>
   </header>
 
+  <!-- Loading state -->
   <div *ngIf="loading" class="news-page__state">
     Loading news…
   </div>
 
-  <div *ngIf="!loading && error" class="news-page__state news-page__state--error">
+  <!-- Error state -->
+  <div
+    *ngIf="!loading && error"
+    class="news-page__state news-page__state--error"
+  >
     {{ error }}
   </div>
 
-  <div *ngIf="!loading && !error && news.length === 0" class="news-page__state">
-    No new news at the moment.
+  <!-- Empty state -->
+  <div
+    *ngIf="!loading && !error && news.length === 0"
+    class="news-page__state"
+  >
+    No news at the moment.
   </div>
 
-  <div *ngIf="!loading && !error && news.length > 0" class="news-page__list">
+  <!-- News list -->
+  <div
+    *ngIf="!loading && !error && news.length > 0"
+    class="news-page__list"
+  >
     <button
       *ngFor="let item of news"
       type="button"
@@ -44,6 +56,36 @@
       (click)="openDetail(item.id)"
     >
       <app-news-card [news]="item"></app-news-card>
+    </button>
+  </div>
+
+  <!-- Pagination controls (only for authenticated users with multiple pages) -->
+  <div
+    *ngIf="!loading && !error && isAuthenticated && totalPages > 1"
+    class="news-page__pagination"
+  >
+    <button
+      type="button"
+      class="news-page__pagination-btn news-page__pagination-btn--prev"
+      (click)="prevPage()"
+      [disabled]="pageIndex === 0"
+      aria-label="Previous page"
+    >
+      ‹ Previous
+    </button>
+
+    <span class="news-page__pagination-info">
+      Page {{ pageIndex + 1 }} of {{ totalPages }}
+    </span>
+
+    <button
+      type="button"
+      class="news-page__pagination-btn news-page__pagination-btn--next"
+      (click)="nextPage()"
+      [disabled]="pageIndex + 1 >= totalPages"
+      aria-label="Next page"
+    >
+      Next ›
     </button>
   </div>
 

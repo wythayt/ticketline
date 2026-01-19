@@ -28,13 +28,27 @@
     Loading archived news…
   </div>
 
+  <!-- Error -->
+  <div
+    *ngIf="!loading && error"
+    class="news-page__state news-page__state--error"
+  >
+    {{ error }}
+  </div>
+
   <!-- Empty -->
-  <div *ngIf="!loading && news.length === 0" class="news-page__state">
+  <div
+    *ngIf="!loading && !error && news.length === 0"
+    class="news-page__state"
+  >
     No archived news yet.
   </div>
 
   <!-- List -->
-  <div *ngIf="!loading && news.length > 0" class="news-page__list">
+  <div
+    *ngIf="!loading && !error && news.length > 0"
+    class="news-page__list"
+  >
     <button
       *ngFor="let item of news"
       type="button"
@@ -42,6 +56,36 @@
       (click)="openDetail(item.id)"
     >
       <app-news-card [news]="item"></app-news-card>
+    </button>
+  </div>
+
+  <!-- Pagination controls -->
+  <div
+    *ngIf="!loading && !error && totalPages > 1"
+    class="news-page__pagination"
+  >
+    <button
+      type="button"
+      class="news-page__pagination-btn news-page__pagination-btn--prev"
+      (click)="prevPage()"
+      [disabled]="pageIndex === 0"
+      aria-label="Previous page"
+    >
+      ‹ Previous
+    </button>
+
+    <span class="news-page__pagination-info">
+      Page {{ pageIndex + 1 }} of {{ totalPages }}
+    </span>
+
+    <button
+      type="button"
+      class="news-page__pagination-btn news-page__pagination-btn--next"
+      (click)="nextPage()"
+      [disabled]="pageIndex + 1 >= totalPages"
+      aria-label="Next page"
+    >
+      Next ›
     </button>
   </div>
 

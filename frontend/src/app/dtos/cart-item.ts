@@ -1,5 +1,6 @@
 export interface CartItemDto {
   id: number;
+  merchId?: number | null;
   title: string;
   place: string | null;
   date: string | null;

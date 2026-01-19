@@ -1,5 +1,7 @@
 package ticketline.application.news;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ticketline.api.dto.news.CreateNewsRequest;
@@ -34,6 +36,8 @@ public class NewsServiceImpl implements NewsService {
     /**
      * Returns public news list (no user-specific read/unread status).
      * Sorted by publication date descending.
+     *
+     * @return list of public news summaries sorted by publication date
      */
     @Override
     @Transactional(readOnly = true)
@@ -42,6 +46,20 @@ public class NewsServiceImpl implements NewsService {
         return all.stream()
             .map(news -> NewsMapper.toSummaryDto(news, false))
             .toList();
+    }
+
+    /**
+     * Returns a paginated public news list (no user-specific read/unread status).
+     * Sorted by publication date descending.
+     *
+     * @param pageable pagination and sorting information
+     * @return page of public news summaries
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public Page<NewsSummaryDto> findPublic(Pageable pageable) {
+        Page<News> page = newsRepository.findAllByOrderByPublicationDateDesc(pageable);
+        return page.map(news -> NewsMapper.toSummaryDto(news, false));
     }
 
     /**
@@ -60,6 +78,20 @@ public class NewsServiceImpl implements NewsService {
     }
 
     /**
+     * Returns a paginated list of unread news for the given user.
+     *
+     * @param userEmail authenticated user email
+     * @param pageable  pagination and sorting information
+     * @return page of unread news summaries
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public Page<NewsSummaryDto> findUnreadByUser(String userEmail, Pageable pageable) {
+        Page<News> unreadPage = newsRepository.findUnreadForUser(userEmail, pageable);
+        return unreadPage.map(news -> NewsMapper.toSummaryDto(news, false)); // unread = false
+    }
+
+    /**
      * Returns read news for the given user (entry exists in NewsUserStatus).
      *
      * @param userEmail authenticated user email
@@ -72,6 +104,20 @@ public class NewsServiceImpl implements NewsService {
         return read.stream()
             .map(news -> NewsMapper.toSummaryDto(news, true)) // read = true
             .toList();
+    }
+
+    /**
+     * Returns a paginated list of read news for the given user.
+     *
+     * @param userEmail authenticated user email
+     * @param pageable  pagination and sorting information
+     * @return page of read news summaries
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public Page<NewsSummaryDto> findReadByUser(String userEmail, Pageable pageable) {
+        Page<News> readPage = newsRepository.findReadForUser(userEmail, pageable);
+        return readPage.map(news -> NewsMapper.toSummaryDto(news, true)); // read = true
     }
 
     /**

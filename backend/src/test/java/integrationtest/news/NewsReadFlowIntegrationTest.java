@@ -146,8 +146,11 @@ class NewsReadFlowIntegrationTest {
             .getContentAsString();
 
         JsonNode currentJson = om.readTree(currentResponse);
-        assertThat(currentJson).hasSize(1);
-        assertThat(currentJson.get(0).get("id").asLong()).isEqualTo(newsId);
+        // /api/news/current now returns a Page -> root is an object with "content" array
+        JsonNode currentContent = currentJson.get("content");
+        assertThat(currentContent).isNotNull();
+        assertThat(currentContent).hasSize(1);
+        assertThat(currentContent.get(0).get("id").asLong()).isEqualTo(newsId);
 
         // 2) Open detail -> should mark news as read
         mvc.perform(get("/api/news/{id}", newsId)
@@ -157,7 +160,7 @@ class NewsReadFlowIntegrationTest {
             .andExpect(jsonPath("$.id").value(newsId))
             .andExpect(jsonPath("$.read").value(true));
 
-        // 3) Now /news/current should be empty for this user
+        // 3) Now /news/current should be empty for this user (empty page)
         String currentAfterReadResponse = mvc.perform(get("/api/news/current")
                 .header("Authorization", userToken)
                 .accept(MediaType.APPLICATION_JSON))
@@ -167,9 +170,13 @@ class NewsReadFlowIntegrationTest {
             .getContentAsString();
 
         JsonNode currentAfterReadJson = om.readTree(currentAfterReadResponse);
-        assertThat(currentAfterReadJson).hasSize(0);
+        JsonNode currentAfterContent = currentAfterReadJson.get("content");
+        assertThat(currentAfterContent).isNotNull();
+        assertThat(currentAfterContent).hasSize(0);
+        // опционально можно проверить totalElements = 0
+        assertThat(currentAfterReadJson.get("totalElements").asLong()).isEqualTo(0L);
 
-        // 4) And /news/past should contain the news
+        // 4) And /news/past should contain the news (Page with one element in content)
         String pastResponse = mvc.perform(get("/api/news/past")
                 .header("Authorization", userToken)
                 .accept(MediaType.APPLICATION_JSON))
@@ -179,8 +186,10 @@ class NewsReadFlowIntegrationTest {
             .getContentAsString();
 
         JsonNode pastJson = om.readTree(pastResponse);
-        assertThat(pastJson).hasSize(1);
-        assertThat(pastJson.get(0).get("id").asLong()).isEqualTo(newsId);
-        assertThat(pastJson.get(0).get("read").asBoolean()).isTrue();
+        JsonNode content = pastJson.get("content");
+        assertThat(content).isNotNull();
+        assertThat(content).hasSize(1);
+        assertThat(content.get(0).get("id").asLong()).isEqualTo(newsId);
+        assertThat(content.get(0).get("read").asBoolean()).isTrue();
     }
 }

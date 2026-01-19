@@ -164,19 +164,19 @@ class NewsPastIntegrationTest {
                 .accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-            // John has two read news entries
-            .andExpect(jsonPath("$.length()").value(2))
-            .andExpect(jsonPath("$[0].id").isNumber())
-            .andExpect(jsonPath("$[0].title").isString())
-            .andExpect(jsonPath("$[0].imageUrl").isString())
-            .andExpect(jsonPath("$[0].summary").isString());
+            // John has two read news entries -> they are inside the 'content' array
+            .andExpect(jsonPath("$.content.length()").value(2))
+            .andExpect(jsonPath("$.content[0].id").isNumber())
+            .andExpect(jsonPath("$.content[0].title").isString())
+            .andExpect(jsonPath("$.content[0].imageUrl").isString())
+            .andExpect(jsonPath("$.content[0].summary").isString());
 
         // sanity check: Alice has only one read news entry
         mvc.perform(get("/api/news/past")
                 .header("Authorization", otherToken)
                 .accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.length()").value(1));
+            .andExpect(jsonPath("$.content.length()").value(1));
     }
 
     @Test
@@ -188,7 +188,9 @@ class NewsPastIntegrationTest {
                 .param("page", "0")
                 .param("size", "1"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.length()").value(1));
+            .andExpect(jsonPath("$.content.length()").value(1))
+            .andExpect(jsonPath("$.size").value(1))
+            .andExpect(jsonPath("$.number").value(0));
 
         // page 1, size 1 -> second item
         mvc.perform(get("/api/news/past")
@@ -196,15 +198,17 @@ class NewsPastIntegrationTest {
                 .param("page", "1")
                 .param("size", "1"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.length()").value(1));
+            .andExpect(jsonPath("$.content.length()").value(1))
+            .andExpect(jsonPath("$.size").value(1))
+            .andExpect(jsonPath("$.number").value(1));
 
-        // page too large -> empty list
+        // page too large -> empty content array
         mvc.perform(get("/api/news/past")
                 .header("Authorization", userToken)
                 .param("page", "10")
                 .param("size", "10"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.length()").value(0));
+            .andExpect(jsonPath("$.content.length()").value(0));
     }
 
     @Test
@@ -222,6 +226,7 @@ class NewsPastIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
             // public list does not care about read status, should return all 3 news
+            // /api/news все еще возвращает List<NewsSummaryDto>, поэтому тут корень – массив
             .andExpect(jsonPath("$.length()").value(3));
     }
 }

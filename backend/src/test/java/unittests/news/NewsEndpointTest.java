@@ -2,6 +2,10 @@ package unittests.news;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import ticketline.api.dto.news.CreateNewsRequest;
@@ -15,6 +19,7 @@ import ticketline.application.security.CurrentUserProvider;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 class NewsEndpointTest {
@@ -73,70 +78,147 @@ class NewsEndpointTest {
         verifyNoInteractions(currentUserProvider);
     }
 
+    /**
+     * Verifies that /news/current:
+     *  - uses the current user from CurrentUserProvider
+     *  - performs in-memory pagination on the list from the service
+     *  - wraps the result in a Page with correct page metadata.
+     */
     @Test
-    void getCurrent_usesCurrentUserAndReturnsUnreadNews() {
+    void getCurrent_paginatesInMemoryAndReturnsPageForCurrentUser() {
         AuthenticatedUser user = mock(AuthenticatedUser.class);
         when(user.getEmail()).thenReturn("john@example.com");
         when(currentUserProvider.get()).thenReturn(user);
 
-        List<NewsSummaryDto> dtoList = List.of();
-        when(newsService.findUnreadByUser("john@example.com")).thenReturn(dtoList);
+        // three unread items in total
+        NewsSummaryDto n1 = mock(NewsSummaryDto.class);
+        NewsSummaryDto n2 = mock(NewsSummaryDto.class);
+        NewsSummaryDto n3 = mock(NewsSummaryDto.class);
+        List<NewsSummaryDto> allUnread = List.of(n1, n2, n3);
 
-        ResponseEntity<List<NewsSummaryDto>> response = endpoint.getCurrent();
+        when(newsService.findUnreadByUser("john@example.com")).thenReturn(allUnread);
+
+        // request page 1 with size 1 -> should return the second element only
+        ResponseEntity<Page<NewsSummaryDto>> response = endpoint.getCurrent(1, 1);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isSameAs(dtoList);
+
+        Page<NewsSummaryDto> body = response.getBody();
+        assertThat(body).isNotNull();
+        assertThat(body.getContent()).hasSize(1);
+        assertThat(body.getContent().get(0)).isSameAs(n2);
+
+        // Page metadata should reflect total elements and page parameters
+        assertThat(body.getTotalElements()).isEqualTo(3);
+        assertThat(body.getNumber()).isEqualTo(1);
+        assertThat(body.getSize()).isEqualTo(1);
+
         verify(currentUserProvider).get();
         verify(newsService).findUnreadByUser("john@example.com");
         verifyNoMoreInteractions(newsService, currentUserProvider);
     }
 
+    /**
+     * Verifies that /news/current returns an empty Page (with correct totalElements)
+     * if the requested page is out of range for the number of unread items.
+     */
     @Test
-    void getPast_paginatesInMemoryAndUsesCurrentUser() {
+    void getCurrent_returnsEmptyPageWhenPageOutOfRange() {
         AuthenticatedUser user = mock(AuthenticatedUser.class);
         when(user.getEmail()).thenReturn("john@example.com");
         when(currentUserProvider.get()).thenReturn(user);
 
-        // three read items in total
-        List<NewsSummaryDto> allRead = List.of(
-            mock(NewsSummaryDto.class),
+        // only two unread items
+        List<NewsSummaryDto> allUnread = List.of(
             mock(NewsSummaryDto.class),
             mock(NewsSummaryDto.class)
         );
-        when(newsService.findReadByUser("john@example.com")).thenReturn(allRead);
+        when(newsService.findUnreadByUser("john@example.com")).thenReturn(allUnread);
 
-        // request page 1 with size 1 -> should return the second element only
-        ResponseEntity<List<NewsSummaryDto>> response = endpoint.getPast(1, 1);
+        // request page too large -> endpoint should return an empty page
+        ResponseEntity<Page<NewsSummaryDto>> response = endpoint.getCurrent(10, 10);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).hasSize(1);
-        assertThat(response.getBody().get(0)).isSameAs(allRead.get(1));
+
+        Page<NewsSummaryDto> body = response.getBody();
+        assertThat(body).isNotNull();
+        assertThat(body.getContent()).isEmpty();
+        // totalElements still reflects all unread items
+        assertThat(body.getTotalElements()).isEqualTo(2);
 
         verify(currentUserProvider).get();
-        verify(newsService).findReadByUser("john@example.com");
+        verify(newsService).findUnreadByUser("john@example.com");
         verifyNoMoreInteractions(newsService, currentUserProvider);
     }
 
+    /**
+     * Verifies that /news/past:
+     *  - uses the current user from CurrentUserProvider
+     *  - delegates to NewsService with a Pageable instance
+     *  - returns the Page returned by the service.
+     */
     @Test
-    void getPast_returnsEmptyListWhenPageOutOfRange() {
+    void getPast_usesCurrentUserAndDelegatesToServiceWithPageable() {
         AuthenticatedUser user = mock(AuthenticatedUser.class);
         when(user.getEmail()).thenReturn("john@example.com");
         when(currentUserProvider.get()).thenReturn(user);
 
-        List<NewsSummaryDto> allRead = List.of(
+        // Prepare a page with three items
+        List<NewsSummaryDto> items = List.of(
+            mock(NewsSummaryDto.class),
             mock(NewsSummaryDto.class),
             mock(NewsSummaryDto.class)
         );
-        when(newsService.findReadByUser("john@example.com")).thenReturn(allRead);
+        Page<NewsSummaryDto> pageResult = new PageImpl<>(items);
 
-        // page too large
-        ResponseEntity<List<NewsSummaryDto>> response = endpoint.getPast(10, 10);
+        when(newsService.findReadByUser(eq("john@example.com"), any(Pageable.class)))
+            .thenReturn(pageResult);
+
+        // request page 1 with size 2
+        ResponseEntity<Page<NewsSummaryDto>> response = endpoint.getPast(1, 2);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).isEmpty();
+        assertThat(response.getBody()).isSameAs(pageResult);
 
         verify(currentUserProvider).get();
-        verify(newsService).findReadByUser("john@example.com");
+        verify(newsService).findReadByUser(eq("john@example.com"), any(Pageable.class));
+        verifyNoMoreInteractions(newsService, currentUserProvider);
+    }
+
+    /**
+     * Verifies that getPast() normalizes invalid page/size parameters
+     * (negative page, non-positive size) before building the Pageable.
+     */
+    @Test
+    void getPast_normalizesInvalidPageAndSizeBeforeDelegating() {
+        AuthenticatedUser user = mock(AuthenticatedUser.class);
+        when(user.getEmail()).thenReturn("john@example.com");
+        when(currentUserProvider.get()).thenReturn(user);
+
+        Page<NewsSummaryDto> emptyPage = Page.empty();
+        // We capture the Pageable to inspect how the endpoint constructed it.
+        final var pageableCaptor = org.mockito.ArgumentCaptor.forClass(Pageable.class);
+
+        when(newsService.findReadByUser(eq("john@example.com"), pageableCaptor.capture()))
+            .thenReturn(emptyPage);
+
+        // pass invalid parameters: page < 0 and size <= 0
+        ResponseEntity<Page<NewsSummaryDto>> response = endpoint.getPast(-5, 0);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isSameAs(emptyPage);
+
+        Pageable usedPageable = pageableCaptor.getValue();
+        assertThat(usedPageable.getPageNumber()).isEqualTo(0);
+        assertThat(usedPageable.getPageSize()).isEqualTo(50); // default value in endpoint
+
+        Sort sort = usedPageable.getSort();
+        Sort.Order order = sort.getOrderFor("publicationDate");
+        assertThat(order).isNotNull();
+        assertThat(order.getDirection()).isEqualTo(Sort.Direction.DESC);
+
+        verify(currentUserProvider).get();
+        verify(newsService).findReadByUser(eq("john@example.com"), any(Pageable.class));
         verifyNoMoreInteractions(newsService, currentUserProvider);
     }
 

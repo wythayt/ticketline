@@ -146,6 +146,7 @@ class NewsReadFlowIntegrationTest {
             .getContentAsString();
 
         JsonNode currentJson = om.readTree(currentResponse);
+        // /api/news/current по-прежнему возвращает List, поэтому корень - массив
         assertThat(currentJson).hasSize(1);
         assertThat(currentJson.get(0).get("id").asLong()).isEqualTo(newsId);
 
@@ -169,7 +170,7 @@ class NewsReadFlowIntegrationTest {
         JsonNode currentAfterReadJson = om.readTree(currentAfterReadResponse);
         assertThat(currentAfterReadJson).hasSize(0);
 
-        // 4) And /news/past should contain the news
+        // 4) And /news/past should contain the news (now returned as Page)
         String pastResponse = mvc.perform(get("/api/news/past")
                 .header("Authorization", userToken)
                 .accept(MediaType.APPLICATION_JSON))
@@ -179,8 +180,10 @@ class NewsReadFlowIntegrationTest {
             .getContentAsString();
 
         JsonNode pastJson = om.readTree(pastResponse);
-        assertThat(pastJson).hasSize(1);
-        assertThat(pastJson.get(0).get("id").asLong()).isEqualTo(newsId);
-        assertThat(pastJson.get(0).get("read").asBoolean()).isTrue();
+        JsonNode content = pastJson.get("content");
+        assertThat(content).isNotNull();
+        assertThat(content).hasSize(1);
+        assertThat(content.get(0).get("id").asLong()).isEqualTo(newsId);
+        assertThat(content.get(0).get("read").asBoolean()).isTrue();
     }
 }

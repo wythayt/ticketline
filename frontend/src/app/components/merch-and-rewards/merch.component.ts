@@ -3,6 +3,7 @@ import {CommonModule} from '@angular/common';
 import {ActivatedRoute, NavigationEnd, Router, RouterLink} from '@angular/router';
 import {filter, Subject, takeUntil} from 'rxjs';
 import {MerchDto, MerchService, MerchTab} from '../../services/merch-and-rewards/merch.service';
+import {UserAuthService} from '../../services/user-auth/user-auth.service';
 
 type QtyById = Record<number, number>;
 type BusyById = Record<number, boolean>;
@@ -17,6 +18,7 @@ type CartIdByMerchId = Record<number, number>;
 })
 export class MerchComponent implements OnInit, OnDestroy {
   points = 0;
+  pointsEnabled = false;
 
   tab: MerchTab = 'ALL';
   loading = true;
@@ -36,7 +38,8 @@ export class MerchComponent implements OnInit, OnDestroy {
   constructor(
     protected readonly merchService: MerchService,
     private readonly route: ActivatedRoute,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly authService: UserAuthService
   ) {
   }
 
@@ -59,7 +62,10 @@ export class MerchComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe(() => {
-        if (this.router.url.startsWith('/merch')) this.refreshPoints();
+        if (this.router.url.startsWith('/merch')) {
+          this.refreshPoints();
+          this.reloadCart();
+        }
       });
 
     this.refreshPoints();
@@ -85,9 +91,19 @@ export class MerchComponent implements OnInit, OnDestroy {
   }
 
   private refreshPoints(): void {
+    if (!this.authService.isAuthenticated()) {
+      this.pointsEnabled = false;
+      this.points = 0;
+      return;
+    }
+
+    this.pointsEnabled = true;
     this.merchService.getPoints().subscribe({
       next: (p) => (this.points = p),
-      error: () => (this.points = 0),
+      error: () => {
+        this.points = 0;
+        this.pointsEnabled = false;
+      },
     });
   }
 

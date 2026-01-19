@@ -2,7 +2,7 @@
   <header class="merch__header">
     <h1 class="merch__title">MERCH SHOP</h1>
 
-    <div class="merch__points">
+    <div class="merch__points" *ngIf="pointsEnabled; else pointsGuest">
       <span class="merch__pointsLabel">CURRENT BALANCE:</span>
       <span class="merch__pointsValue">{{ points }} POINTS</span>
 
@@ -17,6 +17,27 @@
         <span class="material-icons">info</span>
       </button>
     </div>
+    <ng-template #pointsGuest>
+      <div class="merch__points merch__points--guest">
+        <span class="merch__pointsLabel">SIGN IN TO VIEW POINTS</span>
+        <button
+          class="merch__loginBtn"
+          type="button"
+          [routerLink]="['/login']"
+          [queryParams]="{ returnUrl: '/merch' }"
+        >
+          LOG IN
+        </button>
+        <button
+          class="merch__registerBtn"
+          type="button"
+          [routerLink]="['/register']"
+          [queryParams]="{ returnUrl: '/merch' }"
+        >
+          REGISTER
+        </button>
+      </div>
+    </ng-template>
   </header>
 
   <div class="merch__tabs">

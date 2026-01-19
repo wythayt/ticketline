@@ -165,7 +165,12 @@ public class CheckoutServiceImpl implements CheckoutService {
                     new NotFoundException("Checkout not found with id: " + checkoutId)
                 );
 
-        return checkoutMapper.toDto(checkoutSession);
+        int rewardPointsDiscount = 0;
+        if (checkoutSession.getCheckoutType() == CheckoutType.CARTCHECKOUT) {
+            rewardPointsDiscount = cartService.getRewardPointsDiscount(userId);
+        }
+
+        return checkoutMapper.toDto(checkoutSession, rewardPointsDiscount);
     }
 
     /**
@@ -281,9 +286,12 @@ public class CheckoutServiceImpl implements CheckoutService {
 
         // 7) Clear purchased items from cart.
         if(checkoutSession.getCheckoutType() == CheckoutType.CARTCHECKOUT) {
-            merchService.takePointsFromUser(user, cartService.getTotalRewardPoints(userId));
+            int rewardPointsForMerch = cartService.getTotalRewardPoints(userId);
+            int rewardPointsDiscount = cartService.getRewardPointsDiscount(userId);
+            merchService.takePointsFromUser(user, rewardPointsForMerch + rewardPointsDiscount);
             merchService.addPointsToUser(user, cartService.getTotal(userId));
             cartService.deleteAllTickets(userId);
+            cartService.clearRewardPointsDiscount(userId);
         }
         else  {
             TicketInfo reservedTicket = checkoutSession.getTicketInfo();

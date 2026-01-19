@@ -2,6 +2,7 @@ package ticketline.application.invoice;
 
 import ticketline.api.dto.invoice.CancellationInvoiceDTO;
 import ticketline.api.dto.invoice.InvoiceDTO;
+import ticketline.domain.model.CartItem;
 import ticketline.domain.model.Ticket;
 
 import java.util.List;
@@ -28,6 +29,21 @@ public interface InvoiceService {
      * @return created or existing invoice DTO
      */
     InvoiceDTO createInvoice(Long orderId, String customerInfo, List<Ticket> tickets);
+
+    /**
+     * Creates an invoice for the given order including merch/rewards and points discounts.
+     *
+     * If an invoice already exists for the order, the existing invoice is returned.
+     *
+     * @param orderId       the order id
+     * @param customerInfo  snapshot of customer data to be printed on the invoice
+     * @param tickets       purchased tickets for this order
+     * @param cartItems     cart items for merch and rewards
+     * @param pointsDiscount points discount applied in EUR
+     * @return created or existing invoice DTO
+     */
+    InvoiceDTO createInvoice(Long orderId, String customerInfo, List<Ticket> tickets,
+                             List<CartItem> cartItems, int pointsDiscount);
 
     /**
      * Retrieves a single invoice (NO access control).

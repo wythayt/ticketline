@@ -9,6 +9,8 @@ import ticketline.api.mapper.CancellationInvoiceMapper;
 import ticketline.api.mapper.InvoiceMapper;
 import ticketline.api.mapper.InvoicePdfMapper;
 import ticketline.domain.model.CheckoutSession;
+import ticketline.domain.model.CartItem;
+import ticketline.domain.model.Merch;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.Ticket;
 import ticketline.domain.model.User;
@@ -21,8 +23,9 @@ import ticketline.domain.repository.CheckoutSessionRepository;
 import ticketline.domain.repository.InvoiceRepository;
 import ticketline.domain.repository.PerformanceRepository;
 import ticketline.domain.repository.UserRepository;
-import ticketline.infrastructure.Types.VenueType;
 import ticketline.application.invoice.InvoicePdfGeneratorService;
+import ticketline.infrastructure.Types.PriceType;
+import ticketline.infrastructure.Types.VenueType;
 import ticketline.infrastructure.pdf.dto.InvoicePdfData;
 import ticketline.infrastructure.persistence.InvoiceNumberGeneratorService;
 import ticketline.infrastructure.storage.DocumentStorage;
@@ -61,8 +64,9 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     private final DocumentStorage documentStorage;
 
-    /** VAT rate used for invoice calculations. */
-    private static final double VAT_RATE = 0.10;
+    /** VAT rate used for ticket invoice calculations. */
+    private static final double TICKET_VAT_RATE = 0.10;
+    private static final double MERCH_VAT_RATE = 0.20;
 
     /** Date format used for performance snapshot on invoice items. */
     private static final DateTimeFormatter PERF_DT_FMT =
@@ -100,13 +104,28 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Override
     @Transactional
     public InvoiceDTO createInvoice(Long orderId, String customerInfo, List<Ticket> tickets) {
+        if (tickets == null || tickets.isEmpty()) {
+            throw new IllegalArgumentException("Cannot create invoice: tickets list is empty");
+        }
+        return createInvoice(orderId, customerInfo, tickets, List.of(), 0);
+    }
+
+    /**
+     * Creates an invoice for an order or returns an existing one.
+     */
+    @Override
+    @Transactional
+    public InvoiceDTO createInvoice(Long orderId, String customerInfo, List<Ticket> tickets,
+                                    List<CartItem> cartItems, int pointsDiscount) {
         var existing = invoiceRepo.findFirstByOrderId(orderId);
         if (existing.isPresent()) {
             return invoiceMapper.toDto(existing.get());
         }
 
-        if (tickets == null || tickets.isEmpty()) {
-            throw new IllegalArgumentException("Cannot create invoice: tickets list is empty");
+        List<Ticket> safeTickets = tickets == null ? List.of() : tickets;
+        List<CartItem> safeCartItems = cartItems == null ? List.of() : cartItems;
+        if (safeTickets.isEmpty() && safeCartItems.isEmpty() && pointsDiscount <= 0) {
+            throw new IllegalArgumentException("Cannot create invoice: no billable items");
         }
 
         Invoice invoice = new Invoice();
@@ -120,7 +139,7 @@ public class InvoiceServiceImpl implements InvoiceService {
 
         // Use a mutable list for Hibernate-managed collection
         List<InvoiceItem> items = new ArrayList<>();
-        for (Ticket t : tickets) {
+        for (Ticket t : safeTickets) {
             Performance perf = perfCache.computeIfAbsent(
                 t.getPerformanceId(),
                 pid -> performanceRepository.findByPerformanceId(pid)
@@ -154,13 +173,62 @@ public class InvoiceServiceImpl implements InvoiceService {
             }
 
             double gross = t.getPrice();
-            double net = gross / (1.0 + VAT_RATE);
+            double net = gross / (1.0 + TICKET_VAT_RATE);
             double vat = gross - net;
 
             ii.setPriceGross(round2(gross));
             ii.setPriceNet(round2(net));
             ii.setPriceVat(round2(vat));
 
+            items.add(ii);
+        }
+
+        for (CartItem cartItem : safeCartItems) {
+            Merch merch = cartItem.getMerch();
+            if (merch == null) {
+                continue;
+            }
+
+            InvoiceItem ii = new InvoiceItem();
+            ii.setInvoice(invoice);
+            ii.setItemName(merch.getTitle());
+            ii.setPerformanceDate("-");
+            ii.setVenue(merch.getPriceType() == PriceType.POINTS ? "Rewards" : "Merch");
+            ii.setCity("-");
+            ii.setSector(merch.getPriceType() == PriceType.POINTS ? "Reward" : "Merch");
+
+            int quantity = cartItem.getQuantity();
+            double lineTotal = merch.getPrice() * quantity;
+            String qtyLabel = "Qty " + quantity;
+            if (merch.getPriceType() == PriceType.POINTS) {
+                ii.setSeat(qtyLabel + " • " + (int) lineTotal + " points");
+                ii.setPriceGross(0.0);
+                ii.setPriceNet(0.0);
+                ii.setPriceVat(0.0);
+            } else {
+                ii.setSeat(qtyLabel);
+                double net = lineTotal / (1.0 + MERCH_VAT_RATE);
+                double vat = lineTotal - net;
+                ii.setPriceGross(round2(lineTotal));
+                ii.setPriceNet(round2(net));
+                ii.setPriceVat(round2(vat));
+            }
+
+            items.add(ii);
+        }
+
+        if (pointsDiscount > 0) {
+            InvoiceItem ii = new InvoiceItem();
+            ii.setInvoice(invoice);
+            ii.setItemName("Reward points discount");
+            ii.setPerformanceDate("-");
+            ii.setVenue("-");
+            ii.setCity("-");
+            ii.setSector("Discount");
+            ii.setSeat("-");
+            ii.setPriceGross(round2(-pointsDiscount));
+            ii.setPriceNet(round2(-pointsDiscount));
+            ii.setPriceVat(0.0);
             items.add(ii);
         }
 

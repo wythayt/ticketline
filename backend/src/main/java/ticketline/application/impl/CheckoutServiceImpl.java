@@ -213,36 +213,31 @@ public class CheckoutServiceImpl implements CheckoutService {
         checkoutSessionRepository.save(checkoutSession);
 
 
-        //todo delete it
-        boolean skip = false;
         long invoiceId = 0;
         User user = checkoutSession.getUser();
-        for  (CartItem cartItem : cartItems) {
-            if(cartItem.getMerch() != null){
-                skip = true;
-                break;
-            }
-        }
-        if(!skip) {
+        // 1) Create tickets from cart before clearing it.
+        List<ticketline.domain.model.Ticket> createdTickets =
+            ticketCreationService.createTicketsFromCart(userId, checkoutId, cartItems);
 
-            // 1) Create tickets from cart before clearing it.
-            List<ticketline.domain.model.Ticket> createdTickets =
-                ticketCreationService.createTicketsFromCart(userId, checkoutId, cartItems);
+        // 2) Create invoice (customer info includes receipt email).
+        user = checkoutSession.getUser();
+        String resolvedEmail = (receiptEmail == null || receiptEmail.isBlank())
+            ? user.getEmail()
+            : receiptEmail;
+        String customerInfo =
+            user.getFirstName() + " " + user.getLastName() + " (" + resolvedEmail + ")";
 
-            // 2) Create invoice (customer info includes receipt email).
-            user = checkoutSession.getUser();
-            String resolvedEmail = (receiptEmail == null || receiptEmail.isBlank())
-                ? user.getEmail()
-                : receiptEmail;
-            String customerInfo =
-                user.getFirstName() + " " + user.getLastName() + " (" + resolvedEmail + ")";
+        Long orderId = checkoutId; // Temporary mapping until a dedicated orderId exists.
+        int pointsDiscount = checkoutSession.getCheckoutType() == CheckoutType.CARTCHECKOUT
+            ? cartService.getRewardPointsDiscount(userId)
+            : 0;
 
-            Long orderId = checkoutId; // Temporary mapping until a dedicated orderId exists.
+        var invoiceDto = invoiceService.createInvoice(orderId, customerInfo, createdTickets, cartItems, pointsDiscount);
+        byte[] receiptPdf = invoiceService.getInvoicePdf(invoiceDto.invoiceId());
 
-            var invoiceDto = invoiceService.createInvoice(orderId, customerInfo, createdTickets);
-            byte[] receiptPdf = invoiceService.getInvoicePdf(invoiceDto.invoiceId());
-
-            // 3) Generate ticket PDF per performance and merge into one combined PDF.
+        // 3) Generate ticket PDF per performance and merge into one combined PDF.
+        byte[] combinedTicketPdf = null;
+        if (!createdTickets.isEmpty()) {
             var byPerformance = createdTickets.stream()
                 .collect(java.util.stream.Collectors.groupingBy(ticketline.domain.model.Ticket::getPerformanceId));
 
@@ -261,14 +256,14 @@ public class CheckoutServiceImpl implements CheckoutService {
                 ticketPdfs.add(ticketPdf);
             }
 
-            byte[] combinedTicketPdf = pdfMergeService.merge(ticketPdfs);
-
-            // 4) Send email with invoice and merged tickets.
-            purchaseEmailService.sendPurchaseEmail(resolvedEmail, receiptPdf, combinedTicketPdf);
-
-            // 5) Safe purchased tickets to journal
-            invoiceId = invoiceDto.invoiceId();
+            combinedTicketPdf = pdfMergeService.merge(ticketPdfs);
         }
+
+        // 4) Send email with invoice and merged tickets (if any).
+        purchaseEmailService.sendPurchaseEmail(resolvedEmail, receiptPdf, combinedTicketPdf);
+
+        // 5) Safe purchased tickets to journal
+        invoiceId = invoiceDto.invoiceId();
         for (CartItem cartItem : cartItems) {
             journalService.addPurchasedTicketToJournal(userId, cartItem, invoiceId);
         }

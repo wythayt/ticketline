@@ -111,7 +111,7 @@ class CheckoutServiceTest {
             List.of()      // items
         );
 
-        when(invoiceService.createInvoice(anyLong(), anyString(), anyList()))
+        when(invoiceService.createInvoice(anyLong(), anyString(), anyList(), anyList(), anyInt()))
             .thenReturn(invoiceDTO);
 
         when(invoiceService.getInvoicePdf(123L))

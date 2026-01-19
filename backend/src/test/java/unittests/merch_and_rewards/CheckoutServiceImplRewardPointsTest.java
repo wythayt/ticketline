@@ -143,7 +143,7 @@ class CheckoutServiceImplRewardPointsTest {
             "Ticketline",
             List.<InvoiceItemDTO>of()
         );
-        when(invoiceService.createInvoice(anyLong(), anyString(), anyList()))
+        when(invoiceService.createInvoice(anyLong(), anyString(), anyList(), anyList(), anyInt()))
             .thenReturn(invoiceDto);
 
         // Make invoice PDF + merged tickets safe
@@ -211,7 +211,7 @@ class CheckoutServiceImplRewardPointsTest {
             "Ticketline",
             List.<InvoiceItemDTO>of()
         );
-        when(invoiceService.createInvoice(anyLong(), anyString(), anyList()))
+        when(invoiceService.createInvoice(anyLong(), anyString(), anyList(), anyList(), anyInt()))
             .thenReturn(invoiceDto);
 
         when(invoiceService.getInvoicePdf(anyLong())).thenReturn(new byte[0]);

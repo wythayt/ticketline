@@ -124,57 +124,41 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
 
             Totals totals = sumTotals(items);
 
-            // Items title with proper spacing
-            Paragraph itemsTitle = new Paragraph("Items", headerFont);
-            itemsTitle.setAlignment(Element.ALIGN_LEFT);
-            itemsTitle.setSpacingBefore(6);
-            itemsTitle.setSpacingAfter(8);
-            doc.add(itemsTitle);
+            List<InvoicePdfItemData> ticketItems = items.stream()
+                .filter(i -> !"-".equals(safe(i.getPerformanceDate()))
+                    && !"Merch".equalsIgnoreCase(safe(i.getVenue()))
+                    && !"Rewards".equalsIgnoreCase(safe(i.getVenue())))
+                .toList();
+            List<InvoicePdfItemData> merchItems = items.stream()
+                .filter(i -> "Merch".equalsIgnoreCase(safe(i.getVenue())))
+                .toList();
+            List<InvoicePdfItemData> rewardItems = items.stream()
+                .filter(i -> "Rewards".equalsIgnoreCase(safe(i.getVenue())))
+                .toList();
+            List<InvoicePdfItemData> discountItems = items.stream()
+                .filter(i -> "Discount".equalsIgnoreCase(safe(i.getSector())))
+                .toList();
 
-            // Items table
-            PdfPTable table = new PdfPTable(new float[]{110, 100, 150, 40, 55, 55});
-            table.setWidthPercentage(100);
-            table.setHeaderRows(1);
-
-            addHeaderCell(table, "Item", bold, Element.ALIGN_LEFT);
-            addHeaderCell(table, "Date", bold, Element.ALIGN_LEFT);
-            addHeaderCell(table, "Location", bold, Element.ALIGN_LEFT);
-            addHeaderCell(table, "Seat", bold, Element.ALIGN_LEFT);
-            addHeaderCell(table, "Net", bold, Element.ALIGN_RIGHT);
-            addHeaderCell(table, "Gross", bold, Element.ALIGN_RIGHT);
-
-            for (InvoicePdfItemData item : items) {
-                addBodyCell(table, safe(item.getItemName()), normal, Element.ALIGN_LEFT);
-                addBodyCell(table, safe(item.getPerformanceDate()), normal, Element.ALIGN_LEFT);
-
-                String location = safe(item.getVenue()) + ", " + safe(item.getCity());
-                addBodyCell(table, location, normal, Element.ALIGN_LEFT);
-
-                String seat = (safe(item.getSector()) + " " + safe(item.getSeat())).trim();
-                addBodyCell(table, seat, normal, Element.ALIGN_LEFT);
-
-                addBodyCell(table, formatEur(item.getPriceNet()), normal, Element.ALIGN_RIGHT);
-                addBodyCell(table, formatEur(item.getPriceGross()), normal, Element.ALIGN_RIGHT);
-            }
-
-            table.setSpacingAfter(14);
-            doc.add(table);
+            addTicketsSection(doc, ticketItems, headerFont, bold, normal);
+            addMerchSection(doc, merchItems, headerFont, bold, normal);
+            addRewardsSection(doc, rewardItems, headerFont, bold, normal);
+            addDiscountSection(doc, discountItems, headerFont, bold, normal);
 
             // Totals section
             doc.add(twoColumnLine(
-                isCancellation ? "Refund (Net)" : "Ticket Price (Net)",
+                isCancellation ? "Refund (Net)" : "Subtotal (Net)",
                 formatEur(totals.net),
                 bold, normal
             ));
 
             doc.add(twoColumnLine(
-                isCancellation ? "VAT Refund 10%" : "incl. VAT 10%",
+                isCancellation ? "VAT Refund" : "VAT Total",
                 formatEur(totals.vat),
                 bold, normal
             ));
 
             Paragraph vatNote = new Paragraph(
-                "VAT rate applied to cultural events according to Austrian tax law",
+                "VAT rates may include 10% (tickets) and 20% (merch) according to Austrian tax law",
                 smallGray
             );
             vatNote.setAlignment(Element.ALIGN_LEFT);
@@ -289,6 +273,149 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
         double sumVat = items.stream().mapToDouble(InvoicePdfItemData::getPriceVat).sum();
         double sumNet = items.stream().mapToDouble(InvoicePdfItemData::getPriceNet).sum();
         return new Totals(round2(sumNet), round2(sumVat), round2(sumGross));
+    }
+
+    private void addTicketsSection(Document doc,
+                                   List<InvoicePdfItemData> items,
+                                   Font headerFont,
+                                   Font bold,
+                                   Font normal) throws DocumentException {
+        if (items.isEmpty()) {
+            return;
+        }
+
+        Paragraph itemsTitle = new Paragraph("Tickets", headerFont);
+        itemsTitle.setAlignment(Element.ALIGN_LEFT);
+        itemsTitle.setSpacingBefore(6);
+        itemsTitle.setSpacingAfter(8);
+        doc.add(itemsTitle);
+
+        PdfPTable table = new PdfPTable(new float[]{110, 100, 150, 40, 55, 55});
+        table.setWidthPercentage(100);
+        table.setHeaderRows(1);
+
+        addHeaderCell(table, "Item", bold, Element.ALIGN_LEFT);
+        addHeaderCell(table, "Date", bold, Element.ALIGN_LEFT);
+        addHeaderCell(table, "Location", bold, Element.ALIGN_LEFT);
+        addHeaderCell(table, "Seat", bold, Element.ALIGN_LEFT);
+        addHeaderCell(table, "Net", bold, Element.ALIGN_RIGHT);
+        addHeaderCell(table, "Gross", bold, Element.ALIGN_RIGHT);
+
+        for (InvoicePdfItemData item : items) {
+            addBodyCell(table, safe(item.getItemName()), normal, Element.ALIGN_LEFT);
+            addBodyCell(table, safe(item.getPerformanceDate()), normal, Element.ALIGN_LEFT);
+
+            String location = safe(item.getVenue()) + ", " + safe(item.getCity());
+            addBodyCell(table, location, normal, Element.ALIGN_LEFT);
+
+            String seat = (safe(item.getSector()) + " " + safe(item.getSeat())).trim();
+            addBodyCell(table, seat, normal, Element.ALIGN_LEFT);
+
+            addBodyCell(table, formatEur(item.getPriceNet()), normal, Element.ALIGN_RIGHT);
+            addBodyCell(table, formatEur(item.getPriceGross()), normal, Element.ALIGN_RIGHT);
+        }
+
+        table.setSpacingAfter(14);
+        doc.add(table);
+    }
+
+    private void addMerchSection(Document doc,
+                                 List<InvoicePdfItemData> items,
+                                 Font headerFont,
+                                 Font bold,
+                                 Font normal) throws DocumentException {
+        if (items.isEmpty()) {
+            return;
+        }
+
+        Paragraph itemsTitle = new Paragraph("Merch", headerFont);
+        itemsTitle.setAlignment(Element.ALIGN_LEFT);
+        itemsTitle.setSpacingBefore(6);
+        itemsTitle.setSpacingAfter(8);
+        doc.add(itemsTitle);
+
+        PdfPTable table = new PdfPTable(new float[]{220, 80, 80, 80});
+        table.setWidthPercentage(100);
+        table.setHeaderRows(1);
+
+        addHeaderCell(table, "Item", bold, Element.ALIGN_LEFT);
+        addHeaderCell(table, "Qty", bold, Element.ALIGN_LEFT);
+        addHeaderCell(table, "Net", bold, Element.ALIGN_RIGHT);
+        addHeaderCell(table, "Gross", bold, Element.ALIGN_RIGHT);
+
+        for (InvoicePdfItemData item : items) {
+            addBodyCell(table, safe(item.getItemName()), normal, Element.ALIGN_LEFT);
+            addBodyCell(table, safe(item.getSeat()), normal, Element.ALIGN_LEFT);
+            addBodyCell(table, formatEur(item.getPriceNet()), normal, Element.ALIGN_RIGHT);
+            addBodyCell(table, formatEur(item.getPriceGross()), normal, Element.ALIGN_RIGHT);
+        }
+
+        table.setSpacingAfter(14);
+        doc.add(table);
+    }
+
+    private void addRewardsSection(Document doc,
+                                   List<InvoicePdfItemData> items,
+                                   Font headerFont,
+                                   Font bold,
+                                   Font normal) throws DocumentException {
+        if (items.isEmpty()) {
+            return;
+        }
+
+        Paragraph itemsTitle = new Paragraph("Rewards", headerFont);
+        itemsTitle.setAlignment(Element.ALIGN_LEFT);
+        itemsTitle.setSpacingBefore(6);
+        itemsTitle.setSpacingAfter(8);
+        doc.add(itemsTitle);
+
+        PdfPTable table = new PdfPTable(new float[]{220, 160, 80});
+        table.setWidthPercentage(100);
+        table.setHeaderRows(1);
+
+        addHeaderCell(table, "Item", bold, Element.ALIGN_LEFT);
+        addHeaderCell(table, "Points", bold, Element.ALIGN_LEFT);
+        addHeaderCell(table, "Amount", bold, Element.ALIGN_RIGHT);
+
+        for (InvoicePdfItemData item : items) {
+            addBodyCell(table, safe(item.getItemName()), normal, Element.ALIGN_LEFT);
+            addBodyCell(table, safe(item.getSeat()), normal, Element.ALIGN_LEFT);
+            addBodyCell(table, formatEur(item.getPriceGross()), normal, Element.ALIGN_RIGHT);
+        }
+
+        table.setSpacingAfter(14);
+        doc.add(table);
+    }
+
+    private void addDiscountSection(Document doc,
+                                    List<InvoicePdfItemData> items,
+                                    Font headerFont,
+                                    Font bold,
+                                    Font normal) throws DocumentException {
+        if (items.isEmpty()) {
+            return;
+        }
+
+        Paragraph itemsTitle = new Paragraph("Discounts", headerFont);
+        itemsTitle.setAlignment(Element.ALIGN_LEFT);
+        itemsTitle.setSpacingBefore(6);
+        itemsTitle.setSpacingAfter(8);
+        doc.add(itemsTitle);
+
+        PdfPTable table = new PdfPTable(new float[]{260, 80});
+        table.setWidthPercentage(100);
+        table.setHeaderRows(1);
+
+        addHeaderCell(table, "Item", bold, Element.ALIGN_LEFT);
+        addHeaderCell(table, "Amount", bold, Element.ALIGN_RIGHT);
+
+        for (InvoicePdfItemData item : items) {
+            addBodyCell(table, safe(item.getItemName()), normal, Element.ALIGN_LEFT);
+            addBodyCell(table, formatEur(item.getPriceGross()), normal, Element.ALIGN_RIGHT);
+        }
+
+        table.setSpacingAfter(14);
+        doc.add(table);
     }
 
     private static double round2(double v) {

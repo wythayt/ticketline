@@ -3,7 +3,9 @@
   <!-- left side: links -->
   <nav class="header-left">
     <a>USER SEARCH</a>
+    <a routerLink="/admin/resolve-issue">RESOLVE ISSUE</a>
     <a routerLink="/admin/create-user">CREATE ACCOUNT</a>
+
 
   </nav>
 
@@ -14,8 +16,8 @@
 
   <!-- Right side -->
   <nav class="header-right">
-    <a>CREATE POST</a>
-    <a routerLink="/admin/resolve-issue">RESOLVE ISSUE</a>
+    <a>CREATE EVENT</a>
+    <a routerLink="/admin/create-news">CREATE NEWS</a>
     <button class="icon-button" title="Logout" (click)="logout()">
       <img src="assets/icons/logout.svg"/>
     </button>

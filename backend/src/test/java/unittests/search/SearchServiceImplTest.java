@@ -14,16 +14,14 @@ import ticketline.application.impl.SearchServiceImpl;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.seatmap.VenueLayout;
-import ticketline.domain.repository.EventRepository;
-import ticketline.domain.repository.PerformanceRepository;
-import ticketline.domain.repository.SeatmapSeatJpaRepository;
-import ticketline.domain.repository.SeatmapSectorJpaRepository;
+import ticketline.domain.repository.*;
 import ticketline.infrastructure.Types.EventCategory;
 import ticketline.infrastructure.Types.VenueType;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -51,6 +49,10 @@ public class SearchServiceImplTest {
 
     @Mock
     private SearchMapper searchMapper;
+
+
+    @Mock
+    private SearchPricingRepository searchPricingRepository;
 
     @Test
     void filterEventsByCategory_returnsOnlyMatchingEvents() {
@@ -447,7 +449,6 @@ public class SearchServiceImplTest {
 
         verify(performanceRepository).findDistinctLocationsByCityAndVenue("zzz", "yyy");
     }
-
     @Test
     void searchEvents_queryMatchesTitleOrDescription_caseInsensitive_contains() {
         // given
@@ -465,22 +466,35 @@ public class SearchServiceImplTest {
 
         when(eventRepository.findAll()).thenReturn(List.of(e1, e2));
 
-        EventDto d1 = new EventDto(1L, "Rock Concert", "Live music in Vienna", "img", 90L, "Org A", EventCategory.CONCERT);
-        when(eventMapper.eventToDto(e1)).thenReturn(d1);
+        EventSearchResultDto d1 = new EventSearchResultDto();
+        d1.setId(1L);
+        d1.setTitle("Rock Concert");
+        d1.setDescription("Live music in Vienna");
+        d1.setOrganizationName("Org A");
+        // fromPrice later
+
+        when(searchMapper.eventToSearchResultDto(e1)).thenReturn(d1);
+
+
+        when(searchPricingRepository.findMinPriceByEventIds(List.of(1L)))
+            .thenReturn(Map.of(1L, 20.0));
 
         EventSearchDto criteria = new EventSearchDto();
         criteria.setQuery("rock"); // should find e1 through title
 
         // when
-        List<EventDto> result = searchService.searchEvents(criteria);
+        List<EventSearchResultDto> result = searchService.searchEvents(criteria);
 
         // then
         assertEquals(1, result.size());
         assertSame(d1, result.get(0));
+        assertEquals(20.0, result.get(0).getFromPrice());
 
         verify(eventRepository).findAll();
-        verify(eventMapper).eventToDto(e1);
-        verify(eventMapper, never()).eventToDto(e2);
+        verify(searchMapper).eventToSearchResultDto(e1);
+        verify(searchMapper, never()).eventToSearchResultDto(e2);
+
+        verify(searchPricingRepository).findMinPriceByEventIds(List.of(1L));
     }
 
     @Test
@@ -500,23 +514,34 @@ public class SearchServiceImplTest {
 
         when(eventRepository.findAll()).thenReturn(List.of(e1, e2));
 
-        EventDto d1 = new EventDto(1L, "Rock Concert", "Live", "img", 90L, "Org", EventCategory.CONCERT);
-        when(eventMapper.eventToDto(e1)).thenReturn(d1);
+        EventSearchResultDto d1 = new EventSearchResultDto();
+        d1.setId(1L);
+        d1.setTitle("Rock Concert");
+        d1.setDescription("Live");
+        d1.setCategory(EventCategory.CONCERT);
+
+        when(searchMapper.eventToSearchResultDto(e1)).thenReturn(d1);
+
+        when(searchPricingRepository.findMinPriceByEventIds(List.of(1L)))
+            .thenReturn(Map.of(1L, 15.0));
 
         EventSearchDto criteria = new EventSearchDto();
         criteria.setQuery("rock");
         criteria.setCategory(EventCategory.CONCERT);
 
         // when
-        List<EventDto> result = searchService.searchEvents(criteria);
+        List<EventSearchResultDto> result = searchService.searchEvents(criteria);
 
         // then
         assertEquals(1, result.size());
         assertSame(d1, result.get(0));
+        assertEquals(15.0, result.get(0).getFromPrice());
 
         verify(eventRepository).findAll();
-        verify(eventMapper).eventToDto(e1);
-        verify(eventMapper, never()).eventToDto(e2);
+        verify(searchMapper).eventToSearchResultDto(e1);
+        verify(searchMapper, never()).eventToSearchResultDto(e2);
+
+        verify(searchPricingRepository).findMinPriceByEventIds(List.of(1L));
     }
 
     @Test
@@ -534,24 +559,34 @@ public class SearchServiceImplTest {
 
         when(eventRepository.findAll()).thenReturn(List.of(e1, e2));
 
-        EventDto d1 = new EventDto(1L, "Event 60", "", "img", 60L, "Org", EventCategory.CONCERT);
-        when(eventMapper.eventToDto(e1)).thenReturn(d1);
+        EventSearchResultDto d1 = new EventSearchResultDto();
+        d1.setId(1L);
+        d1.setTitle("Event 60");
+
+        when(searchMapper.eventToSearchResultDto(e1)).thenReturn(d1);
+
+        when(searchPricingRepository.findMinPriceByEventIds(List.of(1L)))
+            .thenReturn(Map.of(1L, 30.0));
 
         EventSearchDto criteria = new EventSearchDto();
         criteria.setDurationMinutes(70);
         criteria.setDurationToleranceMinutes(15); // допускаем 55..85 → e1 подходит, e2 нет
 
         // when
-        List<EventDto> result = searchService.searchEvents(criteria);
+        List<EventSearchResultDto> result = searchService.searchEvents(criteria);
 
         // then
         assertEquals(1, result.size());
         assertSame(d1, result.get(0));
+        assertEquals(30.0, result.get(0).getFromPrice());
 
         verify(eventRepository).findAll();
-        verify(eventMapper).eventToDto(e1);
-        verify(eventMapper, never()).eventToDto(e2);
+        verify(searchMapper).eventToSearchResultDto(e1);
+        verify(searchMapper, never()).eventToSearchResultDto(e2);
+
+        verify(searchPricingRepository).findMinPriceByEventIds(List.of(1L));
     }
+
 
     @Test
     void searchEvents_nullCriteria_throwsIllegalArgumentException() {

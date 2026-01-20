@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Router } from '@angular/router';
 import { HighlightPipe } from '../../pipes/highlight.pipe';
-import { SearchService, EventDto, PerformanceSearchDto } from '../../services/search.service';
+import { SearchService} from '../../services/search.service';
 import {
   BehaviorSubject,
   combineLatest,
@@ -21,10 +21,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 type PrimaryMode = 'EVENTS' | 'PERFORMANCES';
 type FilterKey = 'PRICE' | 'CATEGORY' | 'LOCATION' | 'TIME';
-type EventWithPerfs = {
-  event: EventDto;
-  perfs: PerformanceResultDto[];
-};
 
 export interface PerformanceResultDto {
   performanceId: number;
@@ -42,6 +38,17 @@ export interface PerformanceResultDto {
   availability?: number;
 }
 
+export interface EventSearchResultDto {
+  id: number;
+  title: string;
+  description?: string;
+  category?: string;
+  image?: string;
+  organizationName?: string;
+  fromPrice?: number;
+}
+
+
 @Component({
   selector: 'app-search-filter',
   standalone: true,
@@ -58,11 +65,11 @@ export class SearchFilterComponent implements OnInit {
   showAdvancedFilters = false;
   activeFilters = new Set<FilterKey>();
 
-  events: EventDto[] = [];
   performances: PerformanceResultDto[] = [];
-  allEventsCache: EventDto[] = [];
+  allEventsCache: EventSearchResultDto[] = [];
 
-  eventGroups: EventWithPerfs[] = [];
+  events: EventSearchResultDto[] = [];
+
 
   loading = false;
   error: string | null = null;
@@ -135,9 +142,9 @@ export class SearchFilterComponent implements OnInit {
       )
       .subscribe(({ mode, res }) => {
         if (mode === 'EVENTS') {
-          this.events = (res ?? []) as EventDto[];
+          this.events = (res ?? []) as EventSearchResultDto[];
           this.allEventsCache = this.events;
-          this.performances = [];
+          this.allEventsCache = this.events;
         } else {
           // чтобы не было пустой страницы "старых" данных:
           this.events = [];
@@ -437,19 +444,33 @@ export class SearchFilterComponent implements OnInit {
           if (venue) body.venue = venue;
         }
 
-        if (this.activeFilters.has('PRICE')) {
-          const minPrice = this.form.controls.minPrice.value;
-          const maxPrice = this.form.controls.maxPrice.value;
-          if (minPrice != null) body.minPrice = minPrice;
-          if (maxPrice != null) body.maxPrice = maxPrice;
-        }
-
 
         this.searchService.searchPerformancesByEventIds(body).subscribe({
           next: (perfs) => {
-            const list = (perfs ?? []) as PerformanceResultDto[];
+            console.log('RAW perfs from backend:', perfs);
+            console.log('RAW count:', (perfs ?? []).length);
+            console.log('fromPrice values:', (perfs ?? []).map(p => p.fromPrice));
 
-            const norm = (s?: string) => (s ?? '').toLowerCase().trim().replace(/\s+/g, ' ');
+            let list = (perfs ?? []) as PerformanceResultDto[];
+
+            // ✅ FRONT price-filter by performance.fromPrice (not standingPrice)
+            if (this.activeFilters.has('PRICE')) {
+              const min = this.form.controls.minPrice.value;
+              const max = this.form.controls.maxPrice.value;
+
+              const inRange = (p?: number) => {
+                if (p == null || Number.isNaN(p)) return false;
+                if (min != null && p < min) return false;
+                if (max != null && p > max) return false;
+                return true;
+              };
+
+              list = list.filter(p => inRange(p.fromPrice));
+            }
+
+            const norm = (s?: string) =>
+              (s ?? '').toLowerCase().trim().replace(/\s+/g, ' ');
+
             list.sort((a, b) =>
               norm(a.eventName).localeCompare(norm(b.eventName)) ||
               String(a.date).localeCompare(String(b.date)) ||
@@ -466,6 +487,7 @@ export class SearchFilterComponent implements OnInit {
             this.loading = false;
           }
         });
+
       },
       error: (e) => {
         console.error(e);
@@ -507,7 +529,7 @@ export class SearchFilterComponent implements OnInit {
       catchError((e) => {
         console.error(e);
         this.allEventsCache = [];
-        return of([] as EventDto[]);
+        return of([] as EventSearchResultDto[]);
       })
     );
   }

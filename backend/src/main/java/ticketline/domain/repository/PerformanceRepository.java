@@ -57,4 +57,26 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
         @Param("minPrice") Double minPrice,
         @Param("maxPrice") Double maxPrice
     );
+
+    @Query("""
+  select p.event.eventId as eventId, min(p.standingPrice) as minPrice
+  from Performance p
+  where p.event.eventId in :eventIds
+    and p.standingPrice is not null
+    and p.standingAvailability > 0
+  group by p.event.eventId
+""")
+    List<EventMinPriceProjection> minStandingPriceByEventIds(@Param("eventIds") List<Long> eventIds);
+
+
+    @Query("""
+    select p.performanceId as performanceId, min(p.standingPrice) as minPrice
+    from Performance p
+    where p.performanceId in :perfIds
+      and p.standingPrice is not null
+      and p.standingAvailability is not null
+      and p.standingAvailability > 0
+    group by p.performanceId
+  """)
+    List<PerformanceMinPriceProjection> minStandingPriceByPerformanceIds(@Param("perfIds") List<Long> perfIds);
 }

@@ -186,6 +186,10 @@
       <div class="meta">
         <div class="cat">{{ e.category }}</div>
 
+        <div class="price" *ngIf="e.fromPrice != null">
+          from {{ e.fromPrice | number:'1.0-0' }} €
+        </div>
+
         <div
           class="title2"
           [innerHTML]="e.title | highlight:(form.controls.query.value ?? '')">

@@ -9,16 +9,14 @@ import ticketline.api.mapper.SearchMapper;
 import ticketline.application.SearchService;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
-import ticketline.domain.repository.EventRepository;
-import ticketline.domain.repository.PerformanceRepository;
-import ticketline.domain.repository.SeatmapSeatJpaRepository;
-import ticketline.domain.repository.SeatmapSectorJpaRepository;
+import ticketline.domain.repository.*;
 import ticketline.infrastructure.Types.EventCategory;
 import ticketline.infrastructure.Types.VenueType;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class SearchServiceImpl implements SearchService {
@@ -30,14 +28,16 @@ public class SearchServiceImpl implements SearchService {
     private final SeatmapSectorJpaRepository seatmapSectorRepository;
     private final EventMapper eventMapper;
     private final SearchMapper searchMapper;
+    private final SearchPricingRepository searchPricingRepository;
 
-    public SearchServiceImpl(EventRepository eventRepository, PerformanceRepository performanceRepository, SeatmapSeatJpaRepository seatmapSeatRepository, SeatmapSectorJpaRepository seatmapSectorRepository, EventMapper eventMapper, SearchMapper searchMapper) {
+    public SearchServiceImpl(EventRepository eventRepository, PerformanceRepository performanceRepository, SeatmapSeatJpaRepository seatmapSeatRepository, SeatmapSectorJpaRepository seatmapSectorRepository, EventMapper eventMapper, SearchMapper searchMapper, SearchPricingRepository searchPricingRepository) {
         this.eventRepository = eventRepository;
         this.performanceRepository = performanceRepository;
         this.seatmapSeatRepository = seatmapSeatRepository;
         this.seatmapSectorRepository = seatmapSectorRepository;
         this.eventMapper = eventMapper;
         this.searchMapper = searchMapper;
+        this.searchPricingRepository = searchPricingRepository;
     }
 
 
@@ -102,7 +102,7 @@ public class SearchServiceImpl implements SearchService {
 
 
     @Override
-    public List<EventDto> searchEvents(EventSearchDto criteria) {
+    public List<EventSearchResultDto> searchEvents(EventSearchDto criteria) {
         if (criteria == null) {
             throw new IllegalArgumentException("criteria must not be null");
         }
@@ -113,17 +113,41 @@ public class SearchServiceImpl implements SearchService {
         EventCategory category = criteria.getCategory();
 
         Integer targetDuration = criteria.getDurationMinutes();
-        int tolerance = (criteria.getDurationToleranceMinutes() == null) ? 0 : criteria.getDurationToleranceMinutes();
+        int tolerance = (criteria.getDurationToleranceMinutes() == null)
+            ? 0
+            : criteria.getDurationToleranceMinutes();
 
-        return eventRepository.findAll().stream()
+        List<Event> filteredEvents = eventRepository.findAll().stream()
             .filter(e -> category == null || category.equals(e.getCategory()))
             .filter(e -> name == null || containsIgnoreCase(e.getTitle(), name))
             .filter(e -> keyword == null || containsIgnoreCase(e.getDescription(), keyword))
             .filter(e -> query == null || matchesEventQuery(e, query))
-            .filter(e -> targetDuration == null || durationWithinTolerance(e.getDuration(), targetDuration, tolerance))
-            .map(eventMapper::eventToDto)
+            .filter(e -> targetDuration == null
+                || durationWithinTolerance(e.getDuration(), targetDuration, tolerance))
+            .toList();
+
+        List<Long> eventIds = filteredEvents.stream()
+            .map(Event::getEventId)
+            .toList();
+
+        // min fromPrice in each eventId
+        Map<Long, Double> minPriceByEventId =
+            eventIds.isEmpty()
+                ? Map.of()
+                : searchPricingRepository.findMinPriceByEventIds(eventIds);
+
+
+        return filteredEvents.stream()
+            .map(event -> {
+                EventSearchResultDto dto =
+                    searchMapper.eventToSearchResultDto(event);
+
+                dto.setFromPrice(minPriceByEventId.get(event.getEventId())); // может быть null — ок
+                return dto;
+            })
             .toList();
     }
+
 
     private String normalize(String s) {
         if (s == null) return null;

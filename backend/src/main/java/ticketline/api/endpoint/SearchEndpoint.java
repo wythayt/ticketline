@@ -45,7 +45,7 @@ public class SearchEndpoint {
     }
 
     @PostMapping("/events")
-    public List<EventDto> searchEvents(@RequestBody EventSearchDto criteria) {
+    public List<EventSearchResultDto> searchEvents(@RequestBody EventSearchDto criteria) {
         return searchService.searchEvents(criteria);
     }
 

@@ -171,18 +171,29 @@ class SearchEndpointTest {
         criteria.setQuery("rock");
         criteria.setCategory(EventCategory.CONCERT);
 
+        EventSearchResultDto dto = new EventSearchResultDto();
+        dto.setId(1L);
+        dto.setTitle("Rock");
+        dto.setDescription("Desc");
+        dto.setImage("img");
+        dto.setOrganizationName("Org");
+        dto.setCategory(EventCategory.CONCERT);
+        dto.setFromPrice(20.0);
+
         when(searchService.searchEvents(any(EventSearchDto.class)))
-            .thenReturn(List.of(new EventDto(1L, "Rock", "Desc", "img", 90L, "Org", EventCategory.CONCERT)));
+            .thenReturn(List.of(dto));
 
         mockMvc.perform(post("/api/search/events")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(criteria)))
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-            .andExpect(jsonPath("$[0].title").value("Rock"));
+            .andExpect(jsonPath("$[0].title").value("Rock"))
+            .andExpect(jsonPath("$[0].fromPrice").value(20.0));
 
         verify(searchService).searchEvents(any(EventSearchDto.class));
     }
+
 
     @Test
     void searchEvents_invalidJson_returns400() throws Exception {

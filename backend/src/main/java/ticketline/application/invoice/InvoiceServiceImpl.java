@@ -199,14 +199,14 @@ public class InvoiceServiceImpl implements InvoiceService {
 
             int quantity = cartItem.getQuantity();
             double lineTotal = merch.getPrice() * quantity;
-            String qtyLabel = "Qty " + quantity;
             if (merch.getPriceType() == PriceType.POINTS) {
-                ii.setSeat(qtyLabel + " • " + (int) lineTotal + " points");
+                ii.setPerformanceDate((int) lineTotal + " pts");
+                ii.setSeat(String.valueOf(quantity));
                 ii.setPriceGross(0.0);
                 ii.setPriceNet(0.0);
                 ii.setPriceVat(0.0);
             } else {
-                ii.setSeat(qtyLabel);
+                ii.setSeat("Qty " + quantity);
                 double net = lineTotal / (1.0 + MERCH_VAT_RATE);
                 double vat = lineTotal - net;
                 ii.setPriceGross(round2(lineTotal));

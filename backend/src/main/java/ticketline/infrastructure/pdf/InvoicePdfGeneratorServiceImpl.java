@@ -369,18 +369,18 @@ public class InvoicePdfGeneratorServiceImpl implements InvoicePdfGeneratorServic
         itemsTitle.setSpacingAfter(8);
         doc.add(itemsTitle);
 
-        PdfPTable table = new PdfPTable(new float[]{220, 160, 80});
+        PdfPTable table = new PdfPTable(new float[]{220, 80, 120});
         table.setWidthPercentage(100);
         table.setHeaderRows(1);
 
         addHeaderCell(table, "Item", bold, Element.ALIGN_LEFT);
+        addHeaderCell(table, "Qty", bold, Element.ALIGN_LEFT);
         addHeaderCell(table, "Points", bold, Element.ALIGN_LEFT);
-        addHeaderCell(table, "Amount", bold, Element.ALIGN_RIGHT);
 
         for (InvoicePdfItemData item : items) {
             addBodyCell(table, safe(item.getItemName()), normal, Element.ALIGN_LEFT);
             addBodyCell(table, safe(item.getSeat()), normal, Element.ALIGN_LEFT);
-            addBodyCell(table, formatEur(item.getPriceGross()), normal, Element.ALIGN_RIGHT);
+            addBodyCell(table, safe(item.getPerformanceDate()), normal, Element.ALIGN_LEFT);
         }
 
         table.setSpacingAfter(14);

@@ -25,4 +25,24 @@ MERGE INTO app_user (email, first_name, last_name, password_hash, role,
 
     ('testuser@example.com', 'Test', 'User',
     '$2a$10$x7W.6C3lZ8S6V5NGJtEWGe5X0H3bT3vNeTygc6iNHy1gjlDWTJ7ne',
-    'CUSTOMER', 0, FALSE, 0, NULL, NULL, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, NULL, FALSE);
+    'CUSTOMER', 0, FALSE, 0, NULL, NULL, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, NULL, FALSE),
+
+    ('marina@example.com', 'Marina', 'Klein',
+    '$2a$10$2q5sE2nC7H6pAqP4b0w0D.0w3pB2bS8qU8s1m3i9gM3mF3y1h2xIy',
+    'CUSTOMER', 0, FALSE, 0, NULL, NULL, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, NULL, FALSE),
+
+    ('liam@example.com', 'Liam', 'Hughes',
+    '$2a$10$2q5sE2nC7H6pAqP4b0w0D.0w3pB2bS8qU8s1m3i9gM3mF3y1h2xIy',
+    'CUSTOMER', 0, FALSE, 0, NULL, NULL, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, NULL, FALSE),
+
+    ('nora@example.com', 'Nora', 'Fischer',
+    '$2a$10$2q5sE2nC7H6pAqP4b0w0D.0w3pB2bS8qU8s1m3i9gM3mF3y1h2xIy',
+    'CUSTOMER', 0, FALSE, 0, NULL, NULL, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, NULL, FALSE),
+
+    ('admin.ops@example.com', 'Olivia', 'Ops',
+    '$2a$10$2q5sE2nC7H6pAqP4b0w0D.0w3pB2bS8qU8s1m3i9gM3mF3y1h2xIy',
+    'ADMIN', 0, FALSE, 0, NULL, NULL, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, NULL, FALSE),
+
+    ('admin.support@example.com', 'Sam', 'Support',
+    '$2a$10$2q5sE2nC7H6pAqP4b0w0D.0w3pB2bS8qU8s1m3i9gM3mF3y1h2xIy',
+    'ADMIN', 0, FALSE, 0, NULL, NULL, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, NULL, FALSE);

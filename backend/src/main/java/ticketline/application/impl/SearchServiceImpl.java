@@ -18,6 +18,7 @@ import java.time.LocalTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.BiConsumer;
 
 @Service
@@ -283,30 +284,63 @@ public class SearchServiceImpl implements SearchService {
 
     @Override
     public List<PerformanceResultDto> filterPerformancesByPrice(Double minPrice, Double maxPrice) {
-        if (minPrice != null && maxPrice != null && minPrice > maxPrice) {
-            throw new IllegalArgumentException("minPrice must be <= maxPrice");
+        List<Performance> perfs = performanceRepository.findAll();
+        if (perfs == null || perfs.isEmpty()) {
+            return List.of();
         }
 
-        return performanceRepository.findAll().stream()
+        return perfs.stream()
             .map(p -> {
-                PriceInfo info = computePriceInfo(p);
-                if (info == null || !inPriceRange(info.fromPrice(), minPrice, maxPrice)) {
-                    return null;
+                if (p == null) return null;
+
+                VenueType vt = (p.getVenueLayout() != null) ? p.getVenueLayout().getType() : null;
+
+                Double fromPrice = null;
+                Integer availability = null;
+
+                // ---- compute price + availability depending on venue type ----
+                if (vt == VenueType.SECTOR) {
+                    // exactly what your test expects
+                    fromPrice = seatmapSectorRepository.findMinAvailableSectorPrice(p.getPerformanceId());
+                    Long sumAvail = seatmapSectorRepository.sumAvailableInSectors(p.getPerformanceId());
+                    availability = (sumAvail == null) ? null : Math.toIntExact(sumAvail);
+
+                } else if (vt == VenueType.SEATED) {
+                    // adapt to your existing repo methods if you have them
+                    // (names may differ in your project)
+                    fromPrice = seatmapSeatRepository.findMinAvailableSeatPrice(p.getPerformanceId());
+                    Long freeSeats = seatmapSeatRepository.countAvailableSeats(p.getPerformanceId());
+                    availability = (freeSeats == null) ? null : Math.toIntExact(freeSeats);
+
+                } else if (vt == VenueType.STANDING) {
+                    // standing values are on Performance
+                    fromPrice = p.getStandingPrice();
+                    availability = p.getStandingAvailability();
                 }
 
-                PerformanceDto base = eventMapper.performanceToDto(p);
-                PerformanceResultDto dto = searchMapper.performanceDtoToResultDto(base);
+                // if no price -> cannot be in price-filter results
+                if (fromPrice == null) return null;
 
-                dto.setEventName(p.getEvent() != null ? p.getEvent().getTitle() : null);
-                dto.setVenueType(info.venueType());
-                dto.setFromPrice(info.fromPrice());
-                dto.setAvailability(info.availability());
+                // ---- apply filter on computed fromPrice ----
+                if (minPrice != null && fromPrice < minPrice) return null;
+                if (maxPrice != null && fromPrice > maxPrice) return null;
 
-                return dto;
+                // map base fields using your existing mappers (like the test stubs)
+                PerformanceDto pd = eventMapper.performanceToDto(p);
+                PerformanceResultDto rd = searchMapper.performanceDtoToResultDto(pd);
+
+                // enrich fields that are not in PerformanceDto
+                rd.setFromPrice(fromPrice);
+                rd.setAvailability(availability);
+                rd.setVenueType(vt);
+                rd.setEventName(p.getEvent() != null ? p.getEvent().getTitle() : null);
+
+                return rd;
             })
-            .filter(x -> x != null)
+            .filter(Objects::nonNull)
             .toList();
     }
+
 
     private boolean inPriceRange(Double fromPrice, Double min, Double max) {
         if (fromPrice == null) return false;

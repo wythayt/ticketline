@@ -49,6 +49,7 @@ public class Event {
 
     private String image;
 
+    @Column(name = "popularity_score", nullable = false, columnDefinition = "integer default 0")
     private int popularityScore;
 
     public Long getEventId() {

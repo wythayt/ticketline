@@ -38,6 +38,7 @@ import java.util.List;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -112,7 +113,7 @@ class EventIntegrationTest {
             "Ticketline",
             List.<InvoiceItemDTO>of()
         );
-        when(invoiceService.createInvoice(anyLong(), anyString(), anyList()))
+        when(invoiceService.createInvoice(anyLong(), anyString(), anyList(), anyList(), anyInt()))
             .thenReturn(invoiceDto);
         when(invoiceService.getInvoicePdf(anyLong())).thenReturn(new byte[0]);
     }

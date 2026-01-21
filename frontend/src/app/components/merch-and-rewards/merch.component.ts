@@ -1,8 +1,10 @@
-import {Component, OnDestroy, OnInit} from '@angular/core';
+import {Component, ElementRef, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {ActivatedRoute, NavigationEnd, Router, RouterLink} from '@angular/router';
 import {filter, Subject, takeUntil} from 'rxjs';
 import {MerchDto, MerchService, MerchTab} from '../../services/merch-and-rewards/merch.service';
+import {UserAuthService} from '../../services/user-auth/user-auth.service';
+import {NotificationService} from '../../core/notification.service';
 
 type QtyById = Record<number, number>;
 type BusyById = Record<number, boolean>;
@@ -17,6 +19,7 @@ type CartIdByMerchId = Record<number, number>;
 })
 export class MerchComponent implements OnInit, OnDestroy {
   points = 0;
+  pointsEnabled = false;
 
   tab: MerchTab = 'ALL';
   loading = true;
@@ -30,13 +33,19 @@ export class MerchComponent implements OnInit, OnDestroy {
   busy: BusyById = {};
 
   visibleCount = 6;
+  @ViewChild('grid') private grid?: ElementRef<HTMLDivElement>;
+  @ViewChild('moreButton') private moreButton?: ElementRef<HTMLButtonElement>;
+  gridMaxHeight: number | null = null;
+  gridAnimating = false;
 
   private readonly destroy$ = new Subject<void>();
 
   constructor(
     protected readonly merchService: MerchService,
     private readonly route: ActivatedRoute,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly authService: UserAuthService,
+    private readonly notify: NotificationService
   ) {
   }
 
@@ -59,7 +68,10 @@ export class MerchComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe(() => {
-        if (this.router.url.startsWith('/merch')) this.refreshPoints();
+        if (this.router.url.startsWith('/merch')) {
+          this.refreshPoints();
+          this.reloadCart();
+        }
       });
 
     this.refreshPoints();
@@ -85,23 +97,32 @@ export class MerchComponent implements OnInit, OnDestroy {
   }
 
   private refreshPoints(): void {
+    if (!this.authService.isAuthenticated()) {
+      this.pointsEnabled = false;
+      this.points = 0;
+      return;
+    }
+
+    this.pointsEnabled = true;
     this.merchService.getPoints().subscribe({
       next: (p) => (this.points = p),
-      error: () => (this.points = 0),
+      error: () => {
+        this.points = 0;
+        this.pointsEnabled = false;
+      },
     });
   }
 
   hasEnoughPoints(item: MerchDto): boolean {
     if (!this.merchService.isReward(item)) return true;
-    const cost = Number(item.price ?? 0);
-    return this.points >= cost;
+    return this.canAffordReward(item, 1);
   }
 
   canAdd(item: MerchDto): boolean {
     if (this.isBusy(item.id)) return false;
     if (this.stock(item) <= 0) return false;
     if (this.getQty(item.id) > 0) return true;
-    return this.hasEnoughPoints(item);
+    return this.canAffordReward(item, 1);
   }
 
   private reloadCart(): void {
@@ -150,12 +171,14 @@ export class MerchComponent implements OnInit, OnDestroy {
     return this.filtered.slice(0, this.visibleCount);
   }
 
-  showMore(): void {
-    this.visibleCount = Math.min(this.visibleCount + 6, this.filtered.length);
-  }
+  toggleVisible(): void {
+    const button = this.moreButton?.nativeElement;
+    const prevTop = button?.getBoundingClientRect().top ?? null;
+    const nextCount = this.visibleCount < this.filtered.length
+      ? Math.min(this.visibleCount + 6, this.filtered.length)
+      : 6;
 
-  showLess(): void {
-    this.visibleCount = 6;
+    this.animateGridTo(nextCount, prevTop);
   }
 
   getQty(id: number): number {
@@ -172,8 +195,15 @@ export class MerchComponent implements OnInit, OnDestroy {
 
   canInc(item: MerchDto): boolean {
     if (!this.canAdd(item)) return false;
+    const nextQty = this.getQty(item.id) + 1;
+    if (nextQty > this.stock(item)) return false;
+    return this.canAffordReward(item, nextQty);
+  }
+
+  canIncStock(item: MerchDto): boolean {
     return this.getQty(item.id) < this.stock(item);
   }
+
 
   canDec(item: MerchDto): boolean {
     return this.getQty(item.id) > 0;
@@ -205,9 +235,13 @@ export class MerchComponent implements OnInit, OnDestroy {
   }
 
   inc(item: MerchDto): void {
-    if (this.isBusy(item.id) || !this.canInc(item)) return;
+    if (this.isBusy(item.id) || !this.canIncStock(item)) return;
 
     const nextQty = this.getQty(item.id) + 1;
+    if (!this.canAffordReward(item, nextQty)) {
+      this.notify.error('Not enough points for another item.');
+      return;
+    }
     this.busy[item.id] = true;
 
     this.merchService.setQty(item.id, nextQty).subscribe({
@@ -267,5 +301,61 @@ export class MerchComponent implements OnInit, OnDestroy {
 
   imageUrl(item: MerchDto): string | null {
     return this.merchService.merchImageUrl(item.imageId);
+  }
+
+  onGridTransitionEnd(event: TransitionEvent): void {
+    if (event.propertyName !== 'max-height') return;
+    this.gridAnimating = false;
+    this.gridMaxHeight = null;
+  }
+
+  private animateGridTo(nextCount: number, prevButtonTop: number | null): void {
+    const gridEl = this.grid?.nativeElement;
+    if (!gridEl) {
+      this.visibleCount = nextCount;
+      return;
+    }
+
+    const prevHeight = gridEl.getBoundingClientRect().height;
+    this.gridAnimating = true;
+    this.gridMaxHeight = prevHeight;
+    this.visibleCount = nextCount;
+
+    requestAnimationFrame(() => {
+      const nextHeight = gridEl.scrollHeight;
+      this.gridMaxHeight = nextHeight;
+      this.adjustScrollPosition(prevButtonTop);
+    });
+  }
+
+  private adjustScrollPosition(prevButtonTop: number | null): void {
+    const button = this.moreButton?.nativeElement;
+    if (!button || prevButtonTop === null) return;
+
+    requestAnimationFrame(() => {
+      const nextTop = button.getBoundingClientRect().top;
+      const delta = nextTop - prevButtonTop;
+      if (Math.abs(delta) < 1) return;
+      window.scrollBy({top: delta, left: 0, behavior: 'smooth'});
+    });
+  }
+
+  canAffordReward(item: MerchDto, nextQty: number): boolean {
+    if (!this.merchService.isReward(item)) return true;
+    const unitCost = Number(item.price ?? 0);
+    const used = this.rewardPointsUsed(item.id);
+    return used + unitCost * nextQty <= this.points;
+  }
+
+  private rewardPointsUsed(excludeId?: number): number {
+    let total = 0;
+    for (const [idKey, qty] of Object.entries(this.qty)) {
+      const id = Number(idKey);
+      if (excludeId === id) continue;
+      const item = this.items.find((candidate) => candidate.id === id);
+      if (!item || !this.merchService.isReward(item)) continue;
+      total += Number(item.price ?? 0) * qty;
+    }
+    return total;
   }
 }

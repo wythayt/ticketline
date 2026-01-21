@@ -10,4 +10,5 @@ export interface CheckoutDto {
   expiresAt: string;
   secondsLeft: number;
   totalPrice: number;
+  rewardPointsDiscount: number;
 }

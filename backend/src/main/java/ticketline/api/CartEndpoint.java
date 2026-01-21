@@ -230,6 +230,28 @@ public class CartEndpoint {
         return itemCount;
     }
 
+    @GetMapping("/pointsDiscount")
+    public int getPointsDiscount(Authentication authentication) {
+        Long userId = resolveUserId(authentication);
+        if (userId == null) {
+            return 0;
+        }
+        LOG.info("GET /api/cart/pointsDiscount - userId={}", userId);
+        int applied = cartService.getRewardPointsDiscount(userId);
+        LOG.info("GET /api/cart/pointsDiscount - userId={}, applied={}", userId, applied);
+        return applied;
+    }
+
+    @PostMapping("/pointsDiscount")
+    public void setPointsDiscount(Authentication authentication, @RequestParam("points") int points) {
+        Long userId = resolveUserId(authentication);
+        if (userId == null) {
+            return;
+        }
+        LOG.info("POST /api/cart/pointsDiscount - userId={}, points={}", userId, points);
+        cartService.setRewardPointsDiscount(userId, points);
+    }
+
 
     /**
      * Resolves the user ID from the given Authentication.

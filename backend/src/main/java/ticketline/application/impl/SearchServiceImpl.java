@@ -285,61 +285,70 @@ public class SearchServiceImpl implements SearchService {
     @Override
     public List<PerformanceResultDto> filterPerformancesByPrice(Double minPrice, Double maxPrice) {
         List<Performance> perfs = performanceRepository.findAll();
-        if (perfs == null || perfs.isEmpty()) {
-            return List.of();
-        }
 
         return perfs.stream()
             .map(p -> {
-                if (p == null) return null;
+                VenueType type = (p.getVenueLayout() != null ? p.getVenueLayout().getType() : null);
 
-                VenueType vt = (p.getVenueLayout() != null) ? p.getVenueLayout().getType() : null;
+                Double from;
+                Integer avail;
 
-                Double fromPrice = null;
-                Integer availability = null;
+                if (type == VenueType.SECTOR) {
+                    from = seatmapSectorRepository.findMinAvailableSectorPrice(p.getPerformanceId());
+                    Long a = seatmapSectorRepository.sumAvailableInSectors(p.getPerformanceId());
+                    avail = (a == null ? null : a.intValue());
 
-                // ---- compute price + availability depending on venue type ----
-                if (vt == VenueType.SECTOR) {
-                    // exactly what your test expects
-                    fromPrice = seatmapSectorRepository.findMinAvailableSectorPrice(p.getPerformanceId());
-                    Long sumAvail = seatmapSectorRepository.sumAvailableInSectors(p.getPerformanceId());
-                    availability = (sumAvail == null) ? null : Math.toIntExact(sumAvail);
+                } else if (type == VenueType.SEATED) {
+                    from = seatmapSeatRepository.findMinAvailableSeatPrice(p.getPerformanceId());
+                    Long a = seatmapSeatRepository.countAvailableSeats(p.getPerformanceId());
+                    avail = (a == null ? null : a.intValue());
 
-                } else if (vt == VenueType.SEATED) {
-                    // adapt to your existing repo methods if you have them
-                    // (names may differ in your project)
-                    fromPrice = seatmapSeatRepository.findMinAvailableSeatPrice(p.getPerformanceId());
-                    Long freeSeats = seatmapSeatRepository.countAvailableSeats(p.getPerformanceId());
-                    availability = (freeSeats == null) ? null : Math.toIntExact(freeSeats);
-
-                } else if (vt == VenueType.STANDING) {
-                    // standing values are on Performance
-                    fromPrice = p.getStandingPrice();
-                    availability = p.getStandingAvailability();
+                } else {
+                    // STANDING / null -> fallback
+                    from = p.getStandingPrice();
+                    avail = p.getStandingAvailability();
                 }
 
-                // if no price -> cannot be in price-filter results
-                if (fromPrice == null) return null;
-
-                // ---- apply filter on computed fromPrice ----
-                if (minPrice != null && fromPrice < minPrice) return null;
-                if (maxPrice != null && fromPrice > maxPrice) return null;
-
-                // map base fields using your existing mappers (like the test stubs)
-                PerformanceDto pd = eventMapper.performanceToDto(p);
-                PerformanceResultDto rd = searchMapper.performanceDtoToResultDto(pd);
-
-                // enrich fields that are not in PerformanceDto
-                rd.setFromPrice(fromPrice);
-                rd.setAvailability(availability);
-                rd.setVenueType(vt);
-                rd.setEventName(p.getEvent() != null ? p.getEvent().getTitle() : null);
-
-                return rd;
+                return new PerformancePriceRow(p, type, from, avail);
             })
-            .filter(Objects::nonNull)
+            // FILTER FIRST (важно для теста outsideRange_excluded)
+            .filter(r -> r.fromPrice != null)
+            .filter(r -> minPrice == null || r.fromPrice >= minPrice)
+            .filter(r -> maxPrice == null || r.fromPrice <= maxPrice)
+            // MAP AFTER FILTER
+            .map(r -> {
+                Performance p = r.performance;
+
+                PerformanceDto pd = eventMapper.performanceToDto(p);
+                PerformanceResultDto dto = searchMapper.performanceDtoToResultDto(pd);
+
+                dto.setPerformanceId(p.getPerformanceId());
+                dto.setEventName(p.getEvent() != null ? p.getEvent().getTitle() : null);
+
+                dto.setVenueType(r.venueType);
+                dto.setFromPrice(r.fromPrice);
+                dto.setAvailability(r.availability);
+
+                return dto;
+            })
             .toList();
     }
+
+    private static final class PerformancePriceRow {
+        final Performance performance;
+        final VenueType venueType;
+        final Double fromPrice;
+        final Integer availability;
+
+        PerformancePriceRow(Performance performance, VenueType venueType, Double fromPrice, Integer availability) {
+            this.performance = performance;
+            this.venueType = venueType;
+            this.fromPrice = fromPrice;
+            this.availability = availability;
+        }
+    }
+
+
 
 
     private boolean inPriceRange(Double fromPrice, Double min, Double max) {

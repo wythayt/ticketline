@@ -12,7 +12,7 @@ import ticketline.application.auth.password_reset.PasswordResetService;
 import ticketline.application.auth.password_reset.ResetInitiator;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
-import ticketline.infrastructure.exception.unchecked.NotFoundException;
+import ticketline.infrastructure.exception.NotFoundException;
 
 import java.util.List;
 

@@ -36,7 +36,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     User findByEmail(String mail);
 
-    // TODO: implement admin user search query with filters.
-    @Query("select u from User u where 1 = 0")
+    @Query("""
+        select u from User u
+        where (:emailLike is null or :emailLike = '' or lower(u.email) like lower(concat('%', :emailLike, '%')))
+          and (:role is null or :role = '' or lower(u.role) = lower(:role))
+        """)
     java.util.List<User> searchAdminUsers(@Param("emailLike") String emailLike, @Param("role") String role);
 }

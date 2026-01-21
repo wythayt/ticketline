@@ -1,6 +1,5 @@
 package ticketline.api.endpoint.admin;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ticketline.api.dto.admin.UserSearchResultDto;
@@ -28,26 +27,42 @@ public class AdminUserEndpoint {
         @RequestParam(name = "page", required = false) Integer page,
         @RequestParam(name = "size", required = false) Integer size
     ) {
-        // TODO: implement admin search endpoint with pagination rules.
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).body(List.of());
+        if (showAll && (page == null || size == null)) {
+            throw new IllegalArgumentException("showAll=true requires page and size");
+        }
+
+        int pageValue = page == null ? 0 : Math.max(0, page);
+        int sizeValue = size == null ? 50 : size;
+        if (sizeValue <= 0) {
+            sizeValue = 50;
+        }
+
+        List<UserSearchResultDto> all = adminUserService.search(emailLike, role, status, showAll);
+        int fromIndex = pageValue * sizeValue;
+        if (fromIndex >= all.size()) {
+            return ResponseEntity.ok(List.of());
+        }
+        int toIndex = Math.min(fromIndex + sizeValue, all.size());
+        List<UserSearchResultDto> slice = all.subList(fromIndex, toIndex);
+        return ResponseEntity.ok(slice);
     }
 
     @PostMapping("/{id}/lock")
     public ResponseEntity<Void> lock(@PathVariable("id") Long id, Principal principal) {
-        // TODO: implement lock endpoint once service logic is ready.
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        adminUserService.lockUser(id, principal == null ? null : principal.getName());
+        return ResponseEntity.ok().build();
     }
 
     @Deprecated
     @PostMapping("/{id}/unlock")
     public ResponseEntity<Void> unlock(@PathVariable("id") Long id, Principal principal) {
-        // TODO: implement unlock endpoint once service logic is ready.
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        adminUserService.unlockUser(id, principal == null ? null : principal.getName());
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/{id}/password-reset")
     public ResponseEntity<Void> passwordReset(@PathVariable("id") Long id, Principal principal) {
-        // TODO: implement password reset endpoint once service logic is ready.
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        adminUserService.requestPasswordReset(id, principal == null ? null : principal.getName());
+        return ResponseEntity.ok().build();
     }
 }

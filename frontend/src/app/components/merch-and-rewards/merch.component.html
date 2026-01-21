@@ -75,9 +75,17 @@
     </div>
 
     <ng-template #merchGrid>
-      <div class="grid">
+      <div
+        #grid
+        class="grid"
+        [class.grid--animating]="gridAnimating"
+        [style.maxHeight.px]="gridMaxHeight"
+        (transitionend)="onGridTransitionEnd($event)"
+      >
         <article class="card" *ngFor="let item of visibleItems()">
-          <div class="card__price">{{ priceText(item) }}</div>
+          <div class="card__price">
+            <span class="card__priceBadge">{{ priceText(item) }}</span>
+          </div>
 
           <div class="card__imgWrap"
                [class.card__imgWrap--disabled]="merchService.isReward(item) && !hasEnoughPoints(item) && getQty(item.id) === 0">
@@ -124,7 +132,8 @@
                 <button
                   class="stepper__btn"
                   type="button"
-                  [disabled]="isBusy(item.id) || !canInc(item)"
+                  [class.stepper__btn--blocked]="!canAffordReward(item, getQty(item.id) + 1)"
+                  [disabled]="isBusy(item.id) || !canIncStock(item)"
                   (click)="inc(item)"
                 >+
                 </button>
@@ -136,9 +145,10 @@
 
       <div class="more" *ngIf="filtered.length > 6">
         <button
+          #moreButton
           class="more__btn"
           type="button"
-          (click)="visibleCount < filtered.length ? showMore() : showLess()"
+          (click)="toggleVisible()"
         >
           {{ visibleCount < filtered.length ? 'SHOW MORE' : 'SHOW LESS' }}
         </button>

@@ -391,36 +391,11 @@ export class SearchFilterComponent implements OnInit {
           }
         }
 
-        // ===== PRICE (local) =====
-        if (this.activeFilters.has('PRICE')) {
-          const minPrice = this.form.controls.minPrice.value;
-          const maxPrice = this.form.controls.maxPrice.value;
-
-          const getFromPrice = (e: any): number | null => {
-            const v = e?.fromPrice ?? e?.minPrice ?? e?.priceFrom ?? null;
-            return typeof v === 'number' ? v : (v != null ? Number(v) : null);
-          };
-
-          if (minPrice != null) {
-            events = events.filter(e => {
-              const p = getFromPrice(e);
-              return p != null && p >= minPrice;
-            });
-          }
-          if (maxPrice != null) {
-            events = events.filter(e => {
-              const p = getFromPrice(e);
-              return p != null && p <= maxPrice;
-            });
-          }
-        }
-
 
         const eventIds = (events ?? [])
           .map(e => e?.id ?? e?.eventId)        // <-- ВАЖНО: проверь поле ID в твоём EventDto
           .filter((id: any) => id != null);
 
-        // если ничего не нашли — просто очищаем список
         if (!eventIds.length) {
           this.performances = [];
           this.events = [];
@@ -453,7 +428,7 @@ export class SearchFilterComponent implements OnInit {
 
             let list = (perfs ?? []) as PerformanceResultDto[];
 
-            // ✅ FRONT price-filter by performance.fromPrice (not standingPrice)
+            // FRONT price-filter by performance.fromPrice (not standingPrice)
             if (this.activeFilters.has('PRICE')) {
               const min = this.form.controls.minPrice.value;
               const max = this.form.controls.maxPrice.value;

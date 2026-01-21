@@ -43,5 +43,26 @@ public class SearchPricingRepository {
 
         return out;
     }
+
+    public Map<Long, Double> findMinPriceByPerformanceIds(List<Long> performanceIds) {
+        Map<Long, Double> out = new HashMap<>();
+
+        BiConsumer<Long, Double> putMin = (perfId, price) -> {
+            if (perfId == null || price == null) return;
+            out.merge(perfId, price, Math::min);
+        };
+
+        performanceRepository.minStandingPriceByPerformanceIds(performanceIds)
+            .forEach(r -> putMin.accept(r.getPerformanceId(), r.getMinPrice()));
+
+        seatmapSectorRepo.minSectorPriceByPerformanceIds(performanceIds)
+            .forEach(r -> putMin.accept(r.getPerformanceId(), r.getMinPrice()));
+
+        seatmapSeatRepo.minSeatPriceByPerformanceIds(performanceIds)
+            .forEach(r -> putMin.accept(r.getPerformanceId(), r.getMinPrice()));
+
+        return out;
+    }
+
 }
 

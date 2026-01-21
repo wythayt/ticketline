@@ -15,8 +15,10 @@ import ticketline.infrastructure.Types.VenueType;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 
 @Service
 public class SearchServiceImpl implements SearchService {
@@ -407,15 +409,26 @@ public class SearchServiceImpl implements SearchService {
         String city = blankToNull(req.getCity());
         String venue = blankToNull(req.getVenue());
 
-        var perfs = performanceRepository.findByEventIdsWithFilters(
+        // Variant B/B+: НЕ передаём min/max в репо (оно фильтрует по standingPrice)
+        List<Performance> perfs = performanceRepository.findByEventIdsWithFilters(
             req.getEventIds(),
             date,
             time,
             city,
             venue,
-            req.getMinPrice(),
-            req.getMaxPrice()
+            null,
+            null
         );
+
+        if (perfs.isEmpty()) {
+            return List.of();
+        }
+
+        List<Long> perfIds = perfs.stream()
+            .map(Performance::getPerformanceId)
+            .toList();
+
+        Map<Long, Double> minPriceByPerfId = searchPricingRepository.findMinPriceByPerformanceIds(perfIds);
 
         return perfs.stream().map(p -> {
             PerformanceResultDto dto = new PerformanceResultDto();
@@ -425,12 +438,10 @@ public class SearchServiceImpl implements SearchService {
             dto.setTime(p.getTime());
             dto.setCity(p.getCity());
             dto.setVenue(p.getVenue());
+            dto.setVenueType(p.getVenueLayout() != null ? p.getVenueLayout().getType() : null);
 
-
-            dto.setFromPrice(p.getStandingPrice());
-            dto.setAvailability(p.getStandingAvailability());
-            dto.setVenueType(p.getVenueLayout().getType());
-
+            dto.setFromPrice(minPriceByPerfId.get(p.getPerformanceId()));
+            dto.setAvailability(p.getStandingAvailability()); // оставляем как было
 
             return dto;
         }).toList();

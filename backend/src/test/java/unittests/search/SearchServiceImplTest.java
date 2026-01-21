@@ -52,6 +52,12 @@ public class SearchServiceImplTest {
 
 
     @Mock
+    private SeatmapSeatJpaRepository seatmapSeatJpaRepository;
+
+    @Mock
+    private SeatmapSectorJpaRepository seatmapSectorJpaRepository;
+
+    @Mock
     private SearchPricingRepository searchPricingRepository;
 
     @Test
@@ -971,7 +977,7 @@ public class SearchServiceImplTest {
         assertNotNull(res);
         assertTrue(res.isEmpty());
 
-        verifyNoInteractions(performanceRepository);
+        verifyNoInteractions(performanceRepository, seatmapSectorJpaRepository, seatmapSeatJpaRepository);
     }
 
     @Test
@@ -987,7 +993,7 @@ public class SearchServiceImplTest {
         assertNotNull(res);
         assertTrue(res.isEmpty());
 
-        verifyNoInteractions(performanceRepository);
+        verifyNoInteractions(performanceRepository, seatmapSectorJpaRepository, seatmapSeatJpaRepository);
     }
 
 
@@ -998,14 +1004,13 @@ public class SearchServiceImplTest {
         req.setEventIds(List.of(10L, 20L));
         req.setDate("2026-01-18");
         req.setTime("19:30");
-        req.setCity("  vieNNa  ");   // проверим trim + blankToNull
+        req.setCity("  vieNNa  ");
         req.setVenue("  Stadthalle ");
         req.setMinPrice(10.0);
         req.setMaxPrice(99.0);
 
-        // domain objects
         Event e = new Event();
-        e.setTitle("Festival Live"); // ты берешь title
+        e.setTitle("Festival Live");
 
         VenueLayout layout = new VenueLayout();
         layout.setType(VenueType.STANDING);
@@ -1025,11 +1030,15 @@ public class SearchServiceImplTest {
             eq(List.of(10L, 20L)),
             eq(LocalDate.of(2026, 1, 18)),
             eq(LocalTime.of(19, 30)),
-            eq("vieNNa".trim()),       // после blankToNull + trim остается "vieNNa"
+            eq("vieNNa".trim()),
             eq("Stadthalle"),
-            eq(10.0),
-            eq(99.0)
+            isNull(),
+            isNull()
         )).thenReturn(List.of(p));
+
+        //mock pricing repo instead of 3 repo calls
+        when(searchPricingRepository.findMinPriceByPerformanceIds(eq(List.of(777L))))
+            .thenReturn(Map.of(777L, 34.0));
 
         // when
         List<PerformanceResultDto> res = searchService.performancesByEventIds(req);
@@ -1045,22 +1054,26 @@ public class SearchServiceImplTest {
         assertEquals("Vienna", dto.getCity());
         assertEquals("Stadthalle", dto.getVenue());
 
-        assertEquals(55.0, dto.getFromPrice());
+        assertEquals(34.0, dto.getFromPrice());
         assertEquals(123, dto.getAvailability());
         assertEquals(VenueType.STANDING, dto.getVenueType());
 
-        // И главное: репо вызван 1 раз с теми же аргументами
         verify(performanceRepository, times(1)).findByEventIdsWithFilters(
             eq(List.of(10L, 20L)),
             eq(LocalDate.of(2026, 1, 18)),
             eq(LocalTime.of(19, 30)),
             eq("vieNNa".trim()),
             eq("Stadthalle"),
-            eq(10.0),
-            eq(99.0)
+            isNull(),
+            isNull()
         );
-        verifyNoMoreInteractions(performanceRepository);
+
+        verify(searchPricingRepository, times(1)).findMinPriceByPerformanceIds(eq(List.of(777L)));
+
+        verifyNoMoreInteractions(performanceRepository, searchPricingRepository);
     }
+
+
 
     @Test
     void performancesByEventIds_blankCityVenue_passesNullToRepo() {
@@ -1096,5 +1109,20 @@ public class SearchServiceImplTest {
             isNull(),
             isNull()
         );
+
+        // perfs empty => no min-price calls
+        verify(performanceRepository, never()).minStandingPriceByPerformanceIds(any());
+        verifyNoInteractions(seatmapSectorJpaRepository, seatmapSeatJpaRepository);
+
+        verifyNoMoreInteractions(performanceRepository);
     }
+
+
+    private static PerformanceMinPriceProjection proj(Long id, Double price) {
+        return new PerformanceMinPriceProjection() {
+            @Override public Long getPerformanceId() { return id; }
+            @Override public Double getMinPrice() { return price; }
+        };
+    }
+
 }

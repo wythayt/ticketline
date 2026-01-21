@@ -131,8 +131,8 @@ public class AdminUserServiceImpl implements AdminUserService {
             return true;
         }
         return switch (statusFilter) {
-            case ACTIVE -> !user.isActivationPending();
-            case INACTIVE -> user.isActivationPending();
+            case ACTIVE -> isActiveUser(user);
+            case INACTIVE -> !isActiveUser(user);
             case LOCKED -> user.isLocked();
         };
     }
@@ -157,12 +157,23 @@ public class AdminUserServiceImpl implements AdminUserService {
         dto.setEmail(user.getEmail());
         dto.setRole(user.getRole());
         dto.setLocked(user.isLocked());
-        dto.setActive(!user.isActivationPending());
+        dto.setActive(isActiveUser(user));
         dto.setLastLoginAt(user.getLastLoginAt());
         dto.setCreatedAt(user.getCreatedAt());
         dto.setLockTimestamp(user.getLockTimestamp());
         dto.setLockReason(user.getLockReason());
         return dto;
+    }
+
+    private boolean isActiveUser(User user) {
+        if (user.isActivationPending()) {
+            return false;
+        }
+        OffsetDateTime lastLoginAt = user.getLastLoginAt();
+        if (lastLoginAt == null) {
+            return false;
+        }
+        return lastLoginAt.isAfter(OffsetDateTime.now().minusYears(1));
     }
 
     private String normalize(String value) {

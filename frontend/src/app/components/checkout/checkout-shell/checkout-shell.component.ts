@@ -7,6 +7,7 @@ import {CheckoutService} from '../../../services/checkout.service';
 import {CheckoutDto} from '../../../dtos/checkout';
 import {UserAuthService} from '../../../services/user-auth/user-auth.service';
 import {NotificationService} from '../../../core/notification.service';
+import {CartService} from '../../../services/cart.service';
 
 @Component({
   selector: 'app-checkout-shell',
@@ -22,6 +23,7 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
   checkout?: CheckoutDto;
   checkoutId?: number;
   displaySecondsLeft = 0;
+  rewardPointsTotal = 0;
 
   private destroy$ = new Subject<void>();
   private pollingSub?: Subscription;
@@ -30,6 +32,7 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
 
   constructor(
     private checkoutService: CheckoutService,
+    private cartService: CartService,
     private authService: UserAuthService,
     private notify: NotificationService,
     private route: ActivatedRoute,
@@ -72,6 +75,7 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
         this.checkoutService.setCheckoutId(this.checkoutId);
         this.checkoutService.setCheckout(null);
         this.loadCheckout();
+        this.loadRewardPointsTotal();
         this.startPolling();
         this.startSmoothTimer();
       });
@@ -95,6 +99,17 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
         const message = err?.error?.message ?? 'Checkout failed. Please try again.';
         this.notify.error(message);
         this.router.navigate(['/cart']);
+      }
+    });
+  }
+
+  private loadRewardPointsTotal(): void {
+    this.cartService.getRewardPointsTotal().subscribe({
+      next: (total) => {
+        this.rewardPointsTotal = total;
+      },
+      error: () => {
+        this.rewardPointsTotal = 0;
       }
     });
   }
@@ -152,5 +167,20 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
     if (!this.checkout || this.checkout.status !== 'OPEN') return '00:00';
     const s = this.displaySecondsLeft;
     return `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
+  }
+
+  get totalLabel(): string {
+    const total = this.checkout?.totalPrice ?? 0;
+    const points = this.rewardPointsTotal;
+
+    if (points > 0 && total <= 0) {
+      return `Total: ${points} P`;
+    }
+
+    if (points > 0) {
+      return `Total: ${total.toFixed(2)} € + ${points} P`;
+    }
+
+    return `Total: ${total.toFixed(2)} €`;
   }
 }

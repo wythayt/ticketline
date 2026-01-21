@@ -93,6 +93,7 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
     this.checkoutService.getCheckout(this.checkoutId).subscribe({
       next: (dto) => {
         this.checkoutService.setCheckout(dto);
+        this.ensureAddressIfNeeded(dto);
         if (dto.status === 'EXPIRED') this.handleExpired();
       },
       error: (err) => {
@@ -114,6 +115,16 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
     });
   }
 
+  private ensureAddressIfNeeded(checkout: CheckoutDto): void {
+    if (!this.checkoutId) return;
+    if (checkout.status !== 'OPEN') return;
+    if (!checkout.needsAddress) return;
+    if (this.checkoutService.currentShippingAddress) return;
+    if (this.router.url.includes(`/checkout/${this.checkoutId}/address`)) return;
+
+    this.router.navigate(['/checkout', this.checkoutId, 'address']);
+  }
+
   private startPolling(): void {
     this.stopPolling();
     if (!this.checkoutId) return;
@@ -125,6 +136,7 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
       )
       .subscribe(dto => {
         this.checkoutService.setCheckout(dto);
+        this.ensureAddressIfNeeded(dto);
         if (dto.status === 'EXPIRED') this.handleExpired();
         if (dto.status === 'PAID') this.stopPolling();
       });

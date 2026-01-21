@@ -139,6 +139,10 @@ public class CheckoutServiceImpl implements CheckoutService {
             cartService.getTotal(userId),
             CheckoutType.CARTCHECKOUT
         );
+        boolean needsAddress = cartService.getCartItemsByUserId(userId)
+            .stream()
+            .anyMatch(item -> item.getMerch() != null);
+        checkoutSession.setNeedsAddress(needsAddress);
 
         CheckoutSession saved = checkoutSessionRepository.save(checkoutSession);
         buyTickets(userId);

@@ -15,7 +15,8 @@ public class CheckoutMapper {
             session.getExpiresAt(),
             secondsLeft,
             session.getTotalPrice(),
-            rewardPointsDiscount
+            rewardPointsDiscount,
+            session.isNeedsAddress()
         );
     }
 }

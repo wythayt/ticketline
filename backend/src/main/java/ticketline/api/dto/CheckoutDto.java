@@ -10,6 +10,7 @@ public record CheckoutDto(
     LocalDateTime expiresAt,
     long secondsLeft,
     double totalPrice,
-    int rewardPointsDiscount
+    int rewardPointsDiscount,
+    boolean needsAddress
 ) {
 }

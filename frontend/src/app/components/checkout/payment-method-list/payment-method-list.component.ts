@@ -5,9 +5,7 @@ import {Subject, takeUntil} from 'rxjs';
 
 import {PaymentMethodDto} from '../../../dtos/user-account/payment-method.dto';
 import {CheckoutService} from '../../../services/checkout.service';
-import {CartService} from '../../../services/cart.service';
 import {NotificationService} from '../../../core/notification.service';
-import {CartItemDto} from '../../../dtos/cart-item';
 
 import {MatButtonModule} from '@angular/material/button';
 import {MatDialog, MatDialogModule} from '@angular/material/dialog';
@@ -37,7 +35,6 @@ export class PaymentMethodListComponent implements OnInit, OnDestroy {
 
   constructor(
     private checkoutService: CheckoutService,
-    private cartService: CartService,
     private notify: NotificationService,
     private route: ActivatedRoute,
     private router: Router,
@@ -48,6 +45,17 @@ export class PaymentMethodListComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     const parentId = this.route.parent?.snapshot.paramMap.get('checkoutId');
     this.checkoutId = this.checkoutService.currentCheckoutId ?? (parentId ? Number(parentId) : undefined);
+
+    const checkout = this.checkoutService.currentCheckout;
+    if (this.checkoutId && checkout?.status === 'OPEN' && checkout.totalPrice <= 0) {
+      this.checkoutService.pay(this.checkoutId).subscribe({
+        next: () => {
+          this.checkoutService.setCheckout({...checkout, status: 'PAID'});
+        },
+        error: () => alert('Payment failed')
+      });
+      return;
+    }
 
     this.ensureAddressThenLoadMethods();
   }
@@ -97,14 +105,26 @@ export class PaymentMethodListComponent implements OnInit, OnDestroy {
   }
 
   private ensureAddressThenLoadMethods(): void {
-    this.cartService.getItems()
+    if (!this.checkoutId) return;
+
+    const checkout = this.checkoutService.currentCheckout;
+    if (checkout?.needsAddress && !this.checkoutService.currentShippingAddress) {
+      this.router.navigate(['/checkout', this.checkoutId, 'address']);
+      return;
+    }
+
+    if (checkout) {
+      this.loadPaymentMethods();
+      return;
+    }
+
+    this.checkoutService.getCheckout(this.checkoutId)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (items) => {
-          if (this.needsShippingAddress(items) && !this.checkoutService.currentShippingAddress) {
-            if (this.checkoutId) {
-              this.router.navigate(['/checkout', this.checkoutId, 'address']);
-            }
+        next: (dto) => {
+          this.checkoutService.setCheckout(dto);
+          if (dto.needsAddress && !this.checkoutService.currentShippingAddress) {
+            this.router.navigate(['/checkout', this.checkoutId, 'address']);
             return;
           }
           this.loadPaymentMethods();
@@ -132,18 +152,4 @@ export class PaymentMethodListComponent implements OnInit, OnDestroy {
       });
   }
 
-  private needsShippingAddress(items: CartItemDto[]): boolean {
-    return items.some(item => this.isMerchItem(item) || this.isRewardItem(item));
-  }
-
-  private isMerchItem(item: CartItemDto): boolean {
-    if (item.category) return true;
-    if (item.description) return true;
-    if (item.imageId) return true;
-    return item.place == null && item.date == null;
-  }
-
-  private isRewardItem(item: CartItemDto): boolean {
-    return (item.category || '').toUpperCase() === 'POINTS';
-  }
 }

@@ -11,4 +11,5 @@ export interface CheckoutDto {
   secondsLeft: number;
   totalPrice: number;
   rewardPointsDiscount: number;
+  needsAddress: boolean;
 }

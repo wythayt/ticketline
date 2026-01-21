@@ -101,7 +101,7 @@ export class CartComponent implements OnInit {
         this.rewardPointsTotal = rewardPointsTotal;
         this.appliedPoints = appliedPoints;
         this.pointsBalance = pointsBalance;
-        this.availablePoints = Math.max(0, pointsBalance - rewardPointsTotal - appliedPoints);
+        this.availablePoints = pointsBalance;
         this.updatePointsValidators();
         this.pointsControl.setValue(appliedPoints, { emitEvent: false });
       },

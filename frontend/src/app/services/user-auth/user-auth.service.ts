@@ -45,6 +45,7 @@ export class UserAuthService {
         }
       });
     localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem(this.ROLES_KEY);
     this.router.navigate(['/'], {replaceUrl: true});
     this.notify.info('You have been signed out.');
   }
@@ -59,7 +60,12 @@ export class UserAuthService {
     if (!payload?.exp) {
       return true;
     }
-    return payload.exp > Math.floor(Date.now() / 1000);
+    const isValid = payload.exp > Math.floor(Date.now() / 1000);
+    if (!isValid) {
+      localStorage.removeItem(this.TOKEN_KEY);
+      localStorage.removeItem(this.ROLES_KEY);
+    }
+    return isValid;
   }
 
   getToken(): string | null {
@@ -80,12 +86,24 @@ export class UserAuthService {
   }
 
   getRoles(): string[] {
+    const token = this.getToken();
+    if (token) {
+      const raw = token.startsWith('Bearer ') ? token.slice(7) : token;
+      const payload = this.decodeJwt(raw);
+      if (payload) {
+        const roles = payload.roles ?? payload.rol;
+        if (Array.isArray(roles)) {
+          return roles;
+        }
+      }
+    }
     const raw = localStorage.getItem(this.ROLES_KEY);
     return raw ? JSON.parse(raw) : [];
   }
 
   isAdmin(): boolean {
-    return this.getRoles().includes('ADMIN');
+    const roles = this.getRoles();
+    return roles.includes('ADMIN') || roles.includes('ROLE_ADMIN');
   }
 
   private decodeJwt(rawJwt: string): any | null {

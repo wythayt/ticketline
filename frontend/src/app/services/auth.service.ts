@@ -33,30 +33,43 @@ export class AuthService {
    * Check if a valid JWT token is saved in the localStorage
    */
   isLoggedIn() {
-    return !!this.getToken() && (this.getTokenExpirationDate(this.getToken()).valueOf() > new Date().valueOf());
+    const token = this.getToken();
+    if (!token) return false;
+    const expiration = this.getTokenExpirationDate(token);
+    if (!expiration) return true;
+    const isValid = expiration.valueOf() > new Date().valueOf();
+    if (!isValid) {
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('auth.token');
+      localStorage.removeItem('roles');
+    }
+    return isValid;
   }
 
   logoutUser() {
     console.log('Logout');
     localStorage.removeItem('authToken');
+    localStorage.removeItem('auth.token');
+    localStorage.removeItem('roles');
   }
 
   getToken() {
-    return localStorage.getItem('authToken');
+    return localStorage.getItem('auth.token') ?? localStorage.getItem('authToken');
   }
 
   /**
    * Returns the user role based on the current token
    */
   getUserRole() {
-    if (this.getToken() != null) {
-      const decoded: any = jwtDecode(this.getToken());
-      const authInfo: string[] = decoded.rol;
-      if (authInfo.includes('ROLE_ADMIN')) {
-        return 'ADMIN';
-      } else if (authInfo.includes('ROLE_USER')) {
-        return 'USER';
-      }
+    const token = this.getToken();
+    if (!token) return 'UNDEFINED';
+    const decoded: any = jwtDecode(token);
+    const roles: string[] = decoded?.rol ?? decoded?.roles ?? [];
+    if (roles.includes('ADMIN') || roles.includes('ROLE_ADMIN')) {
+      return 'ADMIN';
+    }
+    if (roles.includes('USER') || roles.includes('ROLE_USER')) {
+      return 'USER';
     }
     return 'UNDEFINED';
   }

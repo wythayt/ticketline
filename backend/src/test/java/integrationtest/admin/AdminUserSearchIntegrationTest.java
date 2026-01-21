@@ -103,6 +103,7 @@ public class AdminUserSearchIntegrationTest {
         match.setPasswordHash(HASH);
         match.setRole("ADMIN");
         match.setActivationPending(false);
+        match.setLastLoginAt(java.time.OffsetDateTime.now().minusDays(1));
         userRepository.save(match);
 
         User other = new User();
@@ -112,6 +113,7 @@ public class AdminUserSearchIntegrationTest {
         other.setPasswordHash(HASH);
         other.setRole("CUSTOMER");
         other.setActivationPending(false);
+        other.setLastLoginAt(java.time.OffsetDateTime.now().minusDays(1));
         userRepository.save(other);
 
         mockMvc.perform(get("/api/admin/users")

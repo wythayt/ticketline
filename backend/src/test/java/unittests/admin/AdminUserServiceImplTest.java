@@ -47,6 +47,7 @@ public class AdminUserServiceImplTest {
         User adminActive = new User();
         adminActive.setRole("ADMIN");
         adminActive.setActivationPending(false);
+        adminActive.setLastLoginAt(java.time.OffsetDateTime.now().minusDays(10));
         adminActive.setEmail("admin1@example.com");
 
         User adminInactive = new User();
@@ -57,6 +58,7 @@ public class AdminUserServiceImplTest {
         User customerActive = new User();
         customerActive.setRole("CUSTOMER");
         customerActive.setActivationPending(false);
+        customerActive.setLastLoginAt(java.time.OffsetDateTime.now().minusDays(5));
         customerActive.setEmail("user@example.com");
 
         when(userRepository.searchAdminUsers(anyString(), anyString()))
@@ -74,10 +76,12 @@ public class AdminUserServiceImplTest {
         User user1 = new User();
         user1.setEmail("Test@Example.com");
         user1.setRole("CUSTOMER");
+        user1.setLastLoginAt(java.time.OffsetDateTime.now().minusDays(2));
 
         User user2 = new User();
         user2.setEmail("other@example.com");
         user2.setRole("CUSTOMER");
+        user2.setLastLoginAt(java.time.OffsetDateTime.now().minusDays(2));
 
         when(userRepository.searchAdminUsers(anyString(), anyString()))
             .thenReturn(List.of(user1, user2));
@@ -93,11 +97,13 @@ public class AdminUserServiceImplTest {
         User lockedUser = new User();
         lockedUser.setEmail("locked@example.com");
         lockedUser.setRole("CUSTOMER");
+        lockedUser.setLastLoginAt(java.time.OffsetDateTime.now().minusDays(2));
         lockedUser.setLocked(true);
 
         User unlockedUser = new User();
         unlockedUser.setEmail("unlocked@example.com");
         unlockedUser.setRole("CUSTOMER");
+        unlockedUser.setLastLoginAt(java.time.OffsetDateTime.now().minusDays(2));
         unlockedUser.setLocked(false);
 
         when(userRepository.searchAdminUsers(anyString(), anyString()))

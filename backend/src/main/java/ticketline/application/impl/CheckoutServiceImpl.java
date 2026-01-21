@@ -265,6 +265,9 @@ public class CheckoutServiceImpl implements CheckoutService {
         // 5) Safe purchased tickets to journal
         invoiceId = invoiceDto.invoiceId();
         for (CartItem cartItem : cartItems) {
+            if(cartItem.getMerch() != null){
+                continue;
+            }
             journalService.addPurchasedTicketToJournal(userId, cartItem, invoiceId);
         }
 
@@ -286,6 +289,7 @@ public class CheckoutServiceImpl implements CheckoutService {
             merchService.takePointsFromUser(user, rewardPointsForMerch + rewardPointsDiscount);
             merchService.addPointsToUser(user, cartService.getTotal(userId));
             cartService.deleteAllTickets(userId);
+            cartService.deleteAllMerch(userId);
             cartService.clearRewardPointsDiscount(userId);
         }
         else  {

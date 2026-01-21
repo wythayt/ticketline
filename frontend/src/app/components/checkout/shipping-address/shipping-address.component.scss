@@ -62,18 +62,25 @@ mat-form-field {
   color: #ffffff;
 }
 
+:host ::ng-deep .pay-button.mat-mdc-stroked-button {
+  background: #2C2825;
+  border-color: #2C2825;
+}
+
+:host ::ng-deep .pay-button.mat-mdc-raised-button {
+  background: #2C2825;
+}
+
 :host ::ng-deep .pay-button:hover {
   background: #000000;
   border-color: #000000;
 }
 
 :host ::ng-deep .pay-button:disabled,
-:host ::ng-deep .pay-button.mat-mdc-raised-button:disabled,
-:host ::ng-deep .pay-button.mat-mdc-raised-button.mdc-button--disabled {
-  background: #2C2825;
-  border-color: #2C2825;
-  color: #ffffff;
+:host ::ng-deep .pay-button.mat-mdc-button-disabled,
+:host ::ng-deep .pay-button.mdc-button--disabled {
   opacity: 0.5;
+  cursor: default;
 }
 
 .privacy-note {

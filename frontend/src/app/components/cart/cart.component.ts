@@ -146,7 +146,7 @@ export class CartComponent implements OnInit {
 
   get totalLabel(): string {
     if (this.rewardPointsTotal > 0) {
-      return `Total: ${this.formattedTotal} € + ${this.rewardPointsTotal} Br`;
+      return `Total: ${this.formattedTotal} € + ${this.rewardPointsTotal} P`;
     }
     return `Total: ${this.formattedTotal} €`;
   }

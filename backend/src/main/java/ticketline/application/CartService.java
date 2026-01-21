@@ -122,4 +122,6 @@ public interface CartService {
     Optional<CartItem> getMerchCartItem(Long userId, long merchId);
 
     void changeMerchCartItemQuantity(long userId, long merchId, int quantity);
+
+    void deleteAllMerch(long userId);
 }

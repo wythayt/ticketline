@@ -97,7 +97,7 @@
               <div class="title">{{ item.title }}</div>
               <div class="description">{{ item.description }}</div>
             </div>
-            <div class="price">{{ formatMerchPrice(item) }} Br</div>
+            <div class="price">{{ formatMerchPrice(item) }} P</div>
             <input type="number" class="qty" [value]="item.quantity" readonly />
             <div class="delete" (click)="onDeleteItem(item.id)"></div>
           </div>

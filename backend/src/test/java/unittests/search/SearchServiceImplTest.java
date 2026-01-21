@@ -50,13 +50,6 @@ public class SearchServiceImplTest {
     @Mock
     private SearchMapper searchMapper;
 
-
-    @Mock
-    private SeatmapSeatJpaRepository seatmapSeatJpaRepository;
-
-    @Mock
-    private SeatmapSectorJpaRepository seatmapSectorJpaRepository;
-
     @Mock
     private SearchPricingRepository searchPricingRepository;
 
@@ -977,7 +970,7 @@ public class SearchServiceImplTest {
         assertNotNull(res);
         assertTrue(res.isEmpty());
 
-        verifyNoInteractions(performanceRepository, seatmapSectorJpaRepository, seatmapSeatJpaRepository);
+        verifyNoInteractions(performanceRepository, seatmapSectorRepository, seatmapSeatRepository);
     }
 
     @Test
@@ -993,7 +986,7 @@ public class SearchServiceImplTest {
         assertNotNull(res);
         assertTrue(res.isEmpty());
 
-        verifyNoInteractions(performanceRepository, seatmapSectorJpaRepository, seatmapSeatJpaRepository);
+        verifyNoInteractions(performanceRepository, seatmapSectorRepository, seatmapSeatRepository);
     }
 
 
@@ -1112,17 +1105,11 @@ public class SearchServiceImplTest {
 
         // perfs empty => no min-price calls
         verify(performanceRepository, never()).minStandingPriceByPerformanceIds(any());
-        verifyNoInteractions(seatmapSectorJpaRepository, seatmapSeatJpaRepository);
+        verifyNoInteractions(seatmapSectorRepository, seatmapSeatRepository);
 
         verifyNoMoreInteractions(performanceRepository);
     }
 
 
-    private static PerformanceMinPriceProjection proj(Long id, Double price) {
-        return new PerformanceMinPriceProjection() {
-            @Override public Long getPerformanceId() { return id; }
-            @Override public Double getMinPrice() { return price; }
-        };
-    }
 
 }

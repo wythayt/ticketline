@@ -15,11 +15,9 @@ import ticketline.infrastructure.Types.VenueType;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.function.BiConsumer;
+
 
 @Service
 public class SearchServiceImpl implements SearchService {
@@ -311,10 +309,13 @@ public class SearchServiceImpl implements SearchService {
 
                 return new PerformancePriceRow(p, type, from, avail);
             })
-            // FILTER FIRST (важно для теста outsideRange_excluded)
-            .filter(r -> r.fromPrice != null)
-            .filter(r -> minPrice == null || r.fromPrice >= minPrice)
-            .filter(r -> maxPrice == null || r.fromPrice <= maxPrice)
+            // FILTER FIRST (outsideRange_excluded)
+            .filter(r -> {
+                if (r.fromPrice == null) return false;
+                if (minPrice != null && r.fromPrice < minPrice) return false;
+                if (maxPrice != null && r.fromPrice > maxPrice) return false;
+                return true;
+            })
             // MAP AFTER FILTER
             .map(r -> {
                 Performance p = r.performance;
@@ -358,46 +359,6 @@ public class SearchServiceImpl implements SearchService {
         return true;
     }
 
-    private PerformanceResultDto enrichWithPriceAndAvailability(Performance p, Double minPrice, Double maxPrice) {
-
-        VenueType type = (p.getVenueLayout() != null) ? p.getVenueLayout().getType() : null;
-
-        Double fromPrice = null;
-        Integer availability = null;
-
-        if (type == VenueType.STANDING) {
-            fromPrice = p.getStandingPrice();
-            availability = p.getStandingAvailability();
-        } else if (type == VenueType.SEATED) {
-            fromPrice = seatmapSeatRepository.findMinAvailableSeatPrice(p.getPerformanceId());
-            Long count = seatmapSeatRepository.countAvailableSeats(p.getPerformanceId());
-            availability = (count == null) ? 0 : count.intValue();
-        } else if (type == VenueType.SECTOR) {
-            fromPrice = seatmapSectorRepository.findMinAvailableSectorPrice(p.getPerformanceId());
-            Long sum = seatmapSectorRepository.sumAvailableInSectors(p.getPerformanceId());
-            availability = (sum == null) ? 0 : sum.intValue();
-        }
-
-        // If there is no affordable price, we exclude it (there are no available tickets)
-        if (fromPrice == null) {
-            return null;
-        }
-
-        if (minPrice != null && fromPrice < minPrice) return null;
-        if (maxPrice != null && fromPrice > maxPrice) return null;
-
-
-        PerformanceDto base = eventMapper.performanceToDto(p);
-        PerformanceResultDto result = searchMapper.performanceDtoToResultDto(base);
-
-        // enrich
-        result.setEventName(p.getEvent() != null ? p.getEvent().getTitle() : null);
-        result.setVenueType(type);
-        result.setFromPrice(fromPrice);
-        result.setAvailability(availability);
-
-        return result;
-    }
 
 
     @Override

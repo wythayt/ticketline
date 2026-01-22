@@ -1,13 +1,11 @@
-package ticketline.api.dto.news;
+package ticketline.api.dto.admin;
 
 /**
  * Request DTO used by admin to create news.
  */
 
-public record CreateNewsRequest(
+public record CreateNewsRequestDto(
     String title,
-    String imageUrl,
-    String publicationDate,
     String summary,
     String fullText
 ) {}

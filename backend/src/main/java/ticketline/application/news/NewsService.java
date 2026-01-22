@@ -1,6 +1,7 @@
 package ticketline.application.news;
 
-import ticketline.api.dto.news.CreateNewsRequest;
+import org.springframework.web.multipart.MultipartFile;
+import ticketline.api.dto.admin.CreateNewsRequestDto;
 import ticketline.api.dto.news.NewsDetailDto;
 import ticketline.api.dto.news.NewsSummaryDto;
 
@@ -58,5 +59,5 @@ public interface NewsService {
      * @param request request payload
      * @return id of created news item
      */
-    Long create(CreateNewsRequest request);
+    Long create(CreateNewsRequestDto request, MultipartFile image);
 }

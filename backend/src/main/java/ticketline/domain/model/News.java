@@ -21,7 +21,7 @@ public class News {
     private String imageUrl;
 
     @Column(name = "publication_date", nullable = false)
-    private OffsetDateTime publicationDate;
+    private OffsetDateTime publicationDate = OffsetDateTime.now();
 
     @Column(nullable = false, length = 512)
     private String summary;
@@ -68,6 +68,20 @@ public class News {
 
     public String getFullText() {
         return fullText;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+    public void setFullText(String fullText) {
+        this.fullText = fullText;
+    }
+
+    public void setSummary(String summary) {
+        this.summary = summary;
     }
 }
 

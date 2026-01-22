@@ -3,33 +3,44 @@ package unittests.news;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.multipart.MultipartFile;
+import ticketline.api.dto.admin.CreateNewsRequestDto;
 import ticketline.api.dto.news.NewsDetailDto;
 import ticketline.api.dto.news.NewsSummaryDto;
 
 import ticketline.application.news.NewsServiceImpl;
+import ticketline.application.news.NewsValidator;
 import ticketline.domain.model.News;
 import ticketline.domain.model.NewsUserStatus;
 import ticketline.domain.repository.NewsRepository;
 import ticketline.domain.repository.NewsUserStatusRepository;
+import ticketline.infrastructure.exception.unchecked.ValidationException;
+import ticketline.infrastructure.storage.ImageStorage;
 
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 class NewsServiceImplTest {
 
     private NewsRepository newsRepository;
     private NewsUserStatusRepository statusRepository;
+    private NewsValidator newsValidator;
+    private ImageStorage imageStorage;
     private NewsServiceImpl newsService;
 
     @BeforeEach
     void setUp() {
         newsRepository = mock(NewsRepository.class);
         statusRepository = mock(NewsUserStatusRepository.class);
-        newsService = new NewsServiceImpl(newsRepository, statusRepository, null, null);
+        newsValidator = mock(NewsValidator.class);
+        imageStorage = mock(ImageStorage.class);
+        newsService = new NewsServiceImpl(newsRepository, statusRepository, imageStorage, newsValidator);
     }
 
     private News buildNews(Long id) {
@@ -186,6 +197,63 @@ class NewsServiceImplTest {
         assertThat(detail).isNull();
         verify(newsRepository).findById(999L);
         verifyNoMoreInteractions(newsRepository);
+        verifyNoInteractions(statusRepository);
+    }
+
+    @Test
+    void create_returnsId_andSavesNews_whenValid() throws Exception {
+        // given
+        CreateNewsRequestDto req = new CreateNewsRequestDto("Title", "Summary", "Full text");
+        MultipartFile image = new MockMultipartFile(
+            "image",
+            "pic.png",
+            "image/png",
+            "fakepng".getBytes()
+        );
+
+        // validator: no exception
+        doNothing().when(newsValidator).validateNews(req, image);
+
+        // imageStorage returns relative path
+        when(imageStorage.saveNewsImage(eq("pic.png"), any(byte[].class), eq("image/png")))
+            .thenReturn("news/uuid.png");
+
+        News savedNews = mock(News.class);
+        when(savedNews.getId()).thenReturn(118L);
+        when(newsRepository.save(any(News.class))).thenReturn(savedNews);
+
+        // when
+        Long id = newsService.create(req, image);
+
+        // then
+        assertThat(id).isEqualTo(118L);
+
+        verify(newsValidator).validateNews(req, image);
+        verify(imageStorage).saveNewsImage(eq("pic.png"), any(byte[].class), eq("image/png"));
+        verify(newsRepository).save(any(News.class));
+        verifyNoMoreInteractions(newsRepository, newsValidator, imageStorage);
+        verifyNoInteractions(statusRepository);
+    }
+
+    @Test
+    void create_doesNotStoreAnything_whenValidationFails() {
+        // given
+        CreateNewsRequestDto req = new CreateNewsRequestDto("Title", "Summary", "Full text");
+        MultipartFile image = new MockMultipartFile(
+            "image", "pic.jpg", "image/jpeg", "fakejpg".getBytes()
+        );
+
+        ValidationException vex = new ValidationException("invalid");
+        doThrow(vex).when(newsValidator).validateNews(req, image);
+
+        // when / then
+        assertThatThrownBy(() -> newsService.create(req, image))
+            .isSameAs(vex);
+
+        verify(newsValidator).validateNews(req, image);
+
+        verifyNoInteractions(imageStorage);
+        verifyNoInteractions(newsRepository);
         verifyNoInteractions(statusRepository);
     }
 }

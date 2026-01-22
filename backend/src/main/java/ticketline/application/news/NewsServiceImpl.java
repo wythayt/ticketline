@@ -134,7 +134,7 @@ public class NewsServiceImpl implements NewsService {
      */
     @Override
     public Long create(CreateNewsRequestDto request, MultipartFile image) {
-        newsValidator.validateNews(request);
+        newsValidator.validateNews(request, image);
 
         String relativeImagePath;
         try {
@@ -147,8 +147,8 @@ public class NewsServiceImpl implements NewsService {
             throw new RuntimeException("Failed to read uploaded image", e);
         }
         News news = NewsMapper.toNews(request, relativeImagePath);
-        newsRepository.save(news);
-        return news.getId();
+        News saved = newsRepository.save(news);
+        return saved.getId();
     }
 
     /**

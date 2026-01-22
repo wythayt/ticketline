@@ -1,6 +1,7 @@
 package ticketline.application.news;
 
 import org.springframework.stereotype.Component;
+import org.springframework.web.multipart.MultipartFile;
 import ticketline.api.dto.admin.CreateNewsRequestDto;
 import ticketline.infrastructure.exception.unchecked.ValidationException;
 
@@ -8,7 +9,10 @@ import ticketline.infrastructure.exception.unchecked.ValidationException;
 public class NewsValidatorImpl implements NewsValidator {
 
     @Override
-    public void validateNews(CreateNewsRequestDto dto) {
+    public void validateNews(CreateNewsRequestDto dto, MultipartFile image) {
+        if (image == null || image.isEmpty()) {
+            throw new ValidationException("News image cannot be empty");
+        }
         if (dto == null) {
             throw new ValidationException("News cannot be null");
         }

@@ -98,5 +98,6 @@ export class CreateNewsComponent {
     this.image = null;
     this.submitted = false;
     this.previewUrl = null;
+    this.fileName = null;
   }
 }

@@ -1,5 +1,6 @@
 package ticketline.api.mapper;
 
+import ticketline.api.dto.admin.CreateNewsRequestDto;
 import ticketline.api.dto.news.NewsDetailDto;
 import ticketline.api.dto.news.NewsSummaryDto;
 import ticketline.domain.model.News;
@@ -47,6 +48,15 @@ public final class NewsMapper {
             news.getFullText(),
             read
         );
+    }
+
+    public static News toNews(CreateNewsRequestDto dto, String imageUrl) {
+        News news = new News();
+        news.setImageUrl(imageUrl);
+        news.setFullText(dto.fullText());
+        news.setTitle(dto.title());
+        news.setSummary(dto.summary());
+        return news;
     }
 }
 

@@ -1,9 +1,11 @@
 package ticketline.api.endpoint;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import ticketline.api.dto.news.CreateNewsRequest;
+import org.springframework.web.multipart.MultipartFile;
+import ticketline.api.dto.admin.CreateNewsRequestDto;
 import ticketline.api.dto.news.NewsDetailDto;
 import ticketline.api.dto.news.NewsSummaryDto;
 import ticketline.application.security.AuthenticatedUser;
@@ -113,15 +115,16 @@ public class NewsEndpoint {
 
     /**
      * Creates a new news entry (admin only).
-     * @param request creation payload
+     * @param dto creation payload
      * @return created news id
      */
-    @PostMapping("/admin/news")
-    public ResponseEntity<?> create(@RequestBody CreateNewsRequest request) {
-        Long createdId = newsService.create(request);
-        // small inline response object with the id field
-        record IdResponse(Long id) {}
-        return ResponseEntity.status(HttpStatus.CREATED)
-            .body(new IdResponse(createdId));
+    @PostMapping(path = "/admin/create-news",
+                 consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Long> create(
+        @RequestPart("dto") CreateNewsRequestDto dto,
+        @RequestPart("image") MultipartFile image
+    ) {
+        Long createdId = newsService.create(dto, image);
+        return ResponseEntity.ok(createdId);
     }
 }

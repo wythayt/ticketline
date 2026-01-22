@@ -29,7 +29,7 @@ class NewsServiceImplTest {
     void setUp() {
         newsRepository = mock(NewsRepository.class);
         statusRepository = mock(NewsUserStatusRepository.class);
-        newsService = new NewsServiceImpl(newsRepository, statusRepository);
+        newsService = new NewsServiceImpl(newsRepository, statusRepository, null, null);
     }
 
     private News buildNews(Long id) {

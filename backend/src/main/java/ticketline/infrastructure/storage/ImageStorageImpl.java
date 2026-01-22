@@ -1,30 +1,17 @@
 package ticketline.infrastructure.storage;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
-import org.springframework.web.multipart.MultipartFile;
-import ticketline.application.auth.login.UserLoginServiceImpl;
-import ticketline.infrastructure.exception.unchecked.ValidationException;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.Set;
 import java.util.UUID;
 
 @Component
 public class ImageStorageImpl implements ImageStorage {
-
-    private static final Logger LOG = LoggerFactory.getLogger(ImageStorageImpl.class);
-
-    private static final Path MEDIA_DIR =
-        Paths.get("src/main/resources/static/media");
 
     @Value("${storage.media.base-path:/data/media}")
     private String basePath;

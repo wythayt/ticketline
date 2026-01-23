@@ -22,6 +22,8 @@ export class AdminResolveIssueComponent implements OnInit{
   resolvingId: number | null = null;
   page = 0;
   size = 6;
+  total = 0;
+  hasMore = false;
   filter: 'ALL' | 'RESOLVED' | 'RESOLVED_BY_ME' | 'UNRESOLVED' = 'ALL';
   sort: 'NEWEST' | 'OLDEST' = 'NEWEST';
 
@@ -33,15 +35,27 @@ export class AdminResolveIssueComponent implements OnInit{
   ) {}
 
   ngOnInit(): void {
-    this.load();
+    this.loadPage(0);
   }
 
-  load(): void {
+  loadPage(page: number): void {
     this.loading = true;
+    const status = this.filter === 'RESOLVED'
+      ? 'RESOLVED'
+      : this.filter === 'UNRESOLVED'
+        ? 'OPEN'
+        : this.filter === 'RESOLVED_BY_ME'
+          ? 'RESOLVED'
+          : undefined;
+    const resolvedBy = this.filter === 'RESOLVED_BY_ME' ? (this.auth.getEmail() ?? undefined) : undefined;
 
-    this.api.list().subscribe({
-      next: (data) => {
-        this.issues = data ?? [];
+    this.api.list(page, this.size, status, resolvedBy, this.sort).subscribe({
+      next: (response) => {
+        this.issues = response.body ?? [];
+        const totalHeader = response.headers.get('X-Total-Count');
+        this.total = totalHeader ? Number(totalHeader) : this.issues.length;
+        this.hasMore = (page + 1) * this.size < this.total;
+        this.page = page;
         this.loading = false;
       },
       error: (rawErr) => {
@@ -72,11 +86,9 @@ export class AdminResolveIssueComponent implements OnInit{
 
     this.api.resolve(issue.id).subscribe({
       next: () => {
-        issue.status = 'RESOLVED';
-        issue.resolvedBy = this.auth.getEmail() ?? issue.resolvedBy ?? null;
-
         this.resolvingId = null;
         this.notify.success('User unlocked and reset email sent');
+        this.loadPage(this.page);
       },
       error: (rawErr) => {
         this.resolvingId = null;
@@ -87,57 +99,21 @@ export class AdminResolveIssueComponent implements OnInit{
 
   setFilter(filter: 'ALL' | 'RESOLVED' | 'RESOLVED_BY_ME' | 'UNRESOLVED'): void {
     this.filter = filter;
-    this.page = 0;
-  }
-
-  setSort(sort: 'NEWEST' | 'OLDEST'): void {
-    this.sort = sort;
-    this.page = 0;
+    this.loadPage(0);
   }
 
   toggleSort(): void {
     this.sort = this.sort === 'NEWEST' ? 'OLDEST' : 'NEWEST';
-    this.page = 0;
+    this.loadPage(0);
   }
 
   previousPage(): void {
     if (this.page === 0 || this.loading) return;
-    this.page -= 1;
+    this.loadPage(this.page - 1);
   }
 
   nextPage(): void {
     if (!this.hasMore || this.loading) return;
-    this.page += 1;
-  }
-
-  get filteredIssues(): UnlockRequestDto[] {
-    const email = (this.auth.getEmail() ?? '').toLowerCase();
-    const filtered = this.issues.filter(issue => {
-      if (this.filter === 'RESOLVED') {
-        return issue.status === 'RESOLVED';
-      }
-      if (this.filter === 'UNRESOLVED') {
-        return issue.status !== 'RESOLVED';
-      }
-      if (this.filter === 'RESOLVED_BY_ME') {
-        return issue.status === 'RESOLVED'
-          && (issue.resolvedBy ?? '').toLowerCase() === email;
-      }
-      return true;
-    });
-    return [...filtered].sort((a, b) => {
-      const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-      const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-      return this.sort === 'NEWEST' ? bTime - aTime : aTime - bTime;
-    });
-  }
-
-  get pagedIssues(): UnlockRequestDto[] {
-    const start = this.page * this.size;
-    return this.filteredIssues.slice(start, start + this.size);
-  }
-
-  get hasMore(): boolean {
-    return (this.page + 1) * this.size < this.filteredIssues.length;
+    this.loadPage(this.page + 1);
   }
 }

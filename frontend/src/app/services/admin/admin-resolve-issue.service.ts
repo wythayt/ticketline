@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { UnlockRequestDto } from '../../dtos/unlock-request';
 import {environment} from "../../../environments/environment";
@@ -11,8 +11,28 @@ export class AdminUnlockRequestService {
 
   constructor(private http: HttpClient) {}
 
-  list(): Observable<UnlockRequestDto[]> {
-    return this.http.get<UnlockRequestDto[]>(this.url);
+  list(
+    page: number,
+    size: number,
+    status?: 'OPEN' | 'RESOLVED',
+    resolvedBy?: string,
+    sort?: 'NEWEST' | 'OLDEST'
+  ): Observable<HttpResponse<UnlockRequestDto[]>> {
+    let params = new HttpParams()
+      .set('page', String(page))
+      .set('size', String(size));
+
+    if (status) {
+      params = params.set('status', status);
+    }
+    if (resolvedBy) {
+      params = params.set('resolvedBy', resolvedBy);
+    }
+    if (sort) {
+      params = params.set('sort', sort);
+    }
+
+    return this.http.get<UnlockRequestDto[]>(this.url, { params, observe: 'response' });
   }
 
   getById(id: number): Observable<UnlockRequestDto> {

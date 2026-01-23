@@ -52,14 +52,14 @@
     </button>
   </div>
 
-@if (!loading && filteredIssues.length === 0) {
+@if (!loading && issues.length === 0) {
   <p class="muted">No issues found.</p>
 }
 
-@if (!loading && filteredIssues.length > 0) {
+@if (!loading && issues.length > 0) {
 
   <div class="gallery">
-    @for (issue of pagedIssues; track trackById($index, issue)) {
+    @for (issue of issues; track trackById($index, issue)) {
       <div class="card">
         <div class="row">
           <div class="left">

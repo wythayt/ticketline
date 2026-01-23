@@ -2,6 +2,11 @@ package ticketline.application.unlock;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import ticketline.api.dto.unlock.UnlockRequestCreateDto;
 import ticketline.api.dto.unlock.UnlockRequestDto;
@@ -115,6 +120,50 @@ public class UnlockRequestServiceImpl implements UnlockRequestService {
         return requests.stream()
             .map(r -> toDto(r, usersById.get(r.getUserId())))
             .toList();
+    }
+
+    @Override
+    public Page<UnlockRequestDto> list(
+        int page,
+        int size,
+        UnlockRequestStatus status,
+        String resolvedBy,
+        Sort.Direction sortDirection
+    ) {
+        int safePage = Math.max(0, page);
+        int safeSize = size <= 0 ? 10 : size;
+        Sort sort = Sort.by(sortDirection == null ? Sort.Direction.DESC : sortDirection, "createdAt");
+        Pageable pageable = PageRequest.of(safePage, safeSize, sort);
+
+        Page<UnlockRequest> requestsPage;
+        if (resolvedBy != null && !resolvedBy.isBlank()) {
+            UnlockRequestStatus effectiveStatus = status == null ? UnlockRequestStatus.RESOLVED : status;
+            requestsPage = unlockRequestRepository.findAllByStatusAndResolvedByIgnoreCase(
+                effectiveStatus,
+                resolvedBy,
+                pageable
+            );
+        } else if (status != null) {
+            requestsPage = unlockRequestRepository.findAllByStatus(status, pageable);
+        } else {
+            requestsPage = unlockRequestRepository.findAll(pageable);
+        }
+
+        List<UnlockRequest> requests = requestsPage.getContent();
+
+        List<Long> userIds = requests.stream()
+            .map(UnlockRequest::getUserId)
+            .distinct()
+            .toList();
+
+        Map<Long, User> usersById = userRepository.findAllById(userIds).stream()
+            .collect(Collectors.toMap(User::getId, u -> u));
+
+        List<UnlockRequestDto> dtos = requests.stream()
+            .map(r -> toDto(r, usersById.get(r.getUserId())))
+            .toList();
+
+        return new PageImpl<>(dtos, pageable, requestsPage.getTotalElements());
     }
 
     private UnlockRequestDto toDto(UnlockRequest r, User u) {

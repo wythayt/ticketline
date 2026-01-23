@@ -14,12 +14,16 @@ import ticketline.application.EventService;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.seatmap.PerformanceSector;
+import ticketline.domain.model.seatmap.PerformanceSeat;
 import ticketline.domain.model.seatmap.VenueLayout;
+import ticketline.domain.model.seatmap.VenueSeat;
 import ticketline.domain.repository.EventRepository;
 import ticketline.domain.repository.PerformanceRepository;
 import ticketline.domain.repository.VenueLayoutRepository;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
+import ticketline.domain.repository.SeatmapSeatJpaRepository;
 import ticketline.domain.repository.SeatmapSectorJpaRepository;
+import ticketline.domain.repository.VenueSeatRepository;
 import ticketline.infrastructure.Types.VenueType;
 
 import java.util.List;
@@ -40,15 +44,19 @@ public class EventServiceImpl implements EventService {
     private final EventMapper eventMapper;
     private final CartService cartService;
     private final SeatmapSectorJpaRepository seatmapSectorJpaRepository;
+    private final SeatmapSeatJpaRepository seatmapSeatJpaRepository;
+    private final VenueSeatRepository venueSeatRepository;
     private final ImageStorage imageStorage;
     private final VenueLayoutRepository venueLayoutRepository;
 
-    public EventServiceImpl(EventRepository eventRepository, PerformanceRepository performanceRepository, EventMapper eventMapper, CartService cartService, SeatmapSectorJpaRepository seatmapSectorJpaRepository, ImageStorage imageStorage, VenueLayoutRepository venueLayoutRepository) {
+    public EventServiceImpl(EventRepository eventRepository, PerformanceRepository performanceRepository, EventMapper eventMapper, CartService cartService, SeatmapSectorJpaRepository seatmapSectorJpaRepository, SeatmapSeatJpaRepository seatmapSeatJpaRepository, VenueSeatRepository venueSeatRepository, ImageStorage imageStorage, VenueLayoutRepository venueLayoutRepository) {
         this.eventRepository = eventRepository;
         this.performanceRepository = performanceRepository;
         this.eventMapper = eventMapper;
         this.cartService = cartService;
         this.seatmapSectorJpaRepository = seatmapSectorJpaRepository;
+        this.seatmapSeatJpaRepository = seatmapSeatJpaRepository;
+        this.venueSeatRepository = venueSeatRepository;
         this.imageStorage = imageStorage;
         this.venueLayoutRepository = venueLayoutRepository;
     }
@@ -104,11 +112,44 @@ public class EventServiceImpl implements EventService {
 
         venueLayoutRepository.save(venueLayout);
         performanceRepository.save(performance);
-
     }
 
     @Override
     public void createSeatedVenue(long performanceId, double[] prices) {
+        Performance performance = performanceRepository.findById(performanceId).orElseThrow(NotFoundException::new);
+        if (prices == null || prices.length != 5) {
+            throw new IllegalArgumentException("prices must contain exactly 5 elements");
+        }
+        VenueLayout venueLayout = new VenueLayout();
+        venueLayout.setType(VenueType.SEATED);
+        performance.setVenueLayout(venueLayout);
+
+        venueLayoutRepository.save(venueLayout);
+        performanceRepository.save(performance);
+
+        int rows = 10;
+        int seats = 10;
+
+        for (int r = 1; r <= rows; r++) {
+            int priceIndex = (r - 1) / 2;
+            double rowPrice = prices[priceIndex];
+            for (int s = 1; s <= seats; s++) {
+                VenueSeat seat = new VenueSeat();
+                seat.setLayout(venueLayout);
+                seat.setRow(r);
+                seat.setSeatNumber(s);
+                seat.setCategory("REGULAR");
+                venueSeatRepository.save(seat);
+
+                PerformanceSeat ps = new PerformanceSeat();
+                ps.setPerformance(performance);
+                ps.setSeat(seat);
+                ps.setBooked(false);
+                ps.setPrice(rowPrice);
+                seatmapSeatJpaRepository.save(ps);
+            }
+        }
+
 
     }
 

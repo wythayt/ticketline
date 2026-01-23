@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { CheckoutService } from '../../services/checkout.service';
+import { NotificationService } from '../../core/notification.service';
 
 @Component({
     selector: 'app-header',
@@ -14,7 +15,8 @@ export class HeaderComponent implements OnInit {
   constructor(
     public authService: AuthService,
     private checkoutService: CheckoutService,
-    private router: Router
+    private router: Router,
+    private notify: NotificationService
   ) { }
 
   ngOnInit() {
@@ -38,6 +40,12 @@ export class HeaderComponent implements OnInit {
         this.router.navigate(['/cart']);
       }
     });
+  }
+
+  onLogoutClick(): void {
+    this.authService.logoutUser();
+    this.notify.info('You have been signed out.');
+    this.router.navigate(['/'], {replaceUrl: true});
   }
 
 }

@@ -45,6 +45,7 @@ export class UserAuthService {
         }
       });
     localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem('authToken');
     localStorage.removeItem(this.ROLES_KEY);
     this.router.navigate(['/'], {replaceUrl: true});
     this.notify.info('You have been signed out.');
@@ -63,13 +64,14 @@ export class UserAuthService {
     const isValid = payload.exp > Math.floor(Date.now() / 1000);
     if (!isValid) {
       localStorage.removeItem(this.TOKEN_KEY);
+      localStorage.removeItem('authToken');
       localStorage.removeItem(this.ROLES_KEY);
     }
     return isValid;
   }
 
   getToken(): string | null {
-    return localStorage.getItem(this.TOKEN_KEY);
+    return localStorage.getItem(this.TOKEN_KEY) ?? localStorage.getItem('authToken');
   }
 
   setToken(token: string) {
@@ -79,6 +81,7 @@ export class UserAuthService {
         : token;
 
     localStorage.setItem(this.TOKEN_KEY, raw);
+    localStorage.setItem('authToken', raw);
   }
 
   setRoles(roles: string[]): void {

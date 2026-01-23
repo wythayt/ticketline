@@ -11,9 +11,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import ticketline.BackendApplication;
 import ticketline.application.unlock.UnlockRequestService;
 import ticketline.api.dto.unlock.UnlockRequestDto;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import java.security.Principal;
-
-
 import java.util.List;
 
 import static org.mockito.Mockito.*;
@@ -36,7 +36,8 @@ public class AdminUnlockRequestEndpointTest {
         UnlockRequestDto dto1 = new UnlockRequestDto();
         UnlockRequestDto dto2 = new UnlockRequestDto();
 
-        when(unlockRequestService.list()).thenReturn(List.of(dto1, dto2));
+        when(unlockRequestService.list(0, 10, null, null, org.springframework.data.domain.Sort.Direction.DESC))
+            .thenReturn(new PageImpl<>(List.of(dto1, dto2), PageRequest.of(0, 10), 2));
 
         // when + then
         mockMvc.perform(get("/api/admin/unlock-requests"))
@@ -45,7 +46,7 @@ public class AdminUnlockRequestEndpointTest {
             .andExpect(jsonPath("$").isArray())
             .andExpect(jsonPath("$.length()").value(2));
 
-        verify(unlockRequestService).list();
+        verify(unlockRequestService).list(0, 10, null, null, org.springframework.data.domain.Sort.Direction.DESC);
         verifyNoMoreInteractions(unlockRequestService);
     }
 

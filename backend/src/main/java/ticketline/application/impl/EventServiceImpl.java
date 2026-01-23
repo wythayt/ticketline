@@ -1,12 +1,10 @@
 package ticketline.application.impl;
 
 import jakarta.transaction.Transactional;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
-import ticketline.api.dto.EventDto;
-import ticketline.api.dto.PerformanceDto;
+import ticketline.api.dto.event.EventDto;
+import ticketline.api.dto.event.PerformanceDto;
 import ticketline.api.mapper.EventMapper;
 import ticketline.application.CartService;
 import ticketline.application.EventService;
@@ -24,8 +22,6 @@ import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.lang.invoke.MethodHandles;
-
-import static ticketline.infrastructure.Types.VenueType.*;
 
 @Service
 @Validated
@@ -80,6 +76,9 @@ public class EventServiceImpl implements EventService {
             throw new NotFoundException("Performance with id " + performanceId + " not found.");
         }
 
+        if (performance.getVenueLayout() == null) {
+            throw new IllegalStateException("Venue layout not set for performance " + performanceId);
+        }
         VenueType type = performance.getVenueLayout().getType();
 
         // --- SEATED vorbidden ---

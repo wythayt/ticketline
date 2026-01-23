@@ -1,7 +1,7 @@
 package ticketline.api.mapper;
 
 import org.springframework.stereotype.Component;
-import ticketline.api.dto.PerformanceDto;
+import ticketline.api.dto.event.PerformanceDto;
 import ticketline.api.dto.search.PerformanceResultDto;
 
 @Component

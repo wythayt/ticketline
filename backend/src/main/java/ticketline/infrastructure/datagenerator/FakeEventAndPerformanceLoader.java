@@ -173,11 +173,10 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
                         // Category and capacity
                         if (name.equals("K")) {
                             sec.setCategory("FAN_ZONE");
-                            sec.setCapacity(800);
                         } else {
                             sec.setCategory("STANDARD");
-                            sec.setCapacity(150);
                         }
+                        sec.setCapacity(1000 + random.nextInt(4001));
 
                         venueSectorRepository.save(sec);
 

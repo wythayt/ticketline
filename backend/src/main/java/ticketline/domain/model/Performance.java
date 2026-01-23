@@ -31,8 +31,8 @@ public class Performance {
 
     private LocalTime time;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "venue_layout_id", nullable = false)
+    @ManyToOne(optional = true)
+    @JoinColumn(name = "venue_layout_id", nullable = true)
     private VenueLayout venueLayout; // NEW ─ FK to layout
 
     private String city;

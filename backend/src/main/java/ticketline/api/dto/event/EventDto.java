@@ -1,4 +1,4 @@
-package ticketline.api.dto;
+package ticketline.api.dto.event;
 
 public record EventDto(
    long id,

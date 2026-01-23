@@ -1,5 +1,7 @@
 package ticketline.application.auth.validation;
 
+import ticketline.api.dto.admin.CreateUserRequestDto;
+import ticketline.api.dto.admin.CreateUserResponseDto;
 import ticketline.api.dto.login.LoginRequestDto;
 import ticketline.api.dto.registration.RegistrationRequestDto;
 import ticketline.infrastructure.exception.unchecked.ValidationException;
@@ -51,4 +53,6 @@ public interface AuthFieldValidator {
     void validate(RegistrationRequestDto dto);
 
     void validateLogin(LoginRequestDto dto);
+
+    void validateUserFromAdmin(CreateUserRequestDto dto);
 }

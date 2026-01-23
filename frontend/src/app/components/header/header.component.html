@@ -26,9 +26,13 @@
       </a>
     }
     @if (authService.isLoggedIn()) {
-      <!-- Logout -->
-      <button class="icon-button" title="Logout" (click)="authService.logoutUser()">
+      <!-- Account -->
+      <a class="icon-button" routerLink="/account" title="Account">
         <img src="assets/icons/user.svg"/>
+      </a>
+      <!-- Logout -->
+      <button class="icon-button" title="Logout" (click)="onLogoutClick()">
+        <img src="assets/icons/logout.svg"/>
       </button>
     }
   </nav>

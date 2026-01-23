@@ -2,7 +2,8 @@ package ticketline.application.news;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import ticketline.api.dto.news.CreateNewsRequest;
+import org.springframework.web.multipart.MultipartFile;
+import ticketline.api.dto.admin.CreateNewsRequestDto;
 import ticketline.api.dto.news.NewsDetailDto;
 import ticketline.api.dto.news.NewsSummaryDto;
 
@@ -85,10 +86,11 @@ public interface NewsService {
     NewsDetailDto findPublicDetail(Long newsId);
 
     /**
-     * Creates a new news entry.
+     * Creates a new news entry (admin).
      *
      * @param request request payload
+     * @param image   image file
      * @return id of created news item
      */
-    Long create(CreateNewsRequest request);
+    Long create(CreateNewsRequestDto request, MultipartFile image);
 }

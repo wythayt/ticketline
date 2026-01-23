@@ -1,0 +1,118 @@
+<div class="container">
+<h1 class="title">Resolve issue</h1>
+
+@if (loading) {
+  <p class="muted">Loading...</p>
+}
+
+  <div class="filters">
+    <span class="filters-label">Status:</span>
+    <button
+      type="button"
+      class="filter-chip"
+      [class.is-active]="filter === 'ALL'"
+      (click)="setFilter('ALL')"
+    >
+      All
+    </button>
+  <button
+    type="button"
+    class="filter-chip"
+    [class.is-active]="filter === 'UNRESOLVED'"
+    (click)="setFilter('UNRESOLVED')"
+  >
+    Unresolved
+  </button>
+    <button
+      type="button"
+      class="filter-chip"
+      [class.is-active]="filter === 'RESOLVED'"
+      (click)="setFilter('RESOLVED')"
+    >
+      Resolved
+    </button>
+    <button
+      type="button"
+      class="filter-chip"
+      [class.is-active]="filter === 'RESOLVED_BY_ME'"
+      (click)="setFilter('RESOLVED_BY_ME')"
+    >
+      Resolved by me
+    </button>
+    <span class="filters-spacer"></span>
+    <button type="button" class="sort-toggle" (click)="toggleSort()">
+      <span class="sort-toggle__label">
+        {{ sort === 'NEWEST' ? 'Newest first' : 'Oldest first' }}
+      </span>
+      <span class="sort-toggle__icon" [class.is-oldest]="sort === 'OLDEST'">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M5 3l-3 3h2v7h2V6h2L5 3zm6 10l3-3h-2V3h-2v7H8l3 3z"/>
+        </svg>
+      </span>
+    </button>
+  </div>
+
+@if (!loading && issues.length === 0) {
+  <p class="muted">No issues found.</p>
+}
+
+@if (!loading && issues.length > 0) {
+
+  <div class="gallery">
+    @for (issue of issues; track trackById($index, issue)) {
+      <div class="card">
+        <div class="row">
+          <div class="left">
+            <div class="email">{{ issue.email }}</div>
+            <div class="meta">
+              <span class="status-label">Status:</span>
+              <span
+                class="status-chip"
+                [class.status-chip--resolved]="issue.status === 'RESOLVED'"
+                [class.status-chip--unresolved]="issue.status !== 'RESOLVED'"
+              >
+                {{ issue.status === 'RESOLVED' ? 'Resolved' : 'Unresolved' }}
+              </span>
+              <span
+                class="status-chip status-chip--me"
+                *ngIf="issue.status === 'RESOLVED' && (issue.resolvedBy || '').toLowerCase() === (auth.getEmail() || '').toLowerCase()"
+              >
+                Resolved by me
+              </span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-info" type="button" (click)="openInfo(issue)">INFO</button>
+            <button
+              mat-raised-button
+              color="primary"
+              type="button"
+              (click)="resolveIssue(issue)"
+              [class.btn-resolved]="issue.status === 'RESOLVED'"
+            >
+              {{
+                issue.status === 'RESOLVED'
+                  ? 'ISSUE RESOLVED'
+                  : (resolvingId === issue.id ? 'RESOLVING…' : 'RESOLVE ISSUE')
+              }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (hasMore || page > 0) {
+    <div class="pager">
+      <button class="pager__btn" (click)="previousPage()" [disabled]="page === 0 || loading">
+        Prev
+      </button>
+      <span class="pager__meta">Page {{ page + 1 }}</span>
+      <button class="pager__btn" (click)="nextPage()" [disabled]="!hasMore || loading">
+        Next
+      </button>
+    </div>
+  }
+}
+</div>

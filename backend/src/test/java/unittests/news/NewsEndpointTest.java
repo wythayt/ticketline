@@ -2,13 +2,16 @@ package unittests.news;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import ticketline.api.dto.news.CreateNewsRequest;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.multipart.MultipartFile;
+import ticketline.api.dto.admin.CreateNewsRequestDto;
 import ticketline.api.dto.news.NewsDetailDto;
 import ticketline.api.dto.news.NewsSummaryDto;
 import ticketline.api.endpoint.NewsEndpoint;
@@ -80,9 +83,9 @@ class NewsEndpointTest {
 
     /**
      * Verifies that /news/current:
-     *  - uses the current user from CurrentUserProvider
-     *  - performs in-memory pagination on the list from the service
-     *  - wraps the result in a Page with correct page metadata.
+     * - uses the current user from CurrentUserProvider
+     * - performs in-memory pagination on the list from the service
+     * - wraps the result in a Page with correct page metadata.
      */
     @Test
     void getCurrent_paginatesInMemoryAndReturnsPageForCurrentUser() {
@@ -153,9 +156,9 @@ class NewsEndpointTest {
 
     /**
      * Verifies that /news/past:
-     *  - uses the current user from CurrentUserProvider
-     *  - delegates to NewsService with a Pageable instance
-     *  - returns the Page returned by the service.
+     * - uses the current user from CurrentUserProvider
+     * - delegates to NewsService with a Pageable instance
+     * - returns the Page returned by the service.
      */
     @Test
     void getPast_usesCurrentUserAndDelegatesToServiceWithPageable() {
@@ -197,7 +200,7 @@ class NewsEndpointTest {
 
         Page<NewsSummaryDto> emptyPage = Page.empty();
         // We capture the Pageable to inspect how the endpoint constructed it.
-        final var pageableCaptor = org.mockito.ArgumentCaptor.forClass(Pageable.class);
+        final var pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
 
         when(newsService.findReadByUser(eq("john@example.com"), pageableCaptor.capture()))
             .thenReturn(emptyPage);
@@ -261,15 +264,23 @@ class NewsEndpointTest {
 
     @Test
     void create_returnsCreatedAndDelegatesToService() {
-        CreateNewsRequest request = mock(CreateNewsRequest.class);
-        when(newsService.create(request)).thenReturn(42L);
+        CreateNewsRequestDto dto = new CreateNewsRequestDto("Title", "Summary", "Full text");
+        MultipartFile image = new MockMultipartFile(
+            "image",
+            "pic.png",
+            "image/png",
+            "fakepng".getBytes()
+        );
 
-        ResponseEntity<?> response = endpoint.create(request);
+        long createdId = 118L;
+        when(newsService.create(dto, image)).thenReturn(createdId);
+
+        ResponseEntity<?> response = endpoint.create(dto, image);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(response.getBody()).isNotNull();
-        // We only strictly require that the service was called and 201 returned
-        verify(newsService).create(request);
+
+        verify(newsService).create(dto, image);
         verifyNoMoreInteractions(newsService);
         verifyNoInteractions(currentUserProvider);
     }

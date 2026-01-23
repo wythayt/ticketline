@@ -5,9 +5,11 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import ticketline.api.dto.news.CreateNewsRequest;
+import org.springframework.web.multipart.MultipartFile;
+import ticketline.api.dto.admin.CreateNewsRequestDto;
 import ticketline.api.dto.news.NewsDetailDto;
 import ticketline.api.dto.news.NewsSummaryDto;
 import ticketline.application.security.AuthenticatedUser;
@@ -63,7 +65,7 @@ public class NewsEndpoint {
 
     /**
      * Returns unread (current) news for the authenticated user.
-     *
+     * <p>
      * Supports pagination via "page" and "size" query parameters.
      * Pagination is applied in-memory on the list returned by the service.
      *
@@ -108,7 +110,7 @@ public class NewsEndpoint {
 
     /**
      * Returns read (archived) news for the authenticated user.
-     *
+     * <p>
      * Supports pagination via "page" and "size" query parameters.
      *
      * @param page zero-based page index (optional, default 0)
@@ -161,12 +163,16 @@ public class NewsEndpoint {
     /**
      * Creates a new news entry (admin only).
      *
-     * @param request creation payload
+     * @param dto creation payload
      * @return created news id
      */
-    @PostMapping("/admin/news")
-    public ResponseEntity<?> create(@RequestBody CreateNewsRequest request) {
-        Long createdId = newsService.create(request);
+    @PostMapping(path = "/admin/news",
+        consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> create(
+        @RequestPart("dto") CreateNewsRequestDto dto,
+        @RequestPart("image") MultipartFile image
+    ) {
+        Long createdId = newsService.create(dto, image);
         // small inline response object with the id field
         record IdResponse(Long id) {}
         return ResponseEntity.status(HttpStatus.CREATED)

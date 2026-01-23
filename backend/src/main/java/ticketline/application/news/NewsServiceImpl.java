@@ -4,7 +4,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ticketline.api.dto.news.CreateNewsRequest;
+import org.springframework.web.multipart.MultipartFile;
+import ticketline.api.dto.admin.CreateNewsRequestDto;
 import ticketline.api.dto.news.NewsDetailDto;
 import ticketline.api.dto.news.NewsSummaryDto;
 import ticketline.api.mapper.NewsMapper;
@@ -12,7 +13,9 @@ import ticketline.domain.model.News;
 import ticketline.domain.model.NewsUserStatus;
 import ticketline.domain.repository.NewsRepository;
 import ticketline.domain.repository.NewsUserStatusRepository;
+import ticketline.infrastructure.storage.ImageStorage;
 
+import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -26,11 +29,17 @@ public class NewsServiceImpl implements NewsService {
 
     private final NewsRepository newsRepository;
     private final NewsUserStatusRepository newsUserStatusRepository;
+    private final ImageStorage imageStorage;
+    private final NewsValidator newsValidator;
 
     public NewsServiceImpl(NewsRepository newsRepository,
-                           NewsUserStatusRepository newsUserStatusRepository) {
+                           NewsUserStatusRepository newsUserStatusRepository,
+                           ImageStorage imageStorage,
+                           NewsValidator newsValidator) {
         this.newsRepository = newsRepository;
         this.newsUserStatusRepository = newsUserStatusRepository;
+        this.imageStorage = imageStorage;
+        this.newsValidator = newsValidator;
     }
 
     /**
@@ -170,9 +179,22 @@ public class NewsServiceImpl implements NewsService {
      * @return id of created item (placeholder)
      */
     @Override
-    public Long create(CreateNewsRequest request) {
-        // TODO: implement create logic in admin news story
-        return 1L;
+    public Long create(CreateNewsRequestDto request, MultipartFile image) {
+        newsValidator.validateNews(request, image);
+
+        String relativeImagePath;
+        try {
+            relativeImagePath = imageStorage.saveNewsImage(
+                image.getOriginalFilename(),
+                image.getBytes(),
+                image.getContentType()
+            );
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to read uploaded image", e);
+        }
+        News news = NewsMapper.toNews(request, relativeImagePath);
+        News saved = newsRepository.save(news);
+        return saved.getId();
     }
 
     /**

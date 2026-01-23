@@ -26,12 +26,12 @@ public class NewsDataGenerator implements CommandLineRunner {
     public void run(String... args) {
 
 
-        newsRepository.deleteAll();
+        //newsRepository.deleteAll();
 
-        /* skip if already populated
+        // skip if already populated
         if (newsRepository.count() > 0) {
             return;
-        } */
+        }
 
         OffsetDateTime now = OffsetDateTime.now();
 

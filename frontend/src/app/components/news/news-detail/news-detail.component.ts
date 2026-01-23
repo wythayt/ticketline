@@ -60,7 +60,10 @@ export class NewsDetailComponent implements OnInit {
   }
 
   get heroImageUrl(): string | null {
-    return this.news?.imageUrl || null;
+    if (this.news?.imageUrl.startsWith("/media/")) {
+      return this.news?.imageUrl || null;
+    }
+    return "/media/" + this.news?.imageUrl || null;
   }
 
   get paragraphs(): string[] {

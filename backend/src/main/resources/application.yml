@@ -13,6 +13,10 @@ logging:
     level: "r=%X{r} ip=%X{ip} u=%X{u} %5p"
 
 spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
   web:
     resources:
       add-mappings: true
@@ -88,6 +92,8 @@ stripe:
 storage:
   documents:
     base-path: ./storage/documents
+  media:
+    base-path: ./storage/media
 ---
 spring:
   config:

@@ -1,7 +1,11 @@
 package ticketline.api;
 
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import ticketline.api.dto.event.EventCreationDto;
 import ticketline.api.dto.event.EventDto;
+import ticketline.api.dto.event.PerformanceCreationDto;
 import ticketline.api.dto.event.PerformanceDto;
 import ticketline.application.EventService;
 
@@ -64,8 +68,39 @@ public class EventEndpoint {
      * @return the PerformanceDto for the specified performanceId
      */
     @GetMapping("/performance")
-    public PerformanceDto getPerformanceById(@RequestParam("performanceId") long performanceId) {
+    public long getPerformanceById(@RequestParam("performanceId") long performanceId) {
         return eventService.getPerformanceById(performanceId);
     }
 
+    @PostMapping(value = "/createEvent", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public EventDto createEvent(@RequestPart("eventCreationDto") EventCreationDto eventDto,
+                                @RequestPart("image") MultipartFile image) {
+        return eventService.createEvent(eventDto);
+    }
+
+    @PostMapping("/createPerformance")
+    public long createPerformance(@RequestParam("performanceCreationDto") PerformanceCreationDto performanceCreationDto) {
+        return eventService.createPerformance(performanceCreationDto);
+    }
+
+    @PostMapping("/createStandingVenue")
+    public void createStandingVenue(@RequestParam("performanceId") long performanceId,
+                                    @RequestParam("price") double price,
+                                    @RequestParam("capacity") int capacity) {
+        eventService.createStandingVenue(performanceId, price, capacity);
+    }
+
+    @PostMapping("/createSeatedVenue")
+    public void createStandingVenue(@RequestParam("performanceId") long performanceId,
+                                    @RequestParam("prices") double[] prices) {
+        eventService.createStandingVenue(performanceId, prices);
+    }
+
+
+    @PostMapping("/createSectorVenue")
+    public void createStandingVenue(@RequestParam("performanceId") long performanceId,
+                                    @RequestParam("capacities") int[] capacities,
+                                    @RequestParam("prices") double[] prices) {
+        eventService.createStandingVenue(performanceId, capacities, prices);
+    }
 }

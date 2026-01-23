@@ -31,6 +31,7 @@ import {ReservationsJournalComponent} from './components/journal/pages/reservati
 import {AuthGuard} from './guards/auth.guard';
 import {UserAuthGuard} from './guards/user-auth/user-auth.guard';
 import {AlreadyAuthedGuard} from './guards/user-auth/already-authed.guard';
+import {AdminRedirectGuard} from './guards/user-auth/admin-redirect.guard';
 
 import {UserLayoutComponent} from './layouts/user-layout/user-layout.component';
 import {AdminLayoutComponent} from './layouts/admin-layout/admin-layout.component';
@@ -57,7 +58,7 @@ const routes: Routes = [
   // ------------------------------------------------------------------
   // Public
   // ------------------------------------------------------------------
-  {path: '', component: HomeComponent},
+  {path: '', component: HomeComponent, canActivate: [AdminRedirectGuard]},
 
   { path: 'login', component: UserLoginComponent, canActivate: [AlreadyAuthedGuard] },
   { path: 'register', component: UserRegisterComponent, canActivate: [AlreadyAuthedGuard] },
@@ -74,6 +75,7 @@ const routes: Routes = [
 
   {
     path: '',
+    canActivateChild: [AdminRedirectGuard],
     children: [
       {path: '', component: HomeComponent},
       {path: 'events', component: EventsComponent},
@@ -143,6 +145,7 @@ const routes: Routes = [
   {
     path: 'journal',
     component: JournalPageComponent,
+    canActivate: [AdminRedirectGuard],
     data: {hideHeader: true},
     children: [
       {path: '', pathMatch: 'full', redirectTo: 'purchased', data: {hideHeader: true}},
@@ -153,8 +156,8 @@ const routes: Routes = [
     ]
   },
 
-  {path: 'merch', component: MerchComponent},
-  {path: 'my-points', component: MyPointsComponent},
+  {path: 'merch', component: MerchComponent, canActivate: [AdminRedirectGuard]},
+  {path: 'my-points', component: MyPointsComponent, canActivate: [AdminRedirectGuard]},
 
 
   // ------------------------------------------------------------------

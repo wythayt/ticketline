@@ -17,10 +17,7 @@ export class UserAuthGuard implements CanActivate {
     if (token) {
       const roles = this.auth.getRoles();
       if (roles.includes('ADMIN') || roles.includes('ROLE_ADMIN')) {
-        this.auth.logout();
-        return this.router.createUrlTree(['/login'], {
-          queryParams: {returnUrl: state.url}
-        });
+        return this.router.createUrlTree(['/admin']);
       }
       return true;
     }

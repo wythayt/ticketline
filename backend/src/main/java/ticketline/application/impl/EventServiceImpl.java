@@ -3,7 +3,10 @@ package ticketline.application.impl;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.multipart.MultipartFile;
+import ticketline.api.dto.event.EventCreationDto;
 import ticketline.api.dto.event.EventDto;
+import ticketline.api.dto.event.PerformanceCreationDto;
 import ticketline.api.dto.event.PerformanceDto;
 import ticketline.api.mapper.EventMapper;
 import ticketline.application.CartService;
@@ -21,6 +24,9 @@ import java.util.List;
 import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import ticketline.infrastructure.storage.ImageStorage;
+
+import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 
 @Service
@@ -32,13 +38,15 @@ public class EventServiceImpl implements EventService {
     private final EventMapper eventMapper;
     private final CartService cartService;
     private final SeatmapSectorJpaRepository seatmapSectorJpaRepository;
+    private final ImageStorage imageStorage;
 
-    public EventServiceImpl(EventRepository eventRepository, PerformanceRepository performanceRepository, EventMapper eventMapper, CartService cartService, SeatmapSectorJpaRepository seatmapSectorJpaRepository) {
+    public EventServiceImpl(EventRepository eventRepository, PerformanceRepository performanceRepository, EventMapper eventMapper, CartService cartService, SeatmapSectorJpaRepository seatmapSectorJpaRepository, ImageStorage imageStorage) {
         this.eventRepository = eventRepository;
         this.performanceRepository = performanceRepository;
         this.eventMapper = eventMapper;
         this.cartService = cartService;
         this.seatmapSectorJpaRepository = seatmapSectorJpaRepository;
+        this.imageStorage = imageStorage;
     }
 
     @Override
@@ -51,6 +59,47 @@ public class EventServiceImpl implements EventService {
     public Stream<EventDto> getTop10Events() {
         LOG.debug("getTop10Events called");
         return eventRepository.findTop10ByOrderByPopularityScoreDesc().stream().map(eventMapper :: eventToDto);
+    }
+
+    @Override
+    public long createEvent(EventCreationDto eventDto, MultipartFile image) {
+        String imagePath = null;
+        if (image != null && !image.isEmpty()) {
+            try {
+                imagePath = imageStorage.saveNewsImage(
+                    image.getOriginalFilename(),
+                    image.getBytes(),
+                    image.getContentType()
+                );
+            } catch (IOException ex) {
+                throw new RuntimeException("Failed to read image bytes", ex);
+            }
+        }
+
+        Event event = eventMapper.eventCreationDtoToEvent(eventDto, imagePath);
+        Event saved = eventRepository.save(event);
+        return saved.getEventId();
+    }
+
+    @Override
+    public long createPerformance(PerformanceCreationDto performanceCreationDto) {
+
+        return 0;
+    }
+
+    @Override
+    public void createStandingVenue(long performanceId, double price, int capacity) {
+
+    }
+
+    @Override
+    public void createSeatedVenue(long performanceId, double[] prices) {
+
+    }
+
+    @Override
+    public void createSectorVenue(long performanceId, int[] capacities, double[] prices) {
+
     }
 
     @Override

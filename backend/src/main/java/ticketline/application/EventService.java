@@ -1,6 +1,9 @@
 package ticketline.application;
 
+import org.springframework.web.multipart.MultipartFile;
+import ticketline.api.dto.event.EventCreationDto;
 import ticketline.api.dto.event.EventDto;
+import ticketline.api.dto.event.PerformanceCreationDto;
 import ticketline.api.dto.event.PerformanceDto;
 import ticketline.domain.model.Event;
 import  ticketline.infrastructure.exception.unchecked.NotFoundException;
@@ -51,4 +54,14 @@ public interface EventService {
     void setPopularityScore(Event event, int score);
 
     Stream<EventDto> getTop10Events();
+
+    long createEvent(EventCreationDto eventDto, MultipartFile image);
+
+    long createPerformance(PerformanceCreationDto performanceCreationDto);
+
+    void createStandingVenue(long performanceId, double price, int capacity);
+
+    void createSeatedVenue(long performanceId, double[] prices);
+
+    void createSectorVenue(long performanceId, int[] capacities, double[] prices);
 }

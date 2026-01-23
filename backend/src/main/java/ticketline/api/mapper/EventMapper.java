@@ -1,10 +1,14 @@
 package ticketline.api.mapper;
 
 import org.springframework.stereotype.Component;
+import ticketline.api.dto.event.EventCreationDto;
 import ticketline.api.dto.event.EventDto;
 import ticketline.api.dto.event.PerformanceDto;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
+import ticketline.infrastructure.Types.EventCategory;
+
+import java.util.Locale;
 
 @Component
 public class EventMapper {
@@ -29,5 +33,18 @@ public class EventMapper {
             event.getDuration(),
             event.getOrganizationName()
         );
+    }
+
+    public Event eventCreationDtoToEvent(EventCreationDto eventCreationDto, String imagePath) {
+        Event event = new Event();
+        event.setTitle(eventCreationDto.title());
+        event.setDescription(eventCreationDto.description());
+        event.setCategory(EventCategory.valueOf(
+            eventCreationDto.category().toUpperCase(Locale.ROOT)
+        ));
+        event.setDuration(Math.toIntExact(eventCreationDto.duration()));
+        event.setOrganizationName(eventCreationDto.OrganizationName());
+        event.setImage(imagePath);
+        return event;
     }
 }

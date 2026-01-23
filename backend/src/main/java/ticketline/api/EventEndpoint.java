@@ -68,14 +68,14 @@ public class EventEndpoint {
      * @return the PerformanceDto for the specified performanceId
      */
     @GetMapping("/performance")
-    public long getPerformanceById(@RequestParam("performanceId") long performanceId) {
+    public PerformanceDto getPerformanceById(@RequestParam("performanceId") long performanceId) {
         return eventService.getPerformanceById(performanceId);
     }
 
     @PostMapping(value = "/createEvent", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public EventDto createEvent(@RequestPart("eventCreationDto") EventCreationDto eventDto,
+    public long createEvent(@RequestPart("eventCreationDto") EventCreationDto eventDto,
                                 @RequestPart("image") MultipartFile image) {
-        return eventService.createEvent(eventDto);
+        return eventService.createEvent(eventDto, image);
     }
 
     @PostMapping("/createPerformance")
@@ -91,16 +91,16 @@ public class EventEndpoint {
     }
 
     @PostMapping("/createSeatedVenue")
-    public void createStandingVenue(@RequestParam("performanceId") long performanceId,
+    public void createSeatedVenue(@RequestParam("performanceId") long performanceId,
                                     @RequestParam("prices") double[] prices) {
-        eventService.createStandingVenue(performanceId, prices);
+        eventService.createSeatedVenue(performanceId, prices);
     }
 
 
     @PostMapping("/createSectorVenue")
-    public void createStandingVenue(@RequestParam("performanceId") long performanceId,
+    public void createSectorVenue(@RequestParam("performanceId") long performanceId,
                                     @RequestParam("capacities") int[] capacities,
                                     @RequestParam("prices") double[] prices) {
-        eventService.createStandingVenue(performanceId, capacities, prices);
+        eventService.createSectorVenue(performanceId, capacities, prices);
     }
 }

@@ -3,6 +3,7 @@ package ticketline.api.mapper;
 import org.springframework.stereotype.Component;
 import ticketline.api.dto.event.EventCreationDto;
 import ticketline.api.dto.event.EventDto;
+import ticketline.api.dto.event.PerformanceCreationDto;
 import ticketline.api.dto.event.PerformanceDto;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
@@ -46,5 +47,17 @@ public class EventMapper {
         event.setOrganizationName(eventCreationDto.OrganizationName());
         event.setImage(imagePath);
         return event;
+    }
+
+    public Performance performanceCreationDtoToPerformance(PerformanceCreationDto performanceDto) {
+        Performance performance = new Performance();
+        Event event = new Event();
+        event.setEventId(performanceDto.eventId());
+        performance.setEvent(event);
+        performance.setDate(performanceDto.date());
+        performance.setTime(performanceDto.time());
+        performance.setCity(performanceDto.city());
+        performance.setVenue(performanceDto.venue());
+        return performance;
     }
 }

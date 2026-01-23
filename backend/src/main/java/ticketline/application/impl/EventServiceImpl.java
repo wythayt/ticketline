@@ -14,8 +14,10 @@ import ticketline.application.EventService;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.seatmap.PerformanceSector;
+import ticketline.domain.model.seatmap.VenueLayout;
 import ticketline.domain.repository.EventRepository;
 import ticketline.domain.repository.PerformanceRepository;
+import ticketline.domain.repository.VenueLayoutRepository;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 import ticketline.domain.repository.SeatmapSectorJpaRepository;
 import ticketline.infrastructure.Types.VenueType;
@@ -39,14 +41,16 @@ public class EventServiceImpl implements EventService {
     private final CartService cartService;
     private final SeatmapSectorJpaRepository seatmapSectorJpaRepository;
     private final ImageStorage imageStorage;
+    private final VenueLayoutRepository venueLayoutRepository;
 
-    public EventServiceImpl(EventRepository eventRepository, PerformanceRepository performanceRepository, EventMapper eventMapper, CartService cartService, SeatmapSectorJpaRepository seatmapSectorJpaRepository, ImageStorage imageStorage) {
+    public EventServiceImpl(EventRepository eventRepository, PerformanceRepository performanceRepository, EventMapper eventMapper, CartService cartService, SeatmapSectorJpaRepository seatmapSectorJpaRepository, ImageStorage imageStorage, VenueLayoutRepository venueLayoutRepository) {
         this.eventRepository = eventRepository;
         this.performanceRepository = performanceRepository;
         this.eventMapper = eventMapper;
         this.cartService = cartService;
         this.seatmapSectorJpaRepository = seatmapSectorJpaRepository;
         this.imageStorage = imageStorage;
+        this.venueLayoutRepository = venueLayoutRepository;
     }
 
     @Override
@@ -83,12 +87,23 @@ public class EventServiceImpl implements EventService {
 
     @Override
     public long createPerformance(PerformanceCreationDto performanceCreationDto) {
-
-        return 0;
+        Performance performance = eventMapper.performanceCreationDtoToPerformance(performanceCreationDto);
+        Performance saved = performanceRepository.save(performance);
+        return saved.getPerformanceId();
     }
 
     @Override
     public void createStandingVenue(long performanceId, double price, int capacity) {
+        Performance performance = performanceRepository.findById(performanceId).orElseThrow(NotFoundException::new);
+        performance.setStandingAvailability(capacity);
+        performance.setStandingPrice(price);
+
+        VenueLayout venueLayout = new VenueLayout();
+        venueLayout.setType(VenueType.STANDING);
+        performance.setVenueLayout(venueLayout);
+
+        venueLayoutRepository.save(venueLayout);
+        performanceRepository.save(performance);
 
     }
 
@@ -125,6 +140,9 @@ public class EventServiceImpl implements EventService {
             throw new NotFoundException("Performance with id " + performanceId + " not found.");
         }
 
+        if (performance.getVenueLayout() == null) {
+            throw new IllegalStateException("Venue layout not set for performance " + performanceId);
+        }
         VenueType type = performance.getVenueLayout().getType();
 
         // --- SEATED vorbidden ---

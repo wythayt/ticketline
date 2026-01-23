@@ -285,6 +285,11 @@ public class CartServiceImpl implements CartService {
                 continue;
             }
 
+            if (item.getPerformance().getVenueLayout() == null) {
+                throw new IllegalStateException(
+                    "Venue layout not set for performance " + item.getPerformance().getPerformanceId()
+                );
+            }
             VenueType type = item.getPerformance().getVenueLayout().getType();
 
 
@@ -343,6 +348,11 @@ public class CartServiceImpl implements CartService {
             return true;
         }
 
+        if (cartItem.getPerformance().getVenueLayout() == null) {
+            throw new IllegalStateException(
+                "Venue layout not set for performance " + cartItem.getPerformance().getPerformanceId()
+            );
+        }
         VenueType type = cartItem.getPerformance().getVenueLayout().getType();
         switch (type) {
             case STANDING:

@@ -85,6 +85,11 @@ public class TicketCreationServiceImpl implements TicketCreationService {
             }
 
 
+            if (perf.getVenueLayout() == null) {
+                throw new IllegalStateException(
+                    "Venue layout not set for performance " + perf.getPerformanceId()
+                );
+            }
             VenueType type = perf.getVenueLayout().getType();
 
             switch (type) {

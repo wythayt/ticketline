@@ -172,6 +172,11 @@ public class JournalServiceImpl implements JournalService {
 
         double total = 0;
 
+        if (ticket.getPerformance().getVenueLayout() == null) {
+            throw new IllegalStateException(
+                "Venue layout not set for performance " + ticket.getPerformance().getPerformanceId()
+            );
+        }
         VenueType type = ticket.getPerformance().getVenueLayout().getType();
 
         switch (type) {

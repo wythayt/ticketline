@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import ticketline.api.dto.admin.UserSearchResultDto;
 import ticketline.application.auth.password_reset.PasswordResetService;
+import ticketline.application.email.EmailService;
 import ticketline.application.auth.password_reset.ResetInitiator;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
@@ -27,11 +28,13 @@ public class AdminUserServiceImpl implements AdminUserService {
     private final Map<CacheKey, CachedResult> cache = new ConcurrentHashMap<>();
     private final UserRepository userRepository;
     private final PasswordResetService passwordResetService;
+    private final EmailService emailService;
     private final Logger log = LoggerFactory.getLogger(AdminUserServiceImpl.class);
 
-    public AdminUserServiceImpl(UserRepository userRepository, PasswordResetService passwordResetService) {
+    public AdminUserServiceImpl(UserRepository userRepository, PasswordResetService passwordResetService, EmailService emailService) {
         this.userRepository = userRepository;
         this.passwordResetService = passwordResetService;
+        this.emailService = emailService;
     }
 
     @Override
@@ -79,6 +82,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         user.setLocked(true);
         user.setLockTimestamp(OffsetDateTime.now());
         userRepository.save(user);
+        emailService.sendAdminLockNotificationMail(user);
         log.info("ADMIN lock user: actor={}, userId={}, email={}", actor, user.getId(), user.getEmail());
     }
 

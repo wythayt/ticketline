@@ -150,8 +150,8 @@
             mat-raised-button
             class="btn-lock"
             (click)="toggleLock(user)"
-            [disabled]="loading"
-            [class.is-locked]="user.locked"
+            [disabled]="isLocking(user)"
+            [class.is-locked]="user.locked || isLocking(user)"
           >
             {{ user.locked ? 'Locked' : 'Lock' }}
           </button>
@@ -161,6 +161,7 @@
             (click)="resetPassword(user)"
             [disabled]="isResetting(user)"
             [class.is-processing]="isResetting(user)"
+            [class.is-locked]="user.locked"
           >
             Reset Password
           </button>

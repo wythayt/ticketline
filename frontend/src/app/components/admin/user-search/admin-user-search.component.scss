@@ -468,6 +468,11 @@
   cursor: not-allowed;
 }
 
+.btn-reset.is-locked {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .btn-lock {
   background-color: #d64545 !important;
   color: #fff !important;

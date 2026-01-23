@@ -21,6 +21,7 @@ export class AdminUserSearchComponent implements OnInit {
   error: string | null = null;
   expandedIds = new Set<number>();
   resetProcessingIds = new Set<number>();
+  lockProcessingIds = new Set<number>();
 
   page = 0;
   size = 8;
@@ -99,23 +100,27 @@ export class AdminUserSearchComponent implements OnInit {
       this.notify.info('Locked accounts can only be unlocked via user unlock requests.');
       return;
     }
-    const action$ = this.api.lockUser(user.id);
-
-    this.loading = true;
-    action$.subscribe({
+    if (this.lockProcessingIds.has(user.id)) return;
+    this.lockProcessingIds.add(user.id);
+    this.api.lockUser(user.id).subscribe({
       next: () => {
         user.locked = true;
-        this.loading = false;
+        this.lockProcessingIds.delete(user.id);
         this.notify.success('User locked.');
       },
       error: () => {
-        this.loading = false;
+        this.lockProcessingIds.delete(user.id);
         this.notify.error('Could not update lock status.');
       }
     });
   }
 
   resetPassword(user: AdminUserSearchResult): void {
+    if (user.locked) {
+      this.notify.info('Locked accounts can only be unlocked by submitting an unlock request.');
+      this.notify.info('Password cannot be reset for locked users.');
+      return;
+    }
     if (this.resetProcessingIds.has(user.id)) return;
     this.resetProcessingIds.add(user.id);
     this.api.resetPassword(user.id).subscribe({
@@ -132,6 +137,10 @@ export class AdminUserSearchComponent implements OnInit {
 
   isResetting(user: AdminUserSearchResult): boolean {
     return this.resetProcessingIds.has(user.id);
+  }
+
+  isLocking(user: AdminUserSearchResult): boolean {
+    return this.lockProcessingIds.has(user.id);
   }
 
   toggleDetails(user: AdminUserSearchResult): void {

@@ -10,6 +10,7 @@ import ticketline.api.dto.admin.UserSearchResultDto;
 import ticketline.application.admin.AdminUserServiceImpl;
 import ticketline.application.auth.password_reset.PasswordResetService;
 import ticketline.application.auth.password_reset.ResetInitiator;
+import ticketline.application.email.EmailService;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.exception.NotFoundException;
@@ -28,12 +29,15 @@ public class AdminUserServiceImplTest {
     @Mock
     PasswordResetService passwordResetService;
 
+    @Mock
+    EmailService emailService;
+
     AdminUserServiceImpl service;
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        service = new AdminUserServiceImpl(userRepository, passwordResetService);
+        service = new AdminUserServiceImpl(userRepository, passwordResetService, emailService);
     }
 
     @Test

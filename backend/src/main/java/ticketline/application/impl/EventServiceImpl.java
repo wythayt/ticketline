@@ -16,6 +16,7 @@ import ticketline.domain.model.Performance;
 import ticketline.domain.model.seatmap.PerformanceSector;
 import ticketline.domain.model.seatmap.PerformanceSeat;
 import ticketline.domain.model.seatmap.VenueLayout;
+import ticketline.domain.model.seatmap.VenueSector;
 import ticketline.domain.model.seatmap.VenueSeat;
 import ticketline.domain.repository.EventRepository;
 import ticketline.domain.repository.PerformanceRepository;
@@ -24,6 +25,7 @@ import ticketline.infrastructure.exception.unchecked.NotFoundException;
 import ticketline.domain.repository.SeatmapSeatJpaRepository;
 import ticketline.domain.repository.SeatmapSectorJpaRepository;
 import ticketline.domain.repository.VenueSeatRepository;
+import ticketline.domain.repository.VenueSectorRepository;
 import ticketline.infrastructure.Types.VenueType;
 
 import java.util.List;
@@ -46,10 +48,11 @@ public class EventServiceImpl implements EventService {
     private final SeatmapSectorJpaRepository seatmapSectorJpaRepository;
     private final SeatmapSeatJpaRepository seatmapSeatJpaRepository;
     private final VenueSeatRepository venueSeatRepository;
+    private final VenueSectorRepository venueSectorRepository;
     private final ImageStorage imageStorage;
     private final VenueLayoutRepository venueLayoutRepository;
 
-    public EventServiceImpl(EventRepository eventRepository, PerformanceRepository performanceRepository, EventMapper eventMapper, CartService cartService, SeatmapSectorJpaRepository seatmapSectorJpaRepository, SeatmapSeatJpaRepository seatmapSeatJpaRepository, VenueSeatRepository venueSeatRepository, ImageStorage imageStorage, VenueLayoutRepository venueLayoutRepository) {
+    public EventServiceImpl(EventRepository eventRepository, PerformanceRepository performanceRepository, EventMapper eventMapper, CartService cartService, SeatmapSectorJpaRepository seatmapSectorJpaRepository, SeatmapSeatJpaRepository seatmapSeatJpaRepository, VenueSeatRepository venueSeatRepository, VenueSectorRepository venueSectorRepository, ImageStorage imageStorage, VenueLayoutRepository venueLayoutRepository) {
         this.eventRepository = eventRepository;
         this.performanceRepository = performanceRepository;
         this.eventMapper = eventMapper;
@@ -57,6 +60,7 @@ public class EventServiceImpl implements EventService {
         this.seatmapSectorJpaRepository = seatmapSectorJpaRepository;
         this.seatmapSeatJpaRepository = seatmapSeatJpaRepository;
         this.venueSeatRepository = venueSeatRepository;
+        this.venueSectorRepository = venueSectorRepository;
         this.imageStorage = imageStorage;
         this.venueLayoutRepository = venueLayoutRepository;
     }
@@ -155,7 +159,43 @@ public class EventServiceImpl implements EventService {
 
     @Override
     public void createSectorVenue(long performanceId, int[] capacities, double[] prices) {
+        Performance performance = performanceRepository.findById(performanceId).orElseThrow(NotFoundException::new);
+        if (capacities == null || capacities.length != 12) {
+            throw new IllegalArgumentException("capacities must contain exactly 12 elements");
+        }
+        if (prices == null || prices.length != 12) {
+            throw new IllegalArgumentException("prices must contain exactly 12 elements");
+        }
+        VenueLayout venueLayout = new VenueLayout();
+        venueLayout.setType(VenueType.SECTOR);
+        performance.setVenueLayout(venueLayout);
 
+        venueLayoutRepository.save(venueLayout);
+        performanceRepository.save(performance);
+
+        List<String> sectorNames = List.of(
+            "A", "B", "C", "D", "E",
+            "F", "G", "H", "I", "J",
+            "K", "L"
+        );
+
+        for (int i = 0; i < sectorNames.size(); i++) {
+            String name = sectorNames.get(i);
+
+            VenueSector sector = new VenueSector();
+            sector.setLayout(venueLayout);
+            sector.setName(name);
+            sector.setCategory(name.equals("K") ? "FAN_ZONE" : "STANDARD");
+            sector.setCapacity(capacities[i]);
+            venueSectorRepository.save(sector);
+
+            PerformanceSector performanceSector = new PerformanceSector();
+            performanceSector.setPerformance(performance);
+            performanceSector.setSector(sector);
+            performanceSector.setAvailable(sector.getCapacity());
+            performanceSector.setPrice(prices[i]);
+            seatmapSectorJpaRepository.save(performanceSector);
+        }
     }
 
     @Override

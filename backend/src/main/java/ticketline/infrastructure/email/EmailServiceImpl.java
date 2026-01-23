@@ -207,24 +207,7 @@ public class EmailServiceImpl implements EmailService {
         String to = user.getEmail();
         String subject = "Your Ticketline account is locked";
 
-        // Decide base URL at runtime (no profiles)
-        String baseUrl;
-        String kubeHost = System.getenv("KUBERNETES_SERVICE_HOST");
-        if (kubeHost != null && !kubeHost.isBlank()) {
-            // Running on Kubernetes
-            baseUrl = "https://25ws-se-pr-inso-04-lmwdubcm3zjecnnwpm6it.apps.student.inso-w.at";
-        } else {
-            // Local dev
-            baseUrl = "http://localhost:4200";
-        }
-
-        // Normalize: remove trailing slash if present
-        if (baseUrl.endsWith("/")) {
-            baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
-        }
-
-        // Append unlock request page (hash route)
-        String unlockLink = baseUrl + "/#/unlock-request";
+        String unlockLink = resolveBaseUrl() + "/#/unlock-request";
 
         String greeting = (user.getFirstName() != null && !user.getFirstName().isBlank())
             ? user.getFirstName()
@@ -248,6 +231,37 @@ public class EmailServiceImpl implements EmailService {
 
         log.info(
             "Sending locked account notification email to user id={}, email={} with unlock-link={}",
+            user.getId(), to, unlockLink
+        );
+
+        sendEmail(to, subject, body, Collections.emptyList());
+    }
+
+    @Override
+    public void sendAdminLockNotificationMail(User user) {
+        String to = user.getEmail();
+        String subject = "Your Ticketline account has been locked";
+        String unlockLink = resolveBaseUrl() + "/#/unlock-request";
+
+        String greeting = (user.getFirstName() != null && !user.getFirstName().isBlank())
+            ? user.getFirstName()
+            : "there";
+
+        String body = """
+            Hello %s,
+
+            Your Ticketline account has been locked by an administrator.
+
+            If you believe this is a mistake, please submit an unlock request using the link below:
+
+            %s
+
+            Best regards,
+            Ticketline Support
+            """.formatted(greeting, unlockLink);
+
+        log.info(
+            "Sending admin lock notification email to user id={}, email={} with unlock-link={}",
             user.getId(), to, unlockLink
         );
 
@@ -415,5 +429,19 @@ public class EmailServiceImpl implements EmailService {
             user.getId(), to, resetLink);
 
         sendEmail(to, subject, body, List.of());
+    }
+
+    private String resolveBaseUrl() {
+        String baseUrl;
+        String kubeHost = System.getenv("KUBERNETES_SERVICE_HOST");
+        if (kubeHost != null && !kubeHost.isBlank()) {
+            baseUrl = "https://25ws-se-pr-inso-04-lmwdubcm3zjecnnwpm6it.apps.student.inso-w.at";
+        } else {
+            baseUrl = "http://localhost:4200";
+        }
+        if (baseUrl.endsWith("/")) {
+            baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
+        }
+        return baseUrl;
     }
 }

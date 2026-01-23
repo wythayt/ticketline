@@ -12,9 +12,15 @@ export class AlreadyAuthedGuard implements CanActivate {
     if (!this.auth.isAuthenticated()) return true;
 
     // If already authenticated:
-    // 1) If a returnUrl is present (guard redirect), go there
-    // 2) Otherwise go to /account (account settings)
+    // 1) If admin, keep them in admin area
+    // 2) Otherwise go to returnUrl or /account
     const returnUrl = route.queryParams['returnUrl'] || '/account';
+    if (this.auth.isAdmin()) {
+      const adminTarget = typeof returnUrl === 'string' && returnUrl.startsWith('/admin')
+        ? returnUrl
+        : '/admin';
+      return this.router.createUrlTree([adminTarget]);
+    }
     return this.router.createUrlTree([returnUrl]);
   }
 }

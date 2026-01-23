@@ -31,6 +31,7 @@ import {ReservationsJournalComponent} from './components/journal/pages/reservati
 import {AuthGuard} from './guards/auth.guard';
 import {UserAuthGuard} from './guards/user-auth/user-auth.guard';
 import {AlreadyAuthedGuard} from './guards/user-auth/already-authed.guard';
+import {AdminRedirectGuard} from './guards/user-auth/admin-redirect.guard';
 
 import {UserLayoutComponent} from './layouts/user-layout/user-layout.component';
 import {AdminLayoutComponent} from './layouts/admin-layout/admin-layout.component';
@@ -43,6 +44,7 @@ import { UnlockRequestComponent } from './components/unlock-request/unlock-reque
 import { AdminResolveIssueInfoComponent } from './components/admin/resolve-issue/info/admin-resolve-issue-info.component';
 import { CreateUserComponent } from './components/admin/create-user/create-user.component';
 import { CreateNewsComponent } from './components/admin/create-news/create-news.component';
+import { AdminUserSearchComponent } from './components/admin/user-search/admin-user-search.component';
 
 // NEWS (standalone)
 import {NewsOverviewComponent} from './components/news/news-overview/news-overview.component';
@@ -56,7 +58,7 @@ const routes: Routes = [
   // ------------------------------------------------------------------
   // Public
   // ------------------------------------------------------------------
-  {path: '', component: HomeComponent},
+  {path: '', component: HomeComponent, canActivate: [AdminRedirectGuard]},
 
   { path: 'login', component: UserLoginComponent, canActivate: [AlreadyAuthedGuard] },
   { path: 'register', component: UserRegisterComponent, canActivate: [AlreadyAuthedGuard] },
@@ -73,6 +75,7 @@ const routes: Routes = [
 
   {
     path: '',
+    canActivateChild: [AdminRedirectGuard],
     children: [
       {path: '', component: HomeComponent},
       {path: 'events', component: EventsComponent},
@@ -128,6 +131,7 @@ const routes: Routes = [
     data: {hideHeader: true},
     children: [
       {path: '', pathMatch: 'full', redirectTo: 'resolve-issue', data: {hideHeader: true}},
+      {path: 'user-search', component: AdminUserSearchComponent, data: {hideHeader: true}},
       {path: 'resolve-issue', component: AdminResolveIssueComponent, data: {hideHeader: true}},
       {path: 'resolve-issue/:id', component: AdminResolveIssueInfoComponent, data: {hideHeader: true}},
       {path: 'create-user', component: CreateUserComponent, data: {hideHeader: true}},
@@ -141,6 +145,7 @@ const routes: Routes = [
   {
     path: 'journal',
     component: JournalPageComponent,
+    canActivate: [AdminRedirectGuard],
     data: {hideHeader: true},
     children: [
       {path: '', pathMatch: 'full', redirectTo: 'purchased', data: {hideHeader: true}},
@@ -151,8 +156,8 @@ const routes: Routes = [
     ]
   },
 
-  {path: 'merch', component: MerchComponent},
-  {path: 'my-points', component: MyPointsComponent},
+  {path: 'merch', component: MerchComponent, canActivate: [AdminRedirectGuard]},
+  {path: 'my-points', component: MyPointsComponent, canActivate: [AdminRedirectGuard]},
 
 
   // ------------------------------------------------------------------

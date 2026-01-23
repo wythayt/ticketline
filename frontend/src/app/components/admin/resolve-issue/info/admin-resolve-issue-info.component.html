@@ -12,7 +12,16 @@
   <div class="form">
     <h3 class="section-title">{{ dto.email }}</h3>
 
-    <p><b>Status:</b> {{ dto.status }}</p>
+    <p class="status-row">
+      <b>Status:</b>
+      <span
+        class="status-chip"
+        [class.status-chip--resolved]="dto.status === 'RESOLVED'"
+        [class.status-chip--unresolved]="dto.status !== 'RESOLVED'"
+      >
+        {{ dto.status === 'RESOLVED' ? 'Resolved' : 'Unresolved' }}
+      </span>
+    </p>
     <p><b>Created:</b> {{ dto.createdAt }}</p>
 
     <p><b>Resolved at:</b> {{ dto.resolvedAt ? (dto.resolvedAt ) : '-' }}</p>
@@ -35,14 +44,14 @@
         type="button"
         (click)="resolve()"
       >
-        {{ resolving ? 'RESOLVING…' : 'RESOLVE' }}
+        {{ resolving ? 'RESOLVING…' : 'RESOLVE ISSUE' }}
       </button>
     }
 
     @if (dto.status === 'RESOLVED') {
-      <span class="resolved-label">
-      ✔ Issue resolved
-    </span>
+      <span class="status-chip status-chip--resolved status-chip--muted">
+        Issue resolved
+      </span>
     }
   </div>
 }

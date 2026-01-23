@@ -74,7 +74,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
 
         User user = maybeUser.get();
 
-        if (user.isLocked() && initiator == ResetInitiator.USER) {
+        if (user.isLocked()) {
             log.info("Password reset requested for LOCKED user id={}, email={}, initiator={}",
                 user.getId(), user.getEmail(), initiator);
             // no token, special mail

@@ -109,8 +109,6 @@ public interface CartService {
      */
     int getTotalQuantity(long userId);
 
-
-
     void addMerchToCart(Long userId, long merchId, int quantity);
 
     int getTotalRewardPoints(long userId);

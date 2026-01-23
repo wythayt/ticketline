@@ -1,7 +1,7 @@
 package ticketline.api.endpoint;
 
 import org.springframework.web.bind.annotation.*;
-import ticketline.api.dto.EventDto;
+import ticketline.api.dto.event.EventDto;
 import ticketline.api.dto.search.*;
 import ticketline.application.SearchService;
 import ticketline.infrastructure.Types.EventCategory;

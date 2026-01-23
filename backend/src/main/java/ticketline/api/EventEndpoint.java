@@ -1,8 +1,8 @@
 package ticketline.api;
 
 import org.springframework.web.bind.annotation.*;
-import ticketline.api.dto.EventDto;
-import ticketline.api.dto.PerformanceDto;
+import ticketline.api.dto.event.EventDto;
+import ticketline.api.dto.event.PerformanceDto;
 import ticketline.application.EventService;
 
 import java.util.List;

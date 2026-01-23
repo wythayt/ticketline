@@ -1,8 +1,8 @@
 package ticketline.application.impl;
 
 import org.springframework.stereotype.Service;
-import ticketline.api.dto.EventDto;
-import ticketline.api.dto.PerformanceDto;
+import ticketline.api.dto.event.EventDto;
+import ticketline.api.dto.event.PerformanceDto;
 import ticketline.api.dto.search.*;
 import ticketline.api.mapper.EventMapper;
 import ticketline.api.mapper.SearchMapper;

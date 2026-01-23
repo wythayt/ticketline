@@ -1,6 +1,4 @@
-package ticketline.api.dto;
-
-import ticketline.domain.model.Performance;
+package ticketline.api.dto.event;
 
 import java.time.LocalDate;
 import java.time.LocalTime;

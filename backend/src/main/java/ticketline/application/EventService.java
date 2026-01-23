@@ -1,7 +1,7 @@
 package ticketline.application;
 
-import ticketline.api.dto.EventDto;
-import ticketline.api.dto.PerformanceDto;
+import ticketline.api.dto.event.EventDto;
+import ticketline.api.dto.event.PerformanceDto;
 import ticketline.domain.model.Event;
 import  ticketline.infrastructure.exception.unchecked.NotFoundException;
 

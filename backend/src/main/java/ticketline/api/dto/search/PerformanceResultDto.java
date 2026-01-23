@@ -8,6 +8,7 @@ import java.time.LocalTime;
 public class PerformanceResultDto {
 
     private Long performanceId;
+    private Long eventId;
     private String eventName;
     private LocalDate date;
     private LocalTime time;
@@ -92,5 +93,12 @@ public class PerformanceResultDto {
         this.availability = availability;
     }
 
+    public Long getEventId() {
+        return eventId;
+    }
+
+    public void setEventId(Long eventId) {
+        this.eventId = eventId;
+    }
 }
 

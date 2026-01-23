@@ -445,6 +445,7 @@ public class SearchServiceImpl implements SearchService {
             dto.setVenueType(p.getVenueLayout() != null ? p.getVenueLayout().getType() : null);
 
             dto.setFromPrice(minPriceByPerfId.get(p.getPerformanceId()));
+            dto.setEventId(p.getEvent().getEventId());
             dto.setAvailability(p.getStandingAvailability()); // оставляем как было
 
             return dto;

@@ -24,6 +24,7 @@ type FilterKey = 'PRICE' | 'CATEGORY' | 'LOCATION' | 'TIME';
 
 export interface PerformanceResultDto {
   performanceId: number;
+  eventId: number;
   eventName: string;
 
   date: string;
@@ -264,78 +265,65 @@ export class SearchFilterComponent implements OnInit {
             }
           }
 
-          // ===== LOCATION (local) =====
-          if (this.activeFilters.has('LOCATION')) {
-            const city = this.form.controls.city.value.trim().toLowerCase();
-            const venue = this.form.controls.venue.value.trim().toLowerCase();
-
-            if (city) {
-              events = events.filter(e =>
-                ((e?.city ?? e?.location?.city ?? '').toString().toLowerCase()).includes(city)
-              );
-            }
-
-            if (venue) {
-              events = events.filter(e =>
-                ((e?.venue ?? e?.location?.venue ?? '').toString().toLowerCase()).includes(venue)
-              );
-            }
-          }
-
-          // ===== PRICE (local) =====
-          if (this.activeFilters.has('PRICE')) {
-            const minPrice = this.form.controls.minPrice.value;
-            const maxPrice = this.form.controls.maxPrice.value;
-
-            // выбери правильное поле цены для EventDto:
-            // fromPrice / minPrice / priceFrom — я сделал мягко с fallback
-            const getFromPrice = (e: any): number | null => {
-              const v = e?.fromPrice ?? e?.minPrice ?? e?.priceFrom ?? null;
-              return typeof v === 'number' ? v : (v != null ? Number(v) : null);
-            };
-
-            if (minPrice != null) {
-              events = events.filter(e => {
-                const p = getFromPrice(e);
-                return p != null && p >= minPrice;
-              });
-            }
-
-            if (maxPrice != null) {
-              events = events.filter(e => {
-                const p = getFromPrice(e);
-                return p != null && p <= maxPrice;
-              });
-            }
-          }
-
-          // ===== TIME (intersection with performances) =====
+          // ===== INTERSECT WITH PERFORMANCES for LOCATION / TIME / PRICE =====
           const date = this.form.controls.date.value.trim();
           const time = this.form.controls.time.value.trim();
-          const hasTimeFilter = (this.activeFilters.has('TIME')) && (!!date || !!time);
+          const city = this.form.controls.city.value.trim();
+          const venue = this.form.controls.venue.value.trim();
+          const minPrice = this.form.controls.minPrice.value;
+          const maxPrice = this.form.controls.maxPrice.value;
 
-          if (!hasTimeFilter) {
+          const hasTimeFilter =
+            this.activeFilters.has('TIME') && (!!date || !!time);
+
+          const hasLocationFilter =
+            this.activeFilters.has('LOCATION') && (!!city || !!venue);
+
+          const hasPriceFilter =
+            this.activeFilters.has('PRICE') && (minPrice != null || maxPrice != null);
+
+          // если нет ни одного "perf-dependent" фильтра — показываем events как есть
+          if (!hasTimeFilter && !hasLocationFilter && !hasPriceFilter) {
             this.events = events as any;
             this.performances = [];
             this.loading = false;
             return;
           }
 
-          const pCriteria: any = {query: q};
-          if (date) pCriteria.date = date;
-          if (time) pCriteria.time = time;
+          // если events пустые после category — сразу выходим
+          if (!events.length) {
+            this.events = [];
+            this.performances = [];
+            this.loading = false;
+            return;
+          }
 
-          this.searchService.searchPerformances(pCriteria).subscribe({
+          const body: any = {
+            eventIds: events.map(e => e.id),
+          };
+
+          if (hasTimeFilter) {
+            if (date) body.date = date;
+            if (time) body.time = time;
+          }
+
+          if (hasLocationFilter) {
+            if (city) body.city = city;
+            if (venue) body.venue = venue;
+          }
+
+          if (hasPriceFilter) {
+            if (minPrice != null) body.minPrice = minPrice;
+            if (maxPrice != null) body.maxPrice = maxPrice;
+          }
+
+          this.searchService.searchPerformancesByEventIds(body).subscribe({
             next: (perfs) => {
-              const matchingEventNames = new Set(
-                (perfs ?? []).map((p: any) => (p.eventName ?? '').toLowerCase())
-              );
+              // ВАЖНО: perfs должны содержать eventId
+              const matchingEventIds = new Set((perfs ?? []).map((p: any) => p.eventId));
 
-              this.events = events.filter(e =>
-                matchingEventNames.has((e.title ?? '').toLowerCase())
-              ) as any;
-
-              this.performances = [];
+              this.events = events.filter(e => matchingEventIds.has(e.id)) as any;
+              this.performances = []; // EVENTS таб: перформансы не показываем
               this.loading = false;
             },
             error: (e) => {
@@ -344,7 +332,10 @@ export class SearchFilterComponent implements OnInit {
               this.loading = false;
             }
           });
+
+          return;
         },
+
         error: (e) => {
           console.error(e);
           this.error = 'Search failed';
@@ -354,8 +345,6 @@ export class SearchFilterComponent implements OnInit {
 
       return;
     }
-
-
 
     // PERFORMANCES
 
@@ -373,24 +362,6 @@ export class SearchFilterComponent implements OnInit {
             events = events.filter(e => cats.includes((e?.category ?? '').toString()));
           }
         }
-
-        // ===== LOCATION (local) =====
-        if (this.activeFilters.has('LOCATION')) {
-          const city = this.form.controls.city.value.trim().toLowerCase();
-          const venue = this.form.controls.venue.value.trim().toLowerCase();
-
-          if (city) {
-            events = events.filter(e =>
-              ((e?.city ?? e?.location?.city ?? '').toString().toLowerCase()).includes(city)
-            );
-          }
-          if (venue) {
-            events = events.filter(e =>
-              ((e?.venue ?? e?.location?.venue ?? '').toString().toLowerCase()).includes(venue)
-            );
-          }
-        }
-
 
         const eventIds = (events ?? [])
           .map(e => e?.id ?? e?.eventId)        // <-- ВАЖНО: проверь поле ID в твоём EventDto

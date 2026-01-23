@@ -1,0 +1,239 @@
+:host {
+  display: block;
+  font-family: inherit;
+}
+
+/* Page title "CREATE EVENT" */
+.title {
+  font-family: 'Outfit', sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 110%;
+  letter-spacing: -0.025em;
+  color: #000000;
+
+  margin-top: 60px;
+  margin-bottom: 40px;
+}
+
+/* Main wrapper for admin create page */
+.edit-wrap {
+  max-width: 1178px;
+  margin: 0 auto;
+  padding: 10px 60px 60px;
+  color: var(--text-main);
+  font-family: 'Outfit', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+}
+
+/* Form layout */
+.form {
+  width: 100%;
+  max-width: 1178px;
+  margin: 0 0 var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.two-columns {
+  display: flex;
+  gap: 40px;
+  width: 100%;
+}
+
+.two-columns .field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Generic field */
+.field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 8px;
+}
+
+.label {
+  font-family: 'Outfit', sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  color: #2C2825;
+  margin-bottom: 6px;
+}
+
+/* Red star for required fields */
+.required {
+  color: var(--error-red);
+  margin-left: 2px;
+}
+
+/* Inputs / select / textarea */
+.input {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--brand-dark) 40%, transparent);
+  border-radius: 5px;
+  font-size: var(--text-md);
+  background: #F7F7F7;
+  color: var(--text-main);
+  outline: none;
+  transition: border-color .2s ease, box-shadow .2s ease;
+  font-family: inherit;
+}
+
+.input::placeholder {
+  color: color-mix(in srgb, var(--brand-dark) 55%, transparent);
+}
+
+.input:focus {
+  border-color: var(--brand-dark);
+  box-shadow: 0 0 0 .18rem color-mix(in srgb, var(--brand-dark) 15%, transparent);
+}
+
+/* Invalid state */
+.input.invalid {
+  border-color: var(--error-red);
+}
+
+/* Textarea version */
+.textarea {
+  height: auto;
+  min-height: 180px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  resize: vertical;
+}
+
+/* Image field: button + label + preview */
+.image-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.change-btn {
+  align-self: flex-start;
+  padding: 10px 24px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background-color: #1548F1;
+  transition: background-color .2s ease;
+}
+
+.change-btn:hover {
+  background-color: #0f37c8;
+}
+
+.file-info {
+  font-size: 14px;
+  color: #171615;
+}
+
+/* Preview container under file name */
+.preview-wrapper {
+  margin-top: 6px;
+  border: 1px solid #dddddd;
+  padding: 6px;
+  border-radius: 6px;
+  max-width: 600px;
+}
+
+.preview-img {
+  width: 100%;
+  border-radius: 4px;
+  display: block;
+}
+
+/* Validation hint under each field */
+.hint {
+  min-height: 0.5em;
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  color: var(--error-red);
+  visibility: hidden;
+}
+
+.hint.visible {
+  visibility: visible;
+}
+
+/* Global messages (success / error) */
+.hint.global {
+  margin-top: var(--space-sm);
+}
+
+.hint.global.success {
+  color: #1c7c3a;
+}
+
+/* Action buttons row */
+.actions {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  width: 100%;
+  max-width: 1178px;
+  margin: 20px 0 var(--space-lg);
+}
+
+.actions.right {
+  justify-content: flex-end;
+}
+
+.actions button,
+.actions a[mat-raised-button],
+.actions a[mat-stroked-button] {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  padding: 14px 32px;
+  border-radius: 5px !important;
+  text-transform: uppercase;
+  min-width: 164px;
+}
+
+.actions button[color='primary'],
+.actions a[color='primary'] {
+  background-color: #1548F1 !important;
+  color: #fff !important;
+  border: none !important;
+}
+
+.actions button[color='primary'].mat-mdc-button-disabled {
+  background-color: #1548F1 !important;
+  color: #fff !important;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Responsive layout */
+@media (max-width: 980px) {
+  .edit-wrap {
+    padding: 10px 20px 40px;
+  }
+
+  .form {
+    width: 100%;
+  }
+
+  .two-columns {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .preview-wrapper {
+    max-width: 100%;
+  }
+}

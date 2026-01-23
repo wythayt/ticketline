@@ -12,12 +12,8 @@ import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.repository.EventRepository;
 import ticketline.domain.repository.PerformanceRepository;
-import ticketline.domain.repository.SeatmapSeatJpaRepository;
 import ticketline.domain.repository.SeatmapSectorJpaRepository;
-import ticketline.domain.repository.VenueLayoutRepository;
-import ticketline.domain.repository.VenueSeatRepository;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
-import ticketline.infrastructure.storage.ImageStorage;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -37,14 +33,10 @@ public class EventServiceTest {
     private EventRepository eventRepository;
     private PerformanceRepository performanceRepository;
     private SeatmapSectorJpaRepository seatmapSectorJpaRepository;
-    private SeatmapSeatJpaRepository seatmapSeatJpaRepository;
-    private VenueSeatRepository venueSeatRepository;
-    private VenueLayoutRepository venueLayoutRepository;
     private CartService cartService;
 
     private EventMapper eventMapper;
     private EventService service;
-    private ImageStorage imageStorage;
 
     /**
      * Sets up a fresh EventServiceImpl with mocked repositories and
@@ -55,11 +47,7 @@ public class EventServiceTest {
         eventRepository = mock(EventRepository.class);
         performanceRepository = mock(PerformanceRepository.class);
         seatmapSectorJpaRepository = mock(SeatmapSectorJpaRepository.class);
-        seatmapSeatJpaRepository = mock(SeatmapSeatJpaRepository.class);
-        venueSeatRepository = mock(VenueSeatRepository.class);
-        venueLayoutRepository = mock(VenueLayoutRepository.class);
         cartService = mock(CartService.class);
-        imageStorage = mock(ImageStorage.class);
 
         eventMapper = new EventMapper();
 
@@ -68,11 +56,7 @@ public class EventServiceTest {
             performanceRepository,
             eventMapper,
             cartService,
-            seatmapSectorJpaRepository,
-            seatmapSeatJpaRepository,
-            venueSeatRepository,
-            imageStorage,
-            venueLayoutRepository
+            seatmapSectorJpaRepository
         );
 
         // use mocked Event objects so we don't need reflection to set private fields

@@ -7,6 +7,7 @@ import ticketline.api.dto.event.EventCreationDto;
 import ticketline.api.dto.event.EventDto;
 import ticketline.api.dto.event.PerformanceCreationDto;
 import ticketline.api.dto.event.PerformanceDto;
+import ticketline.application.EventCreationService;
 import ticketline.application.EventService;
 
 import java.util.List;
@@ -17,10 +18,12 @@ import java.util.stream.Stream;
 @RequestMapping("/api/events")
 public class EventEndpoint {
     private final EventService eventService;
+    private final EventCreationService eventCreationService;
     private final String BASE_URL = "/api/events";
 
-    public EventEndpoint(EventService eventService) {
+    public EventEndpoint(EventService eventService, EventCreationService eventCreationService) {
         this.eventService = eventService;
+        this.eventCreationService = eventCreationService;
     }
 
     /**
@@ -33,6 +36,11 @@ public class EventEndpoint {
         return eventService.getAllEvents();
     }
 
+    /**
+     * Returns the top 10 events by popularity score.
+     *
+     * @return a stream of EventDto for the top 10 events
+     */
     @GetMapping("/top10")
     public Stream<EventDto> getTop10Events(){
         return eventService.getTop10Events();
@@ -72,35 +80,68 @@ public class EventEndpoint {
         return eventService.getPerformanceById(performanceId);
     }
 
+    /**
+     * Creates a new event with an image.
+     *
+     * @param eventDto the event creation payload
+     * @param image the uploaded event image
+     * @return the id of the created event
+     */
     @PostMapping(value = "/createEvent", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public long createEvent(@RequestPart("eventCreationDto") EventCreationDto eventDto,
                                 @RequestPart("image") MultipartFile image) {
-        return eventService.createEvent(eventDto, image);
+        return eventCreationService.createEvent(eventDto, image);
     }
 
+    /**
+     * Creates a new performance for an event.
+     *
+     * @param performanceCreationDto the performance creation payload
+     * @return the id of the created performance
+     */
     @PostMapping("/createPerformance")
     public long createPerformance(@RequestParam("performanceCreationDto") PerformanceCreationDto performanceCreationDto) {
-        return eventService.createPerformance(performanceCreationDto);
+        return eventCreationService.createPerformance(performanceCreationDto);
     }
 
+    /**
+     * Creates a standing venue layout for a performance.
+     *
+     * @param performanceId the performance id
+     * @param price the standing ticket price
+     * @param capacity the standing capacity
+     */
     @PostMapping("/createStandingVenue")
     public void createStandingVenue(@RequestParam("performanceId") long performanceId,
                                     @RequestParam("price") double price,
                                     @RequestParam("capacity") int capacity) {
-        eventService.createStandingVenue(performanceId, price, capacity);
+        eventCreationService.createStandingVenue(performanceId, price, capacity);
     }
 
+    /**
+     * Creates a seated venue layout and seatmap for a performance.
+     *
+     * @param performanceId the performance id
+     * @param prices an array of row prices (size 5)
+     */
     @PostMapping("/createSeatedVenue")
     public void createSeatedVenue(@RequestParam("performanceId") long performanceId,
                                     @RequestParam("prices") double[] prices) {
-        eventService.createSeatedVenue(performanceId, prices);
+        eventCreationService.createSeatedVenue(performanceId, prices);
     }
 
 
+    /**
+     * Creates a sector venue layout and sector map for a performance.
+     *
+     * @param performanceId the performance id
+     * @param capacities an array of capacities per sector (size 12)
+     * @param prices an array of prices per sector (size 12)
+     */
     @PostMapping("/createSectorVenue")
     public void createSectorVenue(@RequestParam("performanceId") long performanceId,
                                     @RequestParam("capacities") int[] capacities,
                                     @RequestParam("prices") double[] prices) {
-        eventService.createSectorVenue(performanceId, capacities, prices);
+        eventCreationService.createSectorVenue(performanceId, capacities, prices);
     }
 }

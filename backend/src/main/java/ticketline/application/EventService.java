@@ -1,9 +1,6 @@
 package ticketline.application;
 
-import org.springframework.web.multipart.MultipartFile;
-import ticketline.api.dto.event.EventCreationDto;
 import ticketline.api.dto.event.EventDto;
-import ticketline.api.dto.event.PerformanceCreationDto;
 import ticketline.api.dto.event.PerformanceDto;
 import ticketline.domain.model.Event;
 import  ticketline.infrastructure.exception.unchecked.NotFoundException;
@@ -49,19 +46,27 @@ public interface EventService {
     PerformanceDto getPerformanceById(long performanceId);
 
 
+    /**
+     * Reserve tickets for a performance and add them to the user's cart.
+     *
+     * @param userId the id of the user reserving tickets
+     * @param performanceId the id of the performance
+     * @param quantity the number of tickets to reserve
+     */
     void reserveTickets(long userId, long performanceId, int quantity);
 
+    /**
+     * Update the popularity score for a given event.
+     *
+     * @param event the event to update
+     * @param score the new popularity score
+     */
     void setPopularityScore(Event event, int score);
 
+    /**
+     * Retrieve the top 10 events ordered by popularity score.
+     *
+     * @return a stream of EventDto objects for the top 10 events
+     */
     Stream<EventDto> getTop10Events();
-
-    long createEvent(EventCreationDto eventDto, MultipartFile image);
-
-    long createPerformance(PerformanceCreationDto performanceCreationDto);
-
-    void createStandingVenue(long performanceId, double price, int capacity);
-
-    void createSeatedVenue(long performanceId, double[] prices);
-
-    void createSectorVenue(long performanceId, int[] capacities, double[] prices);
 }

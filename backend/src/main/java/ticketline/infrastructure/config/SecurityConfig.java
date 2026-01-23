@@ -69,6 +69,7 @@ public class SecurityConfig {
                 .requestMatchers("/", "/index.html", "/favicon.ico").permitAll()
                 .requestMatchers("/assets/**").permitAll()
                 .requestMatchers("/*.js", "/*.css", "/*.map").permitAll()
+                .requestMatchers("/api/search/**").permitAll()
                 .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
                 .requestMatchers("/api/account/**").hasAuthority("CUSTOMER")
                 .requestMatchers("/api/unlock-requests").permitAll()

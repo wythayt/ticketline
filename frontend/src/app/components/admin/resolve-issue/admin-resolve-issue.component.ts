@@ -5,6 +5,7 @@ import {NotificationService} from "../../../core/notification.service";
 import {normalizeHttpError} from "../../user-auth";
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { UserAuthService } from '../../../services/user-auth/user-auth.service';
 
 
 
@@ -19,11 +20,15 @@ export class AdminResolveIssueComponent implements OnInit{
   loading = false;
   issues: UnlockRequestDto[] = [];
   resolvingId: number | null = null;
+  page = 0;
+  size = 6;
+  filter: 'ALL' | 'RESOLVED' | 'RESOLVED_BY_ME' | 'UNRESOLVED' = 'ALL';
 
   constructor(
     private api: AdminUnlockRequestService,
     private notify: NotificationService,
-    private router: Router
+    private router: Router,
+    public auth: UserAuthService
   ) {}
 
   ngOnInit(): void {
@@ -35,7 +40,7 @@ export class AdminResolveIssueComponent implements OnInit{
 
     this.api.list().subscribe({
       next: (data) => {
-        this.issues = data;
+        this.issues = data ?? [];
         this.loading = false;
       },
       error: (rawErr) => {
@@ -56,7 +61,10 @@ export class AdminResolveIssueComponent implements OnInit{
   }
 
   resolveIssue(issue: UnlockRequestDto): void {
-    if (issue.status === 'RESOLVED') return;
+    if (issue.status === 'RESOLVED') {
+      this.notify.info('Issue is already resolved.');
+      return;
+    }
     if (this.resolvingId === issue.id) return;
 
     this.resolvingId = issue.id;
@@ -64,6 +72,7 @@ export class AdminResolveIssueComponent implements OnInit{
     this.api.resolve(issue.id).subscribe({
       next: () => {
         issue.status = 'RESOLVED';
+        issue.resolvedBy = this.auth.getEmail() ?? issue.resolvedBy ?? null;
 
         this.resolvingId = null;
         this.notify.success('User unlocked and reset email sent');
@@ -73,5 +82,46 @@ export class AdminResolveIssueComponent implements OnInit{
         this.notify.error('Failed to resolve issue');
       }
     });
+  }
+
+  setFilter(filter: 'ALL' | 'RESOLVED' | 'RESOLVED_BY_ME' | 'UNRESOLVED'): void {
+    this.filter = filter;
+    this.page = 0;
+  }
+
+  previousPage(): void {
+    if (this.page === 0 || this.loading) return;
+    this.page -= 1;
+  }
+
+  nextPage(): void {
+    if (!this.hasMore || this.loading) return;
+    this.page += 1;
+  }
+
+  get filteredIssues(): UnlockRequestDto[] {
+    const email = (this.auth.getEmail() ?? '').toLowerCase();
+    return this.issues.filter(issue => {
+      if (this.filter === 'RESOLVED') {
+        return issue.status === 'RESOLVED';
+      }
+      if (this.filter === 'UNRESOLVED') {
+        return issue.status !== 'RESOLVED';
+      }
+      if (this.filter === 'RESOLVED_BY_ME') {
+        return issue.status === 'RESOLVED'
+          && (issue.resolvedBy ?? '').toLowerCase() === email;
+      }
+      return true;
+    });
+  }
+
+  get pagedIssues(): UnlockRequestDto[] {
+    const start = this.page * this.size;
+    return this.filteredIssues.slice(start, start + this.size);
+  }
+
+  get hasMore(): boolean {
+    return (this.page + 1) * this.size < this.filteredIssues.length;
   }
 }

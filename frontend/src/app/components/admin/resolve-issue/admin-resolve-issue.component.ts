@@ -23,6 +23,7 @@ export class AdminResolveIssueComponent implements OnInit{
   page = 0;
   size = 6;
   filter: 'ALL' | 'RESOLVED' | 'RESOLVED_BY_ME' | 'UNRESOLVED' = 'ALL';
+  sort: 'NEWEST' | 'OLDEST' = 'NEWEST';
 
   constructor(
     private api: AdminUnlockRequestService,
@@ -89,6 +90,16 @@ export class AdminResolveIssueComponent implements OnInit{
     this.page = 0;
   }
 
+  setSort(sort: 'NEWEST' | 'OLDEST'): void {
+    this.sort = sort;
+    this.page = 0;
+  }
+
+  toggleSort(): void {
+    this.sort = this.sort === 'NEWEST' ? 'OLDEST' : 'NEWEST';
+    this.page = 0;
+  }
+
   previousPage(): void {
     if (this.page === 0 || this.loading) return;
     this.page -= 1;
@@ -101,7 +112,7 @@ export class AdminResolveIssueComponent implements OnInit{
 
   get filteredIssues(): UnlockRequestDto[] {
     const email = (this.auth.getEmail() ?? '').toLowerCase();
-    return this.issues.filter(issue => {
+    const filtered = this.issues.filter(issue => {
       if (this.filter === 'RESOLVED') {
         return issue.status === 'RESOLVED';
       }
@@ -113,6 +124,11 @@ export class AdminResolveIssueComponent implements OnInit{
           && (issue.resolvedBy ?? '').toLowerCase() === email;
       }
       return true;
+    });
+    return [...filtered].sort((a, b) => {
+      const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return this.sort === 'NEWEST' ? bTime - aTime : aTime - bTime;
     });
   }
 

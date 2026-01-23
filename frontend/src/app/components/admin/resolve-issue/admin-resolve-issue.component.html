@@ -39,6 +39,17 @@
     >
       Resolved by me
     </button>
+    <span class="filters-spacer"></span>
+    <button type="button" class="sort-toggle" (click)="toggleSort()">
+      <span class="sort-toggle__label">
+        {{ sort === 'NEWEST' ? 'Newest first' : 'Oldest first' }}
+      </span>
+      <span class="sort-toggle__icon" [class.is-oldest]="sort === 'OLDEST'">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M5 3l-3 3h2v7h2V6h2L5 3zm6 10l3-3h-2V3h-2v7H8l3 3z"/>
+        </svg>
+      </span>
+    </button>
   </div>
 
 @if (!loading && filteredIssues.length === 0) {

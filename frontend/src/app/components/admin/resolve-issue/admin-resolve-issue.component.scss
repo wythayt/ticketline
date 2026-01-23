@@ -93,6 +93,7 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease;
 }
 
 /* INFO */
@@ -127,6 +128,21 @@
   text-transform: none;
   min-width: 140px;
   white-space: nowrap;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.actions button:not(:disabled):hover,
+.actions a[mat-raised-button]:not(.mat-mdc-button-disabled):hover,
+.actions a[mat-stroked-button]:not(.mat-mdc-button-disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.15);
+}
+
+.actions button:not(:disabled):active,
+.actions a[mat-raised-button]:not(.mat-mdc-button-disabled):active,
+.actions a[mat-stroked-button]:not(.mat-mdc-button-disabled):active {
+  transform: translateY(0);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
 }
 .actions button[color="primary"],
 .actions a[color="primary"] {
@@ -156,6 +172,7 @@
   margin-top: -28px;
   margin-bottom: 24px;
   align-items: center;
+  width: 100%;
 }
 
 .filters-label {
@@ -164,6 +181,53 @@
   letter-spacing: 0.08em;
   color: #6b7280;
   font-weight: 600;
+}
+
+.filters-spacer {
+  flex: 1;
+}
+
+.sort-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(107, 114, 128, 0.35);
+  background: rgba(107, 114, 128, 0.12);
+  color: #4b5563;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.sort-toggle:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+}
+
+.sort-toggle__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: currentColor;
+  transition: transform 0.18s ease;
+}
+
+.sort-toggle__icon svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.sort-toggle__icon.is-oldest {
+  transform: rotate(180deg);
 }
 
 .filter-chip {

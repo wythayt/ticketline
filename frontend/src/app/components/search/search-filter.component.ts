@@ -2,7 +2,7 @@ import { Component, OnInit, DestroyRef, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { HighlightPipe } from '../../pipes/highlight.pipe';
 import { SearchService} from '../../services/search.service';
 import {
@@ -100,57 +100,72 @@ export class SearchFilterComponent implements OnInit {
     city: new FormControl<string>('', { nonNullable: true }),
     venue: new FormControl<string>('', { nonNullable: true }),
 
-    // TIME (for PERFORMANCES)
-    date: new FormControl<string>('', { nonNullable: true }), // 'YYYY-MM-DD'
-    time: new FormControl<string>('', { nonNullable: true }), // 'HH:mm'
+    // TIME
+    date: new FormControl<string>('', { nonNullable: true }),
+    time: new FormControl<string>('', { nonNullable: true }),
   });
 
 
-  constructor(private searchService: SearchService, private router: Router) {}
+  constructor(private searchService: SearchService, private router: Router, private route: ActivatedRoute) {}
 
   ngOnInit(): void {
-    const query$ = this.form.controls.query.valueChanges.pipe(
+
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((pm) => {
+        // mode
+        const mode = (pm.get('mode') as PrimaryMode) ?? 'EVENTS';
+        this.primaryMode = mode;
+        this.primaryMode$.next(mode);
+
+        // active filters
+        const af = (pm.get('af') ?? '').split(',').filter(Boolean) as FilterKey[];
+        this.activeFilters = new Set<FilterKey>(af);
+
+        // form values
+        const q = pm.get('q') ?? '';
+        const city = pm.get('city') ?? '';
+        const venue = pm.get('venue') ?? '';
+        const date = pm.get('date') ?? '';
+        const time = pm.get('time') ?? '';
+
+        const minPrice = pm.get('min') != null ? Number(pm.get('min')) : null;
+        const maxPrice = pm.get('max') != null ? Number(pm.get('max')) : null;
+
+        const categories = pm.getAll('cat'); // cat=THEATER&cat=SPORTS ...
+
+
+        this.form.patchValue(
+          {
+            query: q,
+            city,
+            venue,
+            date,
+            time,
+            minPrice: Number.isFinite(minPrice as any) ? minPrice : null,
+            maxPrice: Number.isFinite(maxPrice as any) ? maxPrice : null,
+            categories: categories.length ? categories : [],
+          },
+          { emitEvent: false }
+        );
+        this.runSearchWithCriteria();
+      });
+
+    const liveQuery$ = this.form.controls.query.valueChanges.pipe(
       startWith(this.form.controls.query.value),
-      map((v) => (v ?? '').trim()),
+      map(v => (v ?? '').trim()),
       debounceTime(300),
-      distinctUntilChanged()
+      distinctUntilChanged(),
+      takeUntilDestroyed(this.destroyRef)
     );
 
-    // looking after query, and switch of EVENTS/PERFORMANCES
-    combineLatest([query$, this.primaryMode$])
-      .pipe(
-        tap(() => {
-          this.loading = true;
-          this.error = null;
-        }),
-        switchMap(([q, mode]) => {
-          if (mode === 'EVENTS') {
-            return this.searchService.searchEvents({ query: q }).pipe(
-              map((res) => ({ mode, res })),
-              catchError((e) => {
-                console.error(e);
-                this.error = 'Search failed';
-                return of({ mode, res: [] as any[] });
-              })
-            );
-          }
-
-          // PERFORMANCES: не грузим автоматически ничего
-          return of({ mode, res: [] as any[] });
-        }),
-        tap(() => (this.loading = false)),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe(({ mode, res }) => {
-        if (mode === 'EVENTS') {
-          this.events = (res ?? []) as EventSearchResultDto[];
-          this.allEventsCache = this.events;
-          this.allEventsCache = this.events;
-        } else {
-          // чтобы не было пустой страницы "старых" данных:
-          this.events = [];
-          // НЕ трогаем this.performances здесь
-        }
+    combineLatest([liveQuery$, this.primaryMode$])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        // живой поиск — только по query/mode
+        // URL можно обновлять, но лучше replace=true, чтобы history не засорять
+        this.persistStateToUrl(true);
+        this.runSearchWithCriteria();
       });
 
   }
@@ -164,7 +179,7 @@ export class SearchFilterComponent implements OnInit {
     this.primaryMode = m;
     this.primaryMode$.next(m);
 
-    // чтобы PERFORMANCES не были пустыми
+
     this.runSearchWithCriteria();
   }
 
@@ -174,11 +189,10 @@ export class SearchFilterComponent implements OnInit {
   }
 
   submit() {
-    this.triggerSearch();
+    this.persistStateToUrl();
   }
 
   clear() {
-    //clear button
     this.form.reset({
       query: '',
       minPrice: null,
@@ -189,21 +203,20 @@ export class SearchFilterComponent implements OnInit {
       date: '',
       time: '',
     });
+    this.persistStateToUrl();
     this.triggerSearch();
   }
 
   searchByOrganization(name?: string) {
     if (!name) return;
     this.form.patchValue({ query: name });
-    this.triggerSearch();
+    this.persistStateToUrl(false);
+    this.runSearchWithCriteria();
   }
 
   toggleFilter(f: FilterKey) {
     if (this.activeFilters.has(f)) this.activeFilters.delete(f);
     else this.activeFilters.add(f);
-
-    // пока фильтры не подключены к criteria — просто перезапустим поиск
-    this.triggerSearch();
   }
 
   private triggerSearch() {
@@ -227,11 +240,10 @@ export class SearchFilterComponent implements OnInit {
 
 
   applyFilters() {
-    this.runSearchWithCriteria();
+    this.persistStateToUrl();
   }
 
   clearFiltersOnly() {
-    // сбрасываем только фильтры (не строку поиска)
     this.form.patchValue({
       minPrice: null,
       maxPrice: null,
@@ -241,6 +253,8 @@ export class SearchFilterComponent implements OnInit {
       date: '',
       time: '',
     });
+    this.persistStateToUrl();
+    this.runSearchWithCriteria();
   }
 
   private runSearchWithCriteria() {
@@ -282,7 +296,7 @@ export class SearchFilterComponent implements OnInit {
           const hasPriceFilter =
             this.activeFilters.has('PRICE') && (minPrice != null || maxPrice != null);
 
-          // если нет ни одного "perf-dependent" фильтра — показываем events как есть
+
           if (!hasTimeFilter && !hasLocationFilter && !hasPriceFilter) {
             this.events = events as any;
             this.performances = [];
@@ -290,7 +304,7 @@ export class SearchFilterComponent implements OnInit {
             return;
           }
 
-          // если events пустые после category — сразу выходим
+
           if (!events.length) {
             this.events = [];
             this.performances = [];
@@ -490,6 +504,34 @@ export class SearchFilterComponent implements OnInit {
       m.set(this.norm(e?.title), (e?.category ?? '').toString());
     }
     return m;
+  }
+
+  private persistStateToUrl(replace = true) {
+    const v = this.form.getRawValue();
+
+    const queryParams: any = {
+      mode: this.primaryMode,
+      af: Array.from(this.activeFilters).join(','),
+      q: v.query?.trim() || null,
+
+      city: v.city?.trim() || null,
+      venue: v.venue?.trim() || null,
+
+      date: v.date?.trim() || null,
+      time: v.time?.trim() || null,
+
+      min: v.minPrice ?? null,
+      max: v.maxPrice ?? null,
+    };
+
+    queryParams.cat = (v.categories?.length ? v.categories : null);
+
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams,
+      queryParamsHandling: '',
+      replaceUrl: replace,
+    });
   }
 
   protected readonly HTMLInputElement = HTMLInputElement;

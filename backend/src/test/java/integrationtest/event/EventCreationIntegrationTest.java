@@ -151,6 +151,38 @@ public class EventCreationIntegrationTest {
     }
 
     @Test
+    void createEvent_rejectsInvalidPayload() throws Exception {
+        EventCreationDto dto = new EventCreationDto(
+            "",
+            "Integration test event",
+            "CONCERT",
+            95,
+            "Event Org"
+        );
+
+        MockMultipartFile dtoPart = new MockMultipartFile(
+            "eventCreationDto",
+            "event.json",
+            MediaType.APPLICATION_JSON_VALUE,
+            objectMapper.writeValueAsBytes(dto)
+        );
+
+        MockMultipartFile imagePart = new MockMultipartFile(
+            "image",
+            "event.png",
+            "image/png",
+            "fake-png".getBytes()
+        );
+
+        mvc.perform(
+                multipart("/api/events/createEvent")
+                    .file(dtoPart)
+                    .file(imagePart)
+            )
+            .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
     void createStandingVenue_setsAvailability_andPrice_andLayout() throws Exception {
         Event event = createEventEntity();
         Performance performance = createPerformanceEntity(event);

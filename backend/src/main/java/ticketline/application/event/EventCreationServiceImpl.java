@@ -33,6 +33,7 @@ public class EventCreationServiceImpl implements EventCreationService {
     private final EventRepository eventRepository;
     private final PerformanceRepository performanceRepository;
     private final EventMapper eventMapper;
+    private final EventCreationValidator eventCreationValidator;
     private final SeatmapSectorJpaRepository seatmapSectorJpaRepository;
     private final SeatmapSeatJpaRepository seatmapSeatJpaRepository;
     private final VenueSeatRepository venueSeatRepository;
@@ -43,6 +44,7 @@ public class EventCreationServiceImpl implements EventCreationService {
     public EventCreationServiceImpl(EventRepository eventRepository,
                                     PerformanceRepository performanceRepository,
                                     EventMapper eventMapper,
+                                    EventCreationValidator eventCreationValidator,
                                     SeatmapSectorJpaRepository seatmapSectorJpaRepository,
                                     SeatmapSeatJpaRepository seatmapSeatJpaRepository,
                                     VenueSeatRepository venueSeatRepository,
@@ -52,6 +54,7 @@ public class EventCreationServiceImpl implements EventCreationService {
         this.eventRepository = eventRepository;
         this.performanceRepository = performanceRepository;
         this.eventMapper = eventMapper;
+        this.eventCreationValidator = eventCreationValidator;
         this.seatmapSectorJpaRepository = seatmapSectorJpaRepository;
         this.seatmapSeatJpaRepository = seatmapSeatJpaRepository;
         this.venueSeatRepository = venueSeatRepository;
@@ -62,6 +65,7 @@ public class EventCreationServiceImpl implements EventCreationService {
 
     @Override
     public long createEvent(EventCreationDto eventDto, MultipartFile image) {
+        eventCreationValidator.validateEventCreation(eventDto);
         String imagePath = null;
         if (image != null && !image.isEmpty()) {
             try {
@@ -82,6 +86,7 @@ public class EventCreationServiceImpl implements EventCreationService {
 
     @Override
     public long createPerformance(PerformanceCreationDto performanceCreationDto) {
+        eventCreationValidator.validatePerformanceCreation(performanceCreationDto);
         Performance performance = eventMapper.performanceCreationDtoToPerformance(performanceCreationDto);
         Performance saved = performanceRepository.save(performance);
         return saved.getPerformanceId();

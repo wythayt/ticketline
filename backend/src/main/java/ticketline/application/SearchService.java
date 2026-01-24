@@ -51,7 +51,7 @@ public interface SearchService {
      * @param criteria the event search criteria
      * @return a list of events matching the given criteria
      */
-    List<EventDto> searchEvents(EventSearchDto criteria);
+    public List<EventSearchResultDto> searchEvents(EventSearchDto criteria);
 
     /**
      * Retrieve all performances belonging to a specific event.
@@ -88,5 +88,7 @@ public interface SearchService {
      * @return a list of events belonging to the specified category
      */
     List<EventDto> filterEventsByCategory(EventCategory category);
+
+    List<PerformanceResultDto> performancesByEventIds(PerformancesByEventIdsRequest req);
 }
 

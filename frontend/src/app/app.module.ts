@@ -67,7 +67,7 @@ import {NewsCardComponent} from "./components/news/news-card/news-card.component
     BrowserModule,
     CommonModule,
     BrowserAnimationsModule,
-
+    FooterComponent,
     AppRoutingModule,
 
     FormsModule,

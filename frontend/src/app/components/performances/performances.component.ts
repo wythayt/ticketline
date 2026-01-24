@@ -78,8 +78,6 @@ export class PerformancesComponent implements OnInit {
 
   onStandingConfirm(amount: number) {
     console.log('Standing tickets amount:', amount);
-
-    // TODO:  cartService.addStanding(...)
     // cartService.addStanding(performanceId, amount)
 
     this.showStandingModal = false;

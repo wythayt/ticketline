@@ -2,7 +2,9 @@ package ticketline.api.mapper;
 
 import org.springframework.stereotype.Component;
 import ticketline.api.dto.PerformanceDto;
+import ticketline.api.dto.search.EventSearchResultDto;
 import ticketline.api.dto.search.PerformanceResultDto;
+import ticketline.domain.model.Event;
 
 @Component
 public class SearchMapper {
@@ -35,5 +37,25 @@ public class SearchMapper {
         result.setAvailability(null);
 
         return result;
+    }
+
+    public EventSearchResultDto eventToSearchResultDto(Event event) {
+        if (event == null) {
+            return null;
+        }
+
+        EventSearchResultDto dto = new EventSearchResultDto();
+
+        dto.setId(event.getEventId());
+        dto.setTitle(event.getTitle());
+        dto.setDescription(event.getDescription());
+        dto.setCategory(event.getCategory());
+        dto.setImage(event.getImage());
+        dto.setOrganizationName(event.getOrganizationName());
+
+        // fromPrice deliberately NOT set here
+        dto.setFromPrice(null);
+
+        return dto;
     }
 }

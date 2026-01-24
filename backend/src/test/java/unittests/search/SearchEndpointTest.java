@@ -2,28 +2,28 @@ package unittests.search;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import ticketline.BackendApplication;
 import ticketline.api.dto.EventDto;
 import ticketline.api.dto.search.*;
-import ticketline.api.endpoint.SearchEndpoint;
 import ticketline.application.SearchService;
 import ticketline.infrastructure.Types.EventCategory;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
 
 @SpringBootTest(classes = BackendApplication.class)
 @ActiveProfiles("test")
@@ -69,7 +69,7 @@ class SearchEndpointTest {
     @Test
     void filterEventsByCategory_returns200AndJsonArray() throws Exception {
         when(searchService.filterEventsByCategory(EventCategory.CONCERT))
-            .thenReturn(List.of(new EventDto(1L, "Rock", "Desc", "img", 90, "Org")));
+            .thenReturn(List.of(new EventDto(1L, "Rock", "Desc", "img", 90L, "Org", EventCategory.CONCERT)));
 
         mockMvc.perform(get("/api/search/events/category")
                             .param("category", "CONCERT"))
@@ -81,7 +81,6 @@ class SearchEndpointTest {
         verify(searchService).filterEventsByCategory(EventCategory.CONCERT);
     }
 
-
     @Test
     void filterEventsByCategory_invalidEnum_returns400() throws Exception {
         mockMvc.perform(get("/api/search/events/category")
@@ -89,13 +88,12 @@ class SearchEndpointTest {
             .andExpect(status().isBadRequest());
     }
 
-
     // GET /organizations/{organizationName}/events
 
     @Test
     void getEventsByOrganization_returns200AndJsonArray() throws Exception {
         when(searchService.getEventsByOrganization("Org"))
-            .thenReturn(List.of(new EventDto(1L, "Rock", "Desc", "img", 90, "Org")));
+            .thenReturn(List.of(new EventDto(1L, "Rock", "Desc", "img", 90L, "Org", EventCategory.CONCERT)));
 
         mockMvc.perform(get("/api/search/organizations/Org/events"))
             .andExpect(status().isOk())
@@ -166,8 +164,6 @@ class SearchEndpointTest {
             .andExpect(status().isBadRequest());
     }
 
-
-
     // POST /events  (EventSearchDto in body)
     @Test
     void searchEvents_postCriteria_returns200AndJsonArray() throws Exception {
@@ -175,18 +171,29 @@ class SearchEndpointTest {
         criteria.setQuery("rock");
         criteria.setCategory(EventCategory.CONCERT);
 
+        EventSearchResultDto dto = new EventSearchResultDto();
+        dto.setId(1L);
+        dto.setTitle("Rock");
+        dto.setDescription("Desc");
+        dto.setImage("img");
+        dto.setOrganizationName("Org");
+        dto.setCategory(EventCategory.CONCERT);
+        dto.setFromPrice(20.0);
+
         when(searchService.searchEvents(any(EventSearchDto.class)))
-            .thenReturn(List.of(new EventDto(1L, "Rock", "Desc", "img", 90, "Org")));
+            .thenReturn(List.of(dto));
 
         mockMvc.perform(post("/api/search/events")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(criteria)))
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-            .andExpect(jsonPath("$[0].title").value("Rock"));
+            .andExpect(jsonPath("$[0].title").value("Rock"))
+            .andExpect(jsonPath("$[0].fromPrice").value(20.0));
 
         verify(searchService).searchEvents(any(EventSearchDto.class));
     }
+
 
     @Test
     void searchEvents_invalidJson_returns400() throws Exception {
@@ -195,7 +202,6 @@ class SearchEndpointTest {
                             .content("{not-valid-json"))
             .andExpect(status().isBadRequest());
     }
-
 
     // GET /events/{eventId}/performances
 
@@ -218,7 +224,6 @@ class SearchEndpointTest {
         mockMvc.perform(get("/api/search/events/abc/performances"))
             .andExpect(status().isBadRequest());
     }
-
 
     // POST /performances  (PerformanceSearchDto in body)
     @Test
@@ -249,7 +254,6 @@ class SearchEndpointTest {
             .andExpect(status().isBadRequest());
     }
 
-
     // GET /performances/price?minPrice&maxPrice
     // -------------------------
 
@@ -278,4 +282,63 @@ class SearchEndpointTest {
             .andExpect(status().isBadRequest());
     }
 
+    @Test
+    void performancesByEventIds_endpointExists_returns200() throws Exception {
+        // given
+        PerformancesByEventIdsRequest req = new PerformancesByEventIdsRequest();
+        req.setEventIds(List.of(10L, 20L));
+        req.setDate("2026-01-18");
+        req.setTime("19:30");
+        req.setCity("Vienna");
+        req.setVenue("Stadthalle");
+        req.setMinPrice(10.0);
+        req.setMaxPrice(99.0);
+
+        PerformanceResultDto dto = new PerformanceResultDto();
+        dto.setPerformanceId(777L);
+        dto.setEventName("Festival Live");
+        dto.setDate(LocalDate.of(2026, 1, 18));
+        dto.setTime(LocalTime.of(19, 30));
+        dto.setCity("Vienna");
+        dto.setVenue("Stadthalle");
+        dto.setFromPrice(55.0);
+        dto.setAvailability(123);
+
+        when(searchService.performancesByEventIds(any())).thenReturn(List.of(dto));
+
+        // when/then
+        mockMvc.perform(
+                post("/api/search/performances/by-event-ids")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(req))
+            )
+            .andExpect(status().isOk())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$[0].performanceId").value(777))
+            .andExpect(jsonPath("$[0].eventName").value("Festival Live"));
+
+        verify(searchService, times(1)).performancesByEventIds(any(PerformancesByEventIdsRequest.class));
+    }
+
+    @Test
+    void performancesByEventIds_requestBodyIsBoundCorrectly() throws Exception {
+        PerformancesByEventIdsRequest req = new PerformancesByEventIdsRequest();
+        req.setEventIds(List.of(1L, 2L, 3L));
+
+        when(searchService.performancesByEventIds(any())).thenReturn(List.of());
+
+        mockMvc.perform(
+                post("/api/search/performances/by-event-ids")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(req))
+            )
+            .andExpect(status().isOk());
+
+        ArgumentCaptor<PerformancesByEventIdsRequest> captor =
+            ArgumentCaptor.forClass(PerformancesByEventIdsRequest.class);
+
+        verify(searchService).performancesByEventIds(captor.capture());
+
+        assertEquals(List.of(1L, 2L, 3L), captor.getValue().getEventIds());
+    }
 }

@@ -1,0 +1,301 @@
+<div class="edit-wrap">
+
+  <!-- Page title -->
+  <h1 class="title">Create performance</h1>
+
+  <!-- Section title -->
+  <h2 class="section-title">Details</h2>
+
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+    <!-- Title + Event -->
+    <div class="two-columns">
+      <!-- Title -->
+      <div class="field">
+        <label class="label" for="titel">
+          Title<span class="required">*</span>
+        </label>
+        <input
+          id="titel"
+          type="text"
+          class="input"
+          formControlName="titel"
+          [class.invalid]="fc.titel.invalid && (fc.titel.dirty || fc.titel.touched)">
+        <div class="hint"
+             [class.visible]="fc.titel.invalid && (fc.titel.dirty || fc.titel.touched)"
+             aria-live="polite">
+          <span *ngIf="fc.titel.errors?.required">Title is required.</span>
+          <span *ngIf="fc.titel.errors?.maxlength">Title must be at most 150 characters.</span>
+        </div>
+      </div>
+
+      <!-- Event with search -->
+      <div class="field event-field">
+        <label class="label" for="eventId">
+          Event<span class="required">*</span>
+        </label>
+
+        <div class="event-select-row">
+          <input
+            type="text"
+            class="input event-search"
+            placeholder="Search event..."
+            (input)="onEventSearch($any($event.target).value)">
+
+          <select
+            id="eventId"
+            class="input"
+            formControlName="eventId"
+            [class.invalid]="fc.eventId.invalid && (fc.eventId.dirty || fc.eventId.touched)">
+            <option value="" disabled>Select event...</option>
+            <option *ngFor="let e of filteredEvents" [value]="e.id">
+              {{ e.title }}
+            </option>
+          </select>
+        </div>
+
+        <div class="hint"
+             [class.visible]="fc.eventId.invalid && (fc.eventId.dirty || fc.eventId.touched)"
+             aria-live="polite">
+          <span *ngIf="fc.eventId.errors?.required">Event is required.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Date + Time -->
+    <div class="two-columns">
+      <!-- Date -->
+      <div class="field">
+        <label class="label" for="date">
+          Date<span class="required">*</span>
+        </label>
+        <input
+          id="date"
+          type="date"
+          class="input"
+          formControlName="date"
+          [min]="todayIso"
+          [class.invalid]="fc.date.invalid && (fc.date.dirty || fc.date.touched)">
+        <div class="hint"
+             [class.visible]="fc.date.invalid && (fc.date.dirty || fc.date.touched)"
+             aria-live="polite">
+          <span *ngIf="fc.date.errors?.required">Date is required.</span>
+          <span *ngIf="fc.date.errors?.pastDate">Date cannot be in the past.</span>
+        </div>
+      </div>
+
+      <!-- Time -->
+      <div class="field">
+        <label class="label" for="time">
+          Time<span class="required">*</span>
+        </label>
+        <input
+          id="time"
+          type="time"
+          class="input"
+          formControlName="time"
+          [class.invalid]="fc.time.invalid && (fc.time.dirty || fc.time.touched)">
+        <div class="hint"
+             [class.visible]="fc.time.invalid && (fc.time.dirty || fc.time.touched)"
+             aria-live="polite">
+          <span *ngIf="fc.time.errors?.required">Time is required.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- City + Venue -->
+    <div class="two-columns">
+      <!-- City -->
+      <div class="field">
+        <label class="label" for="city">
+          City<span class="required">*</span>
+        </label>
+        <input
+          id="city"
+          type="text"
+          class="input"
+          formControlName="city"
+          [class.invalid]="fc.city.invalid && (fc.city.dirty || fc.city.touched)">
+        <div class="hint"
+             [class.visible]="fc.city.invalid && (fc.city.dirty || fc.city.touched)"
+             aria-live="polite">
+          <span *ngIf="fc.city.errors?.required">City is required.</span>
+          <span *ngIf="fc.city.errors?.maxlength">City must be at most 150 characters.</span>
+        </div>
+      </div>
+
+      <!-- Venue -->
+      <div class="field">
+        <label class="label" for="venue">
+          Venue<span class="required">*</span>
+        </label>
+        <input
+          id="venue"
+          type="text"
+          class="input"
+          formControlName="venue"
+          [class.invalid]="fc.venue.invalid && (fc.venue.dirty || fc.venue.touched)">
+        <div class="hint"
+             [class.visible]="fc.venue.invalid && (fc.venue.dirty || fc.venue.touched)"
+             aria-live="polite">
+          <span *ngIf="fc.venue.errors?.required">Venue is required.</span>
+          <span *ngIf="fc.venue.errors?.maxlength">Venue must be at most 150 characters.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Venue type -->
+    <div class="field">
+      <label class="label" for="venueType">
+        Venue Type<span class="required">*</span>
+      </label>
+      <select
+        id="venueType"
+        class="input"
+        formControlName="venueType">
+        <option *ngFor="let vt of venueTypes" [value]="vt">
+          {{ vt }}
+        </option>
+      </select>
+    </div>
+
+    <!-- STANDING layout -->
+    <div class="two-columns" *ngIf="currentVenueType === 'STANDING'">
+      <div class="field narrow">
+        <label class="label" for="standingCapacity">
+          Amount of tickets<span class="required">*</span>
+        </label>
+        <input
+          id="standingCapacity"
+          type="number"
+          min="1"
+          step="1"
+          class="input"
+          formControlName="standingCapacity"
+          [class.invalid]="fc.standingCapacity.invalid && (fc.standingCapacity.dirty || fc.standingCapacity.touched)">
+        <div class="hint"
+             [class.visible]="fc.standingCapacity.invalid && (fc.standingCapacity.dirty || fc.standingCapacity.touched)">
+          <span *ngIf="fc.standingCapacity.errors?.required">Capacity is required.</span>
+          <span *ngIf="fc.standingCapacity.errors?.min">Capacity must be at least 1.</span>
+        </div>
+      </div>
+
+      <div class="field narrow">
+        <label class="label" for="standingPrice">
+          Price<span class="required">*</span>
+        </label>
+        <input
+          id="standingPrice"
+          type="number"
+          min="0.01"
+          step="0.01"
+          class="input"
+          formControlName="standingPrice"
+          [class.invalid]="fc.standingPrice.invalid && (fc.standingPrice.dirty || fc.standingPrice.touched)">
+        <div class="hint"
+             [class.visible]="fc.standingPrice.invalid && (fc.standingPrice.dirty || fc.standingPrice.touched)">
+          <span *ngIf="fc.standingPrice.errors?.required">Price is required.</span>
+          <span *ngIf="fc.standingPrice.errors?.min">Price must be greater than 0.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEATED layout -->
+    <div *ngIf="currentVenueType === 'SEATED'" class="seated-table" formArrayName="seatedPrices">
+      <div class="table-header">
+        <div>Seat Category</div>
+        <div>Seats count</div>
+        <div>Price<span class="required">*</span></div>
+      </div>
+
+      <div
+        class="table-row"
+        *ngFor="let ctrl of seatedPricesArray.controls; let i = index">
+        <div class="cell">{{ i + 1 }}</div>
+        <div class="cell">20</div>
+        <div class="cell">
+          <input
+            type="number"
+            min="0.01"
+            step="0.01"
+            class="input"
+            [formControlName]="i"
+            [class.invalid]="ctrl.invalid && (ctrl.dirty || ctrl.touched)">
+          <div class="hint"
+               [class.visible]="ctrl.invalid && (ctrl.dirty || ctrl.touched)">
+            <span *ngIf="ctrl.errors?.required">Price is required.</span>
+            <span *ngIf="ctrl.errors?.min">Price must be greater than 0.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTOR layout -->
+    <div *ngIf="currentVenueType === 'SECTOR'" class="sector-table">
+      <div class="table-header">
+        <div>Sector Name</div>
+        <div>Category</div>
+        <div>Capacity<span class="required">*</span></div>
+        <div>Price<span class="required">*</span></div>
+      </div>
+
+      <div class="table-row" *ngFor="let name of sectorNames; let i = index">
+        <div class="cell">{{ name }}</div>
+        <div class="cell">
+          {{ name === 'K' ? 'Fan zone' : 'General' }}
+        </div>
+        <div class="cell">
+          <input
+            type="number"
+            min="1"
+            step="1"
+            class="input"
+            [formControl]="getSectorCapacityControl(i)"
+            [class.invalid]="getSectorCapacityControl(i).invalid &&
+                             (getSectorCapacityControl(i).dirty || getSectorCapacityControl(i).touched)">
+          <div class="hint"
+               [class.visible]="getSectorCapacityControl(i).invalid &&
+                               (getSectorCapacityControl(i).dirty || getSectorCapacityControl(i).touched)">
+            <span *ngIf="getSectorCapacityControl(i).errors?.required">Capacity is required.</span>
+            <span *ngIf="getSectorCapacityControl(i).errors?.min">Capacity must be at least 1.</span>
+          </div>
+        </div>
+        <div class="cell">
+          <input
+            type="number"
+            min="0.01"
+            step="0.01"
+            class="input"
+            [formControl]="getSectorPriceControl(i)"
+            [class.invalid]="getSectorPriceControl(i).invalid &&
+                             (getSectorPriceControl(i).dirty || getSectorPriceControl(i).touched)">
+          <div class="hint"
+               [class.visible]="getSectorPriceControl(i).invalid &&
+                               (getSectorPriceControl(i).dirty || getSectorPriceControl(i).touched)">
+            <span *ngIf="getSectorPriceControl(i).errors?.required">Price is required.</span>
+            <span *ngIf="getSectorPriceControl(i).errors?.min">Price must be greater than 0.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="actions right">
+      <button
+        type="submit"
+        class="primary-btn"
+        [disabled]="form.invalid || loading">
+        {{ loading ? 'SAVING...' : 'SAVE CHANGES' }}
+      </button>
+    </div>
+
+  </form>
+
+  <!-- Global messages -->
+  <div class="hint global" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+  <div class="hint global success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+</div>

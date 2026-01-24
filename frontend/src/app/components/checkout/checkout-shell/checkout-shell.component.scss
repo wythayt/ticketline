@@ -42,9 +42,23 @@
 /* Order summary */
 .order-summary {
   display: flex;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.order-total {
+  color: #171615;
+}
+
+.order-discount {
+  display: flex;
   justify-content: space-between;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
+  color: #4b5563;
+  margin-top: -12px;
   margin-bottom: 20px;
 }
 

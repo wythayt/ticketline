@@ -1,6 +1,5 @@
 package ticketline.application.impl;
 
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -259,59 +258,67 @@ public class CartServiceImpl implements CartService {
             cartItemRepository.deleteAll(itemsToDelete);
             cart.getCartItems().removeAll(itemsToDelete);
         }
-        LOG.info("Cleared all cart items for userId={}", userId);
+        LOG.info("Cleared all merch items for userId={}", userId);
     }
 
 
     @Transactional
     @Override
     public double getTotal(long userId) {
-        double total = 0.0;
         if (checkoutSessionRepository.existsOpenCartCheckoutByUserId(userId)) {
-            return total;
+            return 0.0;
         }
 
-        List<CartItem> cartItems = getCart(userId).getCartItems();
-        for (CartItem item : cartItems) {
+        double subtotal = calculateSubtotal(userId);
+        Cart cart = getCart(userId);
+        int appliedPoints = normalizeRewardPointsDiscount(userId, cart, subtotal);
 
-            if (item.isUnavailable()) {
-                continue;
-            }
+        double total = subtotal - appliedPoints;
+        return Math.max(0.0, total);
+    }
 
-            if (item.getMerch() != null) {
-                if(item.getMerch().getPriceType() == PriceType.MONEY) {
-                    total += item.getMerch().getPrice() * item.getQuantity();
-                }
-                continue;
-            }
+    @Override
+    @Transactional
+    public int getRewardPointsDiscount(long userId) {
+        Cart cart = getCart(userId);
+        double subtotal = calculateSubtotal(userId);
+        return normalizeRewardPointsDiscount(userId, cart, subtotal);
+    }
 
-            VenueType type = item.getPerformance().getVenueLayout().getType();
-
-
-            switch (type) {
-                case STANDING:
-                    total = total + item.getQuantity() * item.getPerformance().getStandingPrice();
-                    break;
-
-                case SECTOR:
-                    Long sectorId = item.getSectorId();
-                    PerformanceSector performanceSector = performanceSectorRepository.findSector(item.getPerformance().getPerformanceId(), sectorId);
-                    total += item.getQuantity() * performanceSector.getPrice();
-                    break;
-
-                case SEATED:
-                    List<Long> seatIds = item.getSeatIds();
-
-                    for (Long seatId : seatIds) {
-                        PerformanceSeat seat = performanceSeatRepository.findSeat(item.getPerformance().getPerformanceId(), seatId);
-                        total += seat.getPrice();
-                    }
-                    break;
-
-            }
+    @Override
+    @Transactional
+    public void setRewardPointsDiscount(long userId, int points) {
+        if (checkoutSessionRepository.existsOpenCartCheckoutByUserId(userId)) {
+            LOG.warn("Cannot update points discount during open checkout: userId={}", userId);
+            throw new IllegalStateException("Checkout is already in progress");
+        }
+        if (points < 0) {
+            LOG.warn("Negative points discount requested: userId={}, points={}", userId, points);
+            throw new IllegalArgumentException("Points discount must be non-negative");
         }
 
-        return total;
+        Cart cart = getCart(userId);
+        double subtotal = calculateSubtotal(userId);
+        int maxAllowed = calculateMaxDiscountPoints(userId, subtotal);
+
+        if (points > maxAllowed) {
+            LOG.warn("Requested points discount exceeds limit: userId={}, requested={}, maxAllowed={}, subtotal={}",
+                userId, points, maxAllowed, subtotal);
+            throw new IllegalArgumentException("Points discount exceeds available balance or cart total");
+        }
+
+        cart.setRewardPointsDiscount(points);
+        cartRepository.save(cart);
+    }
+
+    @Override
+    @Transactional
+    public void clearRewardPointsDiscount(long userId) {
+        Cart cart = getCart(userId);
+        if (cart.getRewardPointsDiscount() != 0) {
+            cart.setRewardPointsDiscount(0);
+            cartRepository.save(cart);
+        }
     }
 
 
@@ -419,6 +426,69 @@ public class CartServiceImpl implements CartService {
         return cart;
     }
 
+    private double calculateSubtotal(long userId) {
+        double subtotal = 0.0;
+        List<CartItem> cartItems = getCart(userId).getCartItems();
+        for (CartItem item : cartItems) {
+
+            if (item.isUnavailable()) {
+                continue;
+            }
+
+            if (item.getMerch() != null) {
+                if (item.getMerch().getPriceType() == PriceType.MONEY) {
+                    subtotal += item.getMerch().getPrice() * item.getQuantity();
+                }
+                continue;
+            }
+
+            VenueType type = item.getPerformance().getVenueLayout().getType();
+
+            switch (type) {
+                case STANDING:
+                    subtotal += item.getQuantity() * item.getPerformance().getStandingPrice();
+                    break;
+
+                case SECTOR:
+                    Long sectorId = item.getSectorId();
+                    PerformanceSector performanceSector = performanceSectorRepository.findSector(item.getPerformance().getPerformanceId(), sectorId);
+                    subtotal += item.getQuantity() * performanceSector.getPrice();
+                    break;
+
+                case SEATED:
+                    List<Long> seatIds = item.getSeatIds();
+
+                    for (Long seatId : seatIds) {
+                        PerformanceSeat seat = performanceSeatRepository.findSeat(item.getPerformance().getPerformanceId(), seatId);
+                        subtotal += seat.getPrice();
+                    }
+                    break;
+            }
+        }
+        return subtotal;
+    }
+
+    private int normalizeRewardPointsDiscount(long userId, Cart cart, double subtotal) {
+        int requested = cart.getRewardPointsDiscount();
+        int maxAllowed = calculateMaxDiscountPoints(userId, subtotal);
+        int applied = Math.min(requested, maxAllowed);
+        if (applied != requested) {
+            LOG.warn("Adjusted points discount: userId={}, requested={}, applied={}, subtotal={}, maxAllowed={}",
+                userId, requested, applied, subtotal, maxAllowed);
+            cart.setRewardPointsDiscount(applied);
+            cartRepository.save(cart);
+        }
+        return applied;
+    }
+
+    private int calculateMaxDiscountPoints(long userId, double subtotal) {
+        User user = getUser(userId);
+        int rewardPointsInCart = getTotalRewardPoints(userId);
+        int availablePoints = Math.max(0, user.getRewordPoints() - rewardPointsInCart);
+        int maxByTotal = (int) Math.floor(Math.max(subtotal, 0.0));
+        return Math.min(availablePoints, maxByTotal);
+    }
+
     private void updateSectorCategory(CartItem cartItem, long sectorId, int quantity) {
         VenueSector venueSector = venueSectorRepository.findVenueSectorBySectorId(sectorId);
         if (venueSector == null) {
@@ -461,6 +531,30 @@ public class CartServiceImpl implements CartService {
 
         item.setQuantity(quantity);
         cartItemRepository.save(item);
+    }
+
+    @Override
+    public void deleteAllMerch(long userId) {
+        LOG.debug("Delete all merch called with userId={}", userId);
+
+        Cart cart = getCart(userId);
+
+        List<CartItem> cartItems = new ArrayList<>(cart.getCartItems());
+        List<CartItem> itemsToDelete = new ArrayList<>();
+
+        for (CartItem cartItem : cartItems) {
+            if (cartItem.getMerch() == null) {
+                LOG.debug("Skipping ticket item during cart clearance: userId={}, cartItemId={}", userId, cartItem.getCartItemId());
+                continue;
+            }
+            itemsToDelete.add(cartItem);
+        }
+
+        if (!itemsToDelete.isEmpty()) {
+            cartItemRepository.deleteAll(itemsToDelete);
+            cart.getCartItems().removeAll(itemsToDelete);
+        }
+        LOG.info("Cleared all merch items for userId={}", userId);
     }
 
 }

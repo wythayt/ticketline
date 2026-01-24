@@ -5,6 +5,7 @@ import java.util.Map;
 
 public record CartItemDto(
     Long id,
+    Long merchId,
     String title,
     String place,
     String date,

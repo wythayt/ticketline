@@ -80,6 +80,34 @@
   opacity: 0.8;
 }
 
+.merch__points--guest {
+  gap: 12px;
+}
+
+.merch__loginBtn,
+.merch__registerBtn {
+  background: #2c2825;
+  color: #f7f7f7;
+  border: 0;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  opacity: 0.9;
+}
+
+.merch__registerBtn {
+  background: #6f6b68;
+}
+
+.merch__loginBtn:hover,
+.merch__registerBtn:hover {
+  opacity: 1;
+}
+
 .card__price {
   font-weight: 700;
   font-size: 32px;
@@ -117,6 +145,12 @@
   padding-top: 0;
 }
 
+.grid--animating {
+  overflow: hidden;
+  transition: max-height 280ms ease;
+  will-change: max-height;
+}
+
 .card {
   position: relative;
   min-height: 290px;
@@ -135,6 +169,19 @@
   right: 8px;
   font-weight: 700;
   font-size: 22px;
+}
+
+.card__priceBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #171615;
+  color: #f7f7f7;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 .placeholderIcon {
@@ -168,6 +215,17 @@
   line-height: normal;
   padding: 0;
   margin: 0;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+
+.btn:not(.btn--disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px rgba(23, 22, 21, 0.2);
+}
+
+.btn:not(.btn--disabled):active {
+  transform: translateY(0);
+  box-shadow: 0 4px 10px rgba(23, 22, 21, 0.2);
 }
 
 .stepper {
@@ -198,6 +256,10 @@
   cursor: not-allowed;
 }
 
+.stepper__btn--blocked {
+  opacity: 0.55;
+}
+
 .stepper__mid {
   display: flex;
   align-items: center;
@@ -225,6 +287,7 @@
   content: " ";
   display: inline;
 }
+
 
 .more {
   width: 100%;
@@ -290,5 +353,3 @@
   opacity: 0.25;
   cursor: not-allowed;
 }
-
-

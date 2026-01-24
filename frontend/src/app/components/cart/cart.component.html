@@ -1,6 +1,44 @@
 <div class="cart-page">
 
-  <h1>Cart</h1>
+  <div class="cart-header">
+    <h1>Cart</h1>
+    @if (authService.isAuthenticated()) {
+      <div class="cart__points">
+        <span class="cart__pointsLabel">AVAILABLE BALANCE:</span>
+        <span class="cart__pointsValue">{{ availablePoints }} POINTS</span>
+        <button
+          class="cart__infoBtn"
+          type="button"
+          aria-label="Points info"
+          title="Points system"
+          [routerLink]="['/my-points']"
+          [queryParams]="{ returnUrl: '/cart', points: pointsBalance }"
+        >
+          <span class="material-icons">info</span>
+        </button>
+      </div>
+    } @else {
+      <div class="cart__points cart__points--guest">
+        <span class="cart__pointsLabel">SIGN IN TO VIEW POINTS</span>
+        <button
+          class="cart__loginBtn"
+          type="button"
+          [routerLink]="['/login']"
+          [queryParams]="{ returnUrl: '/cart' }"
+        >
+          LOG IN
+        </button>
+        <button
+          class="cart__registerBtn"
+          type="button"
+          [routerLink]="['/register']"
+          [queryParams]="{ returnUrl: '/cart' }"
+        >
+          REGISTER
+        </button>
+      </div>
+    }
+  </div>
 
   @if (tickets.length) {
     <div class="cart-section">
@@ -59,7 +97,7 @@
               <div class="title">{{ item.title }}</div>
               <div class="description">{{ item.description }}</div>
             </div>
-            <div class="price">{{ formatMerchPrice(item) }} Br</div>
+            <div class="price">{{ formatMerchPrice(item) }} P</div>
             <input type="number" class="qty" [value]="item.quantity" readonly />
             <div class="delete" (click)="onDeleteItem(item.id)"></div>
           </div>
@@ -68,17 +106,53 @@
     </div>
   }
 
-  <div class="total-row">
-    <div class="total">{{ totalLabel }}</div>
-    <div class="actions">
-      <button class="reserve-btn" (click)="reserveTickets()" [disabled]="!canCheckout">
-        RESERVE
-      </button>
-      <button class="checkout-btn" (click)="goToCheckout()" [disabled]="!canCheckout">
-        CHECKOUT
-      </button>
+  @if (canUsePoints || appliedPoints > 0) {
+    <div class="points-discount">
+      <div class="points-summary">
+        <div class="points-title">Use reward points for discount</div>
+        <div class="points-hint">Max {{ maxDiscountPoints }} points</div>
+      </div>
+      <div class="points-controls">
+        <input
+          type="number"
+          class="points-input"
+          [formControl]="pointsControl"
+          [min]="0"
+          [max]="maxDiscountPoints"
+          [disabled]="!canUsePoints"
+        />
+        <button class="points-apply" (click)="applyPointsDiscount()" [disabled]="!canApplyPoints">
+          APPLY
+        </button>
+        <button class="points-clear" (click)="clearPointsDiscount()" [disabled]="appliedPoints === 0">
+          CLEAR
+        </button>
+      </div>
+      @if (pointsControl.touched && pointsControl.invalid) {
+        <div class="points-error">Enter a value between 0 and {{ maxDiscountPoints }}.</div>
+      }
     </div>
+  }
 
+  <div class="total-row">
+    <div class="total-summary">
+      <div class="summary-line">Subtotal: {{ formattedSubtotal }} €</div>
+      @if (appliedPoints > 0) {
+        <div class="summary-line accent">{{ discountLabel }}</div>
+      }
+      <div class="summary-line">VAT (10% tickets / 20% merch): {{ formattedVat }} €</div>
+      <div class="total">{{ totalLabel }}</div>
+    </div>
+    <div class="actions">
+      <div class="action-buttons">
+        <button class="reserve-btn" (click)="reserveTickets()" [disabled]="!canCheckout">
+          RESERVE
+        </button>
+        <button class="checkout-btn" (click)="goToCheckout()" [disabled]="!canCheckout">
+          CHECKOUT
+        </button>
+      </div>
+    </div>
   </div>
 
 </div>

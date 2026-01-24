@@ -96,6 +96,43 @@
   transition: border-color .2s ease, box-shadow .2s ease;
 }
 
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-wrap .input {
+  padding-right: 42px;
+}
+
+.toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--brand-dark);
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.toggle:hover {
+  opacity: 1;
+}
+
+.toggle .material-icons {
+  font-size: 20px;
+  line-height: 1;
+}
+
 .input::placeholder {
   color: color-mix(in srgb, var(--brand-dark) 55%, transparent);
   font-size: var(--text-md);

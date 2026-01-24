@@ -46,14 +46,24 @@
           <label for="password" class="label">Password</label>
           <a class="forgot-inline" routerLink="/forgot-password">Forgot password?</a>
         </div>
-        <input
-          id="password"
-          type="password"
-          class="input"
-          formControlName="password"
-          [class.invalid]="f.password.invalid && (f.password.dirty || f.password.touched)"
-          autocomplete="current-password"
-        />
+        <div class="input-wrap">
+          <input
+            id="password"
+            [type]="showPassword ? 'text' : 'password'"
+            class="input"
+            formControlName="password"
+            [class.invalid]="f.password.invalid && (f.password.dirty || f.password.touched)"
+            autocomplete="current-password"
+          />
+          <button
+            type="button"
+            class="toggle"
+            (click)="showPassword = !showPassword"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+          >
+            <span class="material-icons">{{ showPassword ? 'visibility' : 'visibility_off' }}</span>
+          </button>
+        </div>
         <div class="hint"
              [class.visible]="f.password.invalid && (f.password.dirty || f.password.touched)"
              aria-live="polite">

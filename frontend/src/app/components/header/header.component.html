@@ -24,9 +24,22 @@
     </button>
     <!-- <button><img src="assets/icons/user.svg"/></button> -->
 
-    <a class="icon-button" routerLink="/account" title="Account">
-      <img src="assets/icons/user.svg"/>
-    </a>
+    @if (!authService.isLoggedIn()) {
+      <!-- Login -->
+      <a class="icon-button" routerLink="/login" title="Login">
+        <img src="assets/icons/user.svg"/>
+      </a>
+    }
+    @if (authService.isLoggedIn()) {
+      <!-- Account -->
+      <a class="icon-button" routerLink="/account" title="Account">
+        <img src="assets/icons/user.svg"/>
+      </a>
+      <!-- Logout -->
+      <button class="icon-button" title="Logout" (click)="onLogoutClick()">
+        <img src="assets/icons/logout.svg"/>
+      </button>
+    }
   </nav>
 
 </header>

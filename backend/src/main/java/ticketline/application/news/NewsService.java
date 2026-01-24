@@ -1,6 +1,9 @@
 package ticketline.application.news;
 
-import ticketline.api.dto.news.CreateNewsRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.web.multipart.MultipartFile;
+import ticketline.api.dto.admin.CreateNewsRequestDto;
 import ticketline.api.dto.news.NewsDetailDto;
 import ticketline.api.dto.news.NewsSummaryDto;
 
@@ -14,8 +17,19 @@ public interface NewsService {
     /**
      * Returns public news list (no read/unread status).
      * Accessible for unauthenticated users.
+     *
+     * @return list of public news summaries
      */
     List<NewsSummaryDto> findPublic();
+
+    /**
+     * Returns paginated public news list (no read/unread status).
+     * Useful for UI pagination and search screens.
+     *
+     * @param pageable pagination and sorting parameters
+     * @return page of public news summaries
+     */
+    Page<NewsSummaryDto> findPublic(Pageable pageable);
 
     /**
      * Returns unread news for a given user.
@@ -26,12 +40,31 @@ public interface NewsService {
     List<NewsSummaryDto> findUnreadByUser(String userEmail);
 
     /**
+     * Returns paginated unread news for a given user.
+     *
+     * @param userEmail authenticated user email
+     * @param pageable  pagination and sorting parameters
+     * @return page of unread news summaries
+     */
+    Page<NewsSummaryDto> findUnreadByUser(String userEmail, Pageable pageable);
+
+    /**
      * Returns read (archived) news for a given user.
      *
      * @param userEmail authenticated user email
      * @return list of read news summaries
      */
     List<NewsSummaryDto> findReadByUser(String userEmail);
+
+    /**
+     * Returns paginated read (archived) news for a given user.
+     * Intended for "Past News" or "Archive" screens.
+     *
+     * @param userEmail authenticated user email
+     * @param pageable  pagination and sorting parameters
+     * @return page of read news summaries
+     */
+    Page<NewsSummaryDto> findReadByUser(String userEmail, Pageable pageable);
 
     /**
      * Returns detail for a single news item for an authenticated user.
@@ -53,10 +86,11 @@ public interface NewsService {
     NewsDetailDto findPublicDetail(Long newsId);
 
     /**
-     * Creates a new news entry.
+     * Creates a new news entry (admin).
      *
      * @param request request payload
+     * @param image   image file
      * @return id of created news item
      */
-    Long create(CreateNewsRequest request);
+    Long create(CreateNewsRequestDto request, MultipartFile image);
 }

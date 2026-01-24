@@ -83,6 +83,9 @@ public class User {
     @Column(name = "reword_points")
     private int rewordPoints;
 
+    @Column(name = "activation_pending", nullable = false)
+    private boolean activationPending = false;
+
     @PreUpdate
     protected void onUpdate() {
         this.updatedAt = OffsetDateTime.now();
@@ -202,4 +205,8 @@ public class User {
     public void setRewordPoints(int rewordPoints) {
         this.rewordPoints = rewordPoints;
     }
+
+    public boolean isActivationPending() {return activationPending;}
+
+    public void setActivationPending(boolean activationPending) {this.activationPending = activationPending;}
 }

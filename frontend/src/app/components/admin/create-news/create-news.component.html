@@ -1,0 +1,111 @@
+<div class="edit-wrap">
+  <h1 class="title">Create news</h1>
+<form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+  <!-- Title -->
+  <div class="field">
+    <label class="label" for="title">Title*</label>
+    <input
+      id="title"
+      type="text"
+      class="input"
+      formControlName="title"
+      [class.invalid]="fc.title.invalid && (fc.title.dirty || fc.title.touched)">
+    <div class="hint"
+         [class.visible]="fc.title.invalid && (fc.title.dirty || fc.title.touched)"
+         aria-live="polite">
+      <span *ngIf="fc.title.errors?.required">Title is required.</span>
+      <span *ngIf="fc.title.errors?.maxlength">Title can be at most 120 characters.</span>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="field">
+    <label class="label" for="summary">Summary*</label>
+    <textarea
+      id="summary"
+      class="input"
+      rows="4"
+      formControlName="summary"
+      [class.invalid]="fc.summary.invalid && (fc.summary.dirty || fc.summary.touched)"></textarea>
+
+    <div class="hint"
+         [class.visible]="fc.summary.invalid && (fc.summary.dirty || fc.summary.touched)"
+         aria-live="polite">
+      <span *ngIf="fc.summary.errors?.required">Summary is required.</span>
+      <span *ngIf="fc.summary.errors?.maxlength">Summary can be at most 400 characters.</span>
+    </div>
+  </div>
+
+  <!-- Full text -->
+  <div class="field">
+    <label class="label" for="fullText">Full text*</label>
+    <textarea
+      id="fullText"
+      class="input"
+      rows="10"
+      formControlName="fullText"
+      [class.invalid]="fc.fullText.invalid && (fc.fullText.dirty || fc.fullText.touched)"></textarea>
+
+    <div class="hint"
+         [class.visible]="fc.fullText.invalid && (fc.fullText.dirty || fc.fullText.touched)"
+         aria-live="polite">
+      <span *ngIf="fc.fullText.errors?.required">Full text is required.</span>
+    </div>
+
+  </div>
+
+  <!-- Image -->
+  <div class="field">
+    <label class="label" for="image">Image*</label>
+    <input
+      #imageInput
+      id="image"
+      type="file"
+      name="image"
+      accept="image/*"
+      class="form-control"
+      hidden
+      (change)="onFileSelected($event)"
+    />
+
+    <div class="actions between">
+    <button
+      type="button"
+      mat-raised-button color="primary"
+      (click)="imageInput.click()">
+      {{ fileName ? 'CHANGE IMAGE' : 'CHOOSE IMAGE' }}
+    </button>
+    </div>
+
+    @if (fileName) {
+      <div class="mt-1">
+        <small>Selected: {{ fileName }}</small>
+      </div>
+    }
+
+    @if (previewUrl) {
+      <div class="mt-2">
+        <img
+          [src]="previewUrl"
+          alt="Preview"
+          class="img-fluid img-thumbnail"
+          style="max-height: 300px; border-radius: 8px;"
+        />
+      </div>
+    }
+
+  </div>
+</form>
+
+  <!-- Actions -->
+  <div class="actions right">
+
+    <button mat-raised-button color="primary" type="submit"
+            (click)="submit()" [disabled]="form.invalid || loading">
+      {{ loading ? 'CREATING...' : 'CREATE' }}
+    </button>
+
+  </div>
+
+</div>

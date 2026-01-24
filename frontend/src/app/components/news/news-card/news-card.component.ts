@@ -13,6 +13,9 @@ export class NewsCardComponent {
   @Input() news!: NewsSummaryDto;
 
   get backgroundImageUrl(): string | null {
-    return this.news?.imageUrl || null;
+    if (this.news?.imageUrl.startsWith("/media/")) {
+      return this.news?.imageUrl || null;
+    }
+    return "/media/" + this.news?.imageUrl || null;
   }
 }

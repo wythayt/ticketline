@@ -4,6 +4,7 @@ import { filter, Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { CartService } from '../../services/cart.service';
 import { CheckoutService } from '../../services/checkout.service';
+import { NotificationService } from '../../core/notification.service';
 
 @Component({
     selector: 'app-header',
@@ -20,7 +21,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
     public authService: AuthService,
     private cartService: CartService,
     private checkoutService: CheckoutService,
-    private router: Router
+    private router: Router,
+    private notify: NotificationService
   ) { }
 
   ngOnInit() {
@@ -71,6 +73,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this.router.navigate(['/cart']);
       }
     });
+  }
+
+  onLogoutClick(): void {
+    this.authService.logoutUser();
+    this.notify.info('You have been signed out.');
+    this.router.navigate(['/'], {replaceUrl: true});
   }
 
 }

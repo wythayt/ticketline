@@ -33,6 +33,10 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialogModule } from '@angular/material/dialog';
 
 import { UserAuthInterceptor } from './interceptors/user-auth/user-auth.interceptor';
+import { UserLayoutComponent } from './layouts/user-layout/user-layout.component';
+import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
+import { AdminHeaderComponent } from './components/header/admin-header/admin-header.component';
+import { UnlockRequestComponent } from './components/unlock-request/unlock-request.component';
 
 // NEWS standalone components
 import { NewsOverviewComponent } from './components/news/news-overview/news-overview.component';
@@ -48,6 +52,10 @@ import {NewsCardComponent} from "./components/news/news-card/news-card.component
     MessageComponent,
     UserLoginComponent,
     UserRegisterComponent,
+    UserLayoutComponent,
+    AdminLayoutComponent,
+    AdminHeaderComponent,
+    UnlockRequestComponent,
     JournalPageComponent,
     PurchasedJournalComponent,
     PastJournalComponent,

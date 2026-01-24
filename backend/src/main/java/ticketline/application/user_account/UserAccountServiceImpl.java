@@ -1,5 +1,6 @@
 package ticketline.application.user_account;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ticketline.api.dto.user_account.PasswordChangeRequestDto;
@@ -8,7 +9,7 @@ import ticketline.application.security.CurrentUserProvider;
 import ticketline.application.user_account.validation.ChangePasswordValidator;
 import ticketline.application.user_account.validation.UpdateProfileValidator;
 import ticketline.domain.model.User;
-import ticketline.domain.repository.UserRepository;
+import ticketline.domain.repository.*;
 import ticketline.infrastructure.security.registration.PasswordHasher;
 import ticketline.infrastructure.stripe.StripeService;
 
@@ -21,19 +22,31 @@ public class UserAccountServiceImpl implements UserAccountService {
     private final ChangePasswordValidator changePasswordValidator;
     private final CurrentUserProvider currentUser;
     private final StripeService stripeService;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final PaymentMethodRepository paymentMethodRepository;
+    private final CheckoutSessionRepository checkoutSessionRepository;
+    private final UnlockRequestRepository unlockRequestRepository;
 
     public UserAccountServiceImpl(UserRepository userRepository,
                                   PasswordHasher passwordHasher,
                                   UpdateProfileValidator updateProfileValidator,
                                   ChangePasswordValidator changePasswordValidator,
                                   CurrentUserProvider currentUser,
-                                  StripeService stripeService) {
+                                  StripeService stripeService,
+                                  PasswordResetTokenRepository passwordResetTokenRepository,
+                                  PaymentMethodRepository paymentMethodRepository,
+                                  CheckoutSessionRepository checkoutSessionRepository,
+                                  UnlockRequestRepository unlockRequestRepository) {
         this.userRepository = userRepository;
         this.passwordHasher = passwordHasher;
         this.updateProfileValidator = updateProfileValidator;
         this.changePasswordValidator = changePasswordValidator;
         this.currentUser = currentUser;
         this.stripeService = stripeService;
+        this.passwordResetTokenRepository = passwordResetTokenRepository;
+        this.paymentMethodRepository = paymentMethodRepository;
+        this.checkoutSessionRepository = checkoutSessionRepository;
+        this.unlockRequestRepository = unlockRequestRepository;
     }
 
     @Override
@@ -70,7 +83,14 @@ public class UserAccountServiceImpl implements UserAccountService {
         var auth = currentUser.get();
         var email = auth.getEmail();
         // TODO: cleanup sub-resources
-        userRepository.findByEmailIgnoreCase(email).ifPresent(userRepository::delete);
+        userRepository.findByEmailIgnoreCase(email).ifPresent(user -> {
+            passwordResetTokenRepository.deleteByUser(user);
+            paymentMethodRepository.deleteByUser(user);
+            checkoutSessionRepository.deleteByUser(user);
+            unlockRequestRepository.deleteByUserId(user.getId());
+
+            userRepository.delete(user);
+        });
     }
 
     @Transactional

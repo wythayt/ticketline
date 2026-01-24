@@ -1,9 +1,10 @@
 import {Injectable} from '@angular/core';
 import {MatSnackBar} from '@angular/material/snack-bar';
+import {Router} from '@angular/router';
 
 @Injectable({providedIn: 'root'})
 export class NotificationService {
-  constructor(private snack: MatSnackBar) {
+  constructor(private snack: MatSnackBar, private router: Router) {
   }
 
   success(msg: string): void {
@@ -16,5 +17,20 @@ export class NotificationService {
 
   info(msg: string): void {
     this.snack.open(msg, 'OK', {duration: 3000});
+  }
+
+  accountLocked(): void {
+    const ref = this.snack.open(
+      'Your account is locked.',
+      'Request unlock',
+      {
+        duration: 6000,
+        panelClass: ['snack-error']
+      }
+    );
+
+    ref.onAction().subscribe(() => {
+      this.router.navigate(['/unlock-request']);
+    });
   }
 }

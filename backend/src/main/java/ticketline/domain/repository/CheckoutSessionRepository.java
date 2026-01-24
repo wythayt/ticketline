@@ -6,6 +6,7 @@ import org.springframework.data.repository.query.Param;
 import ticketline.domain.model.CheckoutSession;
 import ticketline.infrastructure.Types.CheckoutStatus;
 import ticketline.infrastructure.Types.CheckoutType;
+import ticketline.domain.model.User;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -31,6 +32,8 @@ public interface CheckoutSessionRepository extends JpaRepository<CheckoutSession
     List<CheckoutSession> findAllOpenExpired(@Param("now") LocalDateTime now);
 
     CheckoutSession findCheckoutSessionById(Long id);
+
+    void deleteByUser(User user);
 
     @Query("""
     select cs.ticketInfo.id

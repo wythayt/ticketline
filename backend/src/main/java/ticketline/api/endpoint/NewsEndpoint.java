@@ -1,9 +1,15 @@
 package ticketline.api.endpoint;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import ticketline.api.dto.news.CreateNewsRequest;
+import org.springframework.web.multipart.MultipartFile;
+import ticketline.api.dto.admin.CreateNewsRequestDto;
 import ticketline.api.dto.news.NewsDetailDto;
 import ticketline.api.dto.news.NewsSummaryDto;
 import ticketline.application.security.AuthenticatedUser;
@@ -30,6 +36,8 @@ public class NewsEndpoint {
     /**
      * Public list of news (no user-specific read/unread).
      * Accessible without authentication.
+     *
+     * @return list of public news summaries
      */
     @GetMapping("/news")
     public ResponseEntity<List<NewsSummaryDto>> getPublicNews() {
@@ -40,6 +48,9 @@ public class NewsEndpoint {
     /**
      * Public detail of a single news item (for guests).
      * Does NOT depend on current user or read-status.
+     *
+     * @param id news identifier
+     * @return news detail or 404 if not found
      */
     @GetMapping("/news/public/{id}")
     public ResponseEntity<NewsDetailDto> getPublicDetail(@PathVariable("id") Long id) {
@@ -54,50 +65,88 @@ public class NewsEndpoint {
 
     /**
      * Returns unread (current) news for the authenticated user.
-     * @return list of unread news summaries
+     * <p>
+     * Supports pagination via "page" and "size" query parameters.
+     * Pagination is applied in-memory on the list returned by the service.
+     *
+     * @param page zero-based page index (optional, default 0)
+     * @param size page size (optional, default 50)
+     * @return page of unread news summaries for the requested page
      */
     @GetMapping("/news/current")
-    public ResponseEntity<List<NewsSummaryDto>> getCurrent() {
+    public ResponseEntity<Page<NewsSummaryDto>> getCurrent(
+        @RequestParam(name = "page", defaultValue = "0") int page,
+        @RequestParam(name = "size", defaultValue = "50") int size) {
+
+        // basic defensive checks
+        if (page < 0) {
+            page = 0;
+        }
+        if (size <= 0) {
+            size = 50;
+        }
+
         AuthenticatedUser user = currentUserProvider.get();
-        List<NewsSummaryDto> result = newsService.findUnreadByUser(user.getEmail());
+        List<NewsSummaryDto> allUnread = newsService.findUnreadByUser(user.getEmail());
+
+        int fromIndex = page * size;
+        if (fromIndex >= allUnread.size()) {
+            // requested page is out of range -> return empty page
+            PageRequest pageable = PageRequest.of(page, size);
+            Page<NewsSummaryDto> emptyPage =
+                new PageImpl<>(List.of(), pageable, allUnread.size());
+            return ResponseEntity.ok(emptyPage);
+        }
+
+        int toIndex = Math.min(fromIndex + size, allUnread.size());
+        List<NewsSummaryDto> slice = allUnread.subList(fromIndex, toIndex);
+
+        PageRequest pageable = PageRequest.of(page, size);
+        Page<NewsSummaryDto> result =
+            new PageImpl<>(slice, pageable, allUnread.size());
+
         return ResponseEntity.ok(result);
     }
 
     /**
      * Returns read (archived) news for the authenticated user.
-     *
-     * Supports optional pagination via "page" and "size" query parameters.
+     * <p>
+     * Supports pagination via "page" and "size" query parameters.
      *
      * @param page zero-based page index (optional, default 0)
      * @param size page size (optional, default 50)
-     * @return list of read news summaries for the given page
+     * @return page of read news summaries for the given user
      */
     @GetMapping("/news/past")
-    public ResponseEntity<List<NewsSummaryDto>> getPast(
+    public ResponseEntity<Page<NewsSummaryDto>> getPast(
         @RequestParam(name = "page", defaultValue = "0") int page,
         @RequestParam(name = "size", defaultValue = "50") int size) {
 
-        AuthenticatedUser user = currentUserProvider.get();
-        List<NewsSummaryDto> allRead = newsService.findReadByUser(user.getEmail());
-
-        // simple in-memory pagination (sufficient for our use case)
-        if (page < 0) page = 0;
-        if (size <= 0) size = 50;
-
-        int fromIndex = page * size;
-        if (fromIndex >= allRead.size()) {
-            return ResponseEntity.ok(List.of());
+        if (page < 0) {
+            page = 0;
+        }
+        if (size <= 0) {
+            size = 50;
         }
 
-        int toIndex = Math.min(fromIndex + size, allRead.size());
-        List<NewsSummaryDto> slice = allRead.subList(fromIndex, toIndex);
+        AuthenticatedUser user = currentUserProvider.get();
 
-        return ResponseEntity.ok(slice);
+        PageRequest pageable = PageRequest.of(
+            page,
+            size,
+            Sort.by(Sort.Direction.DESC, "publicationDate")
+        );
+
+        Page<NewsSummaryDto> result = newsService.findReadByUser(user.getEmail(), pageable);
+        return ResponseEntity.ok(result);
     }
 
     /**
      * Returns detail information for a single news item for authenticated user.
-     * This version can учитывать пользователя (например, помечать как прочитанное).
+     * This version may take user-specific behaviour into account (e.g. marking as read).
+     *
+     * @param id news identifier
+     * @return news detail or 404 if not found
      */
     @GetMapping("/news/{id}")
     public ResponseEntity<NewsDetailDto> getDetail(@PathVariable("id") Long id) {
@@ -113,12 +162,17 @@ public class NewsEndpoint {
 
     /**
      * Creates a new news entry (admin only).
-     * @param request creation payload
+     *
+     * @param dto creation payload
      * @return created news id
      */
-    @PostMapping("/admin/news")
-    public ResponseEntity<?> create(@RequestBody CreateNewsRequest request) {
-        Long createdId = newsService.create(request);
+    @PostMapping(path = "/admin/news",
+        consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> create(
+        @RequestPart("dto") CreateNewsRequestDto dto,
+        @RequestPart("image") MultipartFile image
+    ) {
+        Long createdId = newsService.create(dto, image);
         // small inline response object with the id field
         record IdResponse(Long id) {}
         return ResponseEntity.status(HttpStatus.CREATED)

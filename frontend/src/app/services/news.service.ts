@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { NewsSummaryDto } from '../dtos/news/news-summary';
 import { NewsDetailDto } from '../dtos/news/news-detail';
+import { Page } from '../dtos/page';
 
 @Injectable({
   providedIn: 'root'
@@ -16,24 +17,38 @@ export class NewsService {
 
   /**
    * Loads public news list (for guests).
-   * No auth required.
+   * No auth required, no pagination.
    */
   getPublicNews(): Observable<NewsSummaryDto[]> {
     return this.http.get<NewsSummaryDto[]>(`${this.baseUrl}`);
   }
 
   /**
-   * Loads unread (current) news for the authenticated user.
+   * Loads unread (current) news for the authenticated user with pagination.
+   *
+   * @param page zero-based page index
+   * @param size page size
    */
-  getCurrentNews(): Observable<NewsSummaryDto[]> {
-    return this.http.get<NewsSummaryDto[]>(`${this.baseUrl}/current`);
+  getCurrentNews(page = 0, size = 5): Observable<Page<NewsSummaryDto>> {
+    const params = new HttpParams()
+      .set('page', page)
+      .set('size', size);
+
+    return this.http.get<Page<NewsSummaryDto>>(`${this.baseUrl}/current`, { params });
   }
 
   /**
-   * Loads past (read) news for the authenticated user.
+   * Loads read (archived) news for the authenticated user with pagination.
+   *
+   * @param page zero-based page index
+   * @param size page size
    */
-  getPast(): Observable<NewsSummaryDto[]> {
-    return this.http.get<NewsSummaryDto[]>(`${this.baseUrl}/past`);
+  getPast(page = 0, size = 5): Observable<Page<NewsSummaryDto>> {
+    const params = new HttpParams()
+      .set('page', page)
+      .set('size', size);
+
+    return this.http.get<Page<NewsSummaryDto>>(`${this.baseUrl}/past`, { params });
   }
 
   /**

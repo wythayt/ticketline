@@ -5,6 +5,7 @@ import {filter, Subject, takeUntil} from 'rxjs';
 import {MerchDto, MerchService, MerchTab} from '../../services/merch-and-rewards/merch.service';
 import {UserAuthService} from '../../services/user-auth/user-auth.service';
 import {NotificationService} from '../../core/notification.service';
+import {CartService} from '../../services/cart.service';
 
 type QtyById = Record<number, number>;
 type BusyById = Record<number, boolean>;
@@ -45,7 +46,8 @@ export class MerchComponent implements OnInit, OnDestroy {
     private readonly route: ActivatedRoute,
     private readonly router: Router,
     private readonly authService: UserAuthService,
-    private readonly notify: NotificationService
+    private readonly notify: NotificationService,
+    private readonly cartService: CartService
   ) {
   }
 
@@ -212,6 +214,8 @@ export class MerchComponent implements OnInit, OnDestroy {
   addToCart(item: MerchDto): void {
     if (!this.canAdd(item)) return;
 
+    const delta = 1;
+    this.cartService.adjustCartCount(delta);
     this.busy[item.id] = true;
     this.merchService.add(item.id, 1).subscribe({
       next: () => {
@@ -222,15 +226,20 @@ export class MerchComponent implements OnInit, OnDestroy {
             if (found) this.cartIdByMerchId = {...this.cartIdByMerchId, [item.id]: found.cartItemId};
             this.busy[item.id] = false;
             this.refreshPoints();
+            this.cartService.refreshCartCount();
           },
           error: () => {
             this.qty = {...this.qty, [item.id]: 1};
             this.busy[item.id] = false;
             this.refreshPoints();
+            this.cartService.refreshCartCount();
           }
         });
       },
-      error: () => (this.busy[item.id] = false),
+      error: () => {
+        this.cartService.adjustCartCount(-delta);
+        this.busy[item.id] = false;
+      },
     });
   }
 
@@ -242,6 +251,8 @@ export class MerchComponent implements OnInit, OnDestroy {
       this.notify.error('Not enough points for another item.');
       return;
     }
+    const delta = 1;
+    this.cartService.adjustCartCount(delta);
     this.busy[item.id] = true;
 
     this.merchService.setQty(item.id, nextQty).subscribe({
@@ -249,8 +260,12 @@ export class MerchComponent implements OnInit, OnDestroy {
         this.qty = {...this.qty, [item.id]: nextQty};
         this.busy[item.id] = false;
         this.refreshPoints();
+        this.cartService.refreshCartCount();
       },
-      error: () => (this.busy[item.id] = false),
+      error: () => {
+        this.cartService.adjustCartCount(-delta);
+        this.busy[item.id] = false;
+      },
     });
   }
 
@@ -258,6 +273,8 @@ export class MerchComponent implements OnInit, OnDestroy {
     if (this.isBusy(item.id) || !this.canDec(item)) return;
 
     const nextQty = this.getQty(item.id) - 1;
+    const delta = -1;
+    this.cartService.adjustCartCount(delta);
     this.busy[item.id] = true;
 
     if (nextQty > 0) {
@@ -266,8 +283,12 @@ export class MerchComponent implements OnInit, OnDestroy {
           this.qty = {...this.qty, [item.id]: nextQty};
           this.busy[item.id] = false;
           this.refreshPoints();
+          this.cartService.refreshCartCount();
         },
-        error: () => (this.busy[item.id] = false),
+        error: () => {
+          this.cartService.adjustCartCount(-delta);
+          this.busy[item.id] = false;
+        },
       });
       return;
     }
@@ -275,6 +296,7 @@ export class MerchComponent implements OnInit, OnDestroy {
     const cartItemId = this.cartIdByMerchId[item.id];
     if (!cartItemId) {
       this.reloadCart();
+      this.cartService.refreshCartCount();
       this.busy[item.id] = false;
       this.refreshPoints();
       return;
@@ -290,8 +312,12 @@ export class MerchComponent implements OnInit, OnDestroy {
         this.cartIdByMerchId = idCopy;
         this.busy[item.id] = false;
         this.refreshPoints();
+        this.cartService.refreshCartCount();
       },
-      error: () => (this.busy[item.id] = false),
+      error: () => {
+        this.cartService.adjustCartCount(-delta);
+        this.busy[item.id] = false;
+      },
     });
   }
 

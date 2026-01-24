@@ -1,6 +1,8 @@
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
+import { CartService } from '../../services/cart.service';
 import { CheckoutService } from '../../services/checkout.service';
 
 @Component({
@@ -9,15 +11,35 @@ import { CheckoutService } from '../../services/checkout.service';
     styleUrls: ['./header.component.scss'],
     standalone: false
 })
-export class HeaderComponent implements OnInit {
+export class HeaderComponent implements OnInit, OnDestroy {
+  cartItemCount = 0;
+  private routerSub?: Subscription;
+  private cartSub?: Subscription;
 
   constructor(
     public authService: AuthService,
+    private cartService: CartService,
     private checkoutService: CheckoutService,
     private router: Router
   ) { }
 
   ngOnInit() {
+    this.cartService.refreshCartCount();
+    this.cartSub = this.cartService.cartCount$.subscribe((count) => {
+      this.cartItemCount = count;
+    });
+    this.routerSub = this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe(() => this.cartService.refreshCartCount());
+  }
+
+  ngOnDestroy(): void {
+    if (this.routerSub) {
+      this.routerSub.unsubscribe();
+    }
+    if (this.cartSub) {
+      this.cartSub.unsubscribe();
+    }
   }
 
   onCartClick(): void {

@@ -1,4 +1,4 @@
-package ticketline.application;
+package ticketline.application.event;
 
 import ticketline.api.dto.event.EventDto;
 import ticketline.api.dto.event.PerformanceDto;

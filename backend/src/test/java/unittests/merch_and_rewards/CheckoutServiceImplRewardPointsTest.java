@@ -10,6 +10,7 @@ import ticketline.api.mapper.CheckoutMapper;
 import ticketline.api.mapper.JournalMapper;
 import ticketline.application.*;
 import ticketline.application.email.PurchaseEmailService;
+import ticketline.application.event.EventService;
 import ticketline.application.impl.CheckoutServiceImpl;
 import ticketline.application.invoice.InvoiceService;
 import ticketline.application.pdf.TicketPdfService;

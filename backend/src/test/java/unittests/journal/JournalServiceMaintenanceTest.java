@@ -3,7 +3,7 @@ package unittests.journal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import ticketline.api.mapper.JournalMapper;
-import ticketline.application.EventService;
+import ticketline.application.event.EventService;
 import ticketline.application.MerchService;
 import ticketline.application.SeatMapService;
 import ticketline.application.impl.JournalServiceImpl;

@@ -1,4 +1,4 @@
-package ticketline.application.impl;
+package ticketline.application.event;
 
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
@@ -6,7 +6,6 @@ import org.springframework.web.multipart.MultipartFile;
 import ticketline.api.dto.event.EventCreationDto;
 import ticketline.api.dto.event.PerformanceCreationDto;
 import ticketline.api.mapper.EventMapper;
-import ticketline.application.EventCreationService;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.seatmap.PerformanceSector;

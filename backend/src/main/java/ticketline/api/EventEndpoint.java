@@ -7,8 +7,8 @@ import ticketline.api.dto.event.EventCreationDto;
 import ticketline.api.dto.event.EventDto;
 import ticketline.api.dto.event.PerformanceCreationDto;
 import ticketline.api.dto.event.PerformanceDto;
-import ticketline.application.EventCreationService;
-import ticketline.application.EventService;
+import ticketline.application.event.EventCreationService;
+import ticketline.application.event.EventService;
 
 import java.util.List;
 import java.util.stream.Stream;

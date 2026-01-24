@@ -52,6 +52,8 @@ import {NewsPastComponent} from './components/news/news-past/news-past.component
 import {MerchComponent} from './components/merch-and-rewards/merch.component';
 import {MyPointsComponent} from './components/merch-and-rewards/my-points/my-points.component';
 
+import { CreatePerformanceComponent } from './components/admin/create-performance/create-performance.component';
+
 const routes: Routes = [
   // Public
   {path: '', component: HomeComponent, canActivate: [AdminRedirectGuard]},
@@ -127,7 +129,8 @@ const routes: Routes = [
       {path: 'resolve-issue/:id', component: AdminResolveIssueInfoComponent, data: {hideHeader: true}},
       {path: 'create-user', component: CreateUserComponent, data: {hideHeader: true}},
       {path: 'create-news', component: CreateNewsComponent, data: {hideHeader: true}},
-      {path: 'create-event', component: CreateEventComponent, data: {hideHeader: true}}
+      {path: 'create-event', component: CreateEventComponent, data: {hideHeader: true}},
+      { path: 'create-performance', component: CreatePerformanceComponent, data: { hideHeader: true } }
     ]
   },
 

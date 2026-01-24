@@ -1,4 +1,4 @@
-package ticketline.application.impl;
+package ticketline.application.event;
 
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
@@ -7,7 +7,6 @@ import ticketline.api.dto.event.EventDto;
 import ticketline.api.dto.event.PerformanceDto;
 import ticketline.api.mapper.EventMapper;
 import ticketline.application.CartService;
-import ticketline.application.EventService;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.seatmap.PerformanceSector;

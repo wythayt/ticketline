@@ -1,4 +1,4 @@
-package ticketline.application;
+package ticketline.application.event;
 
 import org.springframework.web.multipart.MultipartFile;
 import ticketline.api.dto.event.EventCreationDto;

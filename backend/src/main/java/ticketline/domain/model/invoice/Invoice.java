@@ -2,7 +2,7 @@ package ticketline.domain.model.invoice;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import ticketline.domain.model.CheckoutSession;
 
 import java.time.Instant;
@@ -44,12 +44,12 @@ public class Invoice {
     private Instant createdAt;
 
     /** Total gross amount of the invoice. */
-    @Positive
+    @PositiveOrZero
     @Column(nullable = false)
     private double totalAmount;
 
     /** Total VAT amount included in the invoice. */
-    @Positive
+    @PositiveOrZero
     @Column(nullable = false)
     private double vatAmount;
 

@@ -22,6 +22,7 @@ export class UserLoginComponent {
 
   submitted = false;
   loading = false;
+  showPassword = false;
 
   constructor(
     private fb: FormBuilder,

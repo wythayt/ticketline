@@ -49,6 +49,8 @@ public class CheckoutSession {
     @Enumerated(EnumType.STRING)
     private CheckoutType checkoutType;
 
+    private boolean needsAddress = false;
+
     @OneToOne
     private TicketInfo ticketInfo;
 
@@ -104,4 +106,12 @@ public class CheckoutSession {
     public CheckoutType getCheckoutType() { return checkoutType; }
 
     public TicketInfo getTicketInfo() { return ticketInfo; }
+
+    public boolean isNeedsAddress() {
+        return needsAddress;
+    }
+
+    public void setNeedsAddress(boolean needsAddress) {
+        this.needsAddress = needsAddress;
+    }
 }

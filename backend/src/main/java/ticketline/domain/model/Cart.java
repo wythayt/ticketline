@@ -10,6 +10,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Column;
 import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Positive;
 
@@ -22,7 +23,7 @@ import java.util.List;
 @Entity
 public class Cart {
 
-    public Cart( User user) {
+    public Cart(User user) {
         this.user = user;
         this.createdAt = LocalDateTime.now();
     }
@@ -37,7 +38,7 @@ public class Cart {
     //If cart is deleted, all associated items will be deleted.
     //If cartItem is deleted, it will be deleted from cartItems list.
     @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<CartItem> cartItems = new ArrayList<>();;
+    private List<CartItem> cartItems = new ArrayList<>();
 
     @OneToOne(optional = false)
     @JoinColumn
@@ -45,6 +46,9 @@ public class Cart {
 
     @PastOrPresent
     private LocalDateTime createdAt;
+
+    @Column(name = "reward_points_discount", nullable = false, columnDefinition = "integer default 0")
+    private int rewardPointsDiscount = 0;
 
     public Long getCartId() {
         return cartId;
@@ -62,5 +66,12 @@ public class Cart {
         return createdAt;
     }
 
+    public int getRewardPointsDiscount() {
+        return rewardPointsDiscount;
+    }
+
+    public void setRewardPointsDiscount(int rewardPointsDiscount) {
+        this.rewardPointsDiscount = rewardPointsDiscount;
+    }
 
 }

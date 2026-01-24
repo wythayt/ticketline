@@ -109,13 +109,19 @@ public interface CartService {
      */
     int getTotalQuantity(long userId);
 
-
-
     void addMerchToCart(Long userId, long merchId, int quantity);
 
     int getTotalRewardPoints(long userId);
 
+    int getRewardPointsDiscount(long userId);
+
+    void setRewardPointsDiscount(long userId, int points);
+
+    void clearRewardPointsDiscount(long userId);
+
     Optional<CartItem> getMerchCartItem(Long userId, long merchId);
 
     void changeMerchCartItemQuantity(long userId, long merchId, int quantity);
+
+    void deleteAllMerch(long userId);
 }

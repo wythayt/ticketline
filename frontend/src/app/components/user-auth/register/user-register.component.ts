@@ -24,6 +24,8 @@ export class UserRegisterComponent {
 
   submitted = false;
   loading = false;
+  showPassword = false;
+  showRepeatPassword = false;
 
   constructor(
     private fb: FormBuilder,

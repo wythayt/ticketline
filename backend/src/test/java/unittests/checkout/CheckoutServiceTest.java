@@ -111,7 +111,7 @@ class CheckoutServiceTest {
             List.of()      // items
         );
 
-        when(invoiceService.createInvoice(anyLong(), anyString(), anyList()))
+        when(invoiceService.createInvoice(anyLong(), anyString(), anyList(), anyList(), anyInt()))
             .thenReturn(invoiceDTO);
 
         when(invoiceService.getInvoicePdf(123L))
@@ -157,12 +157,12 @@ class CheckoutServiceTest {
         when(checkoutSessionRepository.findById(10L)).thenReturn(Optional.of(cs));
 
         CheckoutDto dto = mock(CheckoutDto.class);
-        when(checkoutMapper.toDto(cs)).thenReturn(dto);
+        when(checkoutMapper.toDto(cs, 0)).thenReturn(dto);
 
         CheckoutDto result = checkoutService.getStatus(10L, 1L);
 
         assertSame(dto, result);
-        verify(checkoutMapper).toDto(cs);
+        verify(checkoutMapper).toDto(cs, 0);
     }
 
     @Test

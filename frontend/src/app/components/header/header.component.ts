@@ -31,7 +31,18 @@ export class HeaderComponent implements OnInit {
     this.checkoutService.getOpenCartCheckoutId().subscribe({
       next: (checkoutId) => {
         if (checkoutId) {
-          this.router.navigate(['/checkout', checkoutId]);
+          this.checkoutService.getCheckout(checkoutId).subscribe({
+            next: (checkout) => {
+              if (checkout.needsAddress && !this.checkoutService.currentShippingAddress) {
+                this.router.navigate(['/checkout', checkoutId, 'address']);
+                return;
+              }
+              this.router.navigate(['/checkout', checkoutId]);
+            },
+            error: () => {
+              this.router.navigate(['/checkout', checkoutId]);
+            }
+          });
         } else {
           this.router.navigate(['/cart']);
         }

@@ -49,6 +49,18 @@ export class CartService {
     return this.http.get<number>(`/api/cart/rewardPointsTotal`);
   }
 
+  getRewardPointsDiscount(): Observable<number> {
+    return this.http.get<number>(`/api/cart/pointsDiscount`);
+  }
+
+  setRewardPointsDiscount(points: number): Observable<void> {
+    return this.http.post<void>(
+      '/api/cart/pointsDiscount',
+      null,
+      { params: { points: points.toString() } }
+    );
+  }
+
 
   addStanding(performanceId: number, quantity: number) {
     return this.http.post<void>(

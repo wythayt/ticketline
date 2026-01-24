@@ -44,6 +44,7 @@ public class CartMapper {
 
             return new CartItemDto(
                 cartItem.getCartItemId(),
+                merch.getMerchId(),
                 merch.getTitle(),
                 null,
                 null,
@@ -66,6 +67,7 @@ public class CartMapper {
         if (perf == null) {
             return new CartItemDto(
                 cartItem.getCartItemId(),
+                null,
                 null,
                 null,
                 null,
@@ -128,6 +130,7 @@ public class CartMapper {
 
         return new CartItemDto(
             cartItemId,
+            null,
             title,
             place,
             date,

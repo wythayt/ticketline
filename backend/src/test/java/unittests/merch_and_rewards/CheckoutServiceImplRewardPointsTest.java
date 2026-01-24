@@ -143,12 +143,11 @@ class CheckoutServiceImplRewardPointsTest {
             "Ticketline",
             List.<InvoiceItemDTO>of()
         );
-        when(invoiceService.createInvoice(anyLong(), anyString(), anyList()))
+        when(invoiceService.createInvoice(anyLong(), anyString(), anyList(), anyList(), anyInt()))
             .thenReturn(invoiceDto);
 
         // Make invoice PDF + merged tickets safe
         when(invoiceService.getInvoicePdf(anyLong())).thenReturn(new byte[0]);
-        when(pdfMergeService.merge(anyList())).thenReturn(new byte[0]);
 
         // Reward totals used in side effects
         when(cartService.getTotalRewardPoints(userId)).thenReturn(120);
@@ -211,12 +210,10 @@ class CheckoutServiceImplRewardPointsTest {
             "Ticketline",
             List.<InvoiceItemDTO>of()
         );
-        when(invoiceService.createInvoice(anyLong(), anyString(), anyList()))
+        when(invoiceService.createInvoice(anyLong(), anyString(), anyList(), anyList(), anyInt()))
             .thenReturn(invoiceDto);
 
         when(invoiceService.getInvoicePdf(anyLong())).thenReturn(new byte[0]);
-        when(pdfMergeService.merge(anyList())).thenReturn(new byte[0]);
-
         when(cartService.getTotal(userId)).thenReturn(300.0);
 
         service.pay(checkoutId, userId, null, null);

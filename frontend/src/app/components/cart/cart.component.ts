@@ -101,7 +101,7 @@ export class CartComponent implements OnInit {
         this.rewardPointsTotal = rewardPointsTotal;
         this.appliedPoints = appliedPoints;
         this.pointsBalance = pointsBalance;
-        this.availablePoints = Math.max(0, pointsBalance - rewardPointsTotal - appliedPoints);
+        this.availablePoints = pointsBalance;
         this.updatePointsValidators();
         this.pointsControl.setValue(appliedPoints, { emitEvent: false });
       },
@@ -128,8 +128,27 @@ export class CartComponent implements OnInit {
   }
 
   get vatAmount(): number {
-    const total = Math.max(0, this.total);
-    return total - total / 1.2;
+    const grossTickets = this.items
+      .filter((item) => !this.isMerchItem(item) && !this.isRewardItem(item))
+      .reduce((sum, item) => sum + this.itemGross(item), 0);
+    const grossMerch = this.items
+      .filter((item) => this.isMerchItem(item) && !this.isRewardItem(item))
+      .reduce((sum, item) => sum + this.itemGross(item), 0);
+
+    const grossTotal = grossTickets + grossMerch;
+    if (grossTotal <= 0) return 0;
+
+    const discount = Math.min(this.appliedPoints, grossTotal);
+    const merchShare = grossMerch / grossTotal;
+    const ticketShare = grossTickets / grossTotal;
+
+    const discountedMerch = Math.max(0, grossMerch - discount * merchShare);
+    const discountedTickets = Math.max(0, grossTickets - discount * ticketShare);
+
+    const vatMerch = discountedMerch - discountedMerch / 1.2;
+    const vatTickets = discountedTickets - discountedTickets / 1.1;
+
+    return Math.max(0, vatMerch + vatTickets);
   }
 
   get discountLabel(): string {
@@ -145,8 +164,11 @@ export class CartComponent implements OnInit {
   }
 
   get totalLabel(): string {
+    if (this.rewardPointsTotal > 0 && this.total <= 0) {
+      return `Total: ${this.rewardPointsTotal} P`;
+    }
     if (this.rewardPointsTotal > 0) {
-      return `Total: ${this.formattedTotal} € + ${this.rewardPointsTotal} Br`;
+      return `Total: ${this.formattedTotal} € + ${this.rewardPointsTotal} P`;
     }
     return `Total: ${this.formattedTotal} €`;
   }
@@ -194,6 +216,13 @@ export class CartComponent implements OnInit {
 
   private isRewardItem(item: CartItemDto): boolean {
     return (item.category || '').toUpperCase() === 'POINTS';
+  }
+
+  private itemGross(item: CartItemDto): number {
+    if (item.unavailable) return 0;
+    const qty = item.quantity ?? 0;
+    const price = item.price ?? 0;
+    return Math.max(0, price * qty);
   }
 
   private applyDisplayItems(items: CartItemDto[]): void {

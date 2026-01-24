@@ -8,8 +8,7 @@
     </div>
 
     <div class="order-summary">
-      <span>Total</span>
-      <span>{{ checkout.totalPrice | number:'1.2-2' }} €</span>
+      <span class="order-total">{{ totalLabel }}</span>
     </div>
     <div class="order-discount" *ngIf="checkout.rewardPointsDiscount > 0">
       <span>Points discount</span>

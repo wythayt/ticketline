@@ -258,7 +258,7 @@ public class CartServiceImpl implements CartService {
             cartItemRepository.deleteAll(itemsToDelete);
             cart.getCartItems().removeAll(itemsToDelete);
         }
-        LOG.info("Cleared all cart items for userId={}", userId);
+        LOG.info("Cleared all merch items for userId={}", userId);
     }
 
 
@@ -531,6 +531,30 @@ public class CartServiceImpl implements CartService {
 
         item.setQuantity(quantity);
         cartItemRepository.save(item);
+    }
+
+    @Override
+    public void deleteAllMerch(long userId) {
+        LOG.debug("Delete all merch called with userId={}", userId);
+
+        Cart cart = getCart(userId);
+
+        List<CartItem> cartItems = new ArrayList<>(cart.getCartItems());
+        List<CartItem> itemsToDelete = new ArrayList<>();
+
+        for (CartItem cartItem : cartItems) {
+            if (cartItem.getMerch() == null) {
+                LOG.debug("Skipping ticket item during cart clearance: userId={}, cartItemId={}", userId, cartItem.getCartItemId());
+                continue;
+            }
+            itemsToDelete.add(cartItem);
+        }
+
+        if (!itemsToDelete.isEmpty()) {
+            cartItemRepository.deleteAll(itemsToDelete);
+            cart.getCartItems().removeAll(itemsToDelete);
+        }
+        LOG.info("Cleared all merch items for userId={}", userId);
     }
 
 }

@@ -4,6 +4,8 @@ import { AuthService } from '../../services/auth.service';
 import { EventsService } from '../../services/events.service';
 import { Router } from '@angular/router';
 import { EventDto } from '../../dtos/event';
+import { NewsService } from '../../services/news.service';
+import { NewsSummaryDto } from '../../dtos/news/news-summary';
 
 type CategoryValue = 'ALL' | string; // чтобы не блокироваться типами, пока не привяжем к enum
 
@@ -17,7 +19,7 @@ type CategoryValue = 'ALL' | string; // чтобы не блокироватьс
 export class HomeComponent implements OnInit {
   highlights: EventDto[] = [];
 
-  // UI state
+  latestNews: NewsSummaryDto[] = [];
   isCategoryOpen = false;
   selectedCategory: CategoryValue = 'ALL';
 
@@ -35,11 +37,13 @@ export class HomeComponent implements OnInit {
   constructor(
     public authService: AuthService,
     private eventsService: EventsService,
-    private router: Router
+    private router: Router,
+    private newsService: NewsService
   ) {}
 
   ngOnInit() {
     this.loadHighlights();
+    this.loadLatestNews();
   }
 
   loadHighlights() {
@@ -77,5 +81,24 @@ export class HomeComponent implements OnInit {
     const selected = this.categories.find(c => c.value === this.selectedCategory);
     if (!selected) return 'CATEGORY';
     return selected.value === 'ALL' ? 'CATEGORY' : selected.label;
+  }
+
+  loadLatestNews() {
+    this.newsService.getPublicNews().subscribe({
+      next: (data) => {
+        // если бэк возвращает уже отсортированное по дате — просто slice
+        this.latestNews = (data ?? []).slice(0, 3);
+      },
+      error: (err) => console.error('Error loading latest news', err),
+    });
+  }
+
+  goToNews() {
+    this.router.navigate(['/news']);
+  }
+
+  openNewsDetail(id: number) {
+    // если у вас для гостей есть public detail route — подстрой путь под ваш роутинг
+    this.router.navigate(['/news', id]);
   }
 }

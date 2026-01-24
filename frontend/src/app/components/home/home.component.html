@@ -40,3 +40,37 @@
   </div>
   </div>
 </section>
+
+<section class="latest-news">
+  <div class="latest-news__header">
+    <h2 class="latest-news__title">HIGHLIGHTS</h2>
+
+    <button class="latest-news__cta" (click)="goToNews()">
+      READ MORE
+    </button>
+  </div>
+
+  <div class="latest-news__grid">
+    <button
+      class="latest-news__item-button"
+      *ngFor="let n of latestNews"
+      (click)="openNewsDetail(n.id)"
+      type="button"
+    >
+      <article class="latest-news__card">
+        <div
+          class="latest-news__image"
+          [style.backgroundImage]="'url(' + n.imageUrl + ')'"
+        ></div>
+
+        <div class="latest-news__text">
+          <h3 class="latest-news__card-title">{{ n.title }}</h3>
+          <p class="latest-news__date">{{ n.publicationDate | date:'mediumDate' }}</p>
+          <p class="latest-news__summary">{{ n.summary }}</p>
+        </div>
+      </article>
+    </button>
+  </div>
+</section>
+
+

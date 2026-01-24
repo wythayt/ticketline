@@ -1,0 +1,280 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import {
+  AbstractControl,
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators
+} from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+
+import { CreatePerformanceService } from '../../../services/admin/create-performance.service';
+import {
+  CreatePerformanceRequest,
+  VenueType
+} from '../../../dtos/admin/create-performance-request';
+import { EventDto } from '../../../dtos/event';
+
+@Component({
+  selector: 'app-create-performance',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatButtonModule
+  ],
+  templateUrl: './create-performance.component.html',
+  styleUrls: ['./create-performance.component.scss']
+})
+export class CreatePerformanceComponent implements OnInit {
+
+  form!: FormGroup;
+
+  events: EventDto[] = [];
+
+  loading = false;
+  errorMessage: string | null = null;
+  successMessage: string | null = null;
+
+  readonly venueTypes: VenueType[] = ['STANDING', 'SEATED', 'SECTOR'];
+
+  readonly sectorNames: string[] = [
+    'A', 'B', 'C', 'D', 'E', 'F',
+    'G', 'H', 'I', 'J', 'K', 'L'
+  ];
+
+  /** Used as [min] for date input */
+  todayIso = '';
+
+  /** Local term for event title filtering */
+  private eventSearch = '';
+
+  constructor(
+    private fb: FormBuilder,
+    private performanceService: CreatePerformanceService
+  ) {}
+
+  ngOnInit(): void {
+    this.todayIso = new Date().toISOString().split('T')[0];
+
+    this.initForm();
+    this.loadEvents();
+
+    // Update validators when venue type changes
+    this.form.get('venueType')!.valueChanges.subscribe(type => {
+      this.updateVenueValidators(type as VenueType);
+    });
+    this.updateVenueValidators(this.currentVenueType);
+  }
+
+  private initForm(): void {
+    this.form = this.fb.group({
+      titel: ['', [Validators.required, Validators.maxLength(150)]],
+      eventId: [null, [Validators.required]],
+      date: ['', [Validators.required, this.notInPastValidator]],
+      time: ['', [Validators.required]],
+      city: ['', [Validators.required, Validators.maxLength(150)]],
+      venue: ['', [Validators.required, Validators.maxLength(150)]],
+      venueType: ['STANDING', [Validators.required]],
+
+      // Standing (validators are added dynamically)
+      standingCapacity: [null],
+      standingPrice: [null],
+
+      // Seated layout – 5 price categories (validators are added dynamically)
+      seatedPrices: this.fb.array(
+        Array.from({ length: 5 }, () =>
+          this.fb.control(null)
+        )
+      ),
+
+      // Sector layout – 12 sectors (validators are added dynamically)
+      sectorCapacities: this.fb.array(
+        Array.from({ length: 12 }, () =>
+          this.fb.control(null)
+        )
+      ),
+      sectorPrices: this.fb.array(
+        Array.from({ length: 12 }, () =>
+          this.fb.control(null)
+        )
+      )
+    });
+  }
+
+  private loadEvents(): void {
+    this.performanceService.getAllEvents().subscribe({
+      next: events => {
+        this.events = events;
+      },
+      error: err => {
+        console.error(err);
+        this.errorMessage = 'Failed to load events.';
+      }
+    });
+  }
+
+  // ---- Form getters --------------------------------------------------------
+
+  get fc() {
+    return this.form.controls;
+  }
+
+  get seatedPricesArray(): FormArray {
+    return this.form.get('seatedPrices') as FormArray;
+  }
+
+  get sectorCapacitiesArray(): FormArray {
+    return this.form.get('sectorCapacities') as FormArray;
+  }
+
+  get sectorPricesArray(): FormArray {
+    return this.form.get('sectorPrices') as FormArray;
+  }
+
+  get currentVenueType(): VenueType {
+    return this.form.value.venueType as VenueType;
+  }
+
+  get filteredEvents(): EventDto[] {
+    const term = this.eventSearch.trim().toLowerCase();
+    if (!term) {
+      return this.events;
+    }
+    return this.events.filter(e =>
+      e.title.toLowerCase().includes(term)
+    );
+  }
+
+  // Helpers for sector controls in template
+  getSectorCapacityControl(index: number): AbstractControl {
+    return this.sectorCapacitiesArray.at(index);
+  }
+
+  getSectorPriceControl(index: number): AbstractControl {
+    return this.sectorPricesArray.at(index);
+  }
+
+  onEventSearch(term: string): void {
+    this.eventSearch = term;
+  }
+
+  // ---- Validators ----------------------------------------------------------
+
+  /** Disallow dates in the past (compared to today). */
+  private readonly notInPastValidator =
+    (control: AbstractControl): ValidationErrors | null => {
+      const raw = control.value;
+      if (!raw) {
+        return null;
+      }
+
+      const selected = new Date(raw);
+      const today = new Date();
+
+      selected.setHours(0, 0, 0, 0);
+      today.setHours(0, 0, 0, 0);
+
+      return selected < today ? { pastDate: true } : null;
+    };
+
+  /**
+   * Apply validators depending on selected venue type.
+   * Prices are required and must be > 0.
+   * Capacities are required and must be >= 1.
+   */
+  private updateVenueValidators(type: VenueType): void {
+    const standingCapacity = this.form.get('standingCapacity')!;
+    const standingPrice = this.form.get('standingPrice')!;
+
+    // Reset all validators first
+    standingCapacity.clearValidators();
+    standingPrice.clearValidators();
+    this.seatedPricesArray.controls.forEach(c => c.clearValidators());
+    this.sectorCapacitiesArray.controls.forEach(c => c.clearValidators());
+    this.sectorPricesArray.controls.forEach(c => c.clearValidators());
+
+    if (type === 'STANDING') {
+      standingCapacity.setValidators([Validators.required, Validators.min(1)]);
+      standingPrice.setValidators([Validators.required, Validators.min(0.01)]);
+    }
+
+    if (type === 'SEATED') {
+      this.seatedPricesArray.controls.forEach(c => {
+        c.setValidators([Validators.required, Validators.min(0.01)]);
+      });
+    }
+
+    if (type === 'SECTOR') {
+      this.sectorCapacitiesArray.controls.forEach(c => {
+        c.setValidators([Validators.required, Validators.min(1)]);
+      });
+      this.sectorPricesArray.controls.forEach(c => {
+        c.setValidators([Validators.required, Validators.min(0.01)]);
+      });
+    }
+
+    standingCapacity.updateValueAndValidity();
+    standingPrice.updateValueAndValidity();
+    this.seatedPricesArray.controls.forEach(c => c.updateValueAndValidity());
+    this.sectorCapacitiesArray.controls.forEach(c => c.updateValueAndValidity());
+    this.sectorPricesArray.controls.forEach(c => c.updateValueAndValidity());
+  }
+
+  // ---- Submit --------------------------------------------------------------
+
+  submit(): void {
+    this.errorMessage = null;
+    this.successMessage = null;
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.errorMessage = 'Please fix all validation errors before submitting.';
+      return;
+    }
+
+    const v = this.form.value;
+
+    // Explicitly convert numbers so DTO really contains numbers, not strings
+    const payload: CreatePerformanceRequest = {
+      eventId: Number(v.eventId),
+      titel: v.titel.trim(),
+      date: v.date,
+      time: v.time,
+      city: v.city.trim(),
+      venue: v.venue.trim(),
+      venueType: v.venueType as VenueType,
+
+      standingCapacity: v.standingCapacity != null ? Number(v.standingCapacity) : undefined,
+      standingPrice: v.standingPrice != null ? Number(v.standingPrice) : undefined,
+      seatedPrices: this.seatedPricesArray.value.map((p: any) => Number(p)),
+      sectorCapacities: this.sectorCapacitiesArray.value.map((c: any) => Number(c)),
+      sectorPrices: this.sectorPricesArray.value.map((p: any) => Number(p))
+    };
+
+    this.loading = true;
+
+    this.performanceService.createPerformanceWithVenue(payload).subscribe({
+      next: performanceId => {
+        this.successMessage = `Performance created successfully (id: ${performanceId}).`;
+        this.loading = false;
+        this.resetForm();
+      },
+      error: err => {
+        console.error(err);
+        this.errorMessage = err?.error || 'Failed to create performance.';
+        this.loading = false;
+      }
+    });
+  }
+
+  private resetForm(): void {
+    const eventsCache = this.events;
+    this.initForm();
+    this.events = eventsCache;
+    this.updateVenueValidators(this.currentVenueType);
+  }
+}

@@ -46,6 +46,7 @@ import {NewsCardComponent} from './components/news/news-card/news-card.component
 
 
 import {CreateEventComponent} from './components/admin/create-event/create-event.component';
+import {CreatePerformanceComponent} from "./components/admin/create-performance/create-performance.component";
 
 @NgModule({
   declarations: [
@@ -88,7 +89,8 @@ import {CreateEventComponent} from './components/admin/create-event/create-event
     NewsCardComponent,
     NewsPastComponent,
     FooterComponent,
-    CreateEventComponent
+    CreateEventComponent,
+    CreatePerformanceComponent
   ],
   providers: [
     provideHttpClient(withInterceptorsFromDi()),

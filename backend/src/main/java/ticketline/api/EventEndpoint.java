@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.*;
 import ticketline.api.dto.EventDto;
 import ticketline.api.dto.PerformanceDto;
 import ticketline.application.EventService;
+import ticketline.infrastructure.Types.EventCategory;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -30,8 +31,10 @@ public class EventEndpoint {
     }
 
     @GetMapping("/top10")
-    public Stream<EventDto> getTop10Events(){
-        return eventService.getTop10Events();
+    public List<EventDto> getTop10Events(
+        @RequestParam(name = "category", required = false) EventCategory category
+    ){
+        return eventService.getTop10Events(category);
     }
 
 

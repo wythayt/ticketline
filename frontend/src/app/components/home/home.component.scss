@@ -99,4 +99,70 @@
     font-size: 14px;
     color: #cfcfcf;
   }
+  .header-row {
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .category-wrap {
+    position: relative;
+  }
+
+  .category-btn {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 0;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .category-menu {
+    position: absolute;
+    right: 0;
+    margin-top: 10px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    min-width: 180px;
+    z-index: 10;
+  }
+
+  .category-item {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .category-item:hover {
+    background: rgba(0, 0, 0, 0.05);
+  }
+
+  .category-item.active {
+    font-weight: 800;
+  }
+
+  .highlights-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 32px;
+  }
+}
+
+.category-menu,
+.category-item {
+  font-family: 'Inter', sans-serif;
 }

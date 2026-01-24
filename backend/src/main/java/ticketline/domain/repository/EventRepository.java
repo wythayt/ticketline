@@ -30,4 +30,6 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     List<String> findDistinctOrganizationNamesByQuery(@Param("query") String query);
 
     List<Event> findTop10ByOrderByPopularityScoreDesc();
+
+    List<Event> findTop10ByCategoryOrderByPopularityScoreDesc(EventCategory category);
 }

@@ -2,8 +2,10 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { EventsService } from '../../services/events.service';
-import { Router } from "@angular/router";
+import { Router } from '@angular/router';
 import { EventDto } from '../../dtos/event';
+
+type CategoryValue = 'ALL' | string; // чтобы не блокироваться типами, пока не привяжем к enum
 
 @Component({
   selector: 'app-home',
@@ -13,8 +15,22 @@ import { EventDto } from '../../dtos/event';
   styleUrls: ['./home.component.scss'],
 })
 export class HomeComponent implements OnInit {
-
   highlights: EventDto[] = [];
+
+  // UI state
+  isCategoryOpen = false;
+  selectedCategory: CategoryValue = 'ALL';
+
+  categories: { label: string; value: CategoryValue }[] = [
+    { label: 'All', value: 'ALL' },
+    { label: 'CONCERT', value: 'CONCERT' },
+    { label: 'THEATER', value: 'THEATER' },
+    { label: 'SPORTS', value: 'SPORTS' },
+    { label: 'COMEDY', value: 'COMEDY' },
+    { label: 'FESTIVAL', value: 'FESTIVAL' },
+    { label: 'EXHIBITION', value: 'EXHIBITION' },
+    { label: 'OTHER', value: 'OTHER' },
+  ];
 
   constructor(
     public authService: AuthService,
@@ -27,19 +43,39 @@ export class HomeComponent implements OnInit {
   }
 
   loadHighlights() {
-    this.eventsService.getTop10().subscribe({
+    const categoryParam =
+      this.selectedCategory === 'ALL' ? undefined : String(this.selectedCategory);
+
+    this.eventsService.getTop10(categoryParam).subscribe({
       next: (data) => {
-        console.log("BACKEND DATA:", data);
-        this.highlights = data.slice(0, 10);
-        console.log("HIGHLIGHTS:", this.highlights);
+        console.log('TOP10 response length:', data?.length);
+        console.log('TOP10 response:', data);
+        this.highlights = (data ?? []).slice(0, 10);
       },
       error: (err) => {
         console.error('Error loading highlights', err);
+        this.highlights = [];
       }
     });
   }
 
+  toggleCategoryMenu() {
+    this.isCategoryOpen = !this.isCategoryOpen;
+  }
+
+  selectCategory(value: CategoryValue) {
+    this.selectedCategory = value;
+    this.isCategoryOpen = false;
+    this.loadHighlights();
+  }
+
   openEvent(id: number) {
     this.router.navigate(['/events', id]);
+  }
+
+  get categoryButtonLabel(): string {
+    const selected = this.categories.find(c => c.value === this.selectedCategory);
+    if (!selected) return 'CATEGORY';
+    return selected.value === 'ALL' ? 'CATEGORY' : selected.label;
   }
 }

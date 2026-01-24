@@ -48,7 +48,6 @@ import {NewsCardComponent} from "./components/news/news-card/news-card.component
   declarations: [
     AppComponent,
     HeaderComponent,
-    FooterComponent,
     LoginComponent,
     MessageComponent,
     UserLoginComponent,
@@ -68,7 +67,7 @@ import {NewsCardComponent} from "./components/news/news-card/news-card.component
     BrowserModule,
     CommonModule,
     BrowserAnimationsModule,
-
+    FooterComponent,
     AppRoutingModule,
 
     FormsModule,

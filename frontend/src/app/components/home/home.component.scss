@@ -170,12 +170,12 @@
 .latest-news {
   width: 100%;
   margin: 0 auto;
-  padding: 80px 40px 100px;  // как у news-page
+  padding: 80px 40px 100px;
   display: flex;
   flex-direction: column;
   gap: 32px;
 
-  /* чтобы было "на весь экран", но не бесконечно широко на ультрашироких мониторах */
+
   max-width: 1500px;
 }
 
@@ -214,9 +214,9 @@
   width: 100%;
   display: grid;
 
-  /* 3 большие карточки как на твоём фото 2 */
+
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 36px; // больше воздуха, чтобы выглядело "дорого"
+  gap: 36px;
 }
 
 .latest-news__item-button {
@@ -231,7 +231,7 @@
 .latest-news__card {
   height: 100%;
   background: #2c2825;
-  border-radius: 26px;        // как у твоих больших карточек
+  border-radius: 26px;
   overflow: hidden;
   color: #f7f7f7;
 
@@ -245,7 +245,7 @@
 
 .latest-news__image {
   width: 100%;
-  height: 320px;              // ключевой момент: делаем картинку большой
+  height: 320px;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -262,7 +262,7 @@
   margin: 0;
   font-family: 'Outfit', sans-serif;
   font-weight: 800;
-  font-size: 24px;            // крупнее
+  font-size: 24px;
   line-height: 115%;
   letter-spacing: -0.02em;
   text-transform: uppercase;
@@ -278,7 +278,7 @@
 .latest-news__summary {
   margin: 0;
   font-family: 'Outfit', sans-serif;
-  font-size: 16px;            // чуть крупнее
+  font-size: 16px;
   line-height: 140%;
   opacity: 0.85;
 
@@ -288,7 +288,7 @@
   overflow: hidden;
 }
 
-/* адаптив */
+
 @media (max-width: 1200px) {
   .latest-news__grid {
     grid-template-columns: 1fr;
@@ -303,3 +303,40 @@
     font-size: 42px;
   }
 }
+
+.latest-news__footer {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+.latest-news__cta {
+  margin-inline: auto;
+  cursor: pointer;
+  background: none;
+  border: 1px solid #171615;
+  color: #171615;
+
+  padding: 12px 22px;
+  border-radius: 8px;
+
+  font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.latest-news__cta:hover {
+  background-color: #171615;
+  color: #ffffff;
+}
+
+.latest-news__grid,
+.latest-news__footer {
+  max-width: 100%;
+}
+

@@ -166,7 +166,7 @@ public class NewsEndpoint {
      * @param dto creation payload
      * @return created news id
      */
-    @PostMapping(path = "/admin/news",
+    @PostMapping(path = "/admin/create-news",
         consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> create(
         @RequestPart("dto") CreateNewsRequestDto dto,

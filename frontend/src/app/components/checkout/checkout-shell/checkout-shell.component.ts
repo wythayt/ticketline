@@ -29,6 +29,8 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
   private pollingSub?: Subscription;
   private timeBaseSeconds?: number;
   private timeAnchorMs?: number;
+  private paidRedirected = false;
+  private paidRedirectTimer?: ReturnType<typeof setTimeout>;
 
   constructor(
     private checkoutService: CheckoutService,
@@ -57,7 +59,10 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
         } else {
           this.displaySecondsLeft = 0;
         }
-        if (dto?.status === 'PAID') this.stopPolling();
+        if (dto?.status === 'PAID') {
+          this.stopPolling();
+          this.schedulePaidRedirect();
+        }
       });
 
     this.route.paramMap
@@ -83,6 +88,9 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.stopPolling();
+    if (this.paidRedirectTimer) {
+      clearTimeout(this.paidRedirectTimer);
+    }
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -173,6 +181,14 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
     this.stopPolling();
     alert('Checkout expired. Returning to cart.');
     this.router.navigate(['/cart']);
+  }
+
+  private schedulePaidRedirect(): void {
+    if (this.paidRedirected) return;
+    this.paidRedirected = true;
+    this.paidRedirectTimer = setTimeout(() => {
+      this.router.navigate(['/']);
+    }, 2000);
   }
 
   get formattedTimeLeft(): string {

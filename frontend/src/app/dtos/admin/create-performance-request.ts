@@ -6,7 +6,6 @@ export type VenueType = 'STANDING' | 'SEATED' | 'SECTOR';
 export interface CreatePerformanceRequest {
   // PerformanceCreationDto fields
   eventId: number;
-  titel: string;   // must be "titel" to match backend PerformanceCreationDto
   date: string;    // ISO date: yyyy-MM-dd
   time: string;    // HH:mm
   city: string;

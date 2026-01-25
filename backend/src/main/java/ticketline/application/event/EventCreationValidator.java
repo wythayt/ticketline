@@ -90,14 +90,6 @@ public class EventCreationValidator {
             throw new ValidationException("Event id must be positive");
         }
 
-        String title = dto.titel();
-        if (isBlank(title)) {
-            throw new ValidationException("Performance title cannot be empty");
-        }
-        if (title.length() > 150) {
-            throw new ValidationException("Performance title is too long");
-        }
-
         LocalDate date = dto.date();
         LocalTime time = dto.time();
         if (date == null) {

@@ -5,7 +5,6 @@ import java.time.LocalTime;
 
 public record PerformanceCreationDto(
     long eventId,
-    String titel,
     LocalDate date,
     LocalTime time,
     String city,

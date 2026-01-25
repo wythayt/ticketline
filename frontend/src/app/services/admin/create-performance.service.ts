@@ -42,7 +42,6 @@ export class CreatePerformanceService {
     // Build payload matching backend PerformanceCreationDto
     const perfPayload = {
       eventId: data.eventId,
-      titel: data.titel,
       date: data.date,
       time: data.time,
       city: data.city,

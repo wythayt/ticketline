@@ -90,10 +90,9 @@ export class CreatePerformanceComponent implements OnInit {
 
   private initForm(): void {
     this.form = this.fb.group({
-      titel: ['', [Validators.required, Validators.maxLength(150)]],
       eventId: [null, [Validators.required]],
       eventSearch: [''],
-      date: ['', [Validators.required, this.notInPastValidator]],
+      date: ['', [Validators.required, this.fourDigitYearValidator, this.notInPastValidator]],
       time: ['', [Validators.required]],
       city: ['', [Validators.required, Validators.maxLength(150)]],
       venue: ['', [Validators.required, Validators.maxLength(150)]],
@@ -217,6 +216,25 @@ export class CreatePerformanceComponent implements OnInit {
       return selected < today ? { pastDate: true } : null;
     };
 
+  /** Enforce 4-digit year for date input. */
+  private readonly fourDigitYearValidator =
+    (control: AbstractControl): ValidationErrors | null => {
+      const raw = (control.value || '').toString().trim();
+      if (!raw) {
+        return null;
+      }
+      const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (isoMatch) {
+        return null;
+      }
+      const euMatch = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (euMatch) {
+        return null;
+      }
+      const hasLongYear = raw.match(/\d{5,}/);
+      return hasLongYear ? { yearLength: true } : null;
+    };
+
   /**
    * Apply validators depending on selected venue type.
    * Prices are required and must be > 0.
@@ -287,7 +305,6 @@ export class CreatePerformanceComponent implements OnInit {
     // Explicitly convert numbers so DTO really contains numbers, not strings
     const payload: CreatePerformanceRequest = {
       eventId: Number(v.eventId),
-      titel: v.titel.trim(),
       date: normalizedDate,
       time: normalizedTime,
       city: v.city.trim(),

@@ -8,27 +8,8 @@
 
   <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
 
-    <!-- Title + Event -->
+    <!-- Event -->
     <div class="two-columns">
-      <!-- Title -->
-      <div class="field">
-        <label class="label" for="titel">
-          Title<span class="required">*</span>
-        </label>
-        <input
-          id="titel"
-          type="text"
-          class="input"
-          formControlName="titel"
-          [class.invalid]="fc.titel.invalid && (fc.titel.dirty || fc.titel.touched)">
-        <div class="hint"
-             [class.visible]="fc.titel.invalid && (fc.titel.dirty || fc.titel.touched)"
-             aria-live="polite">
-          <span *ngIf="fc.titel.errors?.required">Title is required.</span>
-          <span *ngIf="fc.titel.errors?.maxlength">Title must be at most 150 characters.</span>
-        </div>
-      </div>
-
       <!-- Event with search -->
       <div class="field event-field">
         <label class="label" for="eventId">
@@ -76,11 +57,13 @@
           class="input"
           formControlName="date"
           [min]="todayIso"
+          max="9999-12-31"
           [class.invalid]="fc.date.invalid && (fc.date.dirty || fc.date.touched)">
         <div class="hint"
              [class.visible]="fc.date.invalid && (fc.date.dirty || fc.date.touched)"
              aria-live="polite">
           <span *ngIf="fc.date.errors?.required">Date is required.</span>
+          <span *ngIf="fc.date.errors?.yearLength">Year must have 4 digits.</span>
           <span *ngIf="fc.date.errors?.pastDate">Date cannot be in the past.</span>
         </div>
       </div>

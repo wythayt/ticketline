@@ -7,9 +7,11 @@ import {
   ReactiveFormsModule
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { Router } from '@angular/router';
 
 import { CreateEventService } from '../../../services/admin/create-event.service';
 import { CreateEventRequest } from '../../../dtos/admin/create-event-request';
+import { NotificationService } from '../../../core/notification.service';
 
 @Component({
   selector: 'app-create-event',
@@ -50,7 +52,9 @@ export class CreateEventComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private createEventService: CreateEventService
+    private createEventService: CreateEventService,
+    private notify: NotificationService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -175,7 +179,9 @@ export class CreateEventComponent implements OnInit {
         next: (id: number) => {
           this.successMessage = `Event created successfully (id: ${id}).`;
           this.loading = false;
+          this.notify.success('Event created successfully.');
           this.resetForm();
+          this.router.navigate(['/admin/resolve-issue']);
         },
         error: (err) => {
           console.error(err);

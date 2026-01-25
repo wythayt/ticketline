@@ -110,7 +110,7 @@ public class EventEndpoint {
      * @return the id of the created performance
      */
     @PostMapping("/createPerformance")
-    public long createPerformance(@RequestParam("performanceCreationDto") PerformanceCreationDto performanceCreationDto) {
+    public long createPerformance(@RequestBody PerformanceCreationDto performanceCreationDto) {
         return eventCreationService.createPerformance(performanceCreationDto);
     }
 

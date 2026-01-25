@@ -13,12 +13,14 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatInputModule } from '@angular/material/input';
+import { Router } from '@angular/router';
 
 import { CreatePerformanceService } from '../../../services/admin/create-performance.service';
 import {
   CreatePerformanceRequest,
   VenueType
 } from '../../../dtos/admin/create-performance-request';
+import { NotificationService } from '../../../core/notification.service';
 
 @Component({
   selector: 'app-create-performance',
@@ -58,7 +60,9 @@ export class CreatePerformanceComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private performanceService: CreatePerformanceService
+    private performanceService: CreatePerformanceService,
+    private notify: NotificationService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -290,10 +294,12 @@ export class CreatePerformanceComponent implements OnInit {
     this.loading = true;
 
     this.performanceService.createPerformanceWithVenue(payload).subscribe({
-      next: performanceId => {
+        next: performanceId => {
         this.successMessage = `Performance created successfully (id: ${performanceId}).`;
         this.loading = false;
+        this.notify.success('Performance created successfully.');
         this.resetForm();
+        this.router.navigate(['/admin/resolve-issue']);
       },
       error: err => {
         console.error(err);

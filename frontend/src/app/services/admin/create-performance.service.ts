@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, switchMap, map } from 'rxjs';
+import { Observable, switchMap, map, throwError } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { CreatePerformanceRequest, VenueType } from '../../dtos/admin/create-performance-request';
@@ -49,10 +49,13 @@ export class CreatePerformanceService {
       venue: data.venue
     };
 
-    // 1) Create the performance
+    // 1) Create the performance (must happen before any venue creation)
     return this.http.post<number>(`${this.baseUrl}/createPerformance`, perfPayload)
       .pipe(
         switchMap((performanceId: number) => {
+          if (!performanceId || performanceId <= 0) {
+            return throwError(() => new Error('Invalid performance id returned from createPerformance.'));
+          }
           // 2) Create venue (standing / seated / sector)
           return this.createVenue(performanceId, data.venueType, data)
             .pipe(

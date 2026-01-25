@@ -1,6 +1,7 @@
 package ticketline.application.event;
 
 import org.springframework.stereotype.Component;
+import org.springframework.web.multipart.MultipartFile;
 import ticketline.api.dto.event.EventCreationDto;
 import ticketline.api.dto.event.PerformanceCreationDto;
 import ticketline.infrastructure.Types.EventCategory;
@@ -10,9 +11,15 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Locale;
+import java.util.Set;
 
 @Component
 public class EventCreationValidator {
+    private static final long MAX_IMAGE_SIZE_BYTES = 5L * 1024 * 1024;
+    private static final Set<String> ALLOWED_IMAGE_TYPES = Set.of(
+        "image/jpeg",
+        "image/png"
+    );
 
     public void validateEventCreation(EventCreationDto dto) {
         if (dto == null) {
@@ -56,6 +63,21 @@ public class EventCreationValidator {
         }
         if (organizationName.length() > 100) {
             throw new ValidationException("Organization name is too long");
+        }
+    }
+
+    public void validateEventImage(MultipartFile image) {
+        if (image == null || image.isEmpty()) {
+            throw new ValidationException("Event image is required");
+        }
+
+        String contentType = image.getContentType();
+        if (contentType == null || !ALLOWED_IMAGE_TYPES.contains(contentType)) {
+            throw new ValidationException("Unsupported image format. Use JPG or PNG");
+        }
+
+        if (image.getSize() > MAX_IMAGE_SIZE_BYTES) {
+            throw new ValidationException("Image is too large. Maximum size is 5 MB");
         }
     }
 

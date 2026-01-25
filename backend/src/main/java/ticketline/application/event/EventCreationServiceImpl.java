@@ -66,6 +66,7 @@ public class EventCreationServiceImpl implements EventCreationService {
     @Override
     public long createEvent(EventCreationDto eventDto, MultipartFile image) {
         eventCreationValidator.validateEventCreation(eventDto);
+        eventCreationValidator.validateEventImage(image);
         String imagePath = null;
         if (image != null && !image.isEmpty()) {
             try {
@@ -104,6 +105,21 @@ public class EventCreationServiceImpl implements EventCreationService {
 
         venueLayoutRepository.save(venueLayout);
         performanceRepository.save(performance);
+
+        // Mirror fake data behavior: create a standing sector + performance sector
+        VenueSector sector = new VenueSector();
+        sector.setLayout(venueLayout);
+        sector.setName("Standing Area");
+        sector.setCapacity(capacity);
+        sector.setCategory("GENERAL");
+        venueSectorRepository.save(sector);
+
+        PerformanceSector performanceSector = new PerformanceSector();
+        performanceSector.setPerformance(performance);
+        performanceSector.setSector(sector);
+        performanceSector.setAvailable(capacity);
+        performanceSector.setPrice(price);
+        seatmapSectorJpaRepository.save(performanceSector);
     }
 
     @Override

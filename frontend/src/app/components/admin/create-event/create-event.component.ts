@@ -121,6 +121,21 @@ export class CreateEventComponent implements OnInit {
     }
 
     const file = input.files[0];
+    const maxSizeBytes = 5 * 1024 * 1024;
+    const allowedTypes = ['image/jpeg', 'image/png'];
+
+    if (!allowedTypes.includes(file.type)) {
+      this.notify.error('Unsupported image format. Use JPG or PNG.');
+      this.clearImage(input);
+      return;
+    }
+
+    if (file.size > maxSizeBytes) {
+      this.notify.error('Image is too large. Maximum size is 5 MB.');
+      this.clearImage(input);
+      return;
+    }
+
     this.selectedFile = file;
     this.selectedFileName = file.name;
 

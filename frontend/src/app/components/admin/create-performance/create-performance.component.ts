@@ -273,13 +273,23 @@ export class CreatePerformanceComponent implements OnInit {
     }
 
     const v = this.form.value;
+    const normalizedDate = this.normalizeDateForPayload(v.date);
+    const normalizedTime = this.normalizeTimeForPayload(v.time);
+    if (!normalizedDate) {
+      this.errorMessage = 'Invalid date format. Please use a valid date.';
+      return;
+    }
+    if (!normalizedTime) {
+      this.errorMessage = 'Invalid time format. Please use a valid time.';
+      return;
+    }
 
     // Explicitly convert numbers so DTO really contains numbers, not strings
     const payload: CreatePerformanceRequest = {
       eventId: Number(v.eventId),
       titel: v.titel.trim(),
-      date: v.date,
-      time: v.time,
+      date: normalizedDate,
+      time: normalizedTime,
       city: v.city.trim(),
       venue: v.venue.trim(),
       venueType: v.venueType as VenueType,
@@ -314,5 +324,54 @@ export class CreatePerformanceComponent implements OnInit {
     this.initForm();
     this.events = eventsCache;
     this.updateVenueValidators(this.currentVenueType);
+  }
+
+  private normalizeDateForPayload(raw: string): string | null {
+    if (!raw) {
+      return null;
+    }
+    const trimmed = String(raw).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+      return trimmed;
+    }
+    const match = trimmed.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (match) {
+      const [, d, m, y] = match;
+      return `${y}-${m}-${d}`;
+    }
+    return null;
+  }
+
+  private normalizeTimeForPayload(raw: string): string | null {
+    if (!raw) {
+      return null;
+    }
+    const trimmed = String(raw).trim();
+    const h24 = trimmed.match(/^(\d{1,2}):(\d{2})$/);
+    if (h24) {
+      const h = Number(h24[1]);
+      const m = Number(h24[2]);
+      if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+        return `${h.toString().padStart(2, '0')}:${h24[2]}`;
+      }
+      return null;
+    }
+    const h12 = trimmed.match(/^(\d{1,2}):(\d{2})\s*([AaPp][Mm])$/);
+    if (h12) {
+      let h = Number(h12[1]);
+      const m = h12[2];
+      const mer = h12[3].toUpperCase();
+      if (h < 1 || h > 12) {
+        return null;
+      }
+      if (mer === 'PM' && h !== 12) {
+        h += 12;
+      }
+      if (mer === 'AM' && h === 12) {
+        h = 0;
+      }
+      return `${h.toString().padStart(2, '0')}:${m}`;
+    }
+    return null;
   }
 }

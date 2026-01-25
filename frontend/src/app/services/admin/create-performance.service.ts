@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, switchMap } from 'rxjs';
+import { Observable, switchMap, map } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { CreatePerformanceRequest, VenueType } from '../../dtos/admin/create-performance-request';
@@ -13,14 +13,25 @@ export class CreatePerformanceService {
 
   // Base URL for all event-related endpoints
   private readonly baseUrl = `${environment.apiBaseUrl}/events`;
+  private readonly searchUrl = `${environment.apiBaseUrl}/search`;
 
   constructor(private http: HttpClient) {}
 
   /**
    * Load all events so that admin can attach a performance to an existing event.
    */
-  getAllEvents(): Observable<EventDto[]> {
-    return this.http.get<EventDto[]>(`${this.baseUrl}`);
+  getEventTitles(): Observable<string[]> {
+    return this.http.get<string[]>(`${this.baseUrl}/titles`);
+  }
+
+  /**
+   * Resolve event id by its title.
+   */
+  getEventIdByTitle(title: string): Observable<number | null> {
+    return this.http.post<EventDto[]>(`${this.searchUrl}/events`, { name: title })
+      .pipe(
+        map(events => (events.length > 0 ? events[0].id : null))
+      );
   }
 
   /**

@@ -48,10 +48,9 @@
 
         <mat-autocomplete
           #eventAuto="matAutocomplete"
-          [displayWith]="displayEvent"
           (optionSelected)="onEventSelected($event.option.value)">
           <mat-option *ngFor="let e of filteredEvents" [value]="e">
-            {{ e.title }}
+            {{ e }}
           </mat-option>
         </mat-autocomplete>
 

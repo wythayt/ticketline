@@ -19,7 +19,6 @@ import {
   CreatePerformanceRequest,
   VenueType
 } from '../../../dtos/admin/create-performance-request';
-import { EventDto } from '../../../dtos/event';
 
 @Component({
   selector: 'app-create-performance',
@@ -38,7 +37,7 @@ export class CreatePerformanceComponent implements OnInit {
 
   form!: FormGroup;
 
-  events: EventDto[] = [];
+  events: string[] = [];
 
   loading = false;
   errorMessage: string | null = null;
@@ -80,14 +79,6 @@ export class CreatePerformanceComponent implements OnInit {
         this.form.get('eventId')!.setValue(null);
         return;
       }
-
-      if (value && typeof value === 'object') {
-        const event = value as EventDto;
-        this.eventSearch = event.title;
-        this.form.get('eventId')!.setValue(event.id);
-        return;
-      }
-
       this.eventSearch = '';
       this.form.get('eventId')!.setValue(null);
     });
@@ -130,7 +121,7 @@ export class CreatePerformanceComponent implements OnInit {
   }
 
   private loadEvents(): void {
-    this.performanceService.getAllEvents().subscribe({
+    this.performanceService.getEventTitles().subscribe({
       next: events => {
         this.events = events;
       },
@@ -163,18 +154,14 @@ export class CreatePerformanceComponent implements OnInit {
     return this.form.value.venueType as VenueType;
   }
 
-  get filteredEvents(): EventDto[] {
+  get filteredEvents(): string[] {
     const term = this.eventSearch.trim().toLowerCase();
     if (!term) {
       return this.events;
     }
     return this.events.filter(e =>
-      e.title.toLowerCase().includes(term)
+      e.toLowerCase().includes(term)
     );
-  }
-
-  displayEvent(event: EventDto | null): string {
-    return event ? event.title : '';
   }
 
   // Helpers for sector controls in template
@@ -186,9 +173,17 @@ export class CreatePerformanceComponent implements OnInit {
     return this.sectorPricesArray.at(index);
   }
 
-  onEventSelected(event: EventDto): void {
-    this.form.get('eventId')!.setValue(event.id);
-    this.eventSearch = event.title;
+  onEventSelected(title: string): void {
+    this.eventSearch = title;
+    this.performanceService.getEventIdByTitle(title).subscribe({
+      next: eventId => {
+        this.form.get('eventId')!.setValue(eventId);
+      },
+      error: err => {
+        console.error(err);
+        this.form.get('eventId')!.setValue(null);
+      }
+    });
   }
 
   clearEventIfInvalid(): void {

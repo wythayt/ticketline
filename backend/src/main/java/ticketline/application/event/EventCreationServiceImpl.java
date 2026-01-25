@@ -183,4 +183,9 @@ public class EventCreationServiceImpl implements EventCreationService {
             seatmapSectorJpaRepository.save(performanceSector);
         }
     }
+
+    @Override
+    public List<String> getAllEventTitles() {
+        return eventRepository.findAllEventTitles();
+    }
 }

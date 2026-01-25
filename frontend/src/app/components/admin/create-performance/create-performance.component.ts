@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   AbstractControl,
+  FormControl,
   FormArray,
   FormBuilder,
   FormGroup,
@@ -10,6 +11,8 @@ import {
   Validators
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatInputModule } from '@angular/material/input';
 
 import { CreatePerformanceService } from '../../../services/admin/create-performance.service';
 import {
@@ -24,7 +27,9 @@ import { EventDto } from '../../../dtos/event';
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    MatButtonModule
+    MatButtonModule,
+    MatAutocompleteModule,
+    MatInputModule
   ],
   templateUrl: './create-performance.component.html',
   styleUrls: ['./create-performance.component.scss']
@@ -59,7 +64,6 @@ export class CreatePerformanceComponent implements OnInit {
 
   ngOnInit(): void {
     this.todayIso = new Date().toISOString().split('T')[0];
-
     this.initForm();
     this.loadEvents();
 
@@ -68,12 +72,32 @@ export class CreatePerformanceComponent implements OnInit {
       this.updateVenueValidators(type as VenueType);
     });
     this.updateVenueValidators(this.currentVenueType);
+
+    const eventSearchControl = this.form.get('eventSearch') as FormControl;
+    eventSearchControl.valueChanges.subscribe(value => {
+      if (typeof value === 'string') {
+        this.eventSearch = value;
+        this.form.get('eventId')!.setValue(null);
+        return;
+      }
+
+      if (value && typeof value === 'object') {
+        const event = value as EventDto;
+        this.eventSearch = event.title;
+        this.form.get('eventId')!.setValue(event.id);
+        return;
+      }
+
+      this.eventSearch = '';
+      this.form.get('eventId')!.setValue(null);
+    });
   }
 
   private initForm(): void {
     this.form = this.fb.group({
       titel: ['', [Validators.required, Validators.maxLength(150)]],
       eventId: [null, [Validators.required]],
+      eventSearch: [''],
       date: ['', [Validators.required, this.notInPastValidator]],
       time: ['', [Validators.required]],
       city: ['', [Validators.required, Validators.maxLength(150)]],
@@ -149,6 +173,10 @@ export class CreatePerformanceComponent implements OnInit {
     );
   }
 
+  displayEvent(event: EventDto | null): string {
+    return event ? event.title : '';
+  }
+
   // Helpers for sector controls in template
   getSectorCapacityControl(index: number): AbstractControl {
     return this.sectorCapacitiesArray.at(index);
@@ -158,8 +186,17 @@ export class CreatePerformanceComponent implements OnInit {
     return this.sectorPricesArray.at(index);
   }
 
-  onEventSearch(term: string): void {
-    this.eventSearch = term;
+  onEventSelected(event: EventDto): void {
+    this.form.get('eventId')!.setValue(event.id);
+    this.eventSearch = event.title;
+  }
+
+  clearEventIfInvalid(): void {
+    const eventId = this.form.get('eventId')!.value;
+    if (!eventId) {
+      this.form.get('eventSearch')!.setValue('');
+      this.eventSearch = '';
+    }
   }
 
   // ---- Validators ----------------------------------------------------------

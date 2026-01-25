@@ -35,24 +35,25 @@
           Event<span class="required">*</span>
         </label>
 
-        <div class="event-select-row">
-          <input
-            type="text"
-            class="input event-search"
-            placeholder="Search event..."
-            (input)="onEventSearch($any($event.target).value)">
+        <input
+          id="eventId"
+          type="text"
+          class="input"
+          matInput
+          placeholder="Search event..."
+          formControlName="eventSearch"
+          [matAutocomplete]="eventAuto"
+          (blur)="clearEventIfInvalid()"
+          [class.invalid]="fc.eventId.invalid && (fc.eventId.dirty || fc.eventId.touched)">
 
-          <select
-            id="eventId"
-            class="input"
-            formControlName="eventId"
-            [class.invalid]="fc.eventId.invalid && (fc.eventId.dirty || fc.eventId.touched)">
-            <option value="" disabled>Select event...</option>
-            <option *ngFor="let e of filteredEvents" [value]="e.id">
-              {{ e.title }}
-            </option>
-          </select>
-        </div>
+        <mat-autocomplete
+          #eventAuto="matAutocomplete"
+          [displayWith]="displayEvent"
+          (optionSelected)="onEventSelected($event.option.value)">
+          <mat-option *ngFor="let e of filteredEvents" [value]="e">
+            {{ e.title }}
+          </mat-option>
+        </mat-autocomplete>
 
         <div class="hint"
              [class.visible]="fc.eventId.invalid && (fc.eventId.dirty || fc.eventId.touched)"
@@ -72,6 +73,7 @@
         <input
           id="date"
           type="date"
+          lang="en-GB"
           class="input"
           formControlName="date"
           [min]="todayIso"
@@ -92,6 +94,7 @@
         <input
           id="time"
           type="time"
+          lang="en-GB"
           class="input"
           formControlName="time"
           [class.invalid]="fc.time.invalid && (fc.time.dirty || fc.time.touched)">
@@ -187,8 +190,8 @@
         <input
           id="standingPrice"
           type="number"
-          min="0.01"
-          step="0.01"
+          min="0"
+          step="1"
           class="input"
           formControlName="standingPrice"
           [class.invalid]="fc.standingPrice.invalid && (fc.standingPrice.dirty || fc.standingPrice.touched)">
@@ -216,8 +219,8 @@
         <div class="cell">
           <input
             type="number"
-            min="0.01"
-            step="0.01"
+            min="0"
+            step="1"
             class="input"
             [formControlName]="i"
             [class.invalid]="ctrl.invalid && (ctrl.dirty || ctrl.touched)">
@@ -263,8 +266,8 @@
         <div class="cell">
           <input
             type="number"
-            min="0.01"
-            step="0.01"
+            min="0"
+            step="1"
             class="input"
             [formControl]="getSectorPriceControl(i)"
             [class.invalid]="getSectorPriceControl(i).invalid &&

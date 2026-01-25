@@ -128,6 +128,16 @@ export class CreateEventComponent implements OnInit {
   }
 
   /**
+   * Clears selected image state and resets the file input element.
+   */
+  clearImage(fileInput: HTMLInputElement): void {
+    this.selectedFile = null;
+    this.selectedFileName = null;
+    this.imagePreview = null;
+    fileInput.value = '';
+  }
+
+  /**
    * Submits the form to the backend if all validations pass.
    */
   submit(): void {

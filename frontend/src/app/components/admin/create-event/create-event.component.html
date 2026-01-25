@@ -90,9 +90,18 @@
     <div class="field image-field">
       <label class="label">Image <span class="required">*</span></label>
 
-      <button type="button" class="change-btn" (click)="fileInput.click()">
-        CHANGE IMAGE
-      </button>
+      <div class="image-actions">
+        <button type="button" class="change-btn" (click)="fileInput.click()">
+          CHANGE IMAGE
+        </button>
+        <button
+          type="button"
+          class="delete-btn"
+          (click)="clearImage(fileInput)"
+          *ngIf="selectedFile">
+          DELETE IMAGE
+        </button>
+      </div>
       <input type="file" #fileInput (change)="onFileSelected($event)" hidden accept="image/*">
 
       <div *ngIf="selectedFileName" class="file-info">

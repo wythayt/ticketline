@@ -6,13 +6,14 @@ import { Router } from '@angular/router';
 import { EventDto } from '../../dtos/event';
 import { NewsService } from '../../services/news.service';
 import { NewsSummaryDto } from '../../dtos/news/news-summary';
+import {HeroBannerComponent} from "./hero-banner/hero-banner.component";
 
 type CategoryValue = 'ALL' | string; // чтобы не блокироваться типами, пока не привяжем к enum
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, HeroBannerComponent],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
 })

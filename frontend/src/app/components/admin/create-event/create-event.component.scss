@@ -115,6 +115,12 @@
   margin-bottom: 28px;
 }
 
+.image-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
 .change-btn {
   align-self: flex-start;
   padding: 10px 24px;
@@ -133,6 +139,26 @@
 
 .change-btn:hover {
   background-color: #0f37c8;
+}
+
+.delete-btn {
+  align-self: flex-start;
+  padding: 10px 24px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background-color: #d63b3b;
+  transition: background-color .2s ease;
+}
+
+.delete-btn:hover {
+  background-color: #b62f2f;
 }
 
 .file-info {

@@ -32,6 +32,7 @@ import {AuthGuard} from './guards/auth.guard';
 import {UserAuthGuard} from './guards/user-auth/user-auth.guard';
 import {AlreadyAuthedGuard} from './guards/user-auth/already-authed.guard';
 import {AdminRedirectGuard} from './guards/user-auth/admin-redirect.guard';
+import {SeatmapAuthGuard} from './guards/seatmap.auth.guard';
 import { SearchFilterComponent } from './components/search/search-filter.component';
 import {UserLayoutComponent} from './layouts/user-layout/user-layout.component';
 import {AdminLayoutComponent} from './layouts/admin-layout/admin-layout.component';
@@ -81,14 +82,15 @@ const routes: Routes = [
       {path: 'events', component: EventsComponent},
       {path: 'events/:id', component: PerformancesComponent},
       {path: 'message', component: MessageComponent, canActivate: mapToCanActivate([AuthGuard])},
-      {path: 'tickets/:performanceId/seated', component: SeatmapSeatedComponent},
-      {path: 'tickets/:performanceId/sector', component: SeatmapSectorComponent},
-      {path: 'tickets/:performanceId/standing', component: StandingModalComponent},
-      {path: 'seatmap/:performanceId', component: SeatmapComponent},
+      {path: 'tickets/:performanceId/seated', canActivate: [SeatmapAuthGuard], component: SeatmapSeatedComponent},
+      {path: 'tickets/:performanceId/sector', canActivate: [SeatmapAuthGuard], component: SeatmapSectorComponent},
+      {path: 'tickets/:performanceId/standing', canActivate: [SeatmapAuthGuard], component: StandingModalComponent},
+      {path: 'seatmap/:performanceId', canActivate: [SeatmapAuthGuard], component: SeatmapComponent},
       {path: 'cart', component: CartComponent},
       {
         path: 'checkout/:checkoutId',
         component: CheckoutShellComponent,
+        canActivate: [SeatmapAuthGuard],
         children: [
           {path: '', pathMatch: 'full', redirectTo: 'payment-method'},
           {path: 'address', component: ShippingAddressComponent},

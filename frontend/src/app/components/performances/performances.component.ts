@@ -6,6 +6,9 @@ import { EventDto } from "../../dtos/event";
 import { PerformanceDto } from "../../dtos/performance-event";
 import {SeatmapService} from "../../services/seatmap.service";
 import {StandingModalComponent} from "../seatmap/standing-modal/standing-modal.component";
+import {UserAuthService} from '../../services/user-auth/user-auth.service';
+import {NotificationService} from "../../core/notification.service";
+
 
 @Component({
   selector: 'app-performances',
@@ -33,7 +36,9 @@ export class PerformancesComponent implements OnInit {
     private route: ActivatedRoute,
     private eventsService: EventsService,
     private seatmapService: SeatmapService,
-    private router: Router
+    private router: Router,
+    private userAuthService: UserAuthService,
+    private notify: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -59,14 +64,19 @@ export class PerformancesComponent implements OnInit {
 
 
   goToTickets(perf: PerformanceDto) {
-    this.seatmapService.getSeatmap(perf.performanceId)
-      .subscribe(sm => {
-        if (sm.type === 'STANDING') {
-          this.openStandingModal(sm, perf.performanceId);
-        } else {
-          this.router.navigate(['/seatmap', perf.performanceId]);
-        }
-      });
+    if (!this.userAuthService.isAuthenticated()) {
+      this.notify.loginToPurchase();
+      return;
+    }
+      this.seatmapService.getSeatmap(perf.performanceId)
+        .subscribe(sm => {
+          if (sm.type === 'STANDING') {
+            this.openStandingModal(sm, perf.performanceId);
+          } else {
+            this.router.navigate(['/seatmap', perf.performanceId]);
+          }
+        });
+
   }
 
   openStandingModal(sm: any, performanceId: number) {

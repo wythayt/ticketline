@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   AbstractControl,
@@ -11,7 +11,7 @@ import {
   Validators
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatAutocompleteModule, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 
@@ -40,6 +40,7 @@ export class CreatePerformanceComponent implements OnInit {
   form!: FormGroup;
 
   events: string[] = [];
+  @ViewChild(MatAutocompleteTrigger) eventAutoTrigger?: MatAutocompleteTrigger;
 
   loading = false;
   errorMessage: string | null = null;
@@ -57,6 +58,7 @@ export class CreatePerformanceComponent implements OnInit {
 
   /** Local term for event title filtering */
   private eventSearch = '';
+  private selectedEventTitle: string | null = null;
 
   constructor(
     private fb: FormBuilder,
@@ -79,11 +81,17 @@ export class CreatePerformanceComponent implements OnInit {
     const eventSearchControl = this.form.get('eventSearch') as FormControl;
     eventSearchControl.valueChanges.subscribe(value => {
       if (typeof value === 'string') {
+        const trimmed = value.trim();
         this.eventSearch = value;
+        if (this.selectedEventTitle && trimmed === this.selectedEventTitle) {
+          return;
+        }
+        this.selectedEventTitle = null;
         this.form.get('eventId')!.setValue(null);
         return;
       }
       this.eventSearch = '';
+      this.selectedEventTitle = null;
       this.form.get('eventId')!.setValue(null);
     });
   }
@@ -177,13 +185,17 @@ export class CreatePerformanceComponent implements OnInit {
   }
 
   onEventSelected(title: string): void {
+    this.selectedEventTitle = title.trim();
     this.eventSearch = title;
+    (this.form.get('eventSearch') as FormControl)
+      .setValue(title, { emitEvent: false });
     this.performanceService.getEventIdByTitle(title).subscribe({
       next: eventId => {
         this.form.get('eventId')!.setValue(eventId);
       },
       error: err => {
         console.error(err);
+        this.selectedEventTitle = null;
         this.form.get('eventId')!.setValue(null);
       }
     });
@@ -194,7 +206,17 @@ export class CreatePerformanceComponent implements OnInit {
     if (!eventId) {
       this.form.get('eventSearch')!.setValue('');
       this.eventSearch = '';
+      this.selectedEventTitle = null;
     }
+  }
+
+  deferClearEventIfInvalid(): void {
+    setTimeout(() => {
+      if (this.eventAutoTrigger?.panelOpen) {
+        return;
+      }
+      this.clearEventIfInvalid();
+    }, 0);
   }
 
   // ---- Validators ----------------------------------------------------------

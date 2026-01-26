@@ -24,7 +24,7 @@
           placeholder="Search event..."
           formControlName="eventSearch"
           [matAutocomplete]="eventAuto"
-          (blur)="clearEventIfInvalid()"
+          (blur)="deferClearEventIfInvalid()"
           [class.invalid]="fc.eventId.invalid && (fc.eventId.dirty || fc.eventId.touched)">
 
         <mat-autocomplete

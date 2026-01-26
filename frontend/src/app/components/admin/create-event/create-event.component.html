@@ -92,7 +92,7 @@
 
       <div class="image-actions">
         <button type="button" class="change-btn" (click)="fileInput.click()">
-          CHANGE IMAGE
+          {{ selectedFile ? 'CHANGE IMAGE' : 'ADD IMAGE' }}
         </button>
         <button
           type="button"

@@ -91,7 +91,7 @@
       <label class="label">Image <span class="required">*</span></label>
 
       <button type="button" class="change-btn" (click)="fileInput.click()">
-        CHANGE IMAGE
+        {{ selectedFile ? 'CHANGE IMAGE' : 'ADD IMAGE' }}
       </button>
       <input type="file" #fileInput (change)="onFileSelected($event)" hidden accept="image/*">
 

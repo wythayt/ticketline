@@ -37,6 +37,16 @@ public class EventEndpoint {
     }
 
     /**
+     * Returns all event titles.
+     *
+     * @return a list of event titles
+     */
+    @GetMapping("/titles")
+    public List<String> getAllEventTitles(){
+        return eventCreationService.getAllEventTitles();
+    }
+
+    /**
      * Returns the top 10 events by popularity score.
      *
      * @return a stream of EventDto for the top 10 events
@@ -100,7 +110,7 @@ public class EventEndpoint {
      * @return the id of the created performance
      */
     @PostMapping("/createPerformance")
-    public long createPerformance(@RequestParam("performanceCreationDto") PerformanceCreationDto performanceCreationDto) {
+    public long createPerformance(@RequestBody PerformanceCreationDto performanceCreationDto) {
         return eventCreationService.createPerformance(performanceCreationDto);
     }
 

@@ -4,6 +4,8 @@ import org.springframework.web.multipart.MultipartFile;
 import ticketline.api.dto.event.EventCreationDto;
 import ticketline.api.dto.event.PerformanceCreationDto;
 
+import java.util.List;
+
 public interface EventCreationService {
     /**
      * Create a new event from the provided DTO and image.
@@ -47,4 +49,11 @@ public interface EventCreationService {
      * @param prices an array of prices per sector (size 12)
      */
     void createSectorVenue(long performanceId, int[] capacities, double[] prices);
+
+    /**
+     * Retrieve all event titles.
+     *
+     * @return a list of event titles
+     */
+    List<String> getAllEventTitles();
 }

@@ -7,9 +7,11 @@ import {
   ReactiveFormsModule
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { Router } from '@angular/router';
 
 import { CreateEventService } from '../../../services/admin/create-event.service';
 import { CreateEventRequest } from '../../../dtos/admin/create-event-request';
+import { NotificationService } from '../../../core/notification.service';
 
 @Component({
   selector: 'app-create-event',
@@ -50,7 +52,9 @@ export class CreateEventComponent implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private createEventService: CreateEventService
+    private createEventService: CreateEventService,
+    private notify: NotificationService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -117,6 +121,21 @@ export class CreateEventComponent implements OnInit {
     }
 
     const file = input.files[0];
+    const maxSizeBytes = 5 * 1024 * 1024;
+    const allowedTypes = ['image/jpeg', 'image/png'];
+
+    if (!allowedTypes.includes(file.type)) {
+      this.notify.error('Unsupported image format. Use JPG or PNG.');
+      this.clearImage(input);
+      return;
+    }
+
+    if (file.size > maxSizeBytes) {
+      this.notify.error('Image is too large. Maximum size is 5 MB.');
+      this.clearImage(input);
+      return;
+    }
+
     this.selectedFile = file;
     this.selectedFileName = file.name;
 
@@ -125,6 +144,16 @@ export class CreateEventComponent implements OnInit {
       this.imagePreview = reader.result as string;
     };
     reader.readAsDataURL(file);
+  }
+
+  /**
+   * Clears selected image state and resets the file input element.
+   */
+  clearImage(fileInput: HTMLInputElement): void {
+    this.selectedFile = null;
+    this.selectedFileName = null;
+    this.imagePreview = null;
+    fileInput.value = '';
   }
 
   /**
@@ -165,7 +194,9 @@ export class CreateEventComponent implements OnInit {
         next: (id: number) => {
           this.successMessage = `Event created successfully (id: ${id}).`;
           this.loading = false;
+          this.notify.success('Event created successfully.');
           this.resetForm();
+          this.router.navigate(['/admin/resolve-issue']);
         },
         error: (err) => {
           console.error(err);

@@ -24,9 +24,9 @@ export class CreateEventService {
   createEvent(request: CreateEventRequest, image: File | null): Observable<number> {
     const formData = new FormData();
 
-    // JSON part must be called "data" (matches @RequestPart("data")).
+    // JSON part must be called "eventCreationDto" (matches @RequestPart("eventCreationDto")).
     formData.append(
-      'data',
+      'eventCreationDto',
       new Blob([JSON.stringify(request)], { type: 'application/json' })
     );
 

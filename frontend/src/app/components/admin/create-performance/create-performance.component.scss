@@ -98,20 +98,9 @@
   border-color: var(--error-red);
 }
 
-/* Event field: search + select in one row */
-.event-field .event-select-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.event-field .event-search {
-  flex: 0 0 190px;
-  max-width: 190px;
-}
-
-.event-field select.input {
-  flex: 1 1 auto;
+/* Event field uses single autocomplete input */
+.event-field .input {
+  width: 100%;
 }
 
 /* Validation hints */

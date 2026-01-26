@@ -1,6 +1,30 @@
+<app-hero-banner></app-hero-banner>
+
 <section class="upcoming-highlights">
-  <p class="section-label">WHAT'S NEW</p>
-  <h2 class="section-title">TOP 10 BEST-SELLING EVENTS</h2>
+  <div class="highlights-inner">
+  <div class="header-row">
+    <div>
+      <p class="section-label">WHAT'S NEW</p>
+      <h2 class="section-title">TOP 10 BEST-SELLING EVENTS</h2>
+    </div>
+
+    <div class="category-wrap">
+      <button class="category-btn" (click)="toggleCategoryMenu()">
+        {{ categoryButtonLabel }}
+      </button>
+
+      <div class="category-menu" *ngIf="isCategoryOpen">
+        <button
+          class="category-item"
+          *ngFor="let c of categories"
+          (click)="selectCategory(c.value)"
+          [class.active]="c.value === selectedCategory"
+        >
+          {{ c.label }}
+        </button>
+      </div>
+    </div>
+  </div>
 
   <div class="highlights-scroll">
     <div
@@ -8,17 +32,79 @@
       *ngFor="let item of highlights"
       (click)="openEvent(item.id)"
     >
-      <img
-        class="highlight-image"
-        [src]="item.image"
-        alt="{{ item.title }}"
-      />
+      <img class="highlight-image" [src]="item.image" alt="{{ item.title }}" />
 
-      <!-- bottom content wrapper -->
       <div class="card-info">
         <h3 class="event-title">{{ item.title }}</h3>
         <p class="event-org">{{ item.organizationName }}</p>
       </div>
     </div>
   </div>
+  </div>
 </section>
+
+<section class="latest-news">
+  <div class="latest-news__header">
+    <h2 class="latest-news__title">HIGHLIGHTS</h2>
+
+  </div>
+
+  <div class="latest-news__grid">
+    <button
+      class="latest-news__item-button"
+      *ngFor="let n of latestNews"
+      (click)="openNewsDetail(n.id)"
+      type="button"
+    >
+      <article class="latest-news__card">
+        <div
+          class="latest-news__image"
+          [style.backgroundImage]="'url(' + n.imageUrl + ')'"
+        ></div>
+
+        <div class="latest-news__text">
+          <h3 class="latest-news__card-title">{{ n.title }}</h3>
+          <p class="latest-news__date">{{ n.publicationDate | date:'mediumDate' }}</p>
+          <p class="latest-news__summary">{{ n.summary }}</p>
+        </div>
+      </article>
+    </button>
+
+  </div>
+
+  <div class="latest-news__footer">
+    <button class="latest-news__cta" (click)="goToNews()">
+      READ MORE
+    </button>
+  </div>
+</section>
+
+<section class="promo">
+  <div class="promo__content">
+
+    <div class="promo__header">
+      <div class="promo__kicker">REWARD SYSTEM</div>
+      <h2 class="promo__title">Special Offers</h2>
+    </div>
+
+
+    <div class="promo-sticker" (click)="goToMerch()" role="button" tabindex="0">
+      <img class="promo-sticker__img" src="/assets/homepage/Outline.svg" alt="sticker" />
+      <div class="promo-sticker__text">
+        <div class="promo-sticker__get">GET</div>
+        <div class="promo-sticker__main">10% Back In<br />Points</div>
+        <div class="promo-sticker__special">SPECIAL</div>
+      </div>
+    </div>
+
+
+    <p class="promo__desc">
+      Earn points on every purchase and redeem them for exclusive discounts and early access to merch drops.
+    </p>
+
+    <button class="promo__cta" (click)="goToMerch()">Shop merch</button>
+  </div>
+</section>
+
+
+

@@ -1,8 +1,6 @@
 package ticketline.application.impl;
 
 import jakarta.transaction.Transactional;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import ticketline.api.dto.EventDto;
@@ -15,6 +13,7 @@ import ticketline.domain.model.Performance;
 import ticketline.domain.model.seatmap.PerformanceSector;
 import ticketline.domain.repository.EventRepository;
 import ticketline.domain.repository.PerformanceRepository;
+import ticketline.infrastructure.Types.EventCategory;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 import ticketline.domain.repository.SeatmapSectorJpaRepository;
 import ticketline.infrastructure.Types.VenueType;
@@ -24,8 +23,6 @@ import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.lang.invoke.MethodHandles;
-
-import static ticketline.infrastructure.Types.VenueType.*;
 
 @Service
 @Validated
@@ -51,11 +48,7 @@ public class EventServiceImpl implements EventService {
         return eventRepository.findAll().stream().map(eventMapper :: eventToDto);
     }
 
-    @Override
-    public Stream<EventDto> getTop10Events() {
-        LOG.debug("getTop10Events called");
-        return eventRepository.findTop10ByOrderByPopularityScoreDesc().stream().map(eventMapper :: eventToDto);
-    }
+
 
     @Override
     public EventDto getEventById(long id) {
@@ -129,6 +122,17 @@ public class EventServiceImpl implements EventService {
         event.setPopularityScore(score);
         eventRepository.save(event);
         LOG.debug("setPopularityScore set score={} for eventId={}", score, event.getEventId());
+    }
+
+    @Override
+    public List<EventDto> getTop10Events(EventCategory category) {
+        LOG.debug("getTop10Events called, category={}", category);
+
+        List<Event> events = (category == null)
+            ? eventRepository.findTop10ByOrderByPopularityScoreDesc()
+            : eventRepository.findTop10ByCategoryOrderByPopularityScoreDesc(category);
+
+        return events.stream().map(eventMapper::eventToDto).toList();
     }
 
     @Override

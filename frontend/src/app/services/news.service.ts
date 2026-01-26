@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-
+import { map } from 'rxjs';
 import { NewsSummaryDto } from '../dtos/news/news-summary';
 import { NewsDetailDto } from '../dtos/news/news-detail';
 import { Page } from '../dtos/page';
@@ -63,5 +63,11 @@ export class NewsService {
    */
   getPublicDetail(id: number): Observable<NewsDetailDto> {
     return this.http.get<NewsDetailDto>(`${this.baseUrl}/public/${id}`);
+  }
+
+  getLatestPublic(limit = 3): Observable<NewsSummaryDto[]> {
+    return this.getPublicNews().pipe(
+      map(list => (list ?? []).slice(0, limit))
+    );
   }
 }

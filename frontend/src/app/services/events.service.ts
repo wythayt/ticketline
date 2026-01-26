@@ -18,8 +18,9 @@ export class EventsService {
     return this.http.get<EventDto[]>(this.base);
   }
 
-  getTop10(): Observable<EventDto[]> {
-    return this.http.get<EventDto[]>(this.base + '/top10');
+  getTop10(category?: string) {
+    const options = category ? { params: { category } } : {};
+    return this.http.get<EventDto[]>(this.base + '/top10', options);
   }
 
   getById(id: number): Observable<EventDto> {

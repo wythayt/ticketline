@@ -3,6 +3,7 @@ package ticketline.application;
 import ticketline.api.dto.EventDto;
 import ticketline.api.dto.PerformanceDto;
 import ticketline.domain.model.Event;
+import ticketline.infrastructure.Types.EventCategory;
 import  ticketline.infrastructure.exception.unchecked.NotFoundException;
 
 
@@ -50,5 +51,6 @@ public interface EventService {
 
     void setPopularityScore(Event event, int score);
 
-    Stream<EventDto> getTop10Events();
+    List<EventDto> getTop10Events(EventCategory category);
+
 }

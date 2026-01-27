@@ -32,7 +32,8 @@ public class EventMapper {
             event.getDescription(),
             event.getImage(),
             event.getDuration(),
-            event.getOrganizationName()
+            event.getOrganizationName(),
+            event.getCategory()
         );
     }
 

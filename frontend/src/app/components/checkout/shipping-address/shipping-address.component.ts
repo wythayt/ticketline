@@ -119,6 +119,17 @@ export class ShippingAddressComponent implements OnInit, OnDestroy {
     };
 
     this.checkoutService.setShippingAddress(address);
+    if (this.checkout.totalPrice <= 0) {
+      this.checkoutService.pay(this.checkoutId).subscribe({
+        next: () => {
+          this.checkout = {...this.checkout!, status: 'PAID'};
+          this.checkoutService.setCheckout(this.checkout);
+        },
+        error: () => alert('Payment failed')
+      });
+      return;
+    }
+
     this.router.navigate(['/checkout', this.checkoutId, 'payment-method']);
   }
 

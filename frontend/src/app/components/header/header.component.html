@@ -14,9 +14,18 @@
 
   <!-- Right side: icons (search, wishlist, cart, profile) -->
   <nav class="header-right">
-    <button><img src="assets/icons/search.svg"/></button>
+    <a routerLink="/search-filter" class="icon-button" title="Search">
+      <img src="assets/icons/search.svg" />
+    </a>
+
     <button routerLink="/journal/purchased"><img src="assets/icons/star.svg"/></button>
-    <button type="button" (click)="onCartClick()"><img src="assets/icons/cart.svg"/></button>
+
+    <button type="button" class="cart-button" (click)="onCartClick()">
+      <img src="assets/icons/cart.svg"/>
+      @if (cartItemCount > 0) {
+        <span class="cart-badge">{{ cartItemCount }}</span>
+      }
+    </button>
     <!-- <button><img src="assets/icons/user.svg"/></button> -->
 
     @if (!authService.isLoggedIn()) {

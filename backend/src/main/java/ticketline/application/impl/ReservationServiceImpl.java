@@ -66,6 +66,10 @@ public class ReservationServiceImpl implements ReservationService {
         List<CartItem> cartItems = new ArrayList<>(cartService.getCartItemsByUserId(userId));
         for (CartItem cartItem : cartItems) {
 
+            if(cartItem.getMerch() != null){
+                continue;
+            }
+
             TicketInfo ticketInfo = new TicketInfo();
             ticketInfo.setUser(user);
             ticketInfo.setPerformance(cartItem.getPerformance());

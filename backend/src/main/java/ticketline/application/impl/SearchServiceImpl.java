@@ -9,16 +9,15 @@ import ticketline.api.mapper.SearchMapper;
 import ticketline.application.SearchService;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
-import ticketline.domain.repository.EventRepository;
-import ticketline.domain.repository.PerformanceRepository;
-import ticketline.domain.repository.SeatmapSeatJpaRepository;
-import ticketline.domain.repository.SeatmapSectorJpaRepository;
+import ticketline.domain.repository.*;
 import ticketline.infrastructure.Types.EventCategory;
 import ticketline.infrastructure.Types.VenueType;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
+
 
 @Service
 public class SearchServiceImpl implements SearchService {
@@ -30,14 +29,16 @@ public class SearchServiceImpl implements SearchService {
     private final SeatmapSectorJpaRepository seatmapSectorRepository;
     private final EventMapper eventMapper;
     private final SearchMapper searchMapper;
+    private final SearchPricingRepository searchPricingRepository;
 
-    public SearchServiceImpl(EventRepository eventRepository, PerformanceRepository performanceRepository, SeatmapSeatJpaRepository seatmapSeatRepository, SeatmapSectorJpaRepository seatmapSectorRepository, EventMapper eventMapper, SearchMapper searchMapper) {
+    public SearchServiceImpl(EventRepository eventRepository, PerformanceRepository performanceRepository, SeatmapSeatJpaRepository seatmapSeatRepository, SeatmapSectorJpaRepository seatmapSectorRepository, EventMapper eventMapper, SearchMapper searchMapper, SearchPricingRepository searchPricingRepository) {
         this.eventRepository = eventRepository;
         this.performanceRepository = performanceRepository;
         this.seatmapSeatRepository = seatmapSeatRepository;
         this.seatmapSectorRepository = seatmapSectorRepository;
         this.eventMapper = eventMapper;
         this.searchMapper = searchMapper;
+        this.searchPricingRepository = searchPricingRepository;
     }
 
 
@@ -102,7 +103,7 @@ public class SearchServiceImpl implements SearchService {
 
 
     @Override
-    public List<EventDto> searchEvents(EventSearchDto criteria) {
+    public List<EventSearchResultDto> searchEvents(EventSearchDto criteria) {
         if (criteria == null) {
             throw new IllegalArgumentException("criteria must not be null");
         }
@@ -113,17 +114,41 @@ public class SearchServiceImpl implements SearchService {
         EventCategory category = criteria.getCategory();
 
         Integer targetDuration = criteria.getDurationMinutes();
-        int tolerance = (criteria.getDurationToleranceMinutes() == null) ? 0 : criteria.getDurationToleranceMinutes();
+        int tolerance = (criteria.getDurationToleranceMinutes() == null)
+            ? 0
+            : criteria.getDurationToleranceMinutes();
 
-        return eventRepository.findAll().stream()
+        List<Event> filteredEvents = eventRepository.findAll().stream()
             .filter(e -> category == null || category.equals(e.getCategory()))
             .filter(e -> name == null || containsIgnoreCase(e.getTitle(), name))
             .filter(e -> keyword == null || containsIgnoreCase(e.getDescription(), keyword))
             .filter(e -> query == null || matchesEventQuery(e, query))
-            .filter(e -> targetDuration == null || durationWithinTolerance(e.getDuration(), targetDuration, tolerance))
-            .map(eventMapper::eventToDto)
+            .filter(e -> targetDuration == null
+                || durationWithinTolerance(e.getDuration(), targetDuration, tolerance))
+            .toList();
+
+        List<Long> eventIds = filteredEvents.stream()
+            .map(Event::getEventId)
+            .toList();
+
+        // min fromPrice in each eventId
+        Map<Long, Double> minPriceByEventId =
+            eventIds.isEmpty()
+                ? Map.of()
+                : searchPricingRepository.findMinPriceByEventIds(eventIds);
+
+
+        return filteredEvents.stream()
+            .map(event -> {
+                EventSearchResultDto dto =
+                    searchMapper.eventToSearchResultDto(event);
+
+                dto.setFromPrice(minPriceByEventId.get(event.getEventId())); // может быть null — ок
+                return dto;
+            })
             .toList();
     }
+
 
     private String normalize(String s) {
         if (s == null) return null;
@@ -257,30 +282,75 @@ public class SearchServiceImpl implements SearchService {
 
     @Override
     public List<PerformanceResultDto> filterPerformancesByPrice(Double minPrice, Double maxPrice) {
-        if (minPrice != null && maxPrice != null && minPrice > maxPrice) {
-            throw new IllegalArgumentException("minPrice must be <= maxPrice");
-        }
+        List<Performance> perfs = performanceRepository.findAll();
 
-        return performanceRepository.findAll().stream()
+        return perfs.stream()
             .map(p -> {
-                PriceInfo info = computePriceInfo(p);
-                if (info == null || !inPriceRange(info.fromPrice(), minPrice, maxPrice)) {
-                    return null;
+                VenueType type = (p.getVenueLayout() != null ? p.getVenueLayout().getType() : null);
+
+                Double from;
+                Integer avail;
+
+                if (type == VenueType.SECTOR) {
+                    from = seatmapSectorRepository.findMinAvailableSectorPrice(p.getPerformanceId());
+                    Long a = seatmapSectorRepository.sumAvailableInSectors(p.getPerformanceId());
+                    avail = (a == null ? null : a.intValue());
+
+                } else if (type == VenueType.SEATED) {
+                    from = seatmapSeatRepository.findMinAvailableSeatPrice(p.getPerformanceId());
+                    Long a = seatmapSeatRepository.countAvailableSeats(p.getPerformanceId());
+                    avail = (a == null ? null : a.intValue());
+
+                } else {
+                    // STANDING / null -> fallback
+                    from = p.getStandingPrice();
+                    avail = p.getStandingAvailability();
                 }
 
-                PerformanceDto base = eventMapper.performanceToDto(p);
-                PerformanceResultDto dto = searchMapper.performanceDtoToResultDto(base);
+                return new PerformancePriceRow(p, type, from, avail);
+            })
+            // FILTER FIRST (outsideRange_excluded)
+            .filter(r -> {
+                if (r.fromPrice == null) return false;
+                if (minPrice != null && r.fromPrice < minPrice) return false;
+                if (maxPrice != null && r.fromPrice > maxPrice) return false;
+                return true;
+            })
+            // MAP AFTER FILTER
+            .map(r -> {
+                Performance p = r.performance;
 
+                PerformanceDto pd = eventMapper.performanceToDto(p);
+                PerformanceResultDto dto = searchMapper.performanceDtoToResultDto(pd);
+
+                dto.setPerformanceId(p.getPerformanceId());
                 dto.setEventName(p.getEvent() != null ? p.getEvent().getTitle() : null);
-                dto.setVenueType(info.venueType());
-                dto.setFromPrice(info.fromPrice());
-                dto.setAvailability(info.availability());
+
+                dto.setVenueType(r.venueType);
+                dto.setFromPrice(r.fromPrice);
+                dto.setAvailability(r.availability);
 
                 return dto;
             })
-            .filter(x -> x != null)
             .toList();
     }
+
+    private static final class PerformancePriceRow {
+        final Performance performance;
+        final VenueType venueType;
+        final Double fromPrice;
+        final Integer availability;
+
+        PerformancePriceRow(Performance performance, VenueType venueType, Double fromPrice, Integer availability) {
+            this.performance = performance;
+            this.venueType = venueType;
+            this.fromPrice = fromPrice;
+            this.availability = availability;
+        }
+    }
+
+
+
 
     private boolean inPriceRange(Double fromPrice, Double min, Double max) {
         if (fromPrice == null) return false;
@@ -289,46 +359,6 @@ public class SearchServiceImpl implements SearchService {
         return true;
     }
 
-    private PerformanceResultDto enrichWithPriceAndAvailability(Performance p, Double minPrice, Double maxPrice) {
-
-        VenueType type = (p.getVenueLayout() != null) ? p.getVenueLayout().getType() : null;
-
-        Double fromPrice = null;
-        Integer availability = null;
-
-        if (type == VenueType.STANDING) {
-            fromPrice = p.getStandingPrice();
-            availability = p.getStandingAvailability();
-        } else if (type == VenueType.SEATED) {
-            fromPrice = seatmapSeatRepository.findMinAvailableSeatPrice(p.getPerformanceId());
-            Long count = seatmapSeatRepository.countAvailableSeats(p.getPerformanceId());
-            availability = (count == null) ? 0 : count.intValue();
-        } else if (type == VenueType.SECTOR) {
-            fromPrice = seatmapSectorRepository.findMinAvailableSectorPrice(p.getPerformanceId());
-            Long sum = seatmapSectorRepository.sumAvailableInSectors(p.getPerformanceId());
-            availability = (sum == null) ? 0 : sum.intValue();
-        }
-
-        // If there is no affordable price, we exclude it (there are no available tickets)
-        if (fromPrice == null) {
-            return null;
-        }
-
-        if (minPrice != null && fromPrice < minPrice) return null;
-        if (maxPrice != null && fromPrice > maxPrice) return null;
-
-
-        PerformanceDto base = eventMapper.performanceToDto(p);
-        PerformanceResultDto result = searchMapper.performanceDtoToResultDto(base);
-
-        // enrich
-        result.setEventName(p.getEvent() != null ? p.getEvent().getTitle() : null);
-        result.setVenueType(type);
-        result.setFromPrice(fromPrice);
-        result.setAvailability(availability);
-
-        return result;
-    }
 
 
     @Override
@@ -366,6 +396,64 @@ public class SearchServiceImpl implements SearchService {
         }
 
         return null;
+    }
+
+    @Override
+    public List<PerformanceResultDto> performancesByEventIds(PerformancesByEventIdsRequest req) {
+        if (req.getEventIds() == null || req.getEventIds().isEmpty()) {
+            return List.of();
+        }
+
+        LocalDate date = (req.getDate() == null || req.getDate().isBlank())
+            ? null : LocalDate.parse(req.getDate());
+
+        LocalTime time = (req.getTime() == null || req.getTime().isBlank())
+            ? null : LocalTime.parse(req.getTime());
+
+        String city = blankToNull(req.getCity());
+        String venue = blankToNull(req.getVenue());
+
+        // Variant B/B+: НЕ передаём min/max в репо (оно фильтрует по standingPrice)
+        List<Performance> perfs = performanceRepository.findByEventIdsWithFilters(
+            req.getEventIds(),
+            date,
+            time,
+            city,
+            venue,
+            null,
+            null
+        );
+
+        if (perfs.isEmpty()) {
+            return List.of();
+        }
+
+        List<Long> perfIds = perfs.stream()
+            .map(Performance::getPerformanceId)
+            .toList();
+
+        Map<Long, Double> minPriceByPerfId = searchPricingRepository.findMinPriceByPerformanceIds(perfIds);
+
+        return perfs.stream().map(p -> {
+            PerformanceResultDto dto = new PerformanceResultDto();
+            dto.setPerformanceId(p.getPerformanceId());
+            dto.setEventName(p.getEvent().getTitle());
+            dto.setDate(p.getDate());
+            dto.setTime(p.getTime());
+            dto.setCity(p.getCity());
+            dto.setVenue(p.getVenue());
+            dto.setVenueType(p.getVenueLayout() != null ? p.getVenueLayout().getType() : null);
+
+            dto.setFromPrice(minPriceByPerfId.get(p.getPerformanceId()));
+            dto.setEventId(p.getEvent().getEventId());
+            dto.setAvailability(p.getStandingAvailability()); // оставляем как было
+
+            return dto;
+        }).toList();
+    }
+
+    private static String blankToNull(String s) {
+        return (s == null || s.isBlank()) ? null : s.trim();
     }
 
 }

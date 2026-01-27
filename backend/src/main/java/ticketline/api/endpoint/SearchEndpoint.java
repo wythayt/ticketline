@@ -45,7 +45,7 @@ public class SearchEndpoint {
     }
 
     @PostMapping("/events")
-    public List<EventDto> searchEvents(@RequestBody EventSearchDto criteria) {
+    public List<EventSearchResultDto> searchEvents(@RequestBody EventSearchDto criteria) {
         return searchService.searchEvents(criteria);
     }
 
@@ -70,6 +70,11 @@ public class SearchEndpoint {
     @GetMapping("/events/category")
     public List<EventDto> filterEventsByCategory(@RequestParam(name = "category") EventCategory category) {
         return searchService.filterEventsByCategory(category);
+    }
+
+    @PostMapping("/performances/by-event-ids")
+    public List<PerformanceResultDto> performancesByEventIds(@RequestBody PerformancesByEventIdsRequest req) {
+        return searchService.performancesByEventIds(req);
     }
 }
 

@@ -99,4 +99,421 @@
     font-size: 14px;
     color: #cfcfcf;
   }
+  .header-row {
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .category-wrap {
+    position: relative;
+  }
+
+  .category-btn {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 0;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .category-menu {
+    position: absolute;
+    right: 0;
+    margin-top: 10px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    min-width: 180px;
+    z-index: 10;
+  }
+
+  .category-item {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .category-item:hover {
+    background: rgba(0, 0, 0, 0.05);
+  }
+
+  .category-item.active {
+    font-weight: 800;
+  }
+
+  .highlights-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 32px;
+  }
+}
+
+.category-menu,
+.category-item {
+  font-family: 'Inter', sans-serif;
+}
+
+.latest-news {
+  width: 100%;
+  margin: 0 auto;
+  padding: 80px 40px 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+
+
+  max-width: 1500px;
+}
+
+.latest-news__header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.latest-news__title {
+  font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 700;
+  font-size: 50px;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #171615;
+  margin: 0;
+}
+
+.latest-news__cta {
+  cursor: pointer;
+  background: none;
+  border: 1px solid #171615;
+  color: #171615;
+  padding: 10px 16px;
+  border-radius: 6px;
+
+  font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.latest-news__grid {
+  width: 100%;
+  display: grid;
+
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px;
+}
+
+.latest-news__item-button {
+  padding: 0;
+  border: none;
+  background: none;
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+}
+
+.latest-news__card {
+  height: 100%;
+  background: #2c2825;
+  border-radius: 26px;
+  overflow: hidden;
+  color: #f7f7f7;
+
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.latest-news__item-button:hover .latest-news__card {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.28);
+}
+
+.latest-news__image {
+  width: 100%;
+  height: 320px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.latest-news__text {
+  padding: 22px 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.latest-news__card-title {
+  margin: 0;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 115%;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.latest-news__date {
+  margin: 0;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+.latest-news__summary {
+  margin: 0;
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  line-height: 140%;
+  opacity: 0.85;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+
+@media (max-width: 1200px) {
+  .latest-news__grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .latest-news__image {
+    height: 360px;
+  }
+
+  .latest-news__title {
+    font-size: 42px;
+  }
+}
+
+.latest-news__footer {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+.latest-news__cta {
+  margin-inline: auto;
+  cursor: pointer;
+  background: none;
+  border: 1px solid #171615;
+  color: #171615;
+
+  padding: 12px 22px;
+  border-radius: 8px;
+
+  font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.latest-news__cta:hover {
+  background-color: #171615;
+  color: #ffffff;
+}
+
+.latest-news__grid,
+.latest-news__footer {
+  max-width: 100%;
+}
+
+.promo {
+  width: 100%;
+  margin: 80px 0 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.promo__content {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  margin: 0 24px;
+  border-radius: 28px;
+  overflow: hidden;
+
+
+  background-image: url('/assets/homepage/promo-offers.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+}
+
+
+.promo__content::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.promo__kicker {
+  font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+}
+
+.promo__title {
+  margin: 6px 0 0;
+  font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 700;
+  font-size: 44px;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+
+.promo-sticker {
+  width: 190px;
+  height: 190px;
+  cursor: pointer;
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.promo-sticker:hover {
+  transform: scale(1.04);
+}
+
+.promo-sticker__img {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));
+}
+
+.promo-sticker:hover .promo-sticker__img {
+  filter:
+    drop-shadow(0 4px 12px rgba(0,0,0,0.35))
+    drop-shadow(0 0 12px rgba(255,255,255,0.25));
+}
+
+.promo-sticker__text {
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  margin-top: -190px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #000;
+  font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.promo-sticker__get {
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.promo-sticker__main {
+  font-weight: 500;
+  font-size: 24px;
+  letter-spacing: -0.01em;
+  line-height: 140%;
+}
+
+.promo-sticker__special {
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.promo__desc {
+  max-width: 720px;
+  margin: 0;
+  font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  color: rgba(255,255,255,0.8);
+  padding: 0 16px;
+  text-wrap: balance;
+  line-height: 1.5;
+}
+
+.promo__cta {
+  all: unset;
+  cursor: pointer;
+
+  padding: 10px 18px;
+  border-radius: 6px;
+  background: #F7F7F7;
+  color: #2C2825;
+
+  font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.4) inset,
+    0 10px 24px rgba(0,0,0,0.25);
+
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.promo__cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(0,0,0,0.28);
+}
+
+@media (max-width: 900px) {
+  .promo__content {
+    height: 560px;
+    padding: 0 18px;
+  }
+
+  .promo__title {
+    font-size: 36px;
+  }
+}
+
+.promo__header,
+.promo-sticker,
+.promo__desc,
+.promo__cta {
+  position: relative;
+  z-index: 2;
+}
+.promo {
+  margin-bottom: 120px;
 }

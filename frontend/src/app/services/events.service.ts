@@ -20,9 +20,9 @@ export class EventsService {
       .pipe(map(events => events.map(e => this.withImageUrl(e))));
   }
 
-  getTop10(): Observable<EventDto[]> {
-    return this.http.get<EventDto[]>(this.base + '/top10')
-      .pipe(map(events => events.map(e => this.withImageUrl(e))));
+  getTop10(category?: string) {
+    const options = category ? { params: { category } } : {};
+    return this.http.get<EventDto[]>(this.base + '/top10', options);
   }
 
   getById(id: number): Observable<EventDto> {

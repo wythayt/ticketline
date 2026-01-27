@@ -135,7 +135,7 @@ public class AdminCreateNewsIntegrationTest {
         // when
         String responseBody =
             mvc.perform(
-                    multipart("/api/admin/news")
+                    multipart("/api/admin/create-news")
                         .file(dtoPart)
                         .file(imagePart)
                         .header("Authorization", authHeader())
@@ -188,7 +188,7 @@ public class AdminCreateNewsIntegrationTest {
         );
 
         mvc.perform(
-                multipart("/api/admin/news")
+                multipart("/api/admin/create-news")
                     .file(dtoPart)
                     .file(badImage)
                     .header("Authorization", authHeader())
@@ -208,7 +208,7 @@ public class AdminCreateNewsIntegrationTest {
         );
 
         mvc.perform(
-                multipart("/api/admin/news")
+                multipart("/api/admin/create-news")
                     .file(dtoPart)
                     .header("Authorization", authHeader())
             )

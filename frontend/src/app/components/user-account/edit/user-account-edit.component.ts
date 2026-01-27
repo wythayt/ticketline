@@ -28,6 +28,9 @@ export class UserAccountEditComponent implements OnChanges, OnInit {
 
   savingDetails = false;
   changingPassword = false;
+  showCurrentPassword = false;
+  showNewPassword = false;
+  showConfirmNewPassword = false;
 
   constructor(
     private fb: FormBuilder,
@@ -43,13 +46,11 @@ export class UserAccountEditComponent implements OnChanges, OnInit {
     this.passwordForm = this.fb.group(
       {
         currentPassword: ['', [Validators.required, passwordValidator]],
-        confirmCurrentPassword: ['', [Validators.required, passwordValidator]],
         newPassword: ['', [Validators.required, passwordValidator]],
         confirmNewPassword: ['', [Validators.required, passwordValidator]],
       },
       {
         validators: [
-          this.matchPair('currentPassword', 'confirmCurrentPassword', 'currentMismatch'),
           this.matchPair('newPassword', 'confirmNewPassword', 'newMismatch'),
         ],
       }
@@ -68,7 +69,6 @@ export class UserAccountEditComponent implements OnChanges, OnInit {
     return (
       this.passwordForm.invalid &&
       (this.pf.currentPassword.touched ||
-        this.pf.confirmCurrentPassword.touched ||
         this.pf.newPassword.touched ||
         this.pf.confirmNewPassword.touched)
     );
@@ -148,13 +148,24 @@ export class UserAccountEditComponent implements OnChanges, OnInit {
     this.account.changePassword(req).subscribe({
       next: () => {
         this.notify.success('Password changed.');
-        this.passwordForm.reset();
+        this.resetPasswordForm();
         this.changingPassword = false;
       },
       error: err => {
         this.changingPassword = false;
       },
     });
+  }
+
+  onResetPasswordForm(): void {
+    this.resetPasswordForm();
+  }
+
+  private resetPasswordForm(): void {
+    this.passwordForm.reset();
+    this.showCurrentPassword = false;
+    this.showNewPassword = false;
+    this.showConfirmNewPassword = false;
   }
 
   ngOnInit(): void {

@@ -12,6 +12,7 @@ import ticketline.domain.model.Performance;
 import ticketline.domain.model.seatmap.PerformanceSector;
 import ticketline.domain.repository.EventRepository;
 import ticketline.domain.repository.PerformanceRepository;
+import ticketline.infrastructure.Types.EventCategory;
 import ticketline.infrastructure.exception.unchecked.NotFoundException;
 import ticketline.domain.repository.SeatmapSectorJpaRepository;
 import ticketline.infrastructure.Types.VenueType;
@@ -46,11 +47,7 @@ public class EventServiceImpl implements EventService {
         return eventRepository.findAll().stream().map(eventMapper :: eventToDto);
     }
 
-    @Override
-    public Stream<EventDto> getTop10Events() {
-        LOG.debug("getTop10Events called");
-        return eventRepository.findTop10ByOrderByPopularityScoreDesc().stream().map(eventMapper :: eventToDto);
-    }
+
 
     @Override
     public EventDto getEventById(long id) {
@@ -127,6 +124,17 @@ public class EventServiceImpl implements EventService {
         event.setPopularityScore(score);
         eventRepository.save(event);
         LOG.debug("setPopularityScore set score={} for eventId={}", score, event.getEventId());
+    }
+
+    @Override
+    public List<EventDto> getTop10Events(EventCategory category) {
+        LOG.debug("getTop10Events called, category={}", category);
+
+        List<Event> events = (category == null)
+            ? eventRepository.findTop10ByOrderByPopularityScoreDesc()
+            : eventRepository.findTop10ByCategoryOrderByPopularityScoreDesc(category);
+
+        return events.stream().map(eventMapper::eventToDto).toList();
     }
 
     @Override

@@ -1,7 +1,10 @@
 package ticketline.api;
 
-import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import ticketline.api.dto.EventDto;
+import ticketline.api.dto.PerformanceDto;
+import ticketline.application.EventService;
+import ticketline.infrastructure.Types.EventCategory;
 import org.springframework.web.multipart.MultipartFile;
 import ticketline.api.dto.event.EventCreationDto;
 import ticketline.api.dto.event.EventDto;
@@ -52,8 +55,10 @@ public class EventEndpoint {
      * @return a stream of EventDto for the top 10 events
      */
     @GetMapping("/top10")
-    public Stream<EventDto> getTop10Events(){
-        return eventService.getTop10Events();
+    public List<EventDto> getTop10Events(
+        @RequestParam(name = "category", required = false) EventCategory category
+    ){
+        return eventService.getTop10Events(category);
     }
 
 

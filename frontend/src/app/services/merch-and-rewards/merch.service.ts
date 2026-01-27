@@ -1,7 +1,8 @@
 import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
-import {Observable, map} from 'rxjs';
+import {Observable, map, of} from 'rxjs';
 import {environment} from "../../../environments/environment";
+import {UserAuthService} from '../user-auth/user-auth.service';
 
 export type MerchTab = 'ALL' | 'MERCH' | 'REWARD';
 export type PriceType = 'EUR' | 'POINTS' | string;
@@ -32,7 +33,10 @@ export class MerchService {
   private readonly mediaBase = `${this.api.replace(/\/api$/, '')}/media`;
   private readonly pointsUrl = `${this.merchBase}/points`;
 
-  constructor(private readonly http: HttpClient) {
+  constructor(
+    private readonly http: HttpClient,
+    private readonly authService: UserAuthService
+  ) {
   }
 
   getMerch(): Observable<MerchDto[]> {
@@ -40,6 +44,9 @@ export class MerchService {
   }
 
   getPoints(): Observable<number> {
+    if (!this.authService.isAuthenticated()) {
+      return of(0);
+    }
     return this.http.get<any>(this.pointsUrl).pipe(
       map(r => Number(r?.points ?? r ?? 0))
     );

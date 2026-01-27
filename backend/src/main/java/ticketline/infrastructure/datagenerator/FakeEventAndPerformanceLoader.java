@@ -85,143 +85,150 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
     @Override
     public void run(String... args) {
 
-        // CLEAN START
-        if (eventRepository.count() > 0) {
-            return;
-        }
-
+        // We do NOT stop if DB already has data.
+        // We only add missing events so each category has 3-5 events.
         EventCategory[] categories = EventCategory.values();
-        List<String> cities = new ArrayList<>(venuesByCity.keySet());
+        int targetPerCategory = 4; // 3-5 -> choose 4 as default
 
-        for (int i = 0; i < 20; i++) {
+        for (EventCategory cat : categories) {
 
-            Event event = new Event();
-            event.setTitle(faker.artist().name() + " Live");
-            event.setDescription(faker.lorem().sentence(20));
-            event.setCategory(categories[random.nextInt(categories.length)]);
-            event.setDuration(faker.number().numberBetween(60, 200));
-            event.setOrganizationName(faker.company().name());
-            event.setImage(images.get(random.nextInt(images.size())));
-            eventRepository.save(event);
+            // get all existing events once and count in memory (no repo changes)
+            List<Event> allExisting = eventRepository.findAll();
+            long existingCount = allExisting.stream()
+                .filter(e -> e.getCategory() == cat)
+                .count();
 
-            int perfCount = random.nextInt(5) + 1;
+            long missing = Math.max(0, targetPerCategory - existingCount);
 
-            for (int p = 0; p < perfCount; p++) {
+            for (int i = 0; i < missing; i++) {
 
-                String city = cities.get(random.nextInt(cities.size()));
-                List<String> venues = venuesByCity.get(city);
-                String venue = venues.get(random.nextInt(venues.size()));
+                Event event = new Event();
+                event.setTitle(faker.artist().name() + " Live");
+                event.setDescription(faker.lorem().sentence(20));
+                event.setCategory(cat);
+                event.setDuration(faker.number().numberBetween(60, 200));
+                event.setOrganizationName(faker.company().name());
+                event.setImage(images.get(random.nextInt(images.size())));
+                eventRepository.save(event);
 
-                Performance perf = new Performance();
-                perf.setEvent(event);
-                perf.setCity(city);
-                perf.setVenue(venue);
-                perf.setDate(LocalDate.now().plusDays(random.nextInt(300)));
-                perf.setTime(concertTimes.get(random.nextInt(concertTimes.size())));
+                int perfCount = random.nextInt(5) + 1;
+                List<String> cities = new ArrayList<>(venuesByCity.keySet());
 
-                // LAYOUT
-                VenueLayout layout = new VenueLayout();
-                VenueType type = VenueType.values()[random.nextInt(VenueType.values().length)];
-                //VenueType type = VenueType.SEATED;
-                layout.setType(type);
-                venueLayoutRepository.save(layout);
+                for (int p = 0; p < perfCount; p++) {
 
-                perf.setVenueLayout(layout);
-                performanceRepository.save(perf);
+                    String city = cities.get(random.nextInt(cities.size()));
+                    List<String> venues = venuesByCity.get(city);
+                    String venue = venues.get(random.nextInt(venues.size()));
 
-                // SEATMAP
-                if (type == VenueType.SEATED) {
+                    Performance perf = new Performance();
+                    perf.setEvent(event);
+                    perf.setCity(city);
+                    perf.setVenue(venue);
+                    perf.setDate(LocalDate.now().plusDays(random.nextInt(300)));
+                    perf.setTime(concertTimes.get(random.nextInt(concertTimes.size())));
 
-                    int rows = 10 + random.nextInt(5);
-                    int seats = 12 + random.nextInt(6);
+                    // LAYOUT
+                    VenueLayout layout = new VenueLayout();
+                    VenueType type = VenueType.values()[random.nextInt(VenueType.values().length)];
+                    layout.setType(type);
+                    venueLayoutRepository.save(layout);
 
-                    for (int r = 1; r <= rows; r++) {
-                        for (int s = 1; s <= seats; s++) {
+                    perf.setVenueLayout(layout);
+                    performanceRepository.save(perf);
 
-                            VenueSeat seat = new VenueSeat();
-                            seat.setLayout(layout);
-                            seat.setRow(r);
-                            seat.setSeatNumber(s);
-                            seat.setCategory("REGULAR");
-                            venueSeatRepository.save(seat);
+                    // SEATMAP — оставляем твою текущую логику 1:1
+                    if (type == VenueType.SEATED) {
 
-                            PerformanceSeat ps = new PerformanceSeat();
-                            ps.setPerformance(perf);
-                            ps.setSeat(seat);
-                            ps.setBooked(false);
-                            ps.setPrice(faker.number().randomDouble(2, 20, 120));
+                        int rows = 10 + random.nextInt(5);
+                        int seats = 12 + random.nextInt(6);
 
-                            performanceSeatRepository.save(ps);
+                        for (int r = 1; r <= rows; r++) {
+                            for (int s = 1; s <= seats; s++) {
+
+                                VenueSeat seat = new VenueSeat();
+                                seat.setLayout(layout);
+                                seat.setRow(r);
+                                seat.setSeatNumber(s);
+                                seat.setCategory("REGULAR");
+                                venueSeatRepository.save(seat);
+
+                                PerformanceSeat ps = new PerformanceSeat();
+                                ps.setPerformance(perf);
+                                ps.setSeat(seat);
+                                ps.setBooked(false);
+                                ps.setPrice(faker.number().randomDouble(2, 20, 120));
+
+                                performanceSeatRepository.save(ps);
+                            }
                         }
                     }
-                }
 
-                if (type == VenueType.SECTOR) {
+                    if (type == VenueType.SECTOR) {
 
-                    List<String> sectorNames = List.of(
-                        "A", "B", "C", "D", "E",
-                        "F", "G", "H", "I", "J",
-                        "K", "L"
-                    );
+                        List<String> sectorNames = List.of(
+                            "A", "B", "C", "D", "E",
+                            "F", "G", "H", "I", "J",
+                            "K", "L"
+                        );
 
-                    for (String name : sectorNames) {
+                        for (String name : sectorNames) {
 
-                        VenueSector sec = new VenueSector();
-                        sec.setLayout(layout);
-                        sec.setName(name);
+                            VenueSector sec = new VenueSector();
+                            sec.setLayout(layout);
+                            sec.setName(name);
 
-                        // Category and capacity
-                        if (name.equals("K")) {
-                            sec.setCategory("FAN_ZONE");
-                        } else {
-                            sec.setCategory("STANDARD");
+                            if (name.equals("K")) {
+                                sec.setCategory("FAN_ZONE");
+                                sec.setCapacity(800);
+                            } else {
+                                sec.setCategory("STANDARD");
+                                sec.setCapacity(150);
+                            }
+
+                            venueSectorRepository.save(sec);
+
+                            PerformanceSector ps = new PerformanceSector();
+                            ps.setPerformance(perf);
+                            ps.setSector(sec);
+                            ps.setAvailable(sec.getCapacity());
+
+                            if (name.equals("K")) {
+                                ps.setPrice(faker.number().randomDouble(2, 20, 60));
+                            } else {
+                                ps.setPrice(faker.number().randomDouble(2, 50, 120));
+                            }
+
+                            performanceSectorRepository.save(ps);
                         }
-                        sec.setCapacity(1000 + random.nextInt(4001));
+                    }
 
-                        venueSectorRepository.save(sec);
+                    if (type == VenueType.STANDING) {
+
+                        int capacity = 500 + random.nextInt(800);
+                        double price = faker.number().randomDouble(2, 20, 90);
+
+                        perf.setStandingAvailability(capacity);
+                        perf.setStandingPrice(price);
+                        performanceRepository.save(perf);
+
+                        VenueSector sector = new VenueSector();
+                        sector.setLayout(layout);
+                        sector.setName("Standing Area");
+                        sector.setCapacity(capacity);
+                        sector.setCategory("GENERAL");
+                        venueSectorRepository.save(sector);
 
                         PerformanceSector ps = new PerformanceSector();
                         ps.setPerformance(perf);
-                        ps.setSector(sec);
-                        ps.setAvailable(sec.getCapacity());
-
-                        // Price
-                        if (name.equals("K")) {
-                            ps.setPrice(faker.number().randomDouble(2, 20, 60));
-                        } else {
-                            ps.setPrice(faker.number().randomDouble(2, 50, 120));
-                        }
-
+                        ps.setSector(sector);
+                        ps.setAvailable(capacity);
+                        ps.setPrice(price);
                         performanceSectorRepository.save(ps);
                     }
                 }
-
-                if (type == VenueType.STANDING) {
-
-                    int capacity = 500 + random.nextInt(800);
-                    double price = faker.number().randomDouble(2, 20, 90);
-
-                    // CartServiceImpl -> (availability + total get from Performance)
-                    perf.setStandingAvailability(capacity);
-                    perf.setStandingPrice(price);
-                    performanceRepository.save(perf);
-
-                    VenueSector sector = new VenueSector();
-                    sector.setLayout(layout);
-                    sector.setName("Standing Area");
-                    sector.setCapacity(capacity);
-                    sector.setCategory("GENERAL");
-                    venueSectorRepository.save(sector);
-
-                    PerformanceSector ps = new PerformanceSector();
-                    ps.setPerformance(perf);
-                    ps.setSector(sector);
-                    ps.setAvailable(capacity);
-                    ps.setPrice(price);
-                    performanceSectorRepository.save(ps);
-                }
             }
         }
+
     }
 
 }

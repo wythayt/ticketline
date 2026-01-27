@@ -71,7 +71,7 @@ import {CreatePerformanceComponent} from "./components/admin/create-performance/
     BrowserModule,
     CommonModule,
     BrowserAnimationsModule,
-
+    FooterComponent,
     AppRoutingModule,
 
     FormsModule,

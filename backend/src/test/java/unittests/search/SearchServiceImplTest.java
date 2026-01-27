@@ -14,16 +14,14 @@ import ticketline.application.impl.SearchServiceImpl;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.model.seatmap.VenueLayout;
-import ticketline.domain.repository.EventRepository;
-import ticketline.domain.repository.PerformanceRepository;
-import ticketline.domain.repository.SeatmapSeatJpaRepository;
-import ticketline.domain.repository.SeatmapSectorJpaRepository;
+import ticketline.domain.repository.*;
 import ticketline.infrastructure.Types.EventCategory;
 import ticketline.infrastructure.Types.VenueType;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -52,6 +50,9 @@ public class SearchServiceImplTest {
     @Mock
     private SearchMapper searchMapper;
 
+    @Mock
+    private SearchPricingRepository searchPricingRepository;
+
     @Test
     void filterEventsByCategory_returnsOnlyMatchingEvents() {
         Event e1 = new Event();
@@ -61,7 +62,7 @@ public class SearchServiceImplTest {
         when(eventRepository.findByCategory(EventCategory.CONCERT))
             .thenReturn(List.of(e1));
 
-        EventDto dto1 = new EventDto(1L, "t", "d", "img", 90, "org");
+        EventDto dto1 = new EventDto(1L, "t", "d", "img", 90L, "org", EventCategory.CONCERT);
         when(eventMapper.eventToDto(e1)).thenReturn(dto1);
 
         // when
@@ -84,8 +85,8 @@ public class SearchServiceImplTest {
 
         when(eventRepository.findAll()).thenReturn(List.of(e1, e2));
 
-        EventDto dto1 = new EventDto(1L, "t1", "d1", "img1", 90, "org1");
-        EventDto dto2 = new EventDto(2L, "t2", "d2", "img2", 60, "org2");
+        EventDto dto1 = new EventDto(1L, "t1", "d1", "img1", 90L, "org1", EventCategory.CONCERT);
+        EventDto dto2 = new EventDto(2L, "t2", "d2", "img2", 60L, "org2", EventCategory.CONCERT);
 
         when(eventMapper.eventToDto(e1)).thenReturn(dto1);
         when(eventMapper.eventToDto(e2)).thenReturn(dto2);
@@ -217,8 +218,8 @@ public class SearchServiceImplTest {
         when(eventRepository.findByOrganizationNameIgnoreCase(organization))
             .thenReturn(List.of(e1, e2));
 
-        EventDto d1 = new EventDto(1L, "t1", "d1", "img1", 90, organization);
-        EventDto d2 = new EventDto(2L, "t2", "d2", "img2", 60, organization);
+        EventDto d1 = new EventDto(1L, "t1", "d1", "img1", 90L, organization, EventCategory.CONCERT);
+        EventDto d2 = new EventDto(2L, "t2", "d2", "img2", 60L, organization, EventCategory.CONCERT);
 
         when(eventMapper.eventToDto(e1)).thenReturn(d1);
         when(eventMapper.eventToDto(e2)).thenReturn(d2);
@@ -447,7 +448,6 @@ public class SearchServiceImplTest {
 
         verify(performanceRepository).findDistinctLocationsByCityAndVenue("zzz", "yyy");
     }
-
     @Test
     void searchEvents_queryMatchesTitleOrDescription_caseInsensitive_contains() {
         // given
@@ -465,22 +465,35 @@ public class SearchServiceImplTest {
 
         when(eventRepository.findAll()).thenReturn(List.of(e1, e2));
 
-        EventDto d1 = new EventDto(1L, "Rock Concert", "Live music in Vienna", "img", 90, "Org A");
-        when(eventMapper.eventToDto(e1)).thenReturn(d1);
+        EventSearchResultDto d1 = new EventSearchResultDto();
+        d1.setId(1L);
+        d1.setTitle("Rock Concert");
+        d1.setDescription("Live music in Vienna");
+        d1.setOrganizationName("Org A");
+        // fromPrice later
+
+        when(searchMapper.eventToSearchResultDto(e1)).thenReturn(d1);
+
+
+        when(searchPricingRepository.findMinPriceByEventIds(List.of(1L)))
+            .thenReturn(Map.of(1L, 20.0));
 
         EventSearchDto criteria = new EventSearchDto();
         criteria.setQuery("rock"); // should find e1 through title
 
         // when
-        List<EventDto> result = searchService.searchEvents(criteria);
+        List<EventSearchResultDto> result = searchService.searchEvents(criteria);
 
         // then
         assertEquals(1, result.size());
         assertSame(d1, result.get(0));
+        assertEquals(20.0, result.get(0).getFromPrice());
 
         verify(eventRepository).findAll();
-        verify(eventMapper).eventToDto(e1);
-        verify(eventMapper, never()).eventToDto(e2);
+        verify(searchMapper).eventToSearchResultDto(e1);
+        verify(searchMapper, never()).eventToSearchResultDto(e2);
+
+        verify(searchPricingRepository).findMinPriceByEventIds(List.of(1L));
     }
 
     @Test
@@ -500,23 +513,34 @@ public class SearchServiceImplTest {
 
         when(eventRepository.findAll()).thenReturn(List.of(e1, e2));
 
-        EventDto d1 = new EventDto(1L, "Rock Concert", "Live", "img", 90, "Org");
-        when(eventMapper.eventToDto(e1)).thenReturn(d1);
+        EventSearchResultDto d1 = new EventSearchResultDto();
+        d1.setId(1L);
+        d1.setTitle("Rock Concert");
+        d1.setDescription("Live");
+        d1.setCategory(EventCategory.CONCERT);
+
+        when(searchMapper.eventToSearchResultDto(e1)).thenReturn(d1);
+
+        when(searchPricingRepository.findMinPriceByEventIds(List.of(1L)))
+            .thenReturn(Map.of(1L, 15.0));
 
         EventSearchDto criteria = new EventSearchDto();
         criteria.setQuery("rock");
         criteria.setCategory(EventCategory.CONCERT);
 
         // when
-        List<EventDto> result = searchService.searchEvents(criteria);
+        List<EventSearchResultDto> result = searchService.searchEvents(criteria);
 
         // then
         assertEquals(1, result.size());
         assertSame(d1, result.get(0));
+        assertEquals(15.0, result.get(0).getFromPrice());
 
         verify(eventRepository).findAll();
-        verify(eventMapper).eventToDto(e1);
-        verify(eventMapper, never()).eventToDto(e2);
+        verify(searchMapper).eventToSearchResultDto(e1);
+        verify(searchMapper, never()).eventToSearchResultDto(e2);
+
+        verify(searchPricingRepository).findMinPriceByEventIds(List.of(1L));
     }
 
     @Test
@@ -534,24 +558,34 @@ public class SearchServiceImplTest {
 
         when(eventRepository.findAll()).thenReturn(List.of(e1, e2));
 
-        EventDto d1 = new EventDto(1L, "Event 60", "", "img", 60, "Org");
-        when(eventMapper.eventToDto(e1)).thenReturn(d1);
+        EventSearchResultDto d1 = new EventSearchResultDto();
+        d1.setId(1L);
+        d1.setTitle("Event 60");
+
+        when(searchMapper.eventToSearchResultDto(e1)).thenReturn(d1);
+
+        when(searchPricingRepository.findMinPriceByEventIds(List.of(1L)))
+            .thenReturn(Map.of(1L, 30.0));
 
         EventSearchDto criteria = new EventSearchDto();
         criteria.setDurationMinutes(70);
         criteria.setDurationToleranceMinutes(15); // допускаем 55..85 → e1 подходит, e2 нет
 
         // when
-        List<EventDto> result = searchService.searchEvents(criteria);
+        List<EventSearchResultDto> result = searchService.searchEvents(criteria);
 
         // then
         assertEquals(1, result.size());
         assertSame(d1, result.get(0));
+        assertEquals(30.0, result.get(0).getFromPrice());
 
         verify(eventRepository).findAll();
-        verify(eventMapper).eventToDto(e1);
-        verify(eventMapper, never()).eventToDto(e2);
+        verify(searchMapper).eventToSearchResultDto(e1);
+        verify(searchMapper, never()).eventToSearchResultDto(e2);
+
+        verify(searchPricingRepository).findMinPriceByEventIds(List.of(1L));
     }
+
 
     @Test
     void searchEvents_nullCriteria_throwsIllegalArgumentException() {
@@ -919,6 +953,163 @@ public class SearchServiceImplTest {
 
         verifyNoInteractions(performanceRepository, eventMapper, searchMapper);
     }
+
+
+
+
+    @Test
+    void performancesByEventIds_nullEventIds_returnsEmptyAndDoesNotHitRepo() {
+        // given
+        PerformancesByEventIdsRequest req = new PerformancesByEventIdsRequest();
+        req.setEventIds(null);
+
+        // when
+        List<PerformanceResultDto> res = searchService.performancesByEventIds(req);
+
+        // then
+        assertNotNull(res);
+        assertTrue(res.isEmpty());
+
+        verifyNoInteractions(performanceRepository, seatmapSectorRepository, seatmapSeatRepository);
+    }
+
+    @Test
+    void performancesByEventIds_emptyEventIds_returnsEmptyAndDoesNotHitRepo() {
+        // given
+        PerformancesByEventIdsRequest req = new PerformancesByEventIdsRequest();
+        req.setEventIds(List.of());
+
+        // when
+        List<PerformanceResultDto> res = searchService.performancesByEventIds(req);
+
+        // then
+        assertNotNull(res);
+        assertTrue(res.isEmpty());
+
+        verifyNoInteractions(performanceRepository, seatmapSectorRepository, seatmapSeatRepository);
+    }
+
+
+    @Test
+    void performancesByEventIds_validRequest_callsRepoWithParsedFilters_andMapsAllFields() {
+        // given
+        PerformancesByEventIdsRequest req = new PerformancesByEventIdsRequest();
+        req.setEventIds(List.of(10L, 20L));
+        req.setDate("2026-01-18");
+        req.setTime("19:30");
+        req.setCity("  vieNNa  ");
+        req.setVenue("  Stadthalle ");
+        req.setMinPrice(10.0);
+        req.setMaxPrice(99.0);
+
+        Event e = new Event();
+        e.setTitle("Festival Live");
+
+        VenueLayout layout = new VenueLayout();
+        layout.setType(VenueType.STANDING);
+
+        Performance p = new Performance();
+        p.setPerformanceId(777L);
+        p.setEvent(e);
+        p.setDate(LocalDate.of(2026, 1, 18));
+        p.setTime(LocalTime.of(19, 30));
+        p.setCity("Vienna");
+        p.setVenue("Stadthalle");
+        p.setStandingPrice(55.0);
+        p.setStandingAvailability(123);
+        p.setVenueLayout(layout);
+
+        when(performanceRepository.findByEventIdsWithFilters(
+            eq(List.of(10L, 20L)),
+            eq(LocalDate.of(2026, 1, 18)),
+            eq(LocalTime.of(19, 30)),
+            eq("vieNNa".trim()),
+            eq("Stadthalle"),
+            isNull(),
+            isNull()
+        )).thenReturn(List.of(p));
+
+        //mock pricing repo instead of 3 repo calls
+        when(searchPricingRepository.findMinPriceByPerformanceIds(eq(List.of(777L))))
+            .thenReturn(Map.of(777L, 34.0));
+
+        // when
+        List<PerformanceResultDto> res = searchService.performancesByEventIds(req);
+
+        // then
+        assertEquals(1, res.size());
+        PerformanceResultDto dto = res.get(0);
+
+        assertEquals(777L, dto.getPerformanceId());
+        assertEquals("Festival Live", dto.getEventName());
+        assertEquals(LocalDate.of(2026, 1, 18), dto.getDate());
+        assertEquals(LocalTime.of(19, 30), dto.getTime());
+        assertEquals("Vienna", dto.getCity());
+        assertEquals("Stadthalle", dto.getVenue());
+
+        assertEquals(34.0, dto.getFromPrice());
+        assertEquals(123, dto.getAvailability());
+        assertEquals(VenueType.STANDING, dto.getVenueType());
+
+        verify(performanceRepository, times(1)).findByEventIdsWithFilters(
+            eq(List.of(10L, 20L)),
+            eq(LocalDate.of(2026, 1, 18)),
+            eq(LocalTime.of(19, 30)),
+            eq("vieNNa".trim()),
+            eq("Stadthalle"),
+            isNull(),
+            isNull()
+        );
+
+        verify(searchPricingRepository, times(1)).findMinPriceByPerformanceIds(eq(List.of(777L)));
+
+        verifyNoMoreInteractions(performanceRepository, searchPricingRepository);
+    }
+
+
+
+    @Test
+    void performancesByEventIds_blankCityVenue_passesNullToRepo() {
+        // given
+        PerformancesByEventIdsRequest req = new PerformancesByEventIdsRequest();
+        req.setEventIds(List.of(1L));
+        req.setCity("   ");   // blank -> null
+        req.setVenue("");     // blank -> null
+
+        when(performanceRepository.findByEventIdsWithFilters(
+            eq(List.of(1L)),
+            isNull(),
+            isNull(),
+            isNull(),
+            isNull(),
+            isNull(),
+            isNull()
+        )).thenReturn(List.of());
+
+        // when
+        List<PerformanceResultDto> res = searchService.performancesByEventIds(req);
+
+        // then
+        assertNotNull(res);
+        assertTrue(res.isEmpty());
+
+        verify(performanceRepository).findByEventIdsWithFilters(
+            eq(List.of(1L)),
+            isNull(),
+            isNull(),
+            isNull(),
+            isNull(),
+            isNull(),
+            isNull()
+        );
+
+        // perfs empty => no min-price calls
+        verify(performanceRepository, never()).minStandingPriceByPerformanceIds(any());
+        verifyNoInteractions(seatmapSectorRepository, seatmapSeatRepository);
+
+        verifyNoMoreInteractions(performanceRepository);
+    }
+
 
 
 }

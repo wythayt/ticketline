@@ -1,11 +1,13 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { forkJoin, of } from 'rxjs';
 
 import { CartService } from '../../services/cart.service';
 import { CheckoutService } from '../../services/checkout.service';
 import { UserAuthService } from '../../services/user-auth/user-auth.service';
 import { NotificationService } from '../../core/notification.service';
+import { MerchService } from '../../services/merch-and-rewards/merch.service';
 
 import { CartItemDto } from '../../dtos/cart-item';
 import { TicketComponent } from './ticket/ticket.component';
@@ -16,7 +18,9 @@ import { TicketComponent } from './ticket/ticket.component';
   styleUrls: ['./cart.component.scss'],
   standalone: true,
   imports: [
-    TicketComponent
+    TicketComponent,
+    ReactiveFormsModule,
+    RouterLink
   ]
 })
 export class CartComponent implements OnInit {
@@ -27,13 +31,21 @@ export class CartComponent implements OnInit {
   rewardItems: CartItemDto[] = [];
   total = 0;
   rewardPointsTotal = 0;
+  appliedPoints = 0;
+  pointsBalance = 0;
+  availablePoints = 0;
+  pointsControl = new FormControl<number>(0, {
+    nonNullable: true,
+    validators: [Validators.min(0)]
+  });
 
   constructor(
     private cartService: CartService,
     private checkoutService: CheckoutService,
-    private authService: UserAuthService,
+    public authService: UserAuthService,
     private notify: NotificationService,
-    private router: Router
+    private router: Router,
+    private merchService: MerchService
   ) {}
 
   ngOnInit(): void {
@@ -78,11 +90,20 @@ export class CartComponent implements OnInit {
   loadTotal(): void {
     forkJoin({
       total: this.cartService.getTotal(),
-      rewardPointsTotal: this.cartService.getRewardPointsTotal()
+      rewardPointsTotal: this.cartService.getRewardPointsTotal(),
+      appliedPoints: this.cartService.getRewardPointsDiscount(),
+      pointsBalance: this.authService.isAuthenticated()
+        ? this.merchService.getPoints()
+        : of(0)
     }).subscribe({
-      next: ({ total, rewardPointsTotal }) => {
+      next: ({ total, rewardPointsTotal, appliedPoints, pointsBalance }) => {
         this.total = total;
         this.rewardPointsTotal = rewardPointsTotal;
+        this.appliedPoints = appliedPoints;
+        this.pointsBalance = pointsBalance;
+        this.availablePoints = pointsBalance;
+        this.updatePointsValidators();
+        this.pointsControl.setValue(appliedPoints, { emitEvent: false });
       },
       error: (err) => {
         console.error('Failed to load total', err);
@@ -94,15 +115,74 @@ export class CartComponent implements OnInit {
     return this.total.toFixed(2);
   }
 
+  get formattedSubtotal(): string {
+    return this.subtotal.toFixed(2);
+  }
+
+  get formattedVat(): string {
+    return this.vatAmount.toFixed(2);
+  }
+
+  get subtotal(): number {
+    return this.total + this.appliedPoints;
+  }
+
+  get vatAmount(): number {
+    const grossTickets = this.items
+      .filter((item) => !this.isMerchItem(item) && !this.isRewardItem(item))
+      .reduce((sum, item) => sum + this.itemGross(item), 0);
+    const grossMerch = this.items
+      .filter((item) => this.isMerchItem(item) && !this.isRewardItem(item))
+      .reduce((sum, item) => sum + this.itemGross(item), 0);
+
+    const grossTotal = grossTickets + grossMerch;
+    if (grossTotal <= 0) return 0;
+
+    const discount = Math.min(this.appliedPoints, grossTotal);
+    const merchShare = grossMerch / grossTotal;
+    const ticketShare = grossTickets / grossTotal;
+
+    const discountedMerch = Math.max(0, grossMerch - discount * merchShare);
+    const discountedTickets = Math.max(0, grossTickets - discount * ticketShare);
+
+    const vatMerch = discountedMerch - discountedMerch / 1.2;
+    const vatTickets = discountedTickets - discountedTickets / 1.1;
+
+    return Math.max(0, vatMerch + vatTickets);
+  }
+
+  get discountLabel(): string {
+    return this.appliedPoints > 0
+      ? `Points discount: -${this.appliedPoints} €`
+      : '';
+  }
+
+  get maxDiscountPoints(): number {
+    const maxByTotal = Math.max(0, Math.floor(this.subtotal));
+    const maxByBalance = Math.max(0, this.pointsBalance - this.rewardPointsTotal);
+    return Math.min(maxByBalance, maxByTotal);
+  }
+
   get totalLabel(): string {
+    if (this.rewardPointsTotal > 0 && this.total <= 0) {
+      return `Total: ${this.rewardPointsTotal} P`;
+    }
     if (this.rewardPointsTotal > 0) {
-      return `Total: ${this.formattedTotal} € + ${this.rewardPointsTotal} Br`;
+      return `Total: ${this.formattedTotal} € + ${this.rewardPointsTotal} P`;
     }
     return `Total: ${this.formattedTotal} €`;
   }
 
   get canCheckout(): boolean {
     return this.items.length > 0 && !this.items.some(item => item.unavailable);
+  }
+
+  get canUsePoints(): boolean {
+    return this.authService.isAuthenticated() && this.maxDiscountPoints > 0;
+  }
+
+  get canApplyPoints(): boolean {
+    return this.canUsePoints && this.pointsControl.valid;
   }
 
   merchImageUrl(imageId: CartItemDto['imageId']): string | null {
@@ -136,6 +216,13 @@ export class CartComponent implements OnInit {
 
   private isRewardItem(item: CartItemDto): boolean {
     return (item.category || '').toUpperCase() === 'POINTS';
+  }
+
+  private itemGross(item: CartItemDto): number {
+    if (item.unavailable) return 0;
+    const qty = item.quantity ?? 0;
+    const price = item.price ?? 0;
+    return Math.max(0, price * qty);
   }
 
   private applyDisplayItems(items: CartItemDto[]): void {
@@ -231,5 +318,44 @@ export class CartComponent implements OnInit {
         console.error('Reservation failed', err);
       }
     });
+  }
+
+  applyPointsDiscount(): void {
+    if (!this.authService.isAuthenticated()) {
+      this.notify.info('Log in to use reward points.');
+      return;
+    }
+
+    this.pointsControl.markAsTouched();
+    if (this.pointsControl.invalid) {
+      return;
+    }
+
+    const desired = Math.max(0, Math.floor(this.pointsControl.value || 0));
+    this.cartService.setRewardPointsDiscount(desired).subscribe({
+      next: () => {
+        this.appliedPoints = desired;
+        this.loadTotal();
+      },
+      error: (err) => {
+        const message = err?.error?.message ?? 'Failed to apply points discount.';
+        this.notify.error(message);
+        console.error('Failed to apply points discount', err);
+      }
+    });
+  }
+
+  clearPointsDiscount(): void {
+    this.pointsControl.setValue(0);
+    this.applyPointsDiscount();
+  }
+
+  private updatePointsValidators(): void {
+    const max = this.maxDiscountPoints;
+    this.pointsControl.setValidators([Validators.min(0), Validators.max(max)]);
+    if (this.pointsControl.value > max) {
+      this.pointsControl.setValue(max, { emitEvent: false });
+    }
+    this.pointsControl.updateValueAndValidity({ emitEvent: false });
   }
 }

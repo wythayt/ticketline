@@ -242,18 +242,8 @@ public class MainDataGenerator implements CommandLineRunner {
     }
 
     private void generateRandomPurchases() {
-        List<User> users = userRepository.findAll(Sort.by("id"));
-        if (users.isEmpty()) {
-            return;
-        }
-
-        List<User> customers = users.stream()
-            .filter(user -> "CUSTOMER".equalsIgnoreCase(user.getRole()))
-            .filter(user -> !user.isLocked())
-            .filter(user -> !user.isActivationPending())
-            .toList();
-
-        if (customers.isEmpty()) {
+        User user = userRepository.findByEmail("buyer@test.com");
+        if (user == null || user.isLocked() || user.isActivationPending()) {
             return;
         }
 
@@ -262,8 +252,7 @@ public class MainDataGenerator implements CommandLineRunner {
             return;
         }
 
-        for (int i = 0; i < 1000; i++) {
-            User user = customers.get(random.nextInt(customers.size()));
+        for (int i = 0; i < 1100; i++) {
             Performance performance = performances.get(random.nextInt(performances.size()));
             if (performance.getVenueLayout() == null) {
                 continue;

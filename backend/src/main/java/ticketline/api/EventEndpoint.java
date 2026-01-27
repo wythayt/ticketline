@@ -1,17 +1,15 @@
 package ticketline.api;
 
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
-import ticketline.api.dto.EventDto;
-import ticketline.api.dto.PerformanceDto;
-import ticketline.application.EventService;
+import ticketline.api.dto.event.EventDto;
+import ticketline.api.dto.event.PerformanceDto;
+import ticketline.application.event.EventService;
 import ticketline.infrastructure.Types.EventCategory;
 import org.springframework.web.multipart.MultipartFile;
 import ticketline.api.dto.event.EventCreationDto;
-import ticketline.api.dto.event.EventDto;
 import ticketline.api.dto.event.PerformanceCreationDto;
-import ticketline.api.dto.event.PerformanceDto;
 import ticketline.application.event.EventCreationService;
-import ticketline.application.event.EventService;
 
 import java.util.List;
 import java.util.stream.Stream;

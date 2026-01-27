@@ -8,7 +8,7 @@ import ticketline.api.mapper.CheckoutMapper;
 import ticketline.api.mapper.JournalMapper;
 import ticketline.application.CartService;
 import ticketline.application.CheckoutService;
-import ticketline.application.EventService;
+import ticketline.application.event.EventService;
 import ticketline.application.JournalService;
 import ticketline.application.MerchService;
 import ticketline.application.SeatMapService;
@@ -423,6 +423,11 @@ public class CheckoutServiceImpl implements CheckoutService {
                 merchService.changedMerchQuantity(cartItem.getMerch(), cartItem.getMerch().getQuantity() + cartItem.getQuantity());
                 continue;
             }
+                if (cartItem.getPerformance().getVenueLayout() == null) {
+                    throw new IllegalStateException(
+                        "Venue layout not set for performance " + cartItem.getPerformance().getPerformanceId()
+                    );
+                }
                 VenueType type = cartItem.getPerformance().getVenueLayout().getType();
 
                 switch (type) {
@@ -460,6 +465,11 @@ public class CheckoutServiceImpl implements CheckoutService {
                 continue;
             }
 
+                if (cartItem.getPerformance().getVenueLayout() == null) {
+                    throw new IllegalStateException(
+                        "Venue layout not set for performance " + cartItem.getPerformance().getPerformanceId()
+                    );
+                }
                 VenueType type = cartItem.getPerformance().getVenueLayout().getType();
 
                 switch (type) {

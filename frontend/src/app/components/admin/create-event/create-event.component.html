@@ -1,0 +1,159 @@
+<div class="edit-wrap">
+
+  <h1 class="title">CREATE EVENT</h1>
+
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+    <!-- Title + Category -->
+    <div class="two-columns">
+      <div class="field">
+        <label class="label" for="title">
+          Title<span class="required">*</span>
+        </label>
+        <input
+          id="title"
+          type="text"
+          class="input"
+          formControlName="title"
+          [class.invalid]="fc.title.invalid && (fc.title.dirty || fc.title.touched)">
+        <div class="hint"
+             [class.visible]="fc.title.invalid && (fc.title.dirty || fc.title.touched)"
+             aria-live="polite">
+          <span *ngIf="fc.title.errors?.required">Title is required.</span>
+          <span *ngIf="fc.title.errors?.maxlength">Title must be at most 150 characters.</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="category">
+          Category<span class="required">*</span>
+        </label>
+        <select
+          id="category"
+          class="input"
+          formControlName="category"
+          [class.invalid]="fc.category.invalid && (fc.category.dirty || fc.category.touched)">
+          <option value="" disabled>Select category...</option>
+          <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+        </select>
+        <div class="hint"
+             [class.visible]="fc.category.invalid && (fc.category.dirty || fc.category.touched)"
+             aria-live="polite">
+          <span *ngIf="fc.category.errors?.required">Category is required.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Organization + Duration -->
+    <div class="two-columns">
+      <div class="field">
+        <label class="label" for="organization">
+          Organization<span class="required">*</span>
+        </label>
+        <input
+          id="organization"
+          type="text"
+          class="input"
+          formControlName="organization"
+          [class.invalid]="fc.organization.invalid && (fc.organization.dirty || fc.organization.touched)">
+        <div class="hint"
+             [class.visible]="fc.organization.invalid && (fc.organization.dirty || fc.organization.touched)"
+             aria-live="polite">
+          <span *ngIf="fc.organization.errors?.required">Organization is required.</span>
+          <span *ngIf="fc.organization.errors?.maxlength">Organization must be at most 100 characters.</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="duration">
+          Duration (minutes)<span class="required">*</span>
+        </label>
+        <input
+          id="duration"
+          type="number"
+          min="1"
+          step="1"
+          class="input"
+          formControlName="duration"
+          [class.invalid]="fc.duration.invalid && (fc.duration.dirty || fc.duration.touched)">
+        <div class="hint"
+             [class.visible]="fc.duration.invalid && (fc.duration.dirty || fc.duration.touched)"
+             aria-live="polite">
+          <span *ngIf="fc.duration.errors?.required">Duration is required.</span>
+          <span *ngIf="fc.duration.errors?.min">Duration must be greater than 0.</span>
+          <span *ngIf="fc.duration.errors?.pattern">Duration must be an integer number of minutes.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Image -->
+    <div class="field image-field">
+      <label class="label">Image <span class="required">*</span></label>
+
+      <div class="image-actions">
+        <button type="button" class="change-btn" (click)="fileInput.click()">
+          {{ selectedFile ? 'CHANGE IMAGE' : 'ADD IMAGE' }}
+        </button>
+        <button
+          type="button"
+          class="delete-btn"
+          (click)="clearImage(fileInput)"
+          *ngIf="selectedFile">
+          DELETE IMAGE
+        </button>
+      </div>
+      <input type="file" #fileInput (change)="onFileSelected($event)" hidden accept="image/*">
+
+      <div *ngIf="selectedFileName" class="file-info">
+        Selected: {{ selectedFileName }}
+      </div>
+
+      <div *ngIf="imagePreview" class="preview-wrapper">
+        <img [src]="imagePreview" class="preview-img">
+      </div>
+    </div>
+
+
+    <!-- Description -->
+    <div class="field">
+      <label class="label" for="description">
+        Description
+      </label>
+      <textarea
+        id="description"
+        rows="6"
+        class="input textarea"
+        formControlName="description"
+        [class.invalid]="fc.description.invalid && (fc.description.dirty || fc.description.touched)">
+      </textarea>
+      <div class="hint"
+           [class.visible]="fc.description.invalid && (fc.description.dirty || fc.description.touched)"
+           aria-live="polite">
+        <span *ngIf="fc.description.errors?.maxlength">
+          Description must be at most 300 characters.
+        </span>
+      </div>
+    </div>
+
+  </form>
+
+  <!-- Actions -->
+  <div class="actions right">
+    <button
+      mat-raised-button
+      color="primary"
+      type="submit"
+      (click)="submit()"
+      [disabled]="form.invalid || loading">
+      {{ loading ? 'SAVING...' : 'SAVE CHANGES' }}
+    </button>
+  </div>
+
+  <!-- Optional global message -->
+  <div class="hint global" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+  <div class="hint global success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+</div>

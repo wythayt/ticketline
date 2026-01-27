@@ -11,7 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import ticketline.BackendApplication;
-import ticketline.api.dto.EventDto;
+import ticketline.api.dto.event.EventDto;
 import ticketline.api.dto.search.*;
 import ticketline.application.SearchService;
 import ticketline.infrastructure.Types.EventCategory;

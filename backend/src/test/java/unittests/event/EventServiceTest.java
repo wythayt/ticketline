@@ -2,12 +2,12 @@ package unittests.event;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ticketline.api.dto.EventDto;
-import ticketline.api.dto.PerformanceDto;
+import ticketline.api.dto.event.EventDto;
+import ticketline.api.dto.event.PerformanceDto;
 import ticketline.api.mapper.EventMapper;
 import ticketline.application.CartService;
-import ticketline.application.EventService;
-import ticketline.application.impl.EventServiceImpl;
+import ticketline.application.event.EventService;
+import ticketline.application.event.EventServiceImpl;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
 import ticketline.domain.repository.EventRepository;

@@ -1,4 +1,4 @@
-package ticketline.api.dto;
+package ticketline.api.dto.event;
 
 import ticketline.infrastructure.Types.EventCategory;
 

@@ -1,6 +1,6 @@
 package ticketline.application;
 
-import ticketline.api.dto.EventDto;
+import ticketline.api.dto.event.EventDto;
 import ticketline.api.dto.search.*;
 import ticketline.infrastructure.Types.EventCategory;
 

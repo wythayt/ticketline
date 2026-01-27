@@ -15,13 +15,12 @@ import {SeatmapSectorComponent} from './components/seatmap/seatmap-sector/seatma
 import {StandingModalComponent} from './components/seatmap/standing-modal/standing-modal.component';
 import {SeatmapComponent} from './components/seatmap/seatmap.component';
 
-
-
 import {CartComponent} from './components/cart/cart.component';
 import {CheckoutShellComponent} from './components/checkout/checkout-shell/checkout-shell.component';
 import {PaymentMethodListComponent} from './components/checkout/payment-method-list/payment-method-list.component';
 import {NewCardPaymentComponent} from './components/checkout/new-card-payment/new-card-payment.component';
 import {ShippingAddressComponent} from './components/checkout/shipping-address/shipping-address.component';
+
 import {JournalPageComponent} from './components/journal/journal-page.component';
 import {PurchasedJournalComponent} from './components/journal/pages/purchased/purchased-journal.component';
 import {PastJournalComponent} from './components/journal/pages/past/past-journal.component';
@@ -37,42 +36,36 @@ import {UserLayoutComponent} from './layouts/user-layout/user-layout.component';
 import {AdminLayoutComponent} from './layouts/admin-layout/admin-layout.component';
 import {AdminGuard} from './guards/user-auth/admin-auth.guard';
 import {AdminResolveIssueComponent} from './components/admin/resolve-issue/admin-resolve-issue.component';
-import {ForgotPasswordPageComponent} from "./components/user-auth/forgot-password/forgot-password-page.component";
-import {ForgotPasswordSentComponent} from "./components/user-auth/forgot-password/sent/forgot-password-sent.component";
-import {ResetPasswordPageComponent} from "./components/user-auth/forgot-password/password-reset/reset-password-page.component";
-import { UnlockRequestComponent } from './components/unlock-request/unlock-request.component';
-import { AdminResolveIssueInfoComponent } from './components/admin/resolve-issue/info/admin-resolve-issue-info.component';
-import { CreateUserComponent } from './components/admin/create-user/create-user.component';
-import { CreateNewsComponent } from './components/admin/create-news/create-news.component';
-import { AdminUserSearchComponent } from './components/admin/user-search/admin-user-search.component';
+import {ForgotPasswordPageComponent} from './components/user-auth/forgot-password/forgot-password-page.component';
+import {ForgotPasswordSentComponent} from './components/user-auth/forgot-password/sent/forgot-password-sent.component';
+import {ResetPasswordPageComponent} from './components/user-auth/forgot-password/password-reset/reset-password-page.component';
+import {UnlockRequestComponent} from './components/unlock-request/unlock-request.component';
+import {AdminResolveIssueInfoComponent} from './components/admin/resolve-issue/info/admin-resolve-issue-info.component';
+import {CreateUserComponent} from './components/admin/create-user/create-user.component';
+import {CreateNewsComponent} from './components/admin/create-news/create-news.component';
+import {AdminUserSearchComponent} from './components/admin/user-search/admin-user-search.component';
+import {CreateEventComponent} from './components/admin/create-event/create-event.component';
 
-// NEWS (standalone)
 import {NewsOverviewComponent} from './components/news/news-overview/news-overview.component';
 import {NewsDetailComponent} from './components/news/news-detail/news-detail.component';
 import {NewsPastComponent} from './components/news/news-past/news-past.component';
-import {MerchComponent} from "./components/merch-and-rewards/merch.component";
-import {MyPointsComponent} from "./components/merch-and-rewards/my-points/my-points.component";
+import {MerchComponent} from './components/merch-and-rewards/merch.component';
+import {MyPointsComponent} from './components/merch-and-rewards/my-points/my-points.component';
+
+import { CreatePerformanceComponent } from './components/admin/create-performance/create-performance.component';
 
 const routes: Routes = [
-
-  // ------------------------------------------------------------------
   // Public
-  // ------------------------------------------------------------------
   {path: '', component: HomeComponent, canActivate: [AdminRedirectGuard]},
 
-  { path: 'login', component: UserLoginComponent, canActivate: [AlreadyAuthedGuard] },
-  { path: 'register', component: UserRegisterComponent, canActivate: [AlreadyAuthedGuard] },
-  { path: 'unlock-request', component: UnlockRequestComponent, canActivate: [AlreadyAuthedGuard] },
+  {path: 'login', component: UserLoginComponent, canActivate: [AlreadyAuthedGuard]},
+  {path: 'register', component: UserRegisterComponent, canActivate: [AlreadyAuthedGuard]},
+  {path: 'unlock-request', component: UnlockRequestComponent, canActivate: [AlreadyAuthedGuard]},
   {path: 'forgot-password', component: ForgotPasswordPageComponent, canActivate: [AlreadyAuthedGuard]},
   {path: 'forgot-password/sent', component: ForgotPasswordSentComponent, canActivate: [AlreadyAuthedGuard]},
   {path: 'reset-password', component: ResetPasswordPageComponent},
-  // ---------------------------------------------------
-  // USER AREA (with UserLayout + header)
-  // ---------------------------------------------------
-  {path: 'login', component: UserLoginComponent, canActivate: [AlreadyAuthedGuard]},
-  {path: 'register', component: UserRegisterComponent, canActivate: [AlreadyAuthedGuard]},
 
-
+  // User area
   {
     path: '',
     canActivateChild: [AdminRedirectGuard],
@@ -108,14 +101,12 @@ const routes: Routes = [
         canActivateChild: [UserAuthGuard],
         children: [
           {path: '', pathMatch: 'full', component: UserAccountComponent},
-
           {
             path: 'edit',
             loadComponent: () =>
               import('./components/user-account/edit/user-account-edit.component')
                 .then(m => m.UserAccountEditComponent)
           },
-
           {
             path: 'payments',
             loadComponent: () =>
@@ -126,6 +117,8 @@ const routes: Routes = [
       }
     ]
   },
+
+  // Admin area
   {
     path: 'admin',
     component: AdminLayoutComponent,
@@ -138,13 +131,13 @@ const routes: Routes = [
       {path: 'resolve-issue', component: AdminResolveIssueComponent, data: {hideHeader: true}},
       {path: 'resolve-issue/:id', component: AdminResolveIssueInfoComponent, data: {hideHeader: true}},
       {path: 'create-user', component: CreateUserComponent, data: {hideHeader: true}},
-      {path: 'create-news', component: CreateNewsComponent, data: {hideHeader: true}}
+      {path: 'create-news', component: CreateNewsComponent, data: {hideHeader: true}},
+      {path: 'create-event', component: CreateEventComponent, data: {hideHeader: true}},
+      { path: 'create-performance', component: CreatePerformanceComponent, data: { hideHeader: true } }
     ]
   },
 
-  // ------------------------------------------------------------------
   // Journal
-  // ------------------------------------------------------------------
   {
     path: 'journal',
     component: JournalPageComponent,
@@ -162,10 +155,7 @@ const routes: Routes = [
   {path: 'merch', component: MerchComponent, canActivate: [AdminRedirectGuard]},
   {path: 'my-points', component: MyPointsComponent, canActivate: [AdminRedirectGuard]},
 
-
-  // ------------------------------------------------------------------
   // Fallback
-  // ------------------------------------------------------------------
   {path: '**', redirectTo: ''}
 ];
 
@@ -173,5 +163,4 @@ const routes: Routes = [
   imports: [RouterModule.forRoot(routes, {useHash: true})],
   exports: [RouterModule]
 })
-export class AppRoutingModule {
-}
+export class AppRoutingModule {}

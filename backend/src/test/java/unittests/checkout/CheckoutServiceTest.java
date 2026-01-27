@@ -13,7 +13,7 @@ import ticketline.application.CartService;
 import ticketline.application.JournalService;
 import ticketline.application.MerchService;
 import ticketline.application.SeatMapService;
-import ticketline.application.EventService;
+import ticketline.application.event.EventService;
 import ticketline.application.email.PurchaseEmailService;
 import ticketline.application.impl.CheckoutServiceImpl;
 import ticketline.application.invoice.InvoiceService;

@@ -79,6 +79,11 @@ public class ReservationServiceImpl implements ReservationService {
             if (cartItem.isUnavailable()) {
                 continue;
             }
+            if (cartItem.getPerformance().getVenueLayout() == null) {
+                throw new IllegalStateException(
+                    "Venue layout not set for performance " + cartItem.getPerformance().getPerformanceId()
+                );
+            }
             VenueType type = cartItem.getPerformance().getVenueLayout().getType();
 
             switch (type) {
@@ -138,6 +143,11 @@ public class ReservationServiceImpl implements ReservationService {
             throw new IllegalArgumentException("User ID does not match the ticket info owner.");
         }
 
+        if (ticketInfo.getPerformance().getVenueLayout() == null) {
+            throw new IllegalStateException(
+                "Venue layout not set for performance " + ticketInfo.getPerformance().getPerformanceId()
+            );
+        }
         VenueType type = ticketInfo.getPerformance().getVenueLayout().getType();
         Long performanceId = ticketInfo.getPerformance().getPerformanceId();
 

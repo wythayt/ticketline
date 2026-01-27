@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import ticketline.api.dto.JournalTicketDto;
 import ticketline.api.mapper.JournalMapper;
-import ticketline.application.EventService;
+import ticketline.application.event.EventService;
 import ticketline.application.JournalService;
 import ticketline.application.MerchService;
 import ticketline.application.SeatMapService;
@@ -172,6 +172,11 @@ public class JournalServiceImpl implements JournalService {
 
         double total = 0;
 
+        if (ticket.getPerformance().getVenueLayout() == null) {
+            throw new IllegalStateException(
+                "Venue layout not set for performance " + ticket.getPerformance().getPerformanceId()
+            );
+        }
         VenueType type = ticket.getPerformance().getVenueLayout().getType();
 
         switch (type) {

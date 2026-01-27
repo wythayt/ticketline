@@ -34,7 +34,7 @@ EVENT_ID,CATEGORY,DESCRIPTION,DURATION,ORGANIZATION_NAME,TITLE
 33,COMEDY,Memory foam travel pillow for neck support.,190,Gabcube,Travel Pillow
 34,THEATER,"A delightful mix of nuts, fruit, and chocolate.",43,Photobug,Trail Mix (Deluxe)
 35,OTHER,Roasted chickpeas seasoned for a crunchy snack.,42,Tagtune,Crispy Chickpeas
-36,CONCERT,Clear feeder that attaches to windows for bird watching.,282,Photospace,Window Bird Feeder with Suction Cups
+36,CONCERT,Clear feeder that attaches to windows for bird watching.,282,Photospace,Window Bird Feeder
 37,CONCERT,Rich and creamy milk perfect for baking or desserts.,267,Devbug,Sweetened Condensed Milk
 38,THEATER,A hearty soup made with organic lentils and vegetables.,228,Rhynyx,Organic Lentil Soup
 39,FESTIVAL,Cordless electric knife for effortless slicing.,152,Buzzshare,Electric Knife
@@ -141,7 +141,7 @@ EVENT_ID,CATEGORY,DESCRIPTION,DURATION,ORGANIZATION_NAME,TITLE
 140,CONCERT,Trendy high-top canvas sneakers for a stylish streetwear look.,66,Vidoo,Canvas High-Top Sneakers
 141,SPORTS,Flexible molds perfect for baking cakes and pastries.,137,Demizz,Set of Silicone Baking Molds
 142,THEATER,A sleek leather wallet that combines style and functionality.,258,Demimbu,Classic Leather Wallet
-143,EXHIBITION,Electric kettle that offers precise temperature settings.,108,Youopia,Electric Kettle with Temperature Control
+143,EXHIBITION,Electric kettle that offers precise temperature settings.,108,Youopia,Electric Kettle
 144,COMEDY,Easy-to-heat frozen burritos for a quick meal.,49,Fivechat,Frozen Burritos
 145,SPORTS,BPA-free glass containers for safe food storage.,325,Jabbercube,Glass Food Containers
 146,OTHER,Tangy and crunchy dill pickles.,290,Browsebug,Artisan Pickles
@@ -154,7 +154,7 @@ EVENT_ID,CATEGORY,DESCRIPTION,DURATION,ORGANIZATION_NAME,TITLE
 153,SPORTS,Refreshing juice blend made with various fresh fruits.,140,Flashpoint,Fruit Medley Juice
 154,COMEDY,"Trendy leggings with a unique graphic print, versatile for workouts and casual wear.",28,Yakitri,Graphic Print Leggings
 155,FESTIVAL,Hand-poured candles made of natural soy wax.,287,Oyonder,Scented Soy Candles
-156,EXHIBITION,Wearable device to track fitness activities and heart rate.,98,Wikizz,Fitness Tracker with Heart Rate Monitor
+156,EXHIBITION,Wearable device to track fitness activities and heart rate.,98,Wikizz,Fitness Tracker
 157,THEATER,Automatic water fountain for pets with filtration.,314,Oyondu,Pet Water Fountain
 158,EXHIBITION,"Rich chocolate cups filled with almond butter, a delicious treat.",128,Roodel,Almond Butter Cups
 159,EXHIBITION,Spicy and tangy chili sauce for adding heat to any dish.,20,Tavu,Sriracha Hot Chili Sauce

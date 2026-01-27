@@ -137,3 +137,7 @@ MERGE INTO performance (
         NULL,
         'fieldSeparator=, charset=UTF-8'
          );
+
+ALTER TABLE event ALTER COLUMN event_id RESTART WITH (SELECT MAX(event_id)+1 FROM event);
+ALTER TABLE app_user   ALTER COLUMN id        RESTART WITH (SELECT COALESCE(MAX(id), 0) + 1 FROM app_user);
+ALTER TABLE performance ALTER COLUMN performance_id RESTART WITH (SELECT COALESCE(MAX(performance_id), 0) + 1 FROM performance);

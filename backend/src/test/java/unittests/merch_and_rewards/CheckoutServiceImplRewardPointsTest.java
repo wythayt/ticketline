@@ -154,7 +154,7 @@ class CheckoutServiceImplRewardPointsTest {
         when(cartService.getTotalRewardPoints(userId)).thenReturn(120);
         when(cartService.getTotal(userId)).thenReturn(250.0);
 
-        service.pay(checkoutId, userId, null, null);
+        service.pay(checkoutId, userId, null, null, true);
 
         // Key assertions: reward-points logic
         verify(merchService).takePointsFromUser(user, 120);
@@ -217,7 +217,7 @@ class CheckoutServiceImplRewardPointsTest {
         when(invoiceService.getInvoicePdf(anyLong())).thenReturn(new byte[0]);
         when(cartService.getTotal(userId)).thenReturn(300.0);
 
-        service.pay(checkoutId, userId, null, null);
+        service.pay(checkoutId, userId, null, null, true);
 
         verify(merchService, never()).takePointsFromUser(any(), anyInt());
         verify(merchService).addPointsToUser(user, 300.0);

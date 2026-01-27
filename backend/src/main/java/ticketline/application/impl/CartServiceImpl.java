@@ -534,6 +534,7 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
+    @Transactional
     public void deleteAllMerch(long userId) {
         LOG.debug("Delete all merch called with userId={}", userId);
 

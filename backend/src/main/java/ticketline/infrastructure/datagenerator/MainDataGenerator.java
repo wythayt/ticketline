@@ -4,8 +4,11 @@ import com.github.javafaker.Faker;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.data.domain.Sort;
+import ticketline.application.CartService;
+import ticketline.application.CheckoutService;
 import ticketline.domain.model.Event;
 import ticketline.domain.model.Performance;
+import ticketline.domain.model.User;
 import ticketline.domain.model.seatmap.PerformanceSeat;
 import ticketline.domain.model.seatmap.PerformanceSector;
 import ticketline.domain.model.seatmap.VenueLayout;
@@ -15,6 +18,7 @@ import ticketline.domain.repository.EventRepository;
 import ticketline.domain.repository.PerformanceRepository;
 import ticketline.domain.repository.SeatmapSeatJpaRepository;
 import ticketline.domain.repository.SeatmapSectorJpaRepository;
+import ticketline.domain.repository.UserRepository;
 import ticketline.domain.repository.VenueLayoutRepository;
 import ticketline.domain.repository.VenueSeatRepository;
 import ticketline.domain.repository.VenueSectorRepository;
@@ -28,6 +32,9 @@ public class MainDataGenerator implements CommandLineRunner {
 
     private final EventRepository eventRepository;
     private final PerformanceRepository performanceRepository;
+    private final UserRepository userRepository;
+    private final CartService cartService;
+    private final CheckoutService checkoutService;
     private final VenueLayoutRepository venueLayoutRepository;
     private final VenueSeatRepository venueSeatRepository;
     private final VenueSectorRepository venueSectorRepository;
@@ -70,6 +77,9 @@ public class MainDataGenerator implements CommandLineRunner {
 
     public MainDataGenerator(EventRepository eventRepository,
                              PerformanceRepository performanceRepository,
+                             UserRepository userRepository,
+                             CartService cartService,
+                             CheckoutService checkoutService,
                              VenueLayoutRepository venueLayoutRepository,
                              VenueSeatRepository venueSeatRepository,
                              VenueSectorRepository venueSectorRepository,
@@ -77,6 +87,9 @@ public class MainDataGenerator implements CommandLineRunner {
                              SeatmapSectorJpaRepository performanceSectorRepository) {
         this.eventRepository = eventRepository;
         this.performanceRepository = performanceRepository;
+        this.userRepository = userRepository;
+        this.cartService = cartService;
+        this.checkoutService = checkoutService;
         this.venueLayoutRepository = venueLayoutRepository;
         this.venueSeatRepository = venueSeatRepository;
         this.venueSectorRepository = venueSectorRepository;
@@ -212,9 +225,86 @@ public class MainDataGenerator implements CommandLineRunner {
         }
     }
 
+    private void generateRandomPurchases() {
+        List<User> users = userRepository.findAll(Sort.by("id"));
+        if (users.isEmpty()) {
+            return;
+        }
+
+        List<User> customers = users.stream()
+            .filter(user -> "CUSTOMER".equalsIgnoreCase(user.getRole()))
+            .filter(user -> !user.isLocked())
+            .filter(user -> !user.isActivationPending())
+            .toList();
+
+        if (customers.isEmpty()) {
+            return;
+        }
+
+        List<Performance> performances = performanceRepository.findAll(Sort.by("performanceId"));
+        if (performances.isEmpty()) {
+            return;
+        }
+
+        for (int i = 0; i < 1000; i++) {
+            User user = customers.get(random.nextInt(customers.size()));
+            Performance performance = performances.get(random.nextInt(performances.size()));
+            if (performance.getVenueLayout() == null) {
+                continue;
+            }
+
+            Long openCheckoutId = checkoutService.getOpenCartCheckoutId(user.getId());
+            if (openCheckoutId != null) {
+                checkoutService.cancel(openCheckoutId, user.getId());
+            }
+
+            cartService.deleteAllTickets(user.getId());
+            cartService.deleteAllMerch(user.getId());
+            cartService.clearRewardPointsDiscount(user.getId());
+
+            boolean addedToCart = false;
+            VenueType type = performance.getVenueLayout().getType();
+
+            if (type == VenueType.SEATED) {
+                var availableSeats = performanceSeatRepository.findSeatsByPerformance(performance.getPerformanceId())
+                    .stream()
+                    .filter(seat -> !seat.isBooked())
+                    .toList();
+                if (!availableSeats.isEmpty()) {
+                    long seatId = availableSeats.get(random.nextInt(availableSeats.size())).getPerformanceSeatId();
+                    cartService.addSeatsToCart(user.getId(), performance.getPerformanceId(), List.of(seatId));
+                    addedToCart = true;
+                }
+            } else if (type == VenueType.SECTOR) {
+                var availableSectors = performanceSectorRepository.findSectorsByPerformance(performance.getPerformanceId())
+                    .stream()
+                    .filter(sector -> sector.getAvailable() > 0)
+                    .toList();
+                if (!availableSectors.isEmpty()) {
+                    long sectorId = availableSectors.get(random.nextInt(availableSectors.size())).getSector().getSectorId();
+                    cartService.addSectorToCart(user.getId(), performance.getPerformanceId(), sectorId, 1);
+                    addedToCart = true;
+                }
+            } else if (type == VenueType.STANDING) {
+                if (performance.getStandingAvailability() != null && performance.getStandingAvailability() > 0) {
+                    cartService.addStandingToCart(user.getId(), performance.getPerformanceId(), 1);
+                    addedToCart = true;
+                }
+            }
+
+            if (!addedToCart) {
+                continue;
+            }
+
+            long checkoutId = checkoutService.startCheckout(user.getId());
+            checkoutService.pay(checkoutId, user.getId(), user.getEmail(), null, false);
+        }
+    }
+
     @Override
     public void run(String... args) throws Exception {
         setEventsAndPerformances();
         setSeatmapsForPerformances();
+        generateRandomPurchases();
     }
 }

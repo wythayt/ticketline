@@ -190,7 +190,7 @@ public class CheckoutServiceImpl implements CheckoutService {
      */
     @Transactional
     @Override
-    public void pay(long checkoutId, Long userId, String receiptEmail, AddressDto address) {
+    public void pay(long checkoutId, Long userId, String receiptEmail, AddressDto address, boolean sendReceiptToAddress) {
         userCheck(checkoutId, userId);
 
         CheckoutSession checkoutSession =
@@ -264,8 +264,9 @@ public class CheckoutServiceImpl implements CheckoutService {
         }
 
         // 4) Send email with invoice and merged tickets (if any).
-        purchaseEmailService.sendPurchaseEmail(resolvedEmail, receiptPdf, combinedTicketPdf);
-
+        if(sendReceiptToAddress) {
+            purchaseEmailService.sendPurchaseEmail(resolvedEmail, receiptPdf, combinedTicketPdf);
+        }
         // 5) Safe purchased tickets to journal
         invoiceId = invoiceDto.invoiceId();
         for (CartItem cartItem : cartItems) {

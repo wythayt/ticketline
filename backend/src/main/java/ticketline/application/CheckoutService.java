@@ -16,7 +16,7 @@ public interface CheckoutService {
 
     CheckoutDto getStatus(long checkoutId, Long userId);
 
-    void pay(long checkoutId, Long userId, String receiptEmail, AddressDto address);
+    void pay(long checkoutId, Long userId, String receiptEmail, AddressDto address, boolean sendReceiptToAddress);
 
 
   void cancel(long checkoutId, Long userId);

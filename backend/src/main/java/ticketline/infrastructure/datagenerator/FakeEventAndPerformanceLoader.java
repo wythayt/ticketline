@@ -85,6 +85,9 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
     @Override
     public void run(String... args) {
 
+        //off this class
+        if(true)
+            return;
         // We do NOT stop if DB already has data.
         // We only add missing events so each category has 3-5 events.
         EventCategory[] categories = EventCategory.values();

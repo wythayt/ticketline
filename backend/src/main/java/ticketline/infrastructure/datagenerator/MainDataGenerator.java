@@ -102,6 +102,9 @@ public class MainDataGenerator implements CommandLineRunner {
         if (events.isEmpty()) {
             return;
         }
+        if (events.get(0).getImage() != null && events.get(events.size() - 1).getImage() != null) {
+            return;
+        }
 
         for (Event event : events) {
             event.setImage(images.get(random.nextInt(images.size())));
@@ -138,6 +141,19 @@ public class MainDataGenerator implements CommandLineRunner {
         );
 
         for (Performance perf : performances) {
+            if (perf.getVenueLayout() != null) {
+                continue;
+            }
+            if (!performanceSeatRepository.findSeatsByPerformance(perf.getPerformanceId()).isEmpty()) {
+                continue;
+            }
+            if (!performanceSectorRepository.findSectorsByPerformance(perf.getPerformanceId()).isEmpty()) {
+                continue;
+            }
+            if (perf.getStandingAvailability() != null) {
+                continue;
+            }
+
             VenueLayout layout = new VenueLayout();
             VenueType type = VenueType.values()[random.nextInt(VenueType.values().length)];
             layout.setType(type);
@@ -303,6 +319,13 @@ public class MainDataGenerator implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
+        List<Event> events = eventRepository.findAll(Sort.by("eventId"));
+        if (!events.isEmpty()
+            && events.get(0).getImage() != null
+            && events.get(events.size() - 1).getImage() != null) {
+            return;
+        }
+
         setEventsAndPerformances();
         setSeatmapsForPerformances();
         generateRandomPurchases();

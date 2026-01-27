@@ -1,6 +1,7 @@
 package ticketline.domain.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import ticketline.domain.model.CheckoutSession;
@@ -34,6 +35,16 @@ public interface CheckoutSessionRepository extends JpaRepository<CheckoutSession
     CheckoutSession findCheckoutSessionById(Long id);
 
     void deleteByUser(User user);
+
+    @Modifying
+    @Query("" +
+        "update CheckoutSession cs " +
+        "set cs.expiresAt = :now " +
+        "where cs.user.id = :userId and cs.status = :status" +
+        "")
+    void expireAllOpenByUserId(@Param("userId") long userId,
+                              @Param("status") CheckoutStatus status,
+                              @Param("now") LocalDateTime now);
 
     @Query("""
     select cs.ticketInfo.id

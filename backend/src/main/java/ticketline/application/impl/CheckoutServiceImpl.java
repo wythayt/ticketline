@@ -413,7 +413,7 @@ public class CheckoutServiceImpl implements CheckoutService {
      *
      * @param userId id of the user whose cart reservations should be released
      */
-    private void releaseTickets(long userId) {
+    public void releaseTickets(long userId) {
         List<CartItem> cartItems = cartService.getCartItemsByUserId(userId);
         for (CartItem cartItem : cartItems) {
             if (cartItem.isUnavailable()) {

@@ -90,7 +90,6 @@ const routes: Routes = [
       {
         path: 'checkout/:checkoutId',
         component: CheckoutShellComponent,
-        canActivate: [SeatmapAuthGuard],
         children: [
           {path: '', pathMatch: 'full', redirectTo: 'payment-method'},
           {path: 'address', component: ShippingAddressComponent},

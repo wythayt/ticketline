@@ -36,7 +36,7 @@ export class NotificationService {
 
   loginToPurchase(): void {
     const ref = this.snack.open(
-      'You need to log in to purchase tickets.',
+      'You need to log in to make a purchase.',
       'Log in',
       {
         duration: 6000,

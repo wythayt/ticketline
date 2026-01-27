@@ -6,6 +6,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import ticketline.domain.model.Reservation;
 import ticketline.domain.model.TicketInfo;
+import ticketline.domain.model.User;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -56,4 +57,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
       )
 """)
     int countReservationsByUserId(@Param("userId") Long userId);
+
+    List<Reservation> findAllByUser(User user);
+
+
 }

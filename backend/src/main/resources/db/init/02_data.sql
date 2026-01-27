@@ -94,6 +94,46 @@ SELECT
     created_at AS updated_at,
     activation_pending,
     reword_point AS reword_points
-FROM CSVREAD('database/users.csv', NULL, 'fieldSeparator=; charset=UTF-8');
+FROM CSVREAD('database/testData/users.csv', NULL, 'fieldSeparator=; charset=UTF-8');
 
+MERGE INTO event (
+                  event_id,
+                  category,
+                  description,
+                  duration,
+                  organization_name,
+                  title
+    )
+    KEY (event_id)
+    SELECT
+        EVENT_ID            AS event_id,
+        CATEGORY            AS category,
+        DESCRIPTION         AS description,
+        DURATION            AS duration,
+        ORGANIZATION_NAME   AS organization_name,
+        TITLE               AS title
+    FROM CSVREAD(
+        'database/testData/events.csv',
+        NULL,
+        'fieldSeparator=, charset=UTF-8'
+         );
 
+MERGE INTO performance (
+                        performance_id,
+                        city,
+                        venue,
+                        date,
+                        time
+    )
+    KEY (performance_id)
+    SELECT
+        PERFORMANCE_ID                                            AS performance_id,
+        CITY                                                      AS city,
+        VENUE                                                     AS venue,
+        CAST(PARSEDATETIME("DATE", 'yyyy/MM/dd') AS DATE)          AS date,
+        CAST(PARSEDATETIME("TIME", 'H:mm:ss') AS TIME)             AS time
+    FROM CSVREAD(
+        'database/testData/performances.csv',
+        NULL,
+        'fieldSeparator=, charset=UTF-8'
+         );

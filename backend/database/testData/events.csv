@@ -1,0 +1,201 @@
+EVENT_ID,CATEGORY,DESCRIPTION,DURATION,ORGANIZATION_NAME,TITLE
+1,EXHIBITION,"Delicious and hearty black beans, great for soups or salads.",340,Zoombeat,Canned Black Beans
+2,EXHIBITION,Modern lamp featuring a USB port for convenient charging.,136,Browsedrive,LED Desk Lamp with USB Charging Port
+3,FESTIVAL,Frozen mix for quick berry smoothies.,28,Oozz,Berry Smoothie Mix
+4,SPORTS,"Juicy pork tenderloin, great for roasting.",350,Dynabox,Pork Tenderloin
+5,OTHER,All-in-one art set for kids to unleash creativity.,234,Zoomdog,Children's Art Set
+6,EXHIBITION,"Fresh button mushrooms, great for cooking.",303,Gigashots,Mushrooms
+7,FESTIVAL,Pulled jackfruit in a smoky BBQ sauce for a tasty vegan dish.,182,Realcube,Smoky BBQ Jackfruit
+8,THEATER,Non-contact thermometer for quick and easy temperature readings.,70,Skilith,Infrared Thermometer Gun
+9,THEATER,"Organize travel documents, passport, and cards.",324,Mita,Travel Document Organizer
+10,OTHER,"Crunchy chips made from blue corn, perfect for dipping.",165,Fiveclub,Blue Corn Tortilla Chips
+11,SPORTS,Effective roller for removing pet hair from furniture.,219,Myworks,Pet Hair Remover
+12,SPORTS,GPS collar that monitors your pet's location and activity level.,327,Brainsphere,Pet Activity Tracker
+13,FESTIVAL,"Shrimp marinated in a honey garlic sauce, ready to cook.",182,Demivee,Honey Garlic Shrimp
+14,OTHER,Ergonomic footrest for easier pedicure treatment.,73,Jamia,Adjustable Pedicure Footrest
+15,SPORTS,Bell peppers stuffed with rice and vegetables,343,Yombu,Stuffed Bell Peppers
+16,EXHIBITION,Gentle brush for removing loose fur from pets.,329,Pixoboo,Pet Caress Brush
+17,THEATER,"Sweet and gooey cinnamon rolls, ready to bake.",35,Mudo,Cinnamon Rolls
+18,FESTIVAL,Soft and breathable cotton sweatpants perfect for lounging or workouts.,28,Centimia,Cotton Sweatpants
+19,OTHER,"Supportive sports bra designed for high-impact workouts, made with moisture-wicking fabric.",216,Mynte,Athletic Sports Bra
+20,SPORTS,"Durable canvas tote bag, perfect for everyday use.",139,Fadeo,Canvas Tote Bag
+21,COMEDY,Multi-functional gloves for planting and digging without tools.,70,Skilith,Set of Gardening Gloves with Claws
+22,CONCERT,Savory quiche loaded with spinach and cheese.,59,Quatz,Spinach and Cheese Quiche
+23,EXHIBITION,Plant-based sausage links with spices and herbs.,291,Buzzshare,Vegetarian Sausage Links
+24,OTHER,Polarized sunglasses with UV protection.,319,DabZ,Sunglasses
+25,THEATER,Stackable containers for organizing snacks and treats.,160,Twimbo,Snack Container Set
+26,EXHIBITION,"Light and crispy chips made from quinoa, ideal for dipping.",325,Innotype,Organic Quinoa Chips
+27,OTHER,Stainless steel measuring spoons set for cooking.,183,Demizz,Set of Measuring Spoons
+28,EXHIBITION,Durable training soccer ball for practice.,62,Devbug,Training Soccer Ball
+29,OTHER,"Wide range of flavored wings, perfect for parties or casual snacking.",85,Fatz,Spicy Chicken Wings
+30,OTHER,Fresh kale with Caesar dressing and croutons.,148,Skiba,Kale Caesar Salad Kit
+31,EXHIBITION,Stay hydrated with refreshing flavored water.,92,Innotype,Water Bottle with Built-in Fruit Infuser
+32,SPORTS,Lightweight and moisture-wicking racerback tank for workouts.,321,Zoombeat,Active Racerback Tank
+33,COMEDY,Memory foam travel pillow for neck support.,190,Gabcube,Travel Pillow
+34,THEATER,"A delightful mix of nuts, fruit, and chocolate.",43,Photobug,Trail Mix (Deluxe)
+35,OTHER,Roasted chickpeas seasoned for a crunchy snack.,42,Tagtune,Crispy Chickpeas
+36,CONCERT,Clear feeder that attaches to windows for bird watching.,282,Photospace,Window Bird Feeder with Suction Cups
+37,CONCERT,Rich and creamy milk perfect for baking or desserts.,267,Devbug,Sweetened Condensed Milk
+38,THEATER,A hearty soup made with organic lentils and vegetables.,228,Rhynyx,Organic Lentil Soup
+39,FESTIVAL,Cordless electric knife for effortless slicing.,152,Buzzshare,Electric Knife
+40,SPORTS,High-quality sketchbook for artists.,54,Photobean,Sketchbook
+41,SPORTS,Double-sided art easel for painting and drawing.,274,Twitterbridge,Kids' Art Easel
+42,SPORTS,Stylish case with magnetic closure for smartphones.,304,Youbridge,Magnetic Phone Case
+43,FESTIVAL,High-intensity flashlight with adjustable focus and brightness.,24,Jabbersphere,Premium Flashlight
+44,CONCERT,"Essential cotton tank top, perfect for layering.",276,Brightdog,Cotton Basic Tank
+45,OTHER,"The perfect seafood snack, ready to eat and delicious.",198,Zoovu,Spicy Tuna Rolls
+46,FESTIVAL,Everything you need to build a festive gingerbread house.,91,Plajo,Gingerbread House Kit
+47,FESTIVAL,"Crunchy and sweet banana chips, a great on-the-go snack.",329,Tagfeed,Banana Chips
+48,COMEDY,Quick and easy way to remove wrinkles from clothes.,148,Kwinu,Handheld Garment Steamer
+49,FESTIVAL,"Savory, roasted nuts seasoned with garlic and parmesan.",278,Yadel,Garlic Parmesan Roasted Nuts
+50,THEATER,Beautifully crafted jewelry box with compartments for storage.,197,Katz,Handcrafted Wooden Jewelry Box
+51,COMEDY,Spicy salsa made with fresh ingredients.,177,Eare,Hot Salsa
+52,OTHER,Roasted Brussels sprouts drizzled with balsamic glaze.,330,Wikido,Balsamic Glazed Brussels Sprouts
+53,THEATER,Lightweight bike helmet with adjustable fit.,301,Skidoo,Bike Helmet
+54,CONCERT,A refreshing blend of peaches and mangoes for a delicious smoothie.,323,Brainbox,Peach Mango Smoothie
+55,EXHIBITION,"Crispy mini pretzels, a great snack any time of day.",86,Divavu,Mini Pretzels
+56,CONCERT,Practical cargo pants with lots of pockets for functionality.,222,Tagtune,Utility Cargo Pants
+57,THEATER,Laundry bags perfect for delicates and organizing clothes.,329,Latz,Mesh Laundry Bags Set
+58,SPORTS,Protects car interior from sun damage and heat.,109,Plajo,Car Windshield Sun Shade
+59,FESTIVAL,Gluten-free biscuits made with almond flour.,233,Feedspan,Almond Flour Biscuits
+60,COMEDY,Canned beans cooked in a savory chili sauce,139,Centimia,Chili Beans in Sauce
+61,COMEDY,Multi-port USB-C hub for connecting devices.,243,Photojam,USB-C Hub
+62,EXHIBITION,A luxurious faux fur coat that adds glamour to any outfit.,269,Demimbu,Faux Fur Coat
+63,SPORTS,Easy-to-make falafel mix for a tasty vegetarian meal.,187,Voonder,Falafel Mix
+64,CONCERT,"Water-resistant jacket ideal for outdoor activities, featuring a packable design.",41,Meevee,Lightweight Rain Jacket
+65,THEATER,Crispy cauliflower bites tossed in spicy buffalo sauce.,110,Rhynyx,Buffalo Cauliflower Wings
+66,EXHIBITION,Beautifully crafted jewelry box with compartments for storage.,93,Trunyx,Handcrafted Wooden Jewelry Box
+67,OTHER,Vibrant watercolor paints that come with brushes and palettes.,200,Realbridge,Watercolor Paint Set
+68,COMEDY,A mix of brined Mediterranean olives for snacking.,138,Thoughtmix,Mediterranean Olives
+69,EXHIBITION,"A blend of assorted nuts, perfect for snacking or adding to recipes.",143,Oyoyo,Mixed Nuts
+70,SPORTS,A wholesome granola with bits of apple and a touch of cinnamon.,296,Yakitri,Apple Cinnamon Granola
+71,THEATER,Nutritious energy bars packed with chocolate chips.,238,Zazio,Chocolate Chip Cliff Bars
+72,SPORTS,Compact campfire for grilling and warmth during camping trips.,131,Cogidoo,Portable Campfire
+73,THEATER,Crunchy pretzel sticks made with honey and whole wheat.,79,Gabspot,Honey Wheat Pretzels
+74,FESTIVAL,8oz water bottle with built-in filter for clean drinking water.,265,Kanoodle,Hiking Water Bottle with Filter
+75,SPORTS,Sweet and nutty filling for delicious homemade pecan pie.,174,Quimm,Pecan Pie Filling
+76,FESTIVAL,"Fresh, creamy avocados ideal for salads and guacamole.",95,Skynoodle,Avocados
+77,FESTIVAL,Crunchy granola mixed with coconut flakes.,323,Twitternation,Coconut Granola
+78,FESTIVAL,Creamy mashed potatoes infused with roasted garlic flavor.,206,Realblab,Roasted Garlic Mashed Potatoes
+79,COMEDY,Chewy snack bars with coconut and almonds coated in chocolate.,331,LiveZ,Almond Joy Snack Bars
+80,EXHIBITION,High-quality whole wheat flour for baking and cooking.,121,Edgeify,Organic Whole Wheat Flour
+81,EXHIBITION,"A hearty salad with lentils, veggies, and curry dressing.",218,Blogtags,Curried Lentil Salad
+82,CONCERT,Lightweight hammock for easy setup anywhere.,164,Topicware,Portable Hammock
+83,SPORTS,Precision cooker for perfect sous vide cooking.,278,Leenti,Sous Vide Cooker
+84,EXHIBITION,Beautiful leather-bound journal for writing and sketching.,233,Realbuzz,Handmade Leather Journal
+85,THEATER,"Crispy baked radish chips, a healthy snack alternative.",87,Avavee,Radish Chips
+86,THEATER,Flavored aioli made with roasted garlic,245,Flashpoint,Roasted Garlic Aioli
+87,EXHIBITION,Just add water for a hearty cheese and broccoli soup in minutes.,31,Linkbuzz,Cheesy Broccoli Soup Mix
+88,SPORTS,Compact air conditioner for personal cooling.,49,Topicshots,Portable Air Conditioner
+89,COMEDY,Manual pasta maker for homemade pasta.,178,Oyondu,Pasta Maker
+90,COMEDY,Sweet and tangy raspberry lime beverage,236,Oyoloo,Raspberry Limeade
+91,FESTIVAL,A fragrant blend of Italian herbs for pasta sauces and marinades.,146,Tazzy,Italian Herbal Seasoning
+92,COMEDY,"Delicious turkey bacon, a healthier alternative.",153,Meedoo,Turkey Bacon
+93,THEATER,Golden-brown fritters made with sweet corn.,91,Centimia,Sweet Corn Fritters
+94,CONCERT,Training tool for reinforcing commands and behavior in dogs.,109,Quatz,Dog Training Clicker
+95,SPORTS,"Sweet and salty kettle corn, perfect for snacking.",258,Nlounge,Kettle Corn Popcorn
+96,OTHER,Modern desk lamp that features a built-in USB charging port.,290,Edgeblab,Desk Lamp with USB Port
+97,FESTIVAL,"A nutrient-packed salad mix with kale, quinoa, and a lemon vinaigrette, ready to eat.",163,Abata,Kale & Quinoa Salad Mix
+98,COMEDY,"A variety pack of classic, roasted red pepper, and garlic hummus.",65,Voolith,Hummus Trio Pack
+99,OTHER,Bright LED flashlight with adjustable beam.,266,Mynte,LED Flashlight
+100,SPORTS,Durable and non-stick ceramic cookware for healthy cooking.,278,Gevee,Ceramic Cookware Set
+101,EXHIBITION,Rich and creamy milk perfect for baking or desserts.,212,Shufflester,Sweetened Condensed Milk
+102,COMEDY,Nutritious and hearty pasta made from whole wheat flour.,26,Gabtune,Whole Wheat Pasta
+103,SPORTS,Stylish wall art to enhance home decor.,347,Blogspan,Canvas Wall Art
+104,OTHER,Energy-efficient infrared heater for home use.,175,Dabjam,Infrared Space Heater
+105,EXHIBITION,"Nutritious blend of wild rice and quinoa, perfect as a side dish.",322,Kamba,Wild Rice & Quinoa Mix
+106,COMEDY,A creamy and tangy dressing perfect for salads or as a dipping sauce.,75,Snaptags,Thai Peanut Dressing
+107,FESTIVAL,Double-walled mug to keep your drink hot for longer.,277,Rhynoodle,Insulated Coffee Mug
+108,OTHER,Savory sauce for vegetable and meat stir-fries.,25,Vinte,Vegetable Stir-Fry Sauce
+109,CONCERT,Comfortable headset with surround sound for immersive gaming.,276,Devcast,Wireless Gaming Headset
+110,COMEDY,Tangy salsa made from tomatillos and peppers.,141,Ntags,Tomatillo Salsa
+111,OTHER,Collapsible dish rack for kitchen countertop use.,31,Layo,Dish Rack
+112,SPORTS,A blend of herbs and garlic for seasoning meats and vegetables.,178,Centidel,Garlic Herb Seasoning
+113,COMEDY,Fresh pre-cut carrot and celery sticks for easy snacking.,274,Quinu,Carrot and Celery Sticks
+114,EXHIBITION,Comfortable over-ear headphones with deep bass.,136,Wordify,Over-Ear Headphones
+115,COMEDY,High-performance mechanical keyboard with customizable RGB.,137,Fivechat,Mechanical Keyboard
+116,COMEDY,"A delightful mix of nuts, fruit, and chocolate.",348,Jetwire,Trail Mix (Deluxe)
+117,FESTIVAL,Creamy risotto infused with wild mushrooms.,300,Latz,Savory Mushroom Risotto
+118,SPORTS,Smart tracker to locate keys or other items via app.,43,Meembee,Bluetooth Tracker
+119,EXHIBITION,Crunchy granola full of peanut butter flavor and oats.,58,Twimbo,Peanut Butter Granola
+120,COMEDY,A soothing herbal tea made from ginger root.,242,Topicstorm,Ginger Tea
+121,FESTIVAL,Hearty tomato soup made from organic ingredients.,281,Wikizz,Organic Tomato Soup
+122,THEATER,"Natural pink salt, perfect for seasoning.",250,Rooxo,Himalayan Salt Grinder
+123,SPORTS,Stainless steel travel mug that keeps drinks hot or cold.,264,Zooxo,Travel Mug with Leak-Proof Lid
+124,THEATER,Durable backpack for hiking or travel.,54,Thoughtsphere,Outdoor Adventure Backpack
+125,EXHIBITION,Compact sewing kit for travel emergencies.,128,Vimbo,Travel Sewing Kit
+126,OTHER,Bluetooth speakers with excellent sound quality.,45,Skynoodle,Portable Speakers
+127,THEATER,Organize your board games with this storage bin.,126,Muxo,Board Game Storage
+128,OTHER,Soft and breathable cotton sweatpants perfect for lounging or workouts.,347,Skipstorm,Cotton Sweatpants
+129,COMEDY,Snooze function and LED display for easy reading.,144,Oyonder,Digital Alarm Clock
+130,SPORTS,Compact blender that comes with travel cups for smoothies.,143,Topiczoom,Personal Blender with Cups
+131,THEATER,A blend of dried herbs commonly used in Italian cooking.,134,Oba,Organic Italian Seasoning
+132,COMEDY,Versatile canvas sneakers suitable for everyday wear with a comfortable fit.,116,Twitterwire,Casual Sneakers
+133,OTHER,"Creamy chickpea dip, perfect for veggies or pita.",153,Demimbu,Hummus
+134,SPORTS,Compact blender that comes with travel cups for smoothies.,173,Zoomcast,Personal Blender with Cups
+135,FESTIVAL,Versatile chair that easily folds up for carrying.,170,Omba,Folding Backpack Chair
+136,COMEDY,Healthy energy bites made with oats and natural sweeteners.,78,Mydo,Energy Bites
+137,CONCERT,Durable gardening gloves with reinforced fingertips.,36,Oba,Gardening Gloves
+138,THEATER,"Crunchy and sweet banana chips, a great on-the-go snack.",145,Plajo,Banana Chips
+139,COMEDY,Electric food steamer for healthy cooking.,129,Gigashots,Electric Food Steamer
+140,CONCERT,Trendy high-top canvas sneakers for a stylish streetwear look.,66,Vidoo,Canvas High-Top Sneakers
+141,SPORTS,Flexible molds perfect for baking cakes and pastries.,137,Demizz,Set of Silicone Baking Molds
+142,THEATER,A sleek leather wallet that combines style and functionality.,258,Demimbu,Classic Leather Wallet
+143,EXHIBITION,Electric kettle that offers precise temperature settings.,108,Youopia,Electric Kettle with Temperature Control
+144,COMEDY,Easy-to-heat frozen burritos for a quick meal.,49,Fivechat,Frozen Burritos
+145,SPORTS,BPA-free glass containers for safe food storage.,325,Jabbercube,Glass Food Containers
+146,OTHER,Tangy and crunchy dill pickles.,290,Browsebug,Artisan Pickles
+147,OTHER,Artisan-made sourdough bread with a tangy flavor.,74,Voonix,Sourdough Bread
+148,FESTIVAL,Essential survival gear kit for emergencies.,106,Twitternation,Survival Gear Kit
+149,THEATER,Non-slip mat designed for yoga and fitness exercises.,203,Twitterwire,High-Quality Yoga Mat
+150,CONCERT,"Fresh fruit salad, ready to eat and refreshing.",110,Youopia,Organic Fruit Salad
+151,SPORTS,Fluffy rice cooked with coconut milk for a tropical twist.,165,Browsezoom,Coconut Rice
+152,OTHER,Set of baking sheets for effortless baking.,313,Skaboo,Non-Stick Baking Sheets
+153,SPORTS,Refreshing juice blend made with various fresh fruits.,140,Flashpoint,Fruit Medley Juice
+154,COMEDY,"Trendy leggings with a unique graphic print, versatile for workouts and casual wear.",28,Yakitri,Graphic Print Leggings
+155,FESTIVAL,Hand-poured candles made of natural soy wax.,287,Oyonder,Scented Soy Candles
+156,EXHIBITION,Wearable device to track fitness activities and heart rate.,98,Wikizz,Fitness Tracker with Heart Rate Monitor
+157,THEATER,Automatic water fountain for pets with filtration.,314,Oyondu,Pet Water Fountain
+158,EXHIBITION,"Rich chocolate cups filled with almond butter, a delicious treat.",128,Roodel,Almond Butter Cups
+159,EXHIBITION,Spicy and tangy chili sauce for adding heat to any dish.,20,Tavu,Sriracha Hot Chili Sauce
+160,OTHER,Compact electric scooter for commuting and short trips.,271,Voonix,Foldable Electric Scooter
+161,FESTIVAL,Golden crispy chicken tenders coated with honey mustard flavor.,278,Shuffletag,Honey mustard chicken tenders
+162,SPORTS,Water bottle that tracks hydration levels and adds electrolytes.,158,Flipopia,Electrolyte Water Bottle
+163,OTHER,Healthy pasta alternative made from chickpeas,273,Aimbu,Chickpea Pasta
+164,CONCERT,Planters with a self-watering feature for easy care.,111,Ainyx,Self-Watering Planters
+165,COMEDY,"Whole wheat wraps filled with spinach, feta, and herbs.",257,Feedbug,Spinach Feta Wraps
+166,CONCERT,Intricate designs for adults to relax and unwind.,34,Wikibox,Coloring Books for Adults
+167,EXHIBITION,Wax warmer for creating a soothing atmosphere with fragrances.,71,Yozio,Electric Wax Warmer
+168,OTHER,"A whole free-range chicken, ready for roasting.",109,Kwimbee,Whole Chicken
+169,THEATER,Wearable diffuser for scenting your space and body.,100,Youbridge,Essential Oils Diffuser Necklace
+170,OTHER,"Deliciously smoked salmon, great for bagels.",158,Photospace,Smoked Salmon
+171,CONCERT,Spicy buffalo sauce ideal for wings or dipping.,80,Feedfire,Buffalo Sauce
+172,CONCERT,"Tender chicken cooked in a rich coconut curry sauce, ready to heat and serve.",172,Bubblemix,Coconut Curry Chicken
+173,CONCERT,Soft cotton graphic tee available in various designs.,231,Shufflebeat,Graphic Tee
+174,OTHER,500-piece jigsaw puzzle featuring beautiful scenery.,230,Photospace,Jigsaw Puzzle
+175,EXHIBITION,"Deliciously smoked salmon, great for bagels.",306,Voonte,Smoked Salmon
+176,FESTIVAL,Beautiful wall calendar for organizing your schedule.,221,Fivespan,Wall Calendar
+177,EXHIBITION,"High in protein, perfect for soups and stews.",82,Yombu,Lentils
+178,EXHIBITION,"Creamy vanilla fudge, a sweet treat for all occasions.",97,Oyonder,Classic Vanilla Fudge
+179,CONCERT,"Marinated chicken breast seasoned with herbs, ready for grilling.",178,Quire,Herbed Chicken Breast
+180,EXHIBITION,Natural fruit spread bursting with real strawberry flavor.,113,Trudoo,Strawberry Fruit Spread
+181,SPORTS,"Canned pumpkin puree, perfect for pies and soups.",178,Voonder,Pumpkin Puree
+182,COMEDY,Burr coffee grinder for fresh ground coffee.,15,Jatri,Coffee Grinder
+183,CONCERT,"Creamy, dairy-free Alfredo sauce",24,Gabtype,Vegan Alfredo Sauce
+184,THEATER,Colorful and child-friendly gardening tools for little hands.,85,Babbleset,Children's Garden Tool Set
+185,FESTIVAL,"A delicious savory quinoa pudding, great as a side dish.",184,Innotype,Savory Quinoa Pudding
+186,OTHER,"Tangy dressing perfect for salads and marinades, with sesame and ginger flavors.",218,Realbridge,Sesame Ginger Dressing
+187,THEATER,DIY kit to make your own elderberry syrup.,43,Centidel,Elderberry Syrup Kit
+188,SPORTS,All-in-one kit for brewing beer at home.,292,Zoomlounge,Home Brewing Starter Kit
+189,COMEDY,Stylish wine rack to store and display bottles.,77,Quinu,Freestanding Wine Rack
+190,EXHIBITION,Tidy storage solution for rechargeable batteries.,240,Wikizz,Rechargeable Battery Organizer
+191,FESTIVAL,All-in-one kit for making pasta salad easily.,215,Eazzy,Pasta Salad Kit
+192,FESTIVAL,Beautifully crafted jewelry box with compartments for storage.,271,Voonte,Handcrafted Wooden Jewelry Box
+193,THEATER,Set of brush pens for colorful and creative painting.,274,Divanoodle,Watercolor Brush Pens
+194,COMEDY,High-capacity power bank for charging devices on the go.,67,Skipfire,Portable Phone Charger
+195,THEATER,Durable scoop for perfectly shaped ice cream servings.,247,Riffpedia,Ice Cream Scoop
+196,FESTIVAL,"A mix of strawberries, blueberries, and raspberries, great for smoothies or desserts.",242,Zazio,Frozen Berry Medley
+197,SPORTS,A fitted ribbed knit dress that hugs your curves perfectly.,301,Eidel,Ribbed Knit Dress
+198,CONCERT,Fresh baked chocolate chip muffins for breakfast.,61,Zoombeat,Chocolate Chip Muffins
+199,EXHIBITION,Durable cover to protect your grill from the elements.,246,Realbridge,Portable Grill Cover
+200,OTHER,Rich almond butter encased in dark chocolate.,271,Edgeify,Dark Chocolate Almond Butter Cups

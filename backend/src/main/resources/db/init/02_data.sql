@@ -73,3 +73,27 @@ VALUES
      DATEADD('DAY', -7, CURRENT_TIMESTAMP), 'admin.support@example.com'),
     ((SELECT id FROM app_user WHERE email = 'admin.support@example.com'),
      'admin.support@example.com', 'OPEN', DATEADD('DAY', -5, CURRENT_TIMESTAMP), NULL, NULL);
+
+
+MERGE INTO app_user (
+    id, first_name, last_name, email, password_hash, role,
+    failed_attempts, locked, token_version,
+    created_at, updated_at, activation_pending, reword_points
+)
+SELECT
+    id,
+    first_name,
+    last_name,
+    email,
+    password_hash,
+    role,
+    failed_attempts,
+    locked,
+    token_version,
+    created_at,
+    created_at AS updated_at,
+    activation_pending,
+    reword_point AS reword_points
+FROM CSVREAD('database/users.csv', NULL, 'fieldSeparator=; charset=UTF-8');
+
+

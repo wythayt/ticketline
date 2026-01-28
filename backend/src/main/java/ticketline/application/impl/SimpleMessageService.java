@@ -1,6 +1,6 @@
 package ticketline.application.impl;
 import ticketline.domain.model.Message;
-import ticketline.infrastructure.exception.unchecked.NotFoundException;
+import ticketline.infrastructure.exception.NotFoundException;
 import ticketline.domain.repository.MessageRepository;
 import ticketline.application.MessageService;
 import org.slf4j.Logger;
@@ -13,8 +13,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-public class
-SimpleMessageService implements MessageService {
+public class SimpleMessageService implements MessageService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final MessageRepository messageRepository;

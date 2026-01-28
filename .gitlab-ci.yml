@@ -52,7 +52,7 @@ build-image:
     - mvn -B clean install -DskipTests
     - mvn -B jib:build -Djib.to.image=registry.reset.inso-w.at/$CI_PROJECT_PATH -Djib.to.tags=$CI_PIPELINE_ID -Djib.to.auth.username=$CI_REGISTRY_USER -Djib.to.auth.password=$CI_REGISTRY_PASSWORD
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "master"'
     - if: '$CI_COMMIT_BRANCH == "development"'
 
 deploy-prod:
@@ -66,7 +66,7 @@ deploy-prod:
          --data '{"image": "'$CI_PROJECT_PATH'", "tag": "'$CI_PIPELINE_ID'"}' \
          https://reset.inso-world.com/api/dockerDeployment
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "master"'
 
 deploy-prod-manual:
   stage: deploy
@@ -80,7 +80,7 @@ deploy-prod-manual:
          https://reset.inso-world.com/api/dockerDeployment
   when: manual
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "master"'
 
 deploy-dev:
   stage: deploy

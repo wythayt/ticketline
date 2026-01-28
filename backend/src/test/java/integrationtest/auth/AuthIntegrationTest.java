@@ -132,12 +132,18 @@ class AuthIntegrationTest {
                 {"email":"%s","password":"Wrong123!"}
             """.formatted(EMAIL);
 
-        for (int i = 1; i <= 5; i++) {
+        for (int i = 1; i <= 4; i++) {
             mvc.perform(post("/api/login")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(bad))
                 .andExpect(status().isUnauthorized());
         }
+
+        // 5th failed attempt should lock
+        mvc.perform(post("/api/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(bad))
+            .andExpect(status().isLocked());
 
         User u = users.findByEmailIgnoreCase(EMAIL).orElseThrow();
         assertThat(u.getFailedAttempts()).isEqualTo(5);

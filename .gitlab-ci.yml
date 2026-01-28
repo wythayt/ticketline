@@ -51,10 +51,38 @@ build-image:
     - cd backend
     - mvn -B clean install -DskipTests
     - mvn -B jib:build -Djib.to.image=registry.reset.inso-w.at/$CI_PROJECT_PATH -Djib.to.tags=$CI_PIPELINE_ID -Djib.to.auth.username=$CI_REGISTRY_USER -Djib.to.auth.password=$CI_REGISTRY_PASSWORD
-  only:
-    - development
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "development"'
 
-deploy:
+deploy-prod:
+  stage: deploy
+  environment:
+    name: production
+  script: |
+    curl -H 'X-DeployToken: '$DEPLOY_TOKEN \
+         -H 'Content-type: application/json' \
+         -vf -XPUT \
+         --data '{"image": "'$CI_PROJECT_PATH'", "tag": "'$CI_PIPELINE_ID'"}' \
+         https://reset.inso-world.com/api/dockerDeployment
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+deploy-prod-manual:
+  stage: deploy
+  environment:
+    name: production
+  script: |
+    curl -H 'X-DeployToken: '$DEPLOY_TOKEN \
+         -H 'Content-type: application/json' \
+         -vf -XPUT \
+         --data '{"image": "'$CI_PROJECT_PATH'", "tag": "'$CI_PIPELINE_ID'"}' \
+         https://reset.inso-world.com/api/dockerDeployment
+  when: manual
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+deploy-dev:
   stage: deploy
   environment:
     name: development
@@ -64,5 +92,6 @@ deploy:
          -vf -XPUT \
          --data '{"image": "'$CI_PROJECT_PATH'", "tag": "'$CI_PIPELINE_ID'"}' \
          https://reset.inso-world.com/api/dockerDeployment
-  only:
-    - development
+  when: manual
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "development"'

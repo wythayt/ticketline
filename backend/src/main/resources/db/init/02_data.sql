@@ -73,3 +73,4 @@ VALUES
      DATEADD('DAY', -7, CURRENT_TIMESTAMP), 'admin.support@example.com'),
     ((SELECT id FROM app_user WHERE email = 'admin.support@example.com'),
      'admin.support@example.com', 'OPEN', DATEADD('DAY', -5, CURRENT_TIMESTAMP), NULL, NULL);
+    //

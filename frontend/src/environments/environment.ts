@@ -3,7 +3,11 @@
 // The list of file replacements can be found in `angular.json`.
 
 export const environment = {
-  production: false
+  production: false,
+  apiBaseUrl: '/api',
+  //api: 'http://localhost:8080/api',
+  assetsBaseUrl: '/media',
+  stripePublishableKey: 'pk_test_51SdsjmQMho6alY79mOOmNtwOSYoP25towOIykCNiYPcF2ybICG5fwqzkcaw8Xhwds15HXIOyXqwN0sKnpny4YeMC00Hd7M1P12'
 };
 
 /*

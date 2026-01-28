@@ -1,0 +1,112 @@
+.news-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 32px;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  background: #2c2825;
+  border-radius: 20px;
+  color: #f7f7f7;
+  text-align: center;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+.news-card--unread {
+  box-shadow: 0 0 0 2px rgba(247, 247, 247, 0.4);
+}
+
+.news-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+.news-card__badge {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #000;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.news-card__image {
+  width: 100%;
+  height: 280px;
+  border-radius: 20px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  margin-bottom: 40px;
+}
+
+.news-card__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.news-card__title {
+  max-width: 720px;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 110%;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.news-card__date {
+  margin: 0;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  line-height: 140%;
+  opacity: 0.8;
+}
+
+.news-card__summary {
+  max-width: 720px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  line-height: 140%;
+  margin: 0;
+  opacity: 0.85;
+}
+
+
+.news-card__button {
+  margin-top: 16px;
+  padding: 6px 24px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  background: #ffffff;
+  color: #2c2825;
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+
+.news-card:hover .news-card__button {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}

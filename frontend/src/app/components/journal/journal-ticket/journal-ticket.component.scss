@@ -1,0 +1,126 @@
+.ticket {
+  width: 100%;
+  display: grid;
+
+  grid-template-columns:
+    120px
+    1fr
+    minmax(180px, auto)
+    100px
+    60px
+    minmax(140px, auto);
+
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid #dcdcdc;
+  background-color: white;
+  gap: 16px;
+
+}
+
+.date-block {
+  text-align: center;
+  font-weight: 700;
+  color: #333;
+
+  .month {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+
+  .day {
+    font-size: 26px;
+    line-height: 1.2;
+  }
+}
+
+.info {
+  .title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 4px;
+  }
+
+  .place {
+    font-size: 14px;
+    color: #666;
+    opacity: 0.8;
+  }
+}
+
+.details {
+  min-width: 180px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #333;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+.reservation-until {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #666;
+  text-transform: none;
+}
+
+.price {
+  font-size: 20px;
+  font-weight: 700;
+  color: #333;
+  text-align: right;
+}
+
+.qty {
+  width: 100%;
+  background: white;
+  border: 1px solid #dcdcdc;
+  padding: 6px 12px;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 16px;
+  color: #333;
+  -moz-appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: #999;
+  }
+}
+
+.actions {
+  justify-self: end;
+  display: flex;
+  gap: 12px;
+}
+
+.pdf,
+.cancel,
+.buy {
+  background: #2c2825;
+  color: #ffffff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: 0.2s ease;
+
+  &:hover {
+    background: #000000;
+  }
+}

@@ -1,0 +1,71 @@
+.news-detail {
+  max-width: 1200px;
+  margin: 80px auto 120px auto;
+  padding: 0 40px;
+  font-family: 'Outfit', system-ui, sans-serif;
+  color: #171615;
+}
+
+
+.news-detail__header {
+  margin-bottom: 48px;
+}
+
+.news-detail__title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+
+.news-detail__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+  padding-bottom: 80px;
+}
+
+
+.news-detail__headline {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 110%;
+  letter-spacing: -0.025em;
+}
+
+
+.news-detail__date {
+  margin: 0;
+  font-size: 14px;
+  color: #8d8d8d;
+  letter-spacing: 0.01em;
+}
+
+
+.news-detail__hero {
+  width: 100%;
+  height: 400px;
+  border-radius: 30px;
+  background: #2c2825;
+  background-position: center;
+  background-size: cover;
+}
+
+
+.news-detail__body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  font-size: 20px;
+  line-height: 150%;
+  color: #2c2825;
+}
+
+.news-detail__body p {
+  margin: 0;
+}
+

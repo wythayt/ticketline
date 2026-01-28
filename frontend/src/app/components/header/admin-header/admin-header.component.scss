@@ -1,0 +1,87 @@
+/* top navigation bar wrapper */
+.header {
+  width: 100%;
+  height: 82px;
+  padding: 0 40px;
+  background: #ffffff;
+  border-bottom: 1px solid #595959;
+
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+/* left navigation links */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+
+  a {
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.28px;
+    color: #2c2825;
+    text-decoration: none;
+
+    &:hover {
+      opacity: 0.7;
+    }
+  }
+}
+
+.header-logo {
+  font-family: 'Caprasimo', serif;
+  font-size: 30px;
+  font-weight: 400;
+  color: #2c2825;
+  letter-spacing: -0.9px;
+  justify-self: center;
+  text-decoration: none; /* removes the underline from the link */
+}
+
+.header-logo:hover {
+  text-decoration: none; /* keeps underline removed on hover */
+  color: #2c2825;
+}
+
+/* Right navigation icon bottoms */
+.header-right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+
+  a {
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.28px;
+    color: #2c2825;
+    text-decoration: none;
+
+    &:hover {
+      opacity: 0.7;
+    }
+  }
+
+  button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+
+    svg {
+      width: 20px;
+      height: 20px;
+      stroke: #2c2825;
+    }
+
+    &:hover {
+      opacity: 0.7;
+    }
+  }
+}

@@ -1,0 +1,232 @@
+:host {
+  display: block;
+  font-family: inherit;
+}
+
+/* Outer wrapper – consistent with other admin pages */
+.edit-wrap {
+  max-width: 1178px;
+  margin: 0 auto;
+  padding: 10px 60px 60px;
+  color: var(--text-main);
+  font-family: 'Outfit', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+}
+
+/* "Details" subtitle */
+.section-title {
+  margin: 0 0 24px;
+  font-weight: 700;
+  font-size: 24px;
+}
+
+/* Main form layout */
+.form {
+  width: 100%;
+  margin: 0 0 var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.two-columns {
+  display: flex;
+  gap: 40px;
+  width: 100%;
+}
+
+.two-columns .field {
+  flex: 1;
+}
+
+/* Narrow fields (Standing capacity/price) */
+.two-columns .field.narrow {
+  max-width: 240px;
+}
+
+/* Generic field */
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+.label {
+  font-family: 'Outfit', sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  color: #2C2825;
+  margin-bottom: 6px;
+}
+
+.required {
+  color: var(--error-red);
+  margin-left: 2px;
+}
+
+/* Inputs and selects */
+.input {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid #000000;
+  border-radius: 5px;
+  font-size: var(--text-md);
+  background: #F7F7F7;
+  color: var(--text-main);
+  outline: none;
+  transition: border-color .2s ease, box-shadow .2s ease;
+  font-family: inherit;
+}
+
+.input:focus {
+  border-color: var(--brand-dark);
+  box-shadow: 0 0 0 .18rem color-mix(in srgb, var(--brand-dark) 15%, transparent);
+}
+
+.input.invalid {
+  border-color: var(--error-red);
+}
+
+/* Event field uses single autocomplete input */
+.event-field .input {
+  width: 100%;
+}
+
+/* Validation hints */
+.hint {
+  min-height: 0.5em;
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  color: var(--error-red);
+  visibility: hidden;
+}
+
+.hint.visible {
+  visibility: visible;
+}
+
+.hint.global {
+  margin-top: var(--space-sm);
+}
+
+.hint.global.success {
+  color: #1c7c3a;
+}
+
+/* Tables for SEATED and SECTOR layouts */
+.seated-table,
+.sector-table {
+  width: 100%;
+  max-width: 640px; /* wider so content and errors fit nicely */
+  margin-top: 8px;
+}
+
+.table-header,
+.table-row {
+  display: grid;
+  column-gap: 8px;
+  padding: 4px 0;
+}
+
+.seated-table .table-header,
+.seated-table .table-row {
+  grid-template-columns: 1fr 1.2fr 1.8fr; /* Seat Category | Seats | Price */
+}
+
+.sector-table .table-header,
+.sector-table .table-row {
+  grid-template-columns: 1fr 1.4fr 1.4fr 1.4fr; /* Sector | Category | Capacity | Price */
+}
+
+.table-header {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.table-row .cell {
+  display: flex;
+  align-items: center;
+}
+
+/* Smaller hints inside table cells so they do not break layout */
+.seated-table .cell .hint,
+.sector-table .cell .hint {
+  font-size: 11px;
+  margin-left: 4px;
+}
+
+/* Actions (Save button) */
+.actions {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  width: 100%;
+  margin: 32px 0 var(--space-lg);
+}
+
+.actions.right {
+  justify-content: flex-end;
+}
+
+.actions button,
+.actions a[mat-raised-button],
+.actions a[mat-stroked-button] {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  padding: 10px 24px;       /* slimmer button */
+  border-radius: 5px !important;
+  text-transform: uppercase;
+  min-width: 0;             /* do not force large width */
+}
+
+/* Primary button class used in template */
+.primary-btn {
+  background-color: #1548F1;
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+}
+
+.primary-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* If some places still use Angular Material "color='primary'" */
+.actions button[color='primary'] {
+  background-color: #1548F1 !important;
+  color: #ffffff !important;
+}
+
+/* Ensure primary button does not stretch */
+.actions.right .primary-btn {
+  width: auto;
+}
+
+/* Responsive layout */
+@media (max-width: 980px) {
+  .edit-wrap {
+    padding: 40px 20px 60px;
+  }
+
+  .two-columns {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .seated-table,
+  .sector-table {
+    max-width: 100%;
+  }
+
+  .event-field .event-select-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .event-field .event-search {
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+}

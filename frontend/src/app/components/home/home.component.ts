@@ -108,4 +108,11 @@ export class HomeComponent implements OnInit {
     this.router.navigate(['/merch']);
   }
 
+  backgroundImageUrl(imageUrl: string): string | null {
+    if (imageUrl.startsWith("/media/")) {
+      return imageUrl || null;
+    }
+    return "/media/" + imageUrl || null;
+  }
+
 }

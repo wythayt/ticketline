@@ -431,6 +431,41 @@ public class EmailServiceImpl implements EmailService {
         sendEmail(to, subject, body, List.of());
     }
 
+    @Override
+    public void sendAccountBecameLocked(User user) {
+        String to = user.getEmail();
+        String subject = "Your account has been locked";
+        String unlockLink = resolveBaseUrl() + "/#/unlock-request";
+
+        String greeting = (user.getFirstName() != null && !user.getFirstName().isBlank())
+            ? user.getFirstName()
+            : "there";
+
+        String body = """
+            Hello %s,
+
+            We would like to inform you that your account has been temporarily locked due to multiple unsuccessful login attempts.
+
+            For security reasons, access to your account has been restricted. If you believe this was a mistake or would like to request an account unlock, please submit the unlock request form using the link below:
+
+            %s
+
+            Once your request is submitted, our team will review it and contact you with further instructions.
+
+            Thank you for your understanding.
+
+            Best regards,
+            Ticketline Support
+            """.formatted(greeting, unlockLink);
+
+        log.info(
+            "Sending locked account message that their account has been locked: to user id={}, email={}, link={}",
+            user.getId(), to, unlockLink
+        );
+
+        sendEmail(to, subject, body, Collections.emptyList());
+    }
+
     private String resolveBaseUrl() {
         String baseUrl;
         String kubeHost = System.getenv("KUBERNETES_SERVICE_HOST");

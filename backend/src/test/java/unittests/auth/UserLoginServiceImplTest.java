@@ -5,6 +5,7 @@ import ticketline.application.auth.login.LoginCommand;
 import ticketline.application.auth.login.LoginResult;
 import ticketline.application.auth.login.UserLoginServiceImpl;
 import ticketline.application.auth.security.LoginAttemptService;
+import ticketline.application.email.EmailService;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.security.JwtTokenizer;
@@ -24,9 +25,11 @@ public class UserLoginServiceImplTest {
     private final PasswordHasher hasher = mock(PasswordHasher.class);
     private final JwtTokenizer tokenizer = mock(JwtTokenizer.class);
     private final LoginAttemptService attempts = mock(LoginAttemptService.class);
+    private final EmailService emailService = mock(EmailService.class);
+
 
     private final UserLoginServiceImpl service =
-        new UserLoginServiceImpl(repo, hasher, tokenizer, attempts);
+        new UserLoginServiceImpl(repo, hasher, tokenizer, attempts, emailService);
 
     @Test
     void login_success_emitsToken_resetsAttempts_updatesLastLogin() {
@@ -79,6 +82,7 @@ public class UserLoginServiceImplTest {
 
         assertThat(r.isLocked()).isTrue();
         verifyNoInteractions(hasher, tokenizer);
+        verify(emailService).sendAccountBecameLocked(u);
     }
 
     @Test

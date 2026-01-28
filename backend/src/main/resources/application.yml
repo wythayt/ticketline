@@ -96,6 +96,8 @@ storage:
     base-path: ./storage/documents
   media:
     base-path: ./storage/media
+  testData:
+    base-path: ./storage/testData
 ---
 spring:
   config:

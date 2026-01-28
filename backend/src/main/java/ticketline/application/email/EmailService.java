@@ -33,6 +33,8 @@ public interface EmailService {
 
     void sendAdminLockNotificationMail(User user);
 
+    void sendLoginLockNotificationMail(User user);
+
     void sendUnlockConfirmationMail(User user);
 
     void sendUnlockNotLockedMail(User user);

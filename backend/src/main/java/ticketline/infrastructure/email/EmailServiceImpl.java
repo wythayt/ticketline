@@ -269,6 +269,39 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
+    public void sendLoginLockNotificationMail(User user) {
+        String to = user.getEmail();
+        String subject = "Your Ticketline account is locked";
+        String unlockLink = resolveBaseUrl() + "/#/unlock-request";
+
+        String greeting = (user.getFirstName() != null && !user.getFirstName().isBlank())
+            ? user.getFirstName()
+            : "there";
+
+        String body = """
+            Hello %s,
+
+            Your Ticketline account has been locked due to too many failed login attempts.
+
+            If this was you, you can request an unlock here:
+
+            %s
+
+            If you did not attempt to log in, we recommend changing your password once the account is unlocked.
+
+            Best regards,
+            Ticketline Support
+            """.formatted(greeting, unlockLink);
+
+        log.info(
+            "Sending login lock notification email to user id={}, email={} with unlock-link={}",
+            user.getId(), to, unlockLink
+        );
+
+        sendEmail(to, subject, body, Collections.emptyList());
+    }
+
+    @Override
     public void sendUnlockConfirmationMail(User user) {
         String to = user.getEmail();
         String subject = "Your account unlock request is being processed";

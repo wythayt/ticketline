@@ -42,4 +42,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
           and (:role is null or :role = '' or lower(u.role) = lower(:role))
         """)
     java.util.List<User> searchAdminUsers(@Param("emailLike") String emailLike, @Param("role") String role);
+
+    java.util.List<User> findByRoleIgnoreCase(String role);
 }

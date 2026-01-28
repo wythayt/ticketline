@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import ticketline.application.email.EmailAttachment;
 import ticketline.application.email.EmailService;
+import ticketline.domain.repository.UserRepository;
 import ticketline.domain.model.PasswordResetToken;
 import ticketline.domain.model.User;
 
@@ -33,6 +34,7 @@ public class EmailServiceImpl implements EmailService {
     private final Logger log = LoggerFactory.getLogger(EmailServiceImpl.class);
     private final Session mailSession;
     private final MailProperties mailProperties;
+    private final UserRepository userRepository;
 
     /**
      * Creates the email service with a preconfigured mail session and SMTP properties.
@@ -40,9 +42,10 @@ public class EmailServiceImpl implements EmailService {
      * @param mailSession    configured Jakarta Mail session
      * @param mailProperties mail credentials/settings (e.g., username)
      */
-    public EmailServiceImpl(Session mailSession, MailProperties mailProperties) {
+    public EmailServiceImpl(Session mailSession, MailProperties mailProperties, UserRepository userRepository) {
         this.mailSession = mailSession;
         this.mailProperties = mailProperties;
+        this.userRepository = userRepository;
     }
 
     /**
@@ -299,6 +302,46 @@ public class EmailServiceImpl implements EmailService {
         );
 
         sendEmail(to, subject, body, Collections.emptyList());
+    }
+
+    @Override
+    public void sendAdminSecurityAlert(String subject, String text, List<String> additionalRecipients) {
+        java.util.Set<String> recipients = new java.util.LinkedHashSet<>();
+
+        if (additionalRecipients != null) {
+            for (String r : additionalRecipients) {
+                if (r != null && !r.isBlank()) recipients.add(r.trim());
+            }
+        }
+
+        try {
+            userRepository.findByRoleIgnoreCase("ADMIN").forEach(u -> {
+                if (u != null && u.getEmail() != null && !u.getEmail().isBlank()) {
+                    recipients.add(u.getEmail().trim());
+                }
+            });
+            userRepository.findByRoleIgnoreCase("ROLE_ADMIN").forEach(u -> {
+                if (u != null && u.getEmail() != null && !u.getEmail().isBlank()) {
+                    recipients.add(u.getEmail().trim());
+                }
+            });
+        } catch (RuntimeException ex) {
+            log.warn("Failed to load admin recipients for security alert", ex);
+        }
+
+        if (recipients.isEmpty()) {
+            log.warn("Admin security alert skipped: no recipients");
+            return;
+        }
+
+        log.info("Admin security alert recipients={}", recipients);
+        recipients.forEach(to -> {
+            try {
+                sendEmail(to, subject, text, Collections.emptyList());
+            } catch (RuntimeException ex) {
+                log.warn("Failed to send admin security alert to {}", to, ex);
+            }
+        });
     }
 
     @Override

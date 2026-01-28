@@ -26,7 +26,7 @@ public class UserLoginServiceImplTest {
     private final LoginAttemptService attempts = mock(LoginAttemptService.class);
 
     private final UserLoginServiceImpl service =
-        new UserLoginServiceImpl(repo, hasher, tokenizer, attempts);
+        new UserLoginServiceImpl(repo, hasher, tokenizer, attempts, null);
 
     @Test
     void login_success_emitsToken_resetsAttempts_updatesLastLogin() {

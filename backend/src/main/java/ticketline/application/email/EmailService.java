@@ -40,4 +40,6 @@ public interface EmailService {
     void sendUnlockAlreadyOpenRequestMail(User user);
 
     void sendActivationPendingAdminMail(User user, PasswordResetToken token);
+
+    void sendAccountBecameLocked(User user);
 }

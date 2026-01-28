@@ -1,9 +1,7 @@
 <div class="container">
 <h1 class="title">Resolve issue</h1>
 
-@if (loading) {
-  <p class="muted">Loading...</p>
-}
+<p class="muted loading-hint" [class.is-visible]="loading">Loading...</p>
 
   <div class="filters">
     <span class="filters-label">Status:</span>
@@ -52,67 +50,68 @@
     </button>
   </div>
 
-@if (!loading && issues.length === 0) {
-  <p class="muted">No issues found.</p>
-}
+<div class="results" [class.is-loading]="loading" [attr.aria-busy]="loading">
+  @if (!loading && issues.length === 0) {
+    <p class="muted">No issues found.</p>
+  }
 
-@if (!loading && issues.length > 0) {
+  @if (issues.length > 0) {
+    <div class="gallery">
+      @for (issue of issues; track trackById($index, issue)) {
+        <div class="card">
+          <div class="row">
+            <div class="left">
+              <div class="email">{{ issue.email }}</div>
+              <div class="meta">
+                <span class="status-label">Status:</span>
+                <span
+                  class="status-chip"
+                  [class.status-chip--resolved]="issue.status === 'RESOLVED'"
+                  [class.status-chip--unresolved]="issue.status !== 'RESOLVED'"
+                >
+                  {{ issue.status === 'RESOLVED' ? 'Resolved' : 'Unresolved' }}
+                </span>
+                <span
+                  class="status-chip status-chip--me"
+                  *ngIf="issue.status === 'RESOLVED' && (issue.resolvedBy || '').toLowerCase() === (auth.getEmail() || '').toLowerCase()"
+                >
+                  Resolved by me
+                </span>
+              </div>
+            </div>
 
-  <div class="gallery">
-    @for (issue of issues; track trackById($index, issue)) {
-      <div class="card">
-        <div class="row">
-          <div class="left">
-            <div class="email">{{ issue.email }}</div>
-            <div class="meta">
-              <span class="status-label">Status:</span>
-              <span
-                class="status-chip"
-                [class.status-chip--resolved]="issue.status === 'RESOLVED'"
-                [class.status-chip--unresolved]="issue.status !== 'RESOLVED'"
+            <div class="actions">
+              <button class="btn btn-info" type="button" (click)="openInfo(issue)">INFO</button>
+              <button
+                mat-raised-button
+                color="primary"
+                type="button"
+                (click)="resolveIssue(issue)"
+                [class.btn-resolved]="issue.status === 'RESOLVED'"
               >
-                {{ issue.status === 'RESOLVED' ? 'Resolved' : 'Unresolved' }}
-              </span>
-              <span
-                class="status-chip status-chip--me"
-                *ngIf="issue.status === 'RESOLVED' && (issue.resolvedBy || '').toLowerCase() === (auth.getEmail() || '').toLowerCase()"
-              >
-                Resolved by me
-              </span>
+                {{
+                  issue.status === 'RESOLVED'
+                    ? 'ISSUE RESOLVED'
+                    : (resolvingId === issue.id ? 'RESOLVING…' : 'RESOLVE ISSUE')
+                }}
+              </button>
             </div>
           </div>
-
-          <div class="actions">
-            <button class="btn btn-info" type="button" (click)="openInfo(issue)">INFO</button>
-            <button
-              mat-raised-button
-              color="primary"
-              type="button"
-              (click)="resolveIssue(issue)"
-              [class.btn-resolved]="issue.status === 'RESOLVED'"
-            >
-              {{
-                issue.status === 'RESOLVED'
-                  ? 'ISSUE RESOLVED'
-                  : (resolvingId === issue.id ? 'RESOLVING…' : 'RESOLVE ISSUE')
-              }}
-            </button>
-          </div>
         </div>
+      }
+    </div>
+
+    @if (hasMore || page > 0) {
+      <div class="pager">
+        <button class="pager__btn" (click)="previousPage()" [disabled]="page === 0 || loading">
+          Prev
+        </button>
+        <span class="pager__meta">Page {{ page + 1 }}</span>
+        <button class="pager__btn" (click)="nextPage()" [disabled]="!hasMore || loading">
+          Next
+        </button>
       </div>
     }
-  </div>
-
-  @if (hasMore || page > 0) {
-    <div class="pager">
-      <button class="pager__btn" (click)="previousPage()" [disabled]="page === 0 || loading">
-        Prev
-      </button>
-      <span class="pager__meta">Page {{ page + 1 }}</span>
-      <button class="pager__btn" (click)="nextPage()" [disabled]="!hasMore || loading">
-        Next
-      </button>
-    </div>
   }
-}
+</div>
 </div>

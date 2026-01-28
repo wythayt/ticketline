@@ -17,6 +17,17 @@
   margin-bottom: 80px;
 }
 
+.loading-hint {
+  margin: 0 0 16px;
+  min-height: 1.2em;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.loading-hint.is-visible {
+  opacity: 1;
+}
+
 .gallery {
   display: flex;
   flex-direction: column;
@@ -173,6 +184,20 @@
   margin-bottom: 24px;
   align-items: center;
   width: 100%;
+}
+
+.results {
+  min-height: clamp(280px, 50vh, 720px);
+  display: flex;
+  flex-direction: column;
+}
+
+.results.is-loading {
+  pointer-events: none;
+}
+
+.results.is-loading .gallery {
+  opacity: 0.6;
 }
 
 .filters-label {

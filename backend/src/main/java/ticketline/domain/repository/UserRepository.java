@@ -1,11 +1,16 @@
 package ticketline.domain.repository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import ticketline.api.dto.unlock.UnlockRequestStatus;
+import ticketline.domain.model.UnlockRequest;
 import ticketline.domain.model.User;
+import java.util.List;
 
 import java.util.Optional;
 
@@ -38,7 +43,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("""
         select u from User u
-        where (:emailLike is null or :emailLike = '' or lower(u.email) like lower(concat('%', :emailLike, '%')))
+        where u.deleted = false
+          and (:emailLike is null or :emailLike = '' or lower(u.email) like lower(concat('%', :emailLike, '%')))
           and (:role is null or :role = '' or lower(u.role) = lower(:role))
         """)
     java.util.List<User> searchAdminUsers(@Param("emailLike") String emailLike, @Param("role") String role);

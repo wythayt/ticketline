@@ -3,6 +3,8 @@ package ticketline.domain.repository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import ticketline.api.dto.unlock.UnlockRequestStatus;
 import ticketline.domain.model.UnlockRequest;
 
@@ -27,4 +29,35 @@ public interface UnlockRequestRepository extends JpaRepository<UnlockRequest, Lo
     );
 
     void deleteByUserId(Long userId);
+
+    @Query("""
+        select ur from UnlockRequest ur
+        join User u on u.id = ur.userId
+        where u.deleted = false
+        """)
+    Page<UnlockRequest> findAllActiveUsers(Pageable pageable);
+
+    @Query("""
+        select ur from UnlockRequest ur
+        join User u on u.id = ur.userId
+        where u.deleted = false
+        and ur.status = :status
+        """)
+    Page<UnlockRequest> findAllByStatusActiveUsers(
+        @Param("status") UnlockRequestStatus status,
+        Pageable pageable
+    );
+
+    @Query("""
+        select ur from UnlockRequest ur
+        join User u on u.id = ur.userId
+        where u.deleted = false
+        and ur.status = :status
+        and lower(ur.resolvedBy) = lower(:resolvedBy)
+        """)
+    Page<UnlockRequest> findAllByStatusAndResolvedByActiveUsers(
+        @Param("status") UnlockRequestStatus status,
+        @Param("resolvedBy") String resolvedBy,
+        Pageable pageable
+    );
 }

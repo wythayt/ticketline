@@ -28,8 +28,7 @@
             ],
             "styles": [
               "src/styles.scss",
-              "node_modules/bootstrap/dist/css/bootstrap.css",
-              "src/styles/theme.scss"
+              "node_modules/bootstrap/dist/css/bootstrap.css"
             ],
             "scripts": [
               "node_modules/jquery/dist/jquery.slim.min.js",
@@ -70,8 +69,7 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "buildTarget": "sepr-group-phase:build",
-            "proxyConfig": "proxy.conf.json"
+            "buildTarget": "sepr-group-phase:build"
           },
           "configurations": {
             "production": {

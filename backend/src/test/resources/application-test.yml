@@ -1,11 +1,7 @@
-stripe:
-  secret-key: sk_test_dummy
-
 spring:
   sql:
     init:
       mode: never
-
   config:
     activate:
       on-profile: test
@@ -19,19 +15,3 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
-
-security:
-  header: Authorization
-  prefix: "Bearer "
-  login-uri: /api/auth/login
-
-  jwt:
-    secret: "a-very-very-very-very-long-64byte-secret-for-tests-xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-    type: JWT
-    issuer: ticketline
-    audience: test
-    expiration-time: 900000
-
-
-fake-data:
-  enabled: false

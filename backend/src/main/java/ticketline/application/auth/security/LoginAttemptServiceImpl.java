@@ -39,7 +39,7 @@ public class LoginAttemptServiceImpl implements LoginAttemptService {
     @Override
     @Transactional
     public void onFailure(User user) {
-        if (user == null || user.isActivationPending()) return;
+        if (user == null || user.isActivationPending() || user.isDeleted()) return;
 
         int newCount = user.getFailedAttempts() + 1;
         user.setFailedAttempts(newCount);

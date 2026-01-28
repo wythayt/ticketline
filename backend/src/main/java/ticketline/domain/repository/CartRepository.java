@@ -7,4 +7,5 @@ import ticketline.domain.model.User;
 
 public interface CartRepository extends JpaRepository<Cart, Long> {
     Cart findCartByUser(User user);
+    void deleteByUser(User user);
 }

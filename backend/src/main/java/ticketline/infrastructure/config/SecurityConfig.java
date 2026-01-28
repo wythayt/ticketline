@@ -53,7 +53,7 @@ public class SecurityConfig {
                     "/api/events/performances/**"
                 ).permitAll()
 
-                .requestMatchers("/api/seatmap", "/api/seatmap/**").permitAll()
+                .requestMatchers("/api/seatmap", "/api/seatmap/**").authenticated()
 
 
                 .requestMatchers(HttpMethod.GET, "/api/news", "/api/news/public/**").permitAll()
@@ -83,7 +83,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/merch/**").permitAll()
                 .requestMatchers("/api/my-points/**").permitAll()
 
-                .requestMatchers(HttpMethod.POST, "/api/cart/addMerch").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/cart/addMerch").authenticated()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)

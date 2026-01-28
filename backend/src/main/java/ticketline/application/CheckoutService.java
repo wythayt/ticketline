@@ -26,4 +26,6 @@ public interface CheckoutService {
     long buyReservedTicket(TicketInfo ticketInfo);
 
     Long getOpenCartCheckoutId(Long userId);
+
+    void releaseTickets(long id);
 }

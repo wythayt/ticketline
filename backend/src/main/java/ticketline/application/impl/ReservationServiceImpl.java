@@ -224,4 +224,31 @@ public class ReservationServiceImpl implements ReservationService {
         return reservationRepository.countReservationsByUserId(user.getId());
     }
 
+    @Transactional
+    public void releaseAllReservationsForUser(User user) {
+        List<Reservation> reservations = reservationRepository.findAllByUser(user);
+        Long userId = user.getId();
+
+        for (Reservation reservation : reservations) {
+            TicketInfo ticketInfo = reservation.getTicketInfo();
+            if (ticketInfo == null) continue;
+
+            VenueType type = ticketInfo.getPerformance().getVenueLayout().getType();
+            Long performanceId = ticketInfo.getPerformance().getPerformanceId();
+
+            switch (type) {
+                case STANDING -> seatMapService.releaseStanding(userId, performanceId, ticketInfo.getQuantity());
+                case SEATED -> {
+                    for (Long seatId : ticketInfo.getSeatIds()) {
+                        seatMapService.releaseSeat(userId, performanceId, seatId);
+                    }
+                }
+                case SECTOR -> seatMapService.releaseSector(userId, performanceId, ticketInfo.getSectorId(), ticketInfo.getQuantity());
+            }
+
+            reservationRepository.delete(reservation);
+            journalService.deleteReservationFromJournal(ticketInfo.getId());
+        }
+    }
+
 }

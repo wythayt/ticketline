@@ -5,13 +5,21 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ticketline.api.dto.user_account.PasswordChangeRequestDto;
 import ticketline.api.dto.user_account.ProfileUpdateRequestDto;
+import ticketline.application.CheckoutService;
+import ticketline.application.ReservationService;
+import ticketline.application.impl.ReservationServiceImpl;
 import ticketline.application.security.CurrentUserProvider;
 import ticketline.application.user_account.validation.ChangePasswordValidator;
 import ticketline.application.user_account.validation.UpdateProfileValidator;
+import ticketline.domain.model.CheckoutSession;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.*;
+import ticketline.infrastructure.Types.CheckoutStatus;
 import ticketline.infrastructure.security.registration.PasswordHasher;
 import ticketline.infrastructure.stripe.StripeService;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @Transactional
@@ -26,6 +34,10 @@ public class UserAccountServiceImpl implements UserAccountService {
     private final PaymentMethodRepository paymentMethodRepository;
     private final CheckoutSessionRepository checkoutSessionRepository;
     private final UnlockRequestRepository unlockRequestRepository;
+    private final CartRepository cartRepository;
+    private final NewsUserStatusRepository newsUserStatusRepository;
+    private final CheckoutService checkoutService;
+    private final ReservationServiceImpl reservationService;
 
     public UserAccountServiceImpl(UserRepository userRepository,
                                   PasswordHasher passwordHasher,
@@ -36,7 +48,12 @@ public class UserAccountServiceImpl implements UserAccountService {
                                   PasswordResetTokenRepository passwordResetTokenRepository,
                                   PaymentMethodRepository paymentMethodRepository,
                                   CheckoutSessionRepository checkoutSessionRepository,
-                                  UnlockRequestRepository unlockRequestRepository) {
+                                  UnlockRequestRepository unlockRequestRepository,
+                                  CartRepository cartRepository,
+                                  CheckoutService checkoutService,
+                                  ReservationServiceImpl reservationService,
+                                  NewsUserStatusRepository newsUserStatusRepository) {
+        this.reservationService = reservationService;
         this.userRepository = userRepository;
         this.passwordHasher = passwordHasher;
         this.updateProfileValidator = updateProfileValidator;
@@ -47,6 +64,9 @@ public class UserAccountServiceImpl implements UserAccountService {
         this.paymentMethodRepository = paymentMethodRepository;
         this.checkoutSessionRepository = checkoutSessionRepository;
         this.unlockRequestRepository = unlockRequestRepository;
+        this.cartRepository = cartRepository;
+        this.checkoutService = checkoutService;
+        this.newsUserStatusRepository = newsUserStatusRepository;
     }
 
     @Override
@@ -79,17 +99,37 @@ public class UserAccountServiceImpl implements UserAccountService {
     }
 
     @Override
+    @Transactional
     public void deleteAccount() {
         var auth = currentUser.get();
         var email = auth.getEmail();
-        // TODO: cleanup sub-resources
+
         userRepository.findByEmailIgnoreCase(email).ifPresent(user -> {
+            Long userId = user.getId();
+
+            reservationService.releaseAllReservationsForUser(user);
+
+            checkoutService.releaseTickets(userId);
+
+            checkoutSessionRepository.expireAllOpenByUserId(
+                userId,
+                CheckoutStatus.OPEN,
+                LocalDateTime.now()
+            );
+
             passwordResetTokenRepository.deleteByUser(user);
             paymentMethodRepository.deleteByUser(user);
-            checkoutSessionRepository.deleteByUser(user);
-            unlockRequestRepository.deleteByUserId(user.getId());
+            unlockRequestRepository.deleteByUserId(userId);
+            cartRepository.deleteByUser(user);
+            newsUserStatusRepository.deleteAllByUserEmail(user.getEmail());
 
-            userRepository.delete(user);
+
+            user.setDeleted(true);
+            user.setFirstName("deleted");
+            user.setLastName("deleted");
+            user.setEmail("deleted+" + userId + "@example.invalid");
+
+            userRepository.save(user);
         });
     }
 

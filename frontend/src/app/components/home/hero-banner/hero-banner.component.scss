@@ -1,0 +1,169 @@
+.hero {
+  width: 100%;
+  height: 670px;
+  margin: 40px 0 80px;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.hero__content {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+
+  margin: 0 24px;
+  border-radius: 28px;
+  overflow: hidden;
+
+  background-image: url('/assets/homepage/hero-main3.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 40px;
+}
+
+.hero__content::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.35) 0%,
+      rgba(0, 0, 0, 0.6) 100%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+
+.hero-sticker {
+  position: absolute;
+  left: 32px;
+  bottom: 32px;
+  width: 190px;
+  height: 190px;
+  z-index: 2;
+
+  cursor: pointer;
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.hero-sticker:hover {
+  transform: scale(1.04);
+}
+
+.hero-sticker:hover .hero-sticker__img {
+  filter:
+    drop-shadow(0 4px 10px rgba(0,0,0,0.25))
+    drop-shadow(0 0 12px rgba(255,255,255,0.35));
+}
+
+.hero-sticker::after {
+  content: 'SHOP MERCH';
+  position: absolute;
+  bottom: -28px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.hero-sticker:hover::after {
+  opacity: 0.85;
+}
+
+.hero-sticker__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.15));
+}
+
+.hero-sticker__text {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #000;
+}
+
+.hero-sticker__get {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 140%;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.hero-sticker__main {
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 140%;
+  letter-spacing: -0.01em;
+}
+
+.hero-sticker__special {
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 140%;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* ✅ BUTTON ABOVE OVERLAY */
+.hero-btn {
+  position: relative;
+  z-index: 2;
+
+  all: unset;
+  cursor: pointer;
+  width: 154px;
+  height: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #F7F7F7;
+  border-radius: 4px;
+
+  font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 140%;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #2C2825;
+
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.4) inset,
+    0 6px 16px rgba(0,0,0,0.25);
+
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hero-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.hero-btn,
+.hero-sticker-img {
+  z-index: 2;
+}

@@ -1,0 +1,100 @@
+.add-wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: var(--space-lg);
+  color: var(--text-main);
+  font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: var(--space-ll);
+  text-decoration: none;
+  font-size: var(--text-md);
+  color: var(--text-main);
+  opacity: .85;
+}
+
+.title {
+  margin: 0 0 var(--space-ll);
+  font-size: var(--title-md);
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.stripe-box {
+  padding: 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #fff;
+  margin-bottom: 32px;
+}
+
+.stripe-container {
+  position: relative;
+  margin-top: 24px;
+}
+
+.page-loading {
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f3f4f6;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.stripe-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.actions {
+  grid-column: 2 / 3; /* right column */
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.add-wrap .actions button,
+.add-wrap .actions a[mat-raised-button],
+.add-wrap .actions a[mat-stroked-button] {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.3px;
+  padding: 14px 32px;
+  border-radius: 4px !important;
+  text-transform: none;
+  min-width: 160px;
+}
+
+.add-wrap .actions button[color="primary"],
+.add-wrap .actions a[color="primary"] {
+  background-color: #1A56DB !important;
+  color: #fff !important;
+  border: none !important;
+}
+
+.add-wrap .actions .cancel[mat-stroked-button] {
+  background: transparent !important;
+  color: #1F2937 !important;
+  border: 1.5px solid #D0D5DD !important;
+}
+

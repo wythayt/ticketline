@@ -1,0 +1,28 @@
+<header class="header">
+
+  <!-- left side: links -->
+  <nav class="header-left">
+    <a routerLink="/admin/user-search">USER SEARCH</a>
+    <a routerLink="/admin/resolve-issue">RESOLVE ISSUE</a>
+    <a routerLink="/admin/create-user">CREATE ACCOUNT</a>
+
+
+  </nav>
+
+  <!-- logo -->
+  <a class="header-logo">
+    Ticketline 4.0
+  </a>
+
+  <!-- Right side -->
+  <nav class="header-right">
+    <a routerLink="/admin/create-event">CREATE EVENT</a>
+    <a routerLink="/admin/create-performance">CREATE PERFORMANCE</a>
+    <a routerLink="/admin/create-news">CREATE NEWS</a>
+    <button class="icon-button" title="Logout" (click)="logout()">
+      <img src="assets/icons/logout.svg"/>
+    </button>
+
+  </nav>
+
+</header>

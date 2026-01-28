@@ -1,0 +1,252 @@
+.performance-header {
+  margin-bottom: 32px;
+}
+
+.performance-title {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.performance-meta {
+  margin-top: 8px;
+  font-size: 14px;
+  color: #555;
+}
+
+.performance-divider {
+  margin-top: 24px;
+  border: none;
+  border-top: 1px solid #ccc;
+}
+
+.choose-title {
+  width: 787px;
+  height: 37px;
+
+  font-family: 'Outfit', sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 110%; /* 37px */
+  letter-spacing: -0.025em;
+
+  color: #2c2825;
+
+  margin-bottom: 48px;
+}
+
+.back-button {
+  padding: 6px 12px;
+  height: 32px;
+
+  margin-bottom: 16px;
+
+  background: #2c2825;
+  color: white;
+  border: none;
+  border-radius: 4px;
+
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  text-transform: uppercase;
+
+  cursor: pointer;
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+
+.legend-panel {
+  position: absolute;
+  right: 80px;
+  top: 260px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* LEGEND */
+
+.legend {
+  display: flex;
+  gap: 24px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-box {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+.legend-box.booked {
+  background: #3c3c3c;
+}
+
+.legend-box.available {
+  background: #999999;
+}
+
+.legend-text {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: capitalize;
+  color: #2c2825;
+}
+
+
+/* === SEATED LAYOUT === */
+
+.seated-layout {
+  display: grid;
+  grid-template-columns: 377px 247px; /* center + info */
+  gap: 48px;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+}
+
+.side.right {
+  display: flex;
+  align-items: flex-start;
+
+  margin-left: 40px;
+}
+
+/* INFO PANEL — reuse from sector */
+
+.info-box {
+  width: 247px;
+  padding: 12px 16px;
+
+  border: 1px solid #000;
+  border-radius: 4px;
+
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  color: #2c2825;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.info-title {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.seat-line {
+  margin-bottom: 4px;
+}
+
+.price {
+  margin-top: 12px;
+  font-weight: 700;
+}
+
+/* === ADD TO CART BUTTON (SEATED & SECTOR) === */
+
+.add-to-cart {
+  margin-top: 16px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 6px 16px;        // width follows text
+  height: 32px;
+
+  background: #2c2825;
+  border: none;
+  border-radius: 4px;
+
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 140%;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+
+  color: #f7f7f7;
+  cursor: pointer;
+
+  white-space: nowrap;     // prevent line wrap
+}
+
+
+.add-to-cart:hover {
+  background: #1f1b19;
+}
+
+.add-to-cart:active {
+  transform: translateY(1px);
+}
+
+.add-to-cart:disabled {
+  background: #bbb;
+  cursor: not-allowed;
+}
+
+/* === STANDING LAYOUT === */
+
+.standing-layout {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+/* === STANDING AMOUNT SELECTOR === */
+
+.amount-selector {
+  margin-top: 12px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.amount-selector button {
+  width: 32px;
+  height: 32px;
+
+  border: 1px solid #000;
+  background: #fff;
+  border-radius: 4px;
+
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.amount-selector button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.amount-selector span {
+  min-width: 20px;
+  text-align: center;
+}

@@ -1,0 +1,173 @@
+package ticketline.application.event;
+
+import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+import ticketline.api.dto.event.EventDto;
+import ticketline.api.dto.event.PerformanceDto;
+import ticketline.api.mapper.EventMapper;
+import ticketline.application.CartService;
+import ticketline.domain.model.Event;
+import ticketline.domain.model.Performance;
+import ticketline.domain.model.seatmap.PerformanceSector;
+import ticketline.domain.repository.EventRepository;
+import ticketline.domain.repository.PerformanceRepository;
+import ticketline.infrastructure.Types.EventCategory;
+import ticketline.infrastructure.exception.unchecked.NotFoundException;
+import ticketline.domain.repository.SeatmapSectorJpaRepository;
+import ticketline.infrastructure.Types.VenueType;
+
+import java.util.List;
+import java.util.stream.Stream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import java.lang.invoke.MethodHandles;
+
+@Service
+@Validated
+public class EventServiceImpl implements EventService {
+    private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private final EventRepository eventRepository;
+    private final PerformanceRepository performanceRepository;
+    private final EventMapper eventMapper;
+    private final CartService cartService;
+    private final SeatmapSectorJpaRepository seatmapSectorJpaRepository;
+
+    public EventServiceImpl(EventRepository eventRepository, PerformanceRepository performanceRepository, EventMapper eventMapper, CartService cartService, SeatmapSectorJpaRepository seatmapSectorJpaRepository) {
+        this.eventRepository = eventRepository;
+        this.performanceRepository = performanceRepository;
+        this.eventMapper = eventMapper;
+        this.cartService = cartService;
+        this.seatmapSectorJpaRepository = seatmapSectorJpaRepository;
+    }
+
+    @Override
+    public Stream<EventDto> getAllEvents() {
+        LOG.debug("getAllEvents called");
+        return eventRepository.findAll().stream().map(eventMapper :: eventToDto);
+    }
+
+
+
+    @Override
+    public EventDto getEventById(long id) {
+        LOG.debug("getEventById called with id={}", id);
+        Event event = eventRepository.findByEventId(id);
+        if (event == null) {
+            LOG.warn("Event not found: id={}", id);
+            throw new NotFoundException("Event with id " + id + " not found.");
+        }
+        EventDto dto = eventMapper.eventToDto(event);
+        LOG.debug("getEventById returning EventDto for id={}", id);
+        return dto;
+    }
+
+    @Transactional
+    @Override
+    public void reserveTickets(long userId, long performanceId, int quantity) {
+        LOG.debug("reserveTickets called userId={}, perfId={}, quantity={}", userId, performanceId, quantity);
+
+        Performance performance = performanceRepository.findByPerformanceId(performanceId);
+        if (performance == null) {
+            throw new NotFoundException("Performance with id " + performanceId + " not found.");
+        }
+
+        if (performance.getVenueLayout() == null) {
+            throw new IllegalStateException("Venue layout not set for performance " + performanceId);
+        }
+        VenueType type = performance.getVenueLayout().getType();
+
+        // --- SEATED vorbidden ---
+        if (type == VenueType.SEATED) {
+            throw new IllegalArgumentException("SEATED events require seatIds. Quantity cannot be used.");
+        }
+
+        // --- SECTOR ---
+        if (type == VenueType.SECTOR) {
+            List<PerformanceSector> sectors =
+                seatmapSectorJpaRepository.findSectorsByPerformance(performanceId);
+
+            PerformanceSector chosen = sectors.stream()
+                .filter(s -> s.getAvailable() >= quantity)
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("No sector has enough available tickets."));
+
+            chosen.setAvailable(chosen.getAvailable() - quantity);
+            seatmapSectorJpaRepository.save(chosen);
+
+            // Temporal — without sectorId
+            cartService.addSectorToCart(userId, performanceId, chosen.getId(), quantity);
+
+            LOG.info("Reserved {} sector tickets in performance {}", quantity, performanceId);
+            return;
+        }
+
+        // --- STANDING ---
+        if (type == VenueType.STANDING) {
+            int available = performance.getStandingAvailability() == null ? 0 : performance.getStandingAvailability();
+            if (available < quantity) {
+                throw new IllegalArgumentException("Not enough standing tickets available.");
+            }
+
+            performance.setStandingAvailability(available - quantity);
+            performanceRepository.save(performance);
+
+            // Temporal — without standing info
+            cartService.addStandingToCart(userId, performanceId, quantity);
+
+            LOG.info("Reserved {} standing tickets in performance {}", quantity, performanceId);
+        }
+    }
+
+    @Override
+    public void setPopularityScore(Event event, int score) {
+        event.setPopularityScore(score);
+        eventRepository.save(event);
+        LOG.debug("setPopularityScore set score={} for eventId={}", score, event.getEventId());
+    }
+
+    @Override
+    public List<EventDto> getTop10Events(EventCategory category) {
+        LOG.debug("getTop10Events called, category={}", category);
+
+        List<Event> events = (category == null)
+            ? eventRepository.findTop10ByOrderByPopularityScoreDesc()
+            : eventRepository.findTop10ByCategoryOrderByPopularityScoreDesc(category);
+
+        return events.stream().map(eventMapper::eventToDto).toList();
+    }
+
+    @Override
+    @Transactional
+    public List<PerformanceDto> getAllPerformancesByEventId(long eventId) {
+        LOG.debug("getAllPerformancesByEventId called with eventId={}", eventId);
+        Event event = eventRepository.findByEventId(eventId);
+        if (event == null) {
+            LOG.warn("Event not found for eventId={}", eventId);
+            throw new NotFoundException("Event with id " + eventId + " not found.");
+        }
+
+        List<PerformanceDto> result = event.getPerformances()
+            .stream()
+            .map(eventMapper::performanceToDto)
+            .toList();
+
+        LOG.debug("getAllPerformancesByEventId returning {} performances for eventId={}", result.size(), eventId);
+
+        return result;
+    }
+
+    @Override
+    public PerformanceDto getPerformanceById(long performanceId) {
+        LOG.debug("getPerformanceById called with performanceId={}", performanceId);
+        Performance performance = performanceRepository.findByPerformanceId(performanceId);
+        if (performance == null) {
+            LOG.warn("Performance not found: id={}", performanceId);
+            throw new NotFoundException("Performance with id " + performanceId + " not found.");
+        }
+
+        PerformanceDto dto = eventMapper.performanceToDto(performance);
+        LOG.debug("getPerformanceById returning PerformanceDto for performanceId={}", performanceId);
+        return dto;
+    }
+}

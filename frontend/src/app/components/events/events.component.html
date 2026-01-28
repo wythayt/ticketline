@@ -1,0 +1,279 @@
+<div class="events-container">
+  <h1 class="events-title">EVENTS</h1>
+
+  <!-- Reusable section template pattern: first 3 + expandable rest + MORE/LESS -->
+
+  <!-- CONCERTS -->
+  <section class="category" *ngIf="concerts.length">
+    <h2 class="category-title">CONCERTS</h2>
+
+    <div class="gallery">
+      <div class="gallery-item" *ngFor="let e of concerts.slice(0,3)">
+        <div class="product-info">
+          <span class="title">{{ e.title }}</span>
+        </div>
+
+        <div class="image-wrapper">
+          <img *ngIf="e.image" class="image" [src]="e.image" alt="{{ e.title }}" />
+          <div *ngIf="!e.image" class="image placeholder"></div>
+
+          <div class="hover-overlay">
+            <button class="buy-btn" [routerLink]="['/events', e.id]">BUY TICKETS</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="expand-wrapper" [@expandCollapse]="showAllConcerts ? 'expanded' : 'collapsed'">
+        <div class="gallery">
+          <div class="gallery-item" *ngFor="let e of concerts.slice(3)">
+            <div class="product-info">
+              <span class="title">{{ e.title }}</span>
+            </div>
+
+            <div class="image-wrapper">
+              <img *ngIf="e.image" class="image" [src]="e.image" alt="{{ e.title }}" />
+              <div *ngIf="!e.image" class="image placeholder"></div>
+
+              <div class="hover-overlay">
+                <button class="buy-btn" [routerLink]="['/events', e.id]">BUY TICKETS</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="more-btn" *ngIf="concerts.length > 3" (click)="showAllConcerts = !showAllConcerts">
+      {{ showAllConcerts ? 'LESS' : 'MORE' }}
+    </button>
+  </section>
+
+
+  <!-- THEATER -->
+  <section class="category" *ngIf="theater.length">
+    <h2 class="category-title">THEATER</h2>
+
+    <div class="gallery">
+      <div class="gallery-item" *ngFor="let e of theater.slice(0,3)">
+        <div class="product-info"><span class="title">{{ e.title }}</span></div>
+        <div class="image-wrapper">
+          <img *ngIf="e.image" class="image" [src]="e.image" alt="{{ e.title }}" />
+          <div *ngIf="!e.image" class="image placeholder"></div>
+          <div class="hover-overlay">
+            <button class="buy-btn" [routerLink]="['/events', e.id]">BUY TICKETS</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="expand-wrapper" [@expandCollapse]="showAllTheater ? 'expanded' : 'collapsed'">
+        <div class="gallery">
+          <div class="gallery-item" *ngFor="let e of theater.slice(3)">
+            <div class="product-info"><span class="title">{{ e.title }}</span></div>
+            <div class="image-wrapper">
+              <img *ngIf="e.image" class="image" [src]="e.image" alt="{{ e.title }}" />
+              <div *ngIf="!e.image" class="image placeholder"></div>
+              <div class="hover-overlay">
+                <button class="buy-btn" [routerLink]="['/events', e.id]">BUY TICKETS</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="more-btn" *ngIf="theater.length > 3" (click)="showAllTheater = !showAllTheater">
+      {{ showAllTheater ? 'LESS' : 'MORE' }}
+    </button>
+  </section>
+
+
+  <!-- SPORTS -->
+  <section class="category" *ngIf="sports.length">
+    <h2 class="category-title">SPORTS</h2>
+
+    <div class="gallery">
+      <div class="gallery-item" *ngFor="let e of sports.slice(0,3)">
+        <div class="product-info"><span class="title">{{ e.title }}</span></div>
+        <div class="image-wrapper">
+          <img *ngIf="e.image" class="image" [src]="e.image" alt="{{ e.title }}" />
+          <div *ngIf="!e.image" class="image placeholder"></div>
+          <div class="hover-overlay">
+            <button class="buy-btn" [routerLink]="['/events', e.id]">BUY TICKETS</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="expand-wrapper" [@expandCollapse]="showAllSports ? 'expanded' : 'collapsed'">
+        <div class="gallery">
+          <div class="gallery-item" *ngFor="let e of sports.slice(3)">
+            <div class="product-info"><span class="title">{{ e.title }}</span></div>
+            <div class="image-wrapper">
+              <img *ngIf="e.image" class="image" [src]="e.image" alt="{{ e.title }}" />
+              <div *ngIf="!e.image" class="image placeholder"></div>
+              <div class="hover-overlay">
+                <button class="buy-btn" [routerLink]="['/events', e.id]">BUY TICKETS</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="more-btn" *ngIf="sports.length > 3" (click)="showAllSports = !showAllSports">
+      {{ showAllSports ? 'LESS' : 'MORE' }}
+    </button>
+  </section>
+
+
+  <!-- COMEDY -->
+  <section class="category" *ngIf="comedy.length">
+    <h2 class="category-title">COMEDY</h2>
+
+    <div class="gallery">
+      <div class="gallery-item" *ngFor="let e of comedy.slice(0,3)">
+        <div class="product-info"><span class="title">{{ e.title }}</span></div>
+        <div class="image-wrapper">
+          <img *ngIf="e.image" class="image" [src]="e.image" alt="{{ e.title }}" />
+          <div *ngIf="!e.image" class="image placeholder"></div>
+          <div class="hover-overlay">
+            <button class="buy-btn" [routerLink]="['/events', e.id]">BUY TICKETS</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="expand-wrapper" [@expandCollapse]="showAllComedy ? 'expanded' : 'collapsed'">
+        <div class="gallery">
+          <div class="gallery-item" *ngFor="let e of comedy.slice(3)">
+            <div class="product-info"><span class="title">{{ e.title }}</span></div>
+            <div class="image-wrapper">
+              <img *ngIf="e.image" class="image" [src]="e.image" alt="{{ e.title }}" />
+              <div *ngIf="!e.image" class="image placeholder"></div>
+              <div class="hover-overlay">
+                <button class="buy-btn" [routerLink]="['/events', e.id]">BUY TICKETS</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="more-btn" *ngIf="comedy.length > 3" (click)="showAllComedy = !showAllComedy">
+      {{ showAllComedy ? 'LESS' : 'MORE' }}
+    </button>
+  </section>
+
+
+  <!-- FESTIVAL -->
+  <section class="category" *ngIf="festival.length">
+    <h2 class="category-title">FESTIVAL</h2>
+
+    <div class="gallery">
+      <div class="gallery-item" *ngFor="let e of festival.slice(0,3)">
+        <div class="product-info"><span class="title">{{ e.title }}</span></div>
+        <div class="image-wrapper">
+          <img *ngIf="e.image" class="image" [src]="e.image" alt="{{ e.title }}" />
+          <div *ngIf="!e.image" class="image placeholder"></div>
+          <div class="hover-overlay">
+            <button class="buy-btn" [routerLink]="['/events', e.id]">BUY TICKETS</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="expand-wrapper" [@expandCollapse]="showAllFestival ? 'expanded' : 'collapsed'">
+        <div class="gallery">
+          <div class="gallery-item" *ngFor="let e of festival.slice(3)">
+            <div class="product-info"><span class="title">{{ e.title }}</span></div>
+            <div class="image-wrapper">
+              <img *ngIf="e.image" class="image" [src]="e.image" alt="{{ e.title }}" />
+              <div *ngIf="!e.image" class="image placeholder"></div>
+              <div class="hover-overlay">
+                <button class="buy-btn" [routerLink]="['/events', e.id]">BUY TICKETS</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="more-btn" *ngIf="festival.length > 3" (click)="showAllFestival = !showAllFestival">
+      {{ showAllFestival ? 'LESS' : 'MORE' }}
+    </button>
+  </section>
+
+
+  <!-- EXHIBITION -->
+  <section class="category" *ngIf="exhibition.length">
+    <h2 class="category-title">EXHIBITION</h2>
+
+    <div class="gallery">
+      <div class="gallery-item" *ngFor="let e of exhibition.slice(0,3)">
+        <div class="product-info"><span class="title">{{ e.title }}</span></div>
+        <div class="image-wrapper">
+          <img *ngIf="e.image" class="image" [src]="e.image" alt="{{ e.title }}" />
+          <div *ngIf="!e.image" class="image placeholder"></div>
+          <div class="hover-overlay">
+            <button class="buy-btn" [routerLink]="['/events', e.id]">BUY TICKETS</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="expand-wrapper" [@expandCollapse]="showAllExhibition ? 'expanded' : 'collapsed'">
+        <div class="gallery">
+          <div class="gallery-item" *ngFor="let e of exhibition.slice(3)">
+            <div class="product-info"><span class="title">{{ e.title }}</span></div>
+            <div class="image-wrapper">
+              <img *ngIf="e.image" class="image" [src]="e.image" alt="{{ e.title }}" />
+              <div *ngIf="!e.image" class="image placeholder"></div>
+              <div class="hover-overlay">
+                <button class="buy-btn" [routerLink]="['/events', e.id]">BUY TICKETS</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="more-btn" *ngIf="exhibition.length > 3" (click)="showAllExhibition = !showAllExhibition">
+      {{ showAllExhibition ? 'LESS' : 'MORE' }}
+    </button>
+  </section>
+
+
+  <!-- OTHER -->
+  <section class="category" *ngIf="other.length">
+    <h2 class="category-title">OTHER</h2>
+
+    <div class="gallery">
+      <div class="gallery-item" *ngFor="let e of other.slice(0,3)">
+        <div class="product-info"><span class="title">{{ e.title }}</span></div>
+        <div class="image-wrapper">
+          <img *ngIf="e.image" class="image" [src]="e.image" alt="{{ e.title }}" />
+          <div *ngIf="!e.image" class="image placeholder"></div>
+          <div class="hover-overlay">
+            <button class="buy-btn" [routerLink]="['/events', e.id]">BUY TICKETS</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="expand-wrapper" [@expandCollapse]="showAllOther ? 'expanded' : 'collapsed'">
+        <div class="gallery">
+          <div class="gallery-item" *ngFor="let e of other.slice(3)">
+            <div class="product-info"><span class="title">{{ e.title }}</span></div>
+            <div class="image-wrapper">
+              <img *ngIf="e.image" class="image" [src]="e.image" alt="{{ e.title }}" />
+              <div *ngIf="!e.image" class="image placeholder"></div>
+              <div class="hover-overlay">
+                <button class="buy-btn" [routerLink]="['/events', e.id]">BUY TICKETS</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="more-btn" *ngIf="other.length > 3" (click)="showAllOther = !showAllOther">
+      {{ showAllOther ? 'LESS' : 'MORE' }}
+    </button>
+  </section>
+
+</div>

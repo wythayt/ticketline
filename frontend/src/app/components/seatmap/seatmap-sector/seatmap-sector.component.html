@@ -1,0 +1,76 @@
+<div class="sector-layout">
+
+  <!-- LEFT -->
+  <div class="side left">
+    <div
+      *ngFor="let sector of leftSectors; let i = index"
+      class="sector-tile"
+      [class.selected]="sector.sectorId === selectedSectorId"
+      (click)="selectSector(sector)">
+      {{ getSectorLabel(i)  }}
+    </div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="center">
+    <div class="stage">STAGE</div>
+
+    <div
+      *ngIf="centerFanZone"
+      class="sector-tile fan"
+      [class.selected]="centerFanZone.sectorId === selectedSectorId"
+      (click)="selectSector(centerFanZone)">
+      <div class="sector-letter">F</div>
+      <div class="sector-subtitle">FAN ZONE</div>
+    </div>
+
+    <div
+      *ngIf="centerBottom"
+      class="sector-tile bottom"
+      [class.selected]="centerBottom.sectorId === selectedSectorId"
+      (click)="selectSector(centerBottom)">
+      G
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="side right">
+    <div
+      *ngFor="let sector of rightSectors; let i = index"
+      class="sector-tile"
+      [class.selected]="sector.sectorId === selectedSectorId"
+      (click)="selectSector(sector)">
+      {{ getSectorLabel(i + 7) }}
+    </div>
+  </div>
+
+</div>
+
+<!-- INFO -->
+<div class="sector-info" *ngIf="selectedSector">
+
+  <div class="info-box">
+    <div>
+      <strong>Sector:</strong>
+      {{ selectedSector?.name }}
+    </div>
+
+    <div>
+      <strong>Price:</strong>
+      €{{ selectedSector?.price }}
+    </div>
+
+    <div>
+      <strong>Available Tickets:</strong>
+      {{ selectedSector?.available }}
+    </div>
+  </div>
+
+  <div class="amount-selector">
+    <button (click)="updateAmount(-1)">−</button>
+    <span>{{ selectedAmount }}</span>
+    <button (click)="updateAmount(1)">+</button>
+  </div>
+
+  <button class="add-to-cart" (click)="emitSelection()">ADD TO CART</button>
+</div>

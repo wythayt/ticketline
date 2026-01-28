@@ -24,7 +24,7 @@ export class ReservationsJournalComponent implements OnInit {
   ngOnInit() {
     this.journalService.getReservedTickets().subscribe({
       next: tickets => {
-        this.tickets = tickets;
+        this.tickets = this.sortTickets(tickets);
         this.tickets.forEach(ticket => {
           this.journalService.getReservationExpiration(ticket.id).subscribe({
             next: expiration => {
@@ -58,5 +58,15 @@ export class ReservationsJournalComponent implements OnInit {
 
   onReleaseTicket(ticketId: number): void {
     this.tickets = this.tickets.filter(ticket => ticket.id !== ticketId);
+  }
+
+  private sortTickets(tickets: CartItemDto[]): CartItemDto[] {
+    return [...tickets].sort((a, b) => {
+      const aTime = a.date ? Date.parse(a.date) : Number.POSITIVE_INFINITY;
+      const bTime = b.date ? Date.parse(b.date) : Number.POSITIVE_INFINITY;
+      const aValue = Number.isNaN(aTime) ? Number.POSITIVE_INFINITY : aTime;
+      const bValue = Number.isNaN(bTime) ? Number.POSITIVE_INFINITY : bTime;
+      return aValue - bValue;
+    });
   }
 }

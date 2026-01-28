@@ -191,6 +191,26 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
     }, 2000);
   }
 
+  onCancel(): void {
+    if (!this.checkoutId) {
+      this.notify.error('Checkout session not found.');
+      this.router.navigate(['/cart']);
+      return;
+    }
+
+    this.checkoutService.cancel(this.checkoutId).subscribe({
+      next: () => {
+        this.stopPolling();
+        this.checkoutService.setCheckout(null);
+        this.router.navigate(['/cart']);
+      },
+      error: (err) => {
+        const message = err?.error?.message ?? 'Failed to cancel checkout.';
+        this.notify.error(message);
+      }
+    });
+  }
+
   get formattedTimeLeft(): string {
     if (!this.checkout || this.checkout.status !== 'OPEN') return '00:00';
     const s = this.displaySecondsLeft;

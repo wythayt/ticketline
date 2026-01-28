@@ -1,5 +1,12 @@
 <div class="checkout-wrapper" *ngIf="checkout; else loading">
   <div class="checkout-card">
+    <button
+      class="cancel-button"
+      type="button"
+      (click)="onCancel()"
+      *ngIf="checkout.status === 'OPEN'">
+      Cancel
+    </button>
 
     <h1 class="checkout-title">Checkout</h1>
 

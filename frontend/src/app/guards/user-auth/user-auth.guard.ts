@@ -14,6 +14,9 @@ export class UserAuthGuard implements CanActivate {
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree {
     const token = this.auth.getToken();
+    if (token && !this.auth.isAuthenticated()) {
+      return this.router.createUrlTree(['/']);
+    }
     if (token) {
       const roles = this.auth.getRoles();
       if (roles.includes('ADMIN') || roles.includes('ROLE_ADMIN')) {

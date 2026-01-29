@@ -31,6 +31,7 @@ import { AuthGuard } from './guards/auth.guard';
 import { UserAuthGuard } from './guards/user-auth/user-auth.guard';
 import { AlreadyAuthedGuard } from './guards/user-auth/already-authed.guard';
 import { AdminRedirectGuard } from './guards/user-auth/admin-redirect.guard';
+import { AlreadyAuthGuard } from './guards/already.auth.guard';
 import { SeatmapAuthGuard } from './guards/seatmap.auth.guard';
 
 import { SearchFilterComponent } from './components/search/search-filter.component';
@@ -38,16 +39,17 @@ import { SearchFilterComponent } from './components/search/search-filter.compone
 import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
 import { AdminGuard } from './guards/user-auth/admin-auth.guard';
 import { AdminResolveIssueComponent } from './components/admin/resolve-issue/admin-resolve-issue.component';
-import { ForgotPasswordPageComponent } from './components/user-auth/forgot-password/forgot-password-page.component';
-import { ForgotPasswordSentComponent } from './components/user-auth/forgot-password/sent/forgot-password-sent.component';
-import { ResetPasswordPageComponent } from './components/user-auth/forgot-password/password-reset/reset-password-page.component';
-import { UnlockRequestComponent } from './components/unlock-request/unlock-request.component';
 import { AdminResolveIssueInfoComponent } from './components/admin/resolve-issue/info/admin-resolve-issue-info.component';
 import { CreateUserComponent } from './components/admin/create-user/create-user.component';
 import { CreateNewsComponent } from './components/admin/create-news/create-news.component';
 import { AdminUserSearchComponent } from './components/admin/user-search/admin-user-search.component';
 import { CreateEventComponent } from './components/admin/create-event/create-event.component';
 import { CreatePerformanceComponent } from './components/admin/create-performance/create-performance.component';
+
+import { ForgotPasswordPageComponent } from './components/user-auth/forgot-password/forgot-password-page.component';
+import { ForgotPasswordSentComponent } from './components/user-auth/forgot-password/sent/forgot-password-sent.component';
+import { ResetPasswordPageComponent } from './components/user-auth/forgot-password/password-reset/reset-password-page.component';
+import { UnlockRequestComponent } from './components/unlock-request/unlock-request.component';
 
 import { NewsOverviewComponent } from './components/news/news-overview/news-overview.component';
 import { NewsDetailComponent } from './components/news/news-detail/news-detail.component';
@@ -77,12 +79,12 @@ const routes: Routes = [
       { path: 'events/:id', component: PerformancesComponent },
       { path: 'message', component: MessageComponent, canActivate: mapToCanActivate([AuthGuard]) },
 
-      { path: 'tickets/:performanceId/seated', canActivate: [SeatmapAuthGuard], component: SeatmapSeatedComponent },
-      { path: 'tickets/:performanceId/sector', canActivate: [SeatmapAuthGuard], component: SeatmapSectorComponent },
-      { path: 'tickets/:performanceId/standing', canActivate: [SeatmapAuthGuard], component: StandingModalComponent },
-      { path: 'seatmap/:performanceId', canActivate: [SeatmapAuthGuard], component: SeatmapComponent },
+      { path: 'tickets/:performanceId/seated', canActivate: [AlreadyAuthGuard], component: SeatmapSeatedComponent },
+      { path: 'tickets/:performanceId/sector', canActivate: [AlreadyAuthGuard], component: SeatmapSectorComponent },
+      { path: 'tickets/:performanceId/standing', canActivate: [AlreadyAuthGuard], component: StandingModalComponent },
+      { path: 'seatmap/:performanceId', canActivate: [AlreadyAuthGuard], component: SeatmapComponent },
 
-      { path: 'cart', component: CartComponent },
+      { path: 'cart', canActivate: [AlreadyAuthGuard], component: CartComponent },
 
       {
         path: 'checkout/:checkoutId',
@@ -97,9 +99,9 @@ const routes: Routes = [
 
       /**
        * News
-       * - /news: public overview (guests allowed) (US 3.5)
-       * - /news/past: archived news (authenticated only) (US 3.3)
-       * - /news/:id: detail is public, component decides which API to call (US 3.2 / US 3.5)
+       * - /news: public overview (guests allowed)
+       * - /news/past: archived news (authenticated only)
+       * - /news/:id: detail is public, component decides which API to call
        */
       { path: 'news', component: NewsOverviewComponent },
       { path: 'news/past', component: NewsPastComponent, canActivate: [UserAuthGuard] },
@@ -153,7 +155,7 @@ const routes: Routes = [
   {
     path: 'journal',
     component: JournalPageComponent,
-    canActivate: [AdminRedirectGuard],
+    canActivate: [AdminRedirectGuard, AlreadyAuthGuard],
     data: { hideHeader: true },
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'purchased', data: { hideHeader: true } },

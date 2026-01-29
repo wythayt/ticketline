@@ -62,13 +62,15 @@ public class UserLoginServiceImpl implements UserLoginService {
         if (attempts.isLocked(user)) {
             String reason = user.getLockReason() != null ? user.getLockReason() : "Account locked";
             LOG.warn("Login attempt for locked user userId={} r={}", user.getId(), MDC.get("r"));
-            mailSender.sendAccountBecameLocked(user);
             return LoginResult.locked(reason);
         }
 
         boolean matches = passwordHasher.matches(CharBuffer.wrap(pw), user.getPasswordHash());
         if (!matches) {
             attempts.onFailure(user);
+            if (attempts.isLocked(user)) {
+                mailSender.sendAccountBecameLocked(user);
+            }
             LOG.warn("Login failed userId={} r={}", user.getId(), MDC.get("r"));
             return LoginResult.failure("Invalid credentials");
         }

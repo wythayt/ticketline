@@ -55,7 +55,6 @@ export class SearchFilterComponent implements OnInit {
 
   events: EventSearchResultDto[] = [];
   performances: PerformanceResultDto[] = [];
-
   allEventsCache: EventSearchResultDto[] = [];
 
   loading = false;
@@ -265,11 +264,25 @@ export class SearchFilterComponent implements OnInit {
     return e?.organizationName ?? '';
   }
 
+  getEventCategory(eventName: string): string {
+    const e = this.allEventsCache.find(
+      (x) => (x.title ?? '').toLowerCase() === (eventName ?? '').toLowerCase()
+    );
+    return (e as any)?.category ?? '';
+  }
+
+  backgroundImageUrl(imageUrl: string): string | null {
+    if (!imageUrl) return null;
+    if (imageUrl.startsWith('/media/')) return imageUrl;
+    return '/media/' + imageUrl;
+  }
+
   goToPerformanceTickets(perf: PerformanceResultDto) {
     this.router.navigate(['/seatmap', perf.performanceId]);
   }
 
   protected readonly String = String;
+  protected readonly HTMLInputElement = HTMLInputElement;
 
   private runSearchWithCriteria(): void {
     this.loading = true;
@@ -293,15 +306,11 @@ export class SearchFilterComponent implements OnInit {
     const hasPriceFilter = this.activeFilters.has('PRICE') && (minPrice != null || maxPrice != null);
 
     if (this.primaryMode === 'EVENTS') {
-      // If only query+category -> use backend paging (fast).
-      // If TIME/LOCATION/PRICE -> need intersection via performances/by-event-ids -> local paging.
-
       const needsIntersection = hasTimeFilter || hasLocationFilter || hasPriceFilter;
 
       if (!needsIntersection) {
-        // Server-side paging, but backend supports only ONE category.
-        // If multiple categories selected, merge pages is not possible correctly with server paging,
-        // so we fall back to "fetch all categories and local paginate".
+        // Server-side paging, backend supports only ONE category.
+        // If multiple categories selected -> fetch all and local paginate.
         if (this.activeFilters.has('CATEGORY') && cats.length > 1) {
           this.fetchEventsForCategoriesAllPages(q, cats).subscribe({
             next: (all) => {
@@ -330,6 +339,7 @@ export class SearchFilterComponent implements OnInit {
             this.events = Array.isArray(page?.content) ? page.content : [];
             this.performances = [];
 
+            // cache for template helpers
             this.allEventsCache = this.events;
 
             this.totalElements = Number.isFinite(page?.totalElements) ? page.totalElements : this.events.length;
@@ -351,12 +361,11 @@ export class SearchFilterComponent implements OnInit {
         return;
       }
 
-      // Intersection path (correct filtering for TIME/LOCATION/PRICE)
-      // 1) Fetch ALL matching events (query + category selections) across all pages
-      // 2) Call performancesByEventIds with filters
-      // 3) Keep only events with at least one performance
-      // 4) Local paginate
-
+      // Intersection path:
+      // 1) fetch all events for query (+ category selections)
+      // 2) fetch performances by eventIds with filters
+      // 3) keep events that have performances
+      // 4) local paginate
       this.fetchEventsForCategoriesAllPages(q, this.activeFilters.has('CATEGORY') ? cats : []).pipe(
         switchMap((eventsAll) => {
           const eventsUnique = this.uniqueEventsById(eventsAll);
@@ -407,11 +416,9 @@ export class SearchFilterComponent implements OnInit {
     }
 
     // PERFORMANCES MODE
-    // Correct filtering (category/time/location/price) without changing backend:
-    // - get all events by query (+ category selections) to get eventIds
-    // - call /performances/by-event-ids with filters
-    // - local paginate (backend endpoint returns List)
-
+    // - fetch all events for query (+ categories) to get ids
+    // - performances by ids with filters
+    // - local paginate
     this.fetchEventsForCategoriesAllPages(q, this.activeFilters.has('CATEGORY') ? cats : []).pipe(
       switchMap((eventsAll) => {
         const eventsUnique = this.uniqueEventsById(eventsAll);
@@ -441,7 +448,6 @@ export class SearchFilterComponent implements OnInit {
       next: (allPerfs: PerformanceResultDto[]) => {
         const list = Array.isArray(allPerfs) ? allPerfs : [];
 
-        // Stable sort for grouping output
         const norm = (s?: string) => (s ?? '').toLowerCase().trim().replace(/\s+/g, ' ');
         list.sort(
           (a, b) =>
@@ -469,7 +475,6 @@ export class SearchFilterComponent implements OnInit {
     // If no categories selected -> fetch all pages once.
     // If one category -> fetch all pages for that category.
     // If multiple categories -> fetch all pages per category and merge.
-
     const cats = (categories ?? []).filter(Boolean);
 
     if (!cats.length) {

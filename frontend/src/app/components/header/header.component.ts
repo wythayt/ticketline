@@ -46,7 +46,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   onCartClick(): void {
     if (!this.authService.isLoggedIn()) {
-      this.router.navigate(['/cart']);
+      this.notify.loginToGetAccess("Please log in to access your cart.");
       return;
     }
 
@@ -79,6 +79,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.authService.logoutUser();
     this.notify.info('You have been signed out.');
     this.router.navigate(['/'], {replaceUrl: true});
+  }
+
+  onJournalClick(): void {
+    if (!this.authService.isLoggedIn()) {
+      this.notify.loginToGetAccess("Please log in to access your journal.");
+      return;
+    }
+    this.router.navigate(['/journal/purchased']);
   }
 
 }

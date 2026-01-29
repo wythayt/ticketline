@@ -288,6 +288,41 @@
 
   </div>
 
+  <!-- Pagination -->
+  <div
+    class="search-pagination"
+    *ngIf="!loading && !error
+    && totalPages > 1
+    && (
+      (primaryMode === 'EVENTS' && events.length > 0) ||
+      (primaryMode === 'PERFORMANCES' && performances.length > 0)
+    )"
+  >
+    <button
+      type="button"
+      class="search-pagination__btn search-pagination__btn--prev"
+      (click)="prevPage()"
+      [disabled]="pageIndex === 0"
+      aria-label="Previous page"
+    >
+      ‹ Previous
+    </button>
+
+    <span class="search-pagination__info">
+    Page {{ pageIndex + 1 }} of {{ totalPages }}
+  </span>
+
+    <button
+      type="button"
+      class="search-pagination__btn search-pagination__btn--next"
+      (click)="nextPage()"
+      [disabled]="pageIndex + 1 >= totalPages"
+      aria-label="Next page"
+    >
+      Next ›
+    </button>
+  </div>
+
 
 
 

@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -43,7 +45,7 @@ class SearchEndpointTest {
             .thenReturn(List.of(new OrganizationResultDto("Live Nation")));
 
         mockMvc.perform(get("/api/search/organizations")
-                            .param("query", "live"))
+                .param("query", "live"))
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
             .andExpect(jsonPath("$[0].organizationName").value("Live Nation"));
@@ -72,7 +74,7 @@ class SearchEndpointTest {
             .thenReturn(List.of(new EventDto(1L, "Rock", "Desc", "img", 90L, "Org", EventCategory.CONCERT)));
 
         mockMvc.perform(get("/api/search/events/category")
-                            .param("category", "CONCERT"))
+                .param("category", "CONCERT"))
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
             .andExpect(jsonPath("$[0].id").value(1))
@@ -84,7 +86,7 @@ class SearchEndpointTest {
     @Test
     void filterEventsByCategory_invalidEnum_returns400() throws Exception {
         mockMvc.perform(get("/api/search/events/category")
-                            .param("category", "NOT_A_CATEGORY"))
+                .param("category", "NOT_A_CATEGORY"))
             .andExpect(status().isBadRequest());
     }
 
@@ -104,20 +106,20 @@ class SearchEndpointTest {
 
     @Test
     void getEventsByOrganization_blankOrganizationName_returns404() throws Exception {
-        // path variable cannot be empty, normal is 404
         mockMvc.perform(get("/api/search/organizations//events"))
             .andExpect(status().is4xxClientError());
     }
 
     // GET /locations
+
     @Test
     void searchLocations_returns200AndJsonArray() throws Exception {
         when(searchService.searchLocations("Vienna", "Stad"))
             .thenReturn(List.of(new LocationResultDto("Vienna", "Stadthalle")));
 
         mockMvc.perform(get("/api/search/locations")
-                            .param("city", "Vienna")
-                            .param("venue", "Stad"))
+                .param("city", "Vienna")
+                .param("venue", "Stad"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].city").value("Vienna"))
             .andExpect(jsonPath("$[0].venue").value("Stadthalle"));
@@ -149,8 +151,8 @@ class SearchEndpointTest {
             .thenReturn(List.of(dto));
 
         mockMvc.perform(get("/api/search/locations/performances")
-                            .param("city", "Vienna")
-                            .param("venue", "Stadthalle"))
+                .param("city", "Vienna")
+                .param("venue", "Stadthalle"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].performanceId").value(1));
 
@@ -160,13 +162,14 @@ class SearchEndpointTest {
     @Test
     void getPerformancesByLocation_missingVenue_returns400() throws Exception {
         mockMvc.perform(get("/api/search/locations/performances")
-                            .param("city", "Vienna"))
+                .param("city", "Vienna"))
             .andExpect(status().isBadRequest());
     }
 
-    // POST /events  (EventSearchDto in body)
+    // POST /events  (EventSearchDto in body)  -> Page<EventSearchResultDto>
+
     @Test
-    void searchEvents_postCriteria_returns200AndJsonArray() throws Exception {
+    void searchEvents_postCriteria_returns200AndJsonPage() throws Exception {
         EventSearchDto criteria = new EventSearchDto();
         criteria.setQuery("rock");
         criteria.setCategory(EventCategory.CONCERT);
@@ -180,26 +183,30 @@ class SearchEndpointTest {
         dto.setCategory(EventCategory.CONCERT);
         dto.setFromPrice(20.0);
 
-        when(searchService.searchEvents(any(EventSearchDto.class)))
-            .thenReturn(List.of(dto));
+        PageRequest pr = PageRequest.of(0, 12);
+
+        when(searchService.searchEvents(any(EventSearchDto.class), any(PageRequest.class)))
+            .thenReturn(new PageImpl<>(List.of(dto), pr, 1));
 
         mockMvc.perform(post("/api/search/events")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(criteria)))
+                .param("page", "0")
+                .param("size", "12")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(criteria)))
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-            .andExpect(jsonPath("$[0].title").value("Rock"))
-            .andExpect(jsonPath("$[0].fromPrice").value(20.0));
+            .andExpect(jsonPath("$.content[0].title").value("Rock"))
+            .andExpect(jsonPath("$.content[0].fromPrice").value(20.0))
+            .andExpect(jsonPath("$.totalElements").value(1));
 
-        verify(searchService).searchEvents(any(EventSearchDto.class));
+        verify(searchService).searchEvents(any(EventSearchDto.class), eq(pr));
     }
-
 
     @Test
     void searchEvents_invalidJson_returns400() throws Exception {
         mockMvc.perform(post("/api/search/events")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{not-valid-json"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{not-valid-json"))
             .andExpect(status().isBadRequest());
     }
 
@@ -225,37 +232,42 @@ class SearchEndpointTest {
             .andExpect(status().isBadRequest());
     }
 
-    // POST /performances  (PerformanceSearchDto in body)
+    // POST /performances  (PerformanceSearchDto in body) -> Page<PerformanceResultDto>
+
     @Test
-    void searchPerformances_postCriteria_returns200() throws Exception {
+    void searchPerformances_postCriteria_returns200AndJsonPage() throws Exception {
         PerformanceSearchDto criteria = new PerformanceSearchDto();
         criteria.setQuery("vien");
 
         PerformanceResultDto dto = new PerformanceResultDto();
         dto.setPerformanceId(1L);
 
-        when(searchService.searchPerformances(any(PerformanceSearchDto.class)))
-            .thenReturn(List.of(dto));
+        PageRequest pr = PageRequest.of(0, 12);
+
+        when(searchService.searchPerformances(any(PerformanceSearchDto.class), any(PageRequest.class)))
+            .thenReturn(new PageImpl<>(List.of(dto), pr, 1));
 
         mockMvc.perform(post("/api/search/performances")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(criteria)))
+                .param("page", "0")
+                .param("size", "12")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(criteria)))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$[0].performanceId").value(1));
+            .andExpect(jsonPath("$.content[0].performanceId").value(1))
+            .andExpect(jsonPath("$.totalElements").value(1));
 
-        verify(searchService).searchPerformances(any(PerformanceSearchDto.class));
+        verify(searchService).searchPerformances(any(PerformanceSearchDto.class), eq(pr));
     }
 
     @Test
     void searchPerformances_invalidJson_returns400() throws Exception {
         mockMvc.perform(post("/api/search/performances")
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{oops"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{oops"))
             .andExpect(status().isBadRequest());
     }
 
     // GET /performances/price?minPrice&maxPrice
-    // -------------------------
 
     @Test
     void filterPerformancesByPrice_returns200() throws Exception {
@@ -266,8 +278,8 @@ class SearchEndpointTest {
             .thenReturn(List.of(dto));
 
         mockMvc.perform(get("/api/search/performances/price")
-                            .param("minPrice", "10")
-                            .param("maxPrice", "50"))
+                .param("minPrice", "10")
+                .param("maxPrice", "50"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].performanceId").value(1));
 
@@ -277,14 +289,13 @@ class SearchEndpointTest {
     @Test
     void filterPerformancesByPrice_invalidNumber_returns400() throws Exception {
         mockMvc.perform(get("/api/search/performances/price")
-                            .param("minPrice", "abc")
-                            .param("maxPrice", "50"))
+                .param("minPrice", "abc")
+                .param("maxPrice", "50"))
             .andExpect(status().isBadRequest());
     }
 
     @Test
     void performancesByEventIds_endpointExists_returns200() throws Exception {
-        // given
         PerformancesByEventIdsRequest req = new PerformancesByEventIdsRequest();
         req.setEventIds(List.of(10L, 20L));
         req.setDate("2026-01-18");
@@ -306,18 +317,16 @@ class SearchEndpointTest {
 
         when(searchService.performancesByEventIds(any())).thenReturn(List.of(dto));
 
-        // when/then
-        mockMvc.perform(
-                post("/api/search/performances/by-event-ids")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(req))
-            )
+        mockMvc.perform(post("/api/search/performances/by-event-ids")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(req)))
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
             .andExpect(jsonPath("$[0].performanceId").value(777))
             .andExpect(jsonPath("$[0].eventName").value("Festival Live"));
 
-        verify(searchService, times(1)).performancesByEventIds(any(PerformancesByEventIdsRequest.class));
+        verify(searchService, times(1))
+            .performancesByEventIds(any(PerformancesByEventIdsRequest.class));
     }
 
     @Test
@@ -327,11 +336,9 @@ class SearchEndpointTest {
 
         when(searchService.performancesByEventIds(any())).thenReturn(List.of());
 
-        mockMvc.perform(
-                post("/api/search/performances/by-event-ids")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsString(req))
-            )
+        mockMvc.perform(post("/api/search/performances/by-event-ids")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(req)))
             .andExpect(status().isOk());
 
         ArgumentCaptor<PerformancesByEventIdsRequest> captor =

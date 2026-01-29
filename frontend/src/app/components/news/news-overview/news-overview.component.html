@@ -59,9 +59,9 @@
     </button>
   </div>
 
-  <!-- Pagination controls (only for authenticated users with multiple pages) -->
+  <!-- Pagination controls (shown for guests and authenticated users if multiple pages exist) -->
   <div
-    *ngIf="!loading && !error && isAuthenticated && totalPages > 1"
+    *ngIf="!loading && !error && totalPages > 1"
     class="news-page__pagination"
   >
     <button

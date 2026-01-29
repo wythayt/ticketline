@@ -497,28 +497,10 @@ export class SearchFilterComponent implements OnInit {
     this.router.navigate(['/seatmap', perf.performanceId]);
   }
 
-  private fetchEventsCacheForQuery(q: string) {
-    return this.searchService.searchEvents({ query: q }).pipe(
-      tap((events) => this.allEventsCache = events ?? []),
-      catchError((e) => {
-        console.error(e);
-        this.allEventsCache = [];
-        return of([] as EventSearchResultDto[]);
-      })
-    );
-  }
-
   private norm(s?: string): string {
     return (s ?? '').toLowerCase().trim().replace(/\s+/g, ' ');
   }
 
-  private buildCategoryMap(events: any[]): Map<string, string> {
-    const m = new Map<string, string>();
-    for (const e of events ?? []) {
-      m.set(this.norm(e?.title), (e?.category ?? '').toString());
-    }
-    return m;
-  }
 
   private persistStateToUrl(replace = true) {
     const v = this.form.getRawValue();

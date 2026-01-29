@@ -16,7 +16,12 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { HighlightPipe } from '../../pipes/highlight.pipe';
-import { SearchService, Page, EventSearchResultDto, PerformancesByEventIdsRequest } from '../../services/search.service';
+import {
+  SearchService,
+  Page,
+  EventSearchResultDto,
+  PerformancesByEventIdsRequest,
+} from '../../services/search.service';
 
 type PrimaryMode = 'EVENTS' | 'PERFORMANCES';
 type FilterKey = 'PRICE' | 'CATEGORY' | 'LOCATION' | 'TIME';
@@ -45,10 +50,10 @@ export interface PerformanceResultDto {
   styleUrls: ['./search-filter.component.scss'],
 })
 export class SearchFilterComponent implements OnInit {
-  private destroyRef = inject(DestroyRef);
+  private readonly destroyRef = inject(DestroyRef);
 
   primaryMode: PrimaryMode = 'EVENTS';
-  private primaryMode$ = new BehaviorSubject<PrimaryMode>(this.primaryMode);
+  private readonly primaryMode$ = new BehaviorSubject<PrimaryMode>(this.primaryMode);
 
   showAdvancedFilters = false;
   activeFilters = new Set<FilterKey>();
@@ -97,13 +102,12 @@ export class SearchFilterComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // URL -> state -> search (single source of truth)
+    // URL -> state -> search
     this.route.queryParamMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((pm) => {
         const nextMode = (pm.get('mode') as PrimaryMode) ?? 'EVENTS';
         const modeChanged = nextMode !== this.primaryMode;
-
         this.primaryMode = nextMode;
         if (modeChanged) this.primaryMode$.next(nextMode);
 
@@ -144,7 +148,7 @@ export class SearchFilterComponent implements OnInit {
         this.runSearchWithCriteria();
       });
 
-    // Live query changes -> update URL only (no direct search)
+    // Live query changes -> update URL only (URL triggers real search)
     const liveQuery$ = this.form.controls.query.valueChanges.pipe(
       startWith(this.form.controls.query.value),
       map((v) => (v ?? '').trim()),
@@ -161,6 +165,7 @@ export class SearchFilterComponent implements OnInit {
       });
   }
 
+  // UI handlers
   setPrimaryMode(m: PrimaryMode) {
     if (m === this.primaryMode) return;
     this.primaryMode = m;
@@ -173,7 +178,17 @@ export class SearchFilterComponent implements OnInit {
     this.showAdvancedFilters = !this.showAdvancedFilters;
   }
 
+  toggleFilter(f: FilterKey) {
+    if (this.activeFilters.has(f)) this.activeFilters.delete(f);
+    else this.activeFilters.add(f);
+  }
+
   submit() {
+    this.pageIndex = 0;
+    this.persistStateToUrl();
+  }
+
+  applyFilters() {
     this.pageIndex = 0;
     this.persistStateToUrl();
   }
@@ -189,11 +204,6 @@ export class SearchFilterComponent implements OnInit {
       date: '',
       time: '',
     });
-    this.pageIndex = 0;
-    this.persistStateToUrl();
-  }
-
-  applyFilters() {
     this.pageIndex = 0;
     this.persistStateToUrl();
   }
@@ -219,9 +229,13 @@ export class SearchFilterComponent implements OnInit {
     this.persistStateToUrl(true);
   }
 
-  toggleFilter(f: FilterKey) {
-    if (this.activeFilters.has(f)) this.activeFilters.delete(f);
-    else this.activeFilters.add(f);
+  onCategoryToggle(category: string, checked: boolean) {
+    const current = this.form.controls.categories.value ?? [];
+    if (checked) {
+      if (!current.includes(category)) this.form.controls.categories.setValue([...current, category]);
+    } else {
+      this.form.controls.categories.setValue(current.filter((c) => c !== category));
+    }
   }
 
   prevPage(): void {
@@ -236,15 +250,7 @@ export class SearchFilterComponent implements OnInit {
     this.persistStateToUrl(true);
   }
 
-  onCategoryToggle(category: string, checked: boolean) {
-    const current = this.form.controls.categories.value ?? [];
-    if (checked) {
-      if (!current.includes(category)) this.form.controls.categories.setValue([...current, category]);
-    } else {
-      this.form.controls.categories.setValue(current.filter((c) => c !== category));
-    }
-  }
-
+  // Template helpers
   formatTime(t?: string): string {
     if (!t) return '';
     return t.length >= 5 ? t.slice(0, 5) : t;
@@ -264,13 +270,6 @@ export class SearchFilterComponent implements OnInit {
     return e?.organizationName ?? '';
   }
 
-  getEventCategory(eventName: string): string {
-    const e = this.allEventsCache.find(
-      (x) => (x.title ?? '').toLowerCase() === (eventName ?? '').toLowerCase()
-    );
-    return (e as any)?.category ?? '';
-  }
-
   backgroundImageUrl(imageUrl: string): string | null {
     if (!imageUrl) return null;
     if (imageUrl.startsWith('/media/')) return imageUrl;
@@ -282,8 +281,8 @@ export class SearchFilterComponent implements OnInit {
   }
 
   protected readonly String = String;
-  protected readonly HTMLInputElement = HTMLInputElement;
 
+  // Core logic
   private runSearchWithCriteria(): void {
     this.loading = true;
     this.error = null;
@@ -305,12 +304,23 @@ export class SearchFilterComponent implements OnInit {
     const hasLocationFilter = this.activeFilters.has('LOCATION') && (!!city || !!venue);
     const hasPriceFilter = this.activeFilters.has('PRICE') && (minPrice != null || maxPrice != null);
 
+    // ✅ локальная страховка по цене (чтобы не проскакивало даже если бэк косячит)
+    const inRange = (p?: number) => {
+      if (p == null || Number.isNaN(p)) return false;
+      if (minPrice != null && p < minPrice) return false;
+      if (maxPrice != null && p > maxPrice) return false;
+      return true;
+    };
+
+    // =========================
+    // EVENTS MODE
+    // =========================
     if (this.primaryMode === 'EVENTS') {
       const needsIntersection = hasTimeFilter || hasLocationFilter || hasPriceFilter;
 
+      // 1) простой режим: только query (+ возможно category)
       if (!needsIntersection) {
-        // Server-side paging, backend supports only ONE category.
-        // If multiple categories selected -> fetch all and local paginate.
+        // backend supports only ONE category; multi => local fallback
         if (this.activeFilters.has('CATEGORY') && cats.length > 1) {
           this.fetchEventsForCategoriesAllPages(q, cats).subscribe({
             next: (all) => {
@@ -318,28 +328,19 @@ export class SearchFilterComponent implements OnInit {
               this.applyLocalEventsPage(unique);
               this.loading = false;
             },
-            error: (e) => {
-              console.error(e);
-              this.error = 'Search failed';
-              this.loading = false;
-              this.totalElements = 0;
-              this.totalPages = 1;
-            },
+            error: (e) => this.fail(e),
           });
           return;
         }
 
         const criteria: any = { query: q };
-        if (this.activeFilters.has('CATEGORY') && cats.length === 1) {
-          criteria.category = cats[0];
-        }
+        if (this.activeFilters.has('CATEGORY') && cats.length === 1) criteria.category = cats[0];
 
         this.searchService.searchEvents(criteria, this.pageIndex, this.pageSize).subscribe({
           next: (page: Page<EventSearchResultDto>) => {
             this.events = Array.isArray(page?.content) ? page.content : [];
             this.performances = [];
 
-            // cache for template helpers
             this.allEventsCache = this.events;
 
             this.totalElements = Number.isFinite(page?.totalElements) ? page.totalElements : this.events.length;
@@ -349,30 +350,20 @@ export class SearchFilterComponent implements OnInit {
 
             this.loading = false;
           },
-          error: (e) => {
-            console.error(e);
-            this.error = 'Search failed';
-            this.loading = false;
-            this.totalElements = 0;
-            this.totalPages = 1;
-          },
+          error: (e) => this.fail(e),
         });
 
         return;
       }
 
-      // Intersection path:
-      // 1) fetch all events for query (+ category selections)
-      // 2) fetch performances by eventIds with filters
-      // 3) keep events that have performances
-      // 4) local paginate
+      // 2) intersection mode: events -> performances/by-event-ids -> events filtered -> local paginate
       this.fetchEventsForCategoriesAllPages(q, this.activeFilters.has('CATEGORY') ? cats : []).pipe(
         switchMap((eventsAll) => {
           const eventsUnique = this.uniqueEventsById(eventsAll);
           this.allEventsCache = eventsUnique;
 
           const eventIds = eventsUnique.map((e) => e.id).filter((id) => id != null);
-          if (!eventIds.length) return of({ eventsFiltered: [] as EventSearchResultDto[] });
+          if (!eventIds.length) return of([] as EventSearchResultDto[]);
 
           const body: PerformancesByEventIdsRequest = { eventIds };
 
@@ -391,34 +382,31 @@ export class SearchFilterComponent implements OnInit {
 
           return this.searchService.searchPerformancesByEventIds(body).pipe(
             map((perfs) => {
-              const ids = new Set((perfs ?? []).map((p: any) => p.eventId));
-              const filtered = eventsUnique.filter((e) => ids.has(e.id));
-              return { eventsFiltered: filtered };
+              let list = (perfs ?? []) as PerformanceResultDto[];
+
+              // ✅ страховка как в develop (если бэк игнорит min/max)
+              if (hasPriceFilter) list = list.filter((p) => inRange(p.fromPrice));
+
+              const ids = new Set(list.map((p) => p.eventId));
+              return eventsUnique.filter((e) => ids.has(e.id));
             })
           );
         })
       ).subscribe({
-        next: ({ eventsFiltered }) => {
+        next: (eventsFiltered) => {
           this.applyLocalEventsPage(eventsFiltered);
           this.performances = [];
           this.loading = false;
         },
-        error: (e) => {
-          console.error(e);
-          this.error = 'Search failed';
-          this.loading = false;
-          this.totalElements = 0;
-          this.totalPages = 1;
-        },
+        error: (e) => this.fail(e),
       });
 
       return;
     }
 
+    // =========================
     // PERFORMANCES MODE
-    // - fetch all events for query (+ categories) to get ids
-    // - performances by ids with filters
-    // - local paginate
+    // =========================
     this.fetchEventsForCategoriesAllPages(q, this.activeFilters.has('CATEGORY') ? cats : []).pipe(
       switchMap((eventsAll) => {
         const eventsUnique = this.uniqueEventsById(eventsAll);
@@ -446,8 +434,12 @@ export class SearchFilterComponent implements OnInit {
       })
     ).subscribe({
       next: (allPerfs: PerformanceResultDto[]) => {
-        const list = Array.isArray(allPerfs) ? allPerfs : [];
+        let list = Array.isArray(allPerfs) ? allPerfs : [];
 
+        // ✅ страховка по цене
+        if (hasPriceFilter) list = list.filter((p) => inRange(p.fromPrice));
+
+        // сортировка для группировки
         const norm = (s?: string) => (s ?? '').toLowerCase().trim().replace(/\s+/g, ' ');
         list.sort(
           (a, b) =>
@@ -460,33 +452,28 @@ export class SearchFilterComponent implements OnInit {
         this.events = [];
         this.loading = false;
       },
-      error: (e) => {
-        console.error(e);
-        this.error = 'Search failed';
-        this.loading = false;
-        this.totalElements = 0;
-        this.totalPages = 1;
-      },
+      error: (e) => this.fail(e),
     });
   }
 
-  private fetchEventsForCategoriesAllPages(query: string, categories: string[]) {
-    // Backend supports ONE category in EventSearchDto.
-    // If no categories selected -> fetch all pages once.
-    // If one category -> fetch all pages for that category.
-    // If multiple categories -> fetch all pages per category and merge.
-    const cats = (categories ?? []).filter(Boolean);
+  private fail(e: any) {
+    console.error(e);
+    this.error = 'Search failed';
+    this.loading = false;
+    this.totalElements = 0;
+    this.totalPages = 1;
+  }
 
-    if (!cats.length) {
-      return this.fetchAllEventPages({ query });
-    }
+  // Fetch helpers
+  private fetchEventsForCategoriesAllPages(query: string, categories: string[]) {
+    const cats = (categories ?? []).filter(Boolean);
+    if (!cats.length) return this.fetchAllEventPages({ query });
 
     const calls = cats.map((c) => this.fetchAllEventPages({ query, category: c }));
     return forkJoin(calls).pipe(map((chunks) => chunks.flat()));
   }
 
   private fetchAllEventPages(criteria: any) {
-    // Fetch first page to know totalPages, then fetch remaining pages and concat.
     const pageSize = 200;
 
     return this.searchService.searchEvents(criteria, 0, pageSize).pipe(
@@ -529,6 +516,7 @@ export class SearchFilterComponent implements OnInit {
     if (this.pageIndex >= this.totalPages) {
       this.pageIndex = this.totalPages - 1;
       this.persistStateToUrl(true);
+      return;
     }
 
     const start = this.pageIndex * this.pageSize;
@@ -547,6 +535,7 @@ export class SearchFilterComponent implements OnInit {
     if (this.pageIndex >= this.totalPages) {
       this.pageIndex = this.totalPages - 1;
       this.persistStateToUrl(true);
+      return;
     }
 
     const start = this.pageIndex * this.pageSize;

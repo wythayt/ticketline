@@ -20,25 +20,26 @@
       </button>
     </form>
 
-    <!-- Tabs / modes -->
-    <!-- Primary modes (ALWAYS visible) -->
+    <!-- Primary modes -->
     <div class="modes">
-      <button type="button"
-              class="mode"
-              [class.active]="primaryMode==='EVENTS'"
-              (click)="setPrimaryMode('EVENTS')">
+      <button
+        type="button"
+        class="mode"
+        [class.active]="primaryMode==='EVENTS'"
+        (click)="setPrimaryMode('EVENTS')">
         EVENTS
       </button>
 
-      <button type="button"
-              class="mode"
-              [class.active]="primaryMode==='PERFORMANCES'"
-              (click)="setPrimaryMode('PERFORMANCES')">
+      <button
+        type="button"
+        class="mode"
+        [class.active]="primaryMode==='PERFORMANCES'"
+        (click)="setPrimaryMode('PERFORMANCES')">
         PERFORMANCES
       </button>
     </div>
 
-    <!-- Extra filters (ONLY when filter icon is toggled) -->
+    <!-- Extra filters toggles -->
     <div class="modes extra" *ngIf="showAdvancedFilters">
       <button type="button" class="mode"
               [class.active]="activeFilters.has('PRICE')"
@@ -65,32 +66,27 @@
       </button>
     </div>
 
-
-    <!-- FilterPanel -->
+    <!-- Filter panel -->
     <div class="advanced" *ngIf="showAdvancedFilters">
       <div class="advanced-header">
         <div class="advanced-title">Filters</div>
       </div>
-      <div class="advanced-body">
 
+      <div class="advanced-body">
         <!-- PRICE -->
         <div class="filter-section" *ngIf="activeFilters.has('PRICE')">
           <div class="filter-title">Price</div>
-
           <div class="range-row">
             <label>Min</label>
             <input type="number" class="num" [formControl]="form.controls.minPrice" placeholder="0" />
             <label>Max</label>
             <input type="number" class="num" [formControl]="form.controls.maxPrice" placeholder="200" />
           </div>
-
-
           <div class="hint2">Tip: set min/max and press Apply</div>
         </div>
 
         <!-- CATEGORY -->
-        <div class="filter-section"
-             *ngIf="activeFilters.has('CATEGORY')">
+        <div class="filter-section" *ngIf="activeFilters.has('CATEGORY')">
           <div class="filter-title">Category</div>
 
           <div class="chips">
@@ -101,7 +97,6 @@
                 [checked]="form.controls.categories.value.includes(c)"
                 (change)="onCategoryToggle(c, cb.checked)"
               />
-
               <span>{{ c }}</span>
             </label>
           </div>
@@ -123,8 +118,7 @@
         </div>
 
         <!-- TIME -->
-        <div class="filter-section"
-             *ngIf="activeFilters.has('TIME')">
+        <div class="filter-section" *ngIf="activeFilters.has('TIME')">
           <div class="filter-title">Time</div>
 
           <div class="field-row">
@@ -138,14 +132,12 @@
           </div>
         </div>
 
-        <!-- FOOTER BUTTONS -->
+        <!-- Footer actions -->
         <div class="filter-actions">
           <button type="button" class="btn secondary" (click)="clearFiltersOnly()">Reset filters</button>
           <button type="button" class="btn primary" (click)="applyFilters()">Apply</button>
         </div>
-
       </div>
-
     </div>
   </div>
 </div>
@@ -156,27 +148,22 @@
 
   <div class="empty"
        *ngIf="!loading && !error && (
-       (primaryMode === 'EVENTS' && events.length === 0) ||
-       (primaryMode === 'PERFORMANCES' && performances.length === 0)
-     )">
+         (primaryMode === 'EVENTS' && events.length === 0) ||
+         (primaryMode === 'PERFORMANCES' && performances.length === 0)
+       )">
     No results found
   </div>
 
-  <div class="events-grid" *ngIf="!loading && !error && events.length > 0 && primaryMode==='EVENTS'">
+  <!-- EVENTS -->
+  <div class="events-grid"
+       *ngIf="!loading && !error && primaryMode==='EVENTS' && events.length > 0">
 
-    <!-- keep your card wrapper as <a class="event"> so your CSS stays the same -->
     <a class="event" *ngFor="let e of events" href="javascript:void(0)">
-
-      <!-- Image + hover (like on events page). Only the button navigates. -->
       <div class="thumb" *ngIf="e.image">
         <div class="image-wrapper">
           <img class="image" [src]="backgroundImageUrl(e.image)" alt="" />
-
           <div class="hover-overlay">
-            <button
-              type="button"
-              class="buy-btn"
-              [routerLink]="['/events', e.id]">
+            <button type="button" class="buy-btn" [routerLink]="['/events', e.id]">
               BUY TICKETS
             </button>
           </div>
@@ -186,41 +173,28 @@
       <div class="meta">
         <div class="cat">{{ e.category }}</div>
 
-        <div class="price" *ngIf="e.fromPrice !== null">
+        <div class="price" *ngIf="e.fromPrice !== null && e.fromPrice !== undefined">
           from {{ e.fromPrice | number:'1.0-0' }} €
         </div>
 
-        <div
-          class="title2"
-          [innerHTML]="e.title | highlight:(form.controls.query.value ?? '')">
+        <div class="title2" [innerHTML]="e.title | highlight:(form.controls.query.value ?? '')"></div>
+
+        <div class="desc" *ngIf="e.description"
+             [innerHTML]="String((e.description | slice:0:140)) | highlight:(form.controls.query.value ?? '')">
         </div>
 
-        <div
-          class="desc"
-          *ngIf="e.description"
-          [innerHTML]="String((e.description | slice:0:140)) | highlight:(form.controls.query.value ?? '')">
-        </div>
-
-        <!-- Organization is clickable for filtering (not navigation) -->
-        <button
-          type="button"
-          class="org"
-          *ngIf="e.organizationName"
-          (click)="searchByOrganization(e.organizationName)">
+        <button type="button" class="org" *ngIf="e.organizationName"
+                (click)="searchByOrganization(e.organizationName)">
           By <span [innerHTML]="e.organizationName | highlight:(form.controls.query.value ?? '')"></span>
         </button>
       </div>
-
     </a>
-
   </div>
 
-  <div *ngIf="primaryMode==='PERFORMANCES'">
-
-
+  <!-- PERFORMANCES -->
+  <div *ngIf="!loading && !error && primaryMode==='PERFORMANCES' && performances.length > 0">
     <ng-container *ngFor="let perf of performances; let i = index">
 
-      <!-- EVENT TITLE (shown once per event) -->
       <div class="perf-event-header"
            *ngIf="i === 0 || performances[i - 1].eventName !== perf.eventName">
 
@@ -228,75 +202,54 @@
           <span [innerHTML]="perf.eventName | highlight:(form.controls.query.value ?? '')"></span>
         </h3>
 
-        <div class="performance-event-desc"
-             *ngIf="getEventDescription(perf.eventName)">
-    <span
-      [innerHTML]="
-        String((getEventDescription(perf.eventName) | slice:0:140))
-        | highlight:(form.controls.query.value ?? '')
-      ">
-    </span>
+        <div class="performance-event-desc" *ngIf="getEventDescription(perf.eventName)">
+          <span
+            [innerHTML]="
+              String((getEventDescription(perf.eventName) | slice:0:140))
+              | highlight:(form.controls.query.value ?? '')
+            ">
+          </span>
         </div>
 
-        <button
-          type="button"
-          class="org"
-          *ngIf="getEventOrganization(perf.eventName)"
-          (click)="searchByOrganization(getEventOrganization(perf.eventName))">
+        <button type="button" class="org" *ngIf="getEventOrganization(perf.eventName)"
+                (click)="searchByOrganization(getEventOrganization(perf.eventName))">
           By
-          <span
-            [innerHTML]="getEventOrganization(perf.eventName) | highlight:(form.controls.query.value ?? '')">
-  </span>
+          <span [innerHTML]="getEventOrganization(perf.eventName) | highlight:(form.controls.query.value ?? '')"></span>
         </button>
 
-
-        <div class="perf-price" *ngIf="perf.fromPrice !== null">
+        <div class="perf-price" *ngIf="perf.fromPrice !== null && perf.fromPrice !== undefined">
           from {{ perf.fromPrice | number:'1.0-0' }} €
         </div>
-
       </div>
 
-
-      <!-- PERFORMANCE ROW -->
       <div class="perf-row">
-
-        <!-- DATE -->
         <div class="perf-date">
           <div class="month">{{ perf.date | date:'MMM' | uppercase }}</div>
           <div class="day">{{ perf.date | date:'dd' }}</div>
         </div>
 
-        <!-- INFO -->
         <div class="perf-info">
           <div class="city">{{ perf.city }}</div>
-
-          <div class="details">
-            {{ formatTime(perf.time) }} – {{ perf.venue }}
-          </div>
+          <div class="details">{{ formatTime(perf.time) }} – {{ perf.venue }}</div>
         </div>
 
-        <button
-          class="perf-btn"
-          type="button"
-          (click)="goToPerformanceTickets(perf)">
+        <button class="perf-btn" type="button" (click)="goToPerformanceTickets(perf)">
           BUY TICKETS
         </button>
-
       </div>
 
     </ng-container>
-
   </div>
 
-  <!-- Pagination -->
+  <!-- Pagination (общая для обоих режимов) -->
   <div
     class="search-pagination"
     *ngIf="!loading && !error
-    && totalPages > 1
-    && (
-      (primaryMode === 'EVENTS' && events.length > 0) ||
-      (primaryMode === 'PERFORMANCES' && performances.length > 0)
-    )"
+      && totalPages > 1
+      && (
+        (primaryMode === 'EVENTS' && events.length > 0) ||
+        (primaryMode === 'PERFORMANCES' && performances.length > 0)
+      )"
   >
     <button
       type="button"
@@ -309,8 +262,8 @@
     </button>
 
     <span class="search-pagination__info">
-    Page {{ pageIndex + 1 }} of {{ totalPages }}
-  </span>
+      Page {{ pageIndex + 1 }} of {{ totalPages }}
+    </span>
 
     <button
       type="button"
@@ -322,8 +275,4 @@
       Next ›
     </button>
   </div>
-
-
-
-
 </div>

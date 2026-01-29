@@ -68,6 +68,8 @@ public class SearchEndpoint {
         page = Math.max(page, 0);
         size = (size <= 0) ? 12 : size;
 
+        // NOTE: Pagination is applied in-memory in SearchServiceImpl (dev-like behavior),
+        // but the API still returns a Page so the frontend can keep its pagination UI.
         return searchService.searchEvents(criteria, PageRequest.of(page, size));
     }
 

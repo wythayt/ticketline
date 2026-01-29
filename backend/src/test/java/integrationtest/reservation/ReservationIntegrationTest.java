@@ -1,6 +1,7 @@
 package integrationtest.reservation;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -85,9 +86,13 @@ class ReservationIntegrationTest {
         mockMvc.perform(post("/api/cart/reserveTickets"))
             .andExpect(status().isOk());
 
-        mockMvc.perform(get("/api/journal/reservations"))
+        mockMvc.perform(
+                get("/api/journal/reservations")
+                    .param("page", "0")
+                    .param("size", "10")
+            )
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.length()").value(1));
+            .andExpect(jsonPath("$.content.length()").value(1));
     }
 
     @Test
@@ -165,19 +170,32 @@ class ReservationIntegrationTest {
                 .param("ticketId", String.valueOf(ticketId))
         ).andExpect(status().isOk());
 
-        mockMvc.perform(get("/api/journal/reservations"))
+        mockMvc.perform(
+                get("/api/journal/reservations")
+                    .param("page", "0")
+                    .param("size", "10")
+            )
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.length()").value(0));
+            .andExpect(jsonPath("$.content.length()").value(0));
     }
 
     private long fetchReservedTicketId() throws Exception {
-        MvcResult result = mockMvc.perform(get("/api/journal/reservations"))
+        MvcResult result = mockMvc.perform(
+                get("/api/journal/reservations")
+                    .param("page", "0")
+                    .param("size", "10")
+            )
             .andExpect(status().isOk())
             .andReturn();
-        List<JournalTicketDto> tickets = objectMapper.readValue(
-            result.getResponse().getContentAsString(),
+
+        JsonNode root = objectMapper.readTree(result.getResponse().getContentAsString());
+        JsonNode content = root.get("content");
+
+        List<JournalTicketDto> tickets = objectMapper.convertValue(
+            content,
             new TypeReference<List<JournalTicketDto>>() {}
         );
+
         assertThat(tickets).isNotEmpty();
         return tickets.getFirst().id();
     }

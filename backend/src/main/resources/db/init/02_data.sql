@@ -99,7 +99,7 @@ SELECT
     activation_pending,
     reword_point AS reword_points,
     FALSE AS deleted
-FROM CSVREAD('/storage/testData/users.csv', NULL, 'fieldSeparator=; charset=UTF-8');
+FROM CSVREAD('classpath:testData/users.csv', NULL, 'fieldSeparator=; charset=UTF-8');
 
 MERGE INTO event (
                   event_id,
@@ -118,13 +118,14 @@ MERGE INTO event (
         ORGANIZATION_NAME   AS organization_name,
         TITLE               AS title
     FROM CSVREAD(
-        '/storage/testData/events.csv',
+        'classpath:testData/events.csv',
         NULL,
         'fieldSeparator=, charset=UTF-8'
          );
 
 MERGE INTO performance (
                         performance_id,
+                        event_id,
                         city,
                         venue,
                         date,
@@ -133,12 +134,13 @@ MERGE INTO performance (
     KEY (performance_id)
     SELECT
         PERFORMANCE_ID                                            AS performance_id,
+        1                                                         AS event_id,
         CITY                                                      AS city,
         VENUE                                                     AS venue,
         CAST(PARSEDATETIME("DATE", 'yyyy/MM/dd') AS DATE)          AS date,
         CAST(PARSEDATETIME("TIME", 'H:mm:ss') AS TIME)             AS time
     FROM CSVREAD(
-        '/storage/testData/performances.csv',
+        'classpath:testData/performances.csv',
         NULL,
         'fieldSeparator=, charset=UTF-8'
          );

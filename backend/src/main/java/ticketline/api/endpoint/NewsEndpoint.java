@@ -1,7 +1,6 @@
 package ticketline.api.endpoint;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -12,11 +11,9 @@ import org.springframework.web.multipart.MultipartFile;
 import ticketline.api.dto.admin.CreateNewsRequestDto;
 import ticketline.api.dto.news.NewsDetailDto;
 import ticketline.api.dto.news.NewsSummaryDto;
+import ticketline.application.news.NewsService;
 import ticketline.application.security.AuthenticatedUser;
 import ticketline.application.security.CurrentUserProvider;
-import ticketline.application.news.NewsService;
-
-import java.util.List;
 
 /**
  * REST endpoint for news operations.
@@ -24,6 +21,9 @@ import java.util.List;
 @RestController
 @RequestMapping("/api")
 public class NewsEndpoint {
+
+    private static final int DEFAULT_PAGE_SIZE = 5;
+    private static final int MAX_PAGE_SIZE = 200;
 
     private final NewsService newsService;
     private final CurrentUserProvider currentUserProvider;
@@ -36,12 +36,28 @@ public class NewsEndpoint {
     /**
      * Public list of news (no user-specific read/unread).
      * Accessible without authentication.
+     * <p>
+     * Supports pagination via "page" and "size" query parameters.
      *
-     * @return list of public news summaries
+     * @param page zero-based page index (optional, default 0)
+     * @param size page size (optional, default 5)
+     * @return page of public news summaries
      */
     @GetMapping("/news")
-    public ResponseEntity<List<NewsSummaryDto>> getPublicNews() {
-        List<NewsSummaryDto> result = newsService.findPublic();
+    public ResponseEntity<Page<NewsSummaryDto>> getPublicNews(
+        @RequestParam(name = "page", defaultValue = "0") int page,
+        @RequestParam(name = "size", defaultValue = "" + DEFAULT_PAGE_SIZE) int size
+    ) {
+        int safePage = sanitizePage(page);
+        int safeSize = sanitizeSize(size, DEFAULT_PAGE_SIZE);
+
+        PageRequest pageable = PageRequest.of(
+            safePage,
+            safeSize,
+            Sort.by(Sort.Direction.DESC, "publicationDate")
+        );
+
+        Page<NewsSummaryDto> result = newsService.findPublic(pageable);
         return ResponseEntity.ok(result);
     }
 
@@ -67,44 +83,29 @@ public class NewsEndpoint {
      * Returns unread (current) news for the authenticated user.
      * <p>
      * Supports pagination via "page" and "size" query parameters.
-     * Pagination is applied in-memory on the list returned by the service.
+     * Pagination is applied in the database.
      *
      * @param page zero-based page index (optional, default 0)
-     * @param size page size (optional, default 50)
+     * @param size page size (optional, default 5)
      * @return page of unread news summaries for the requested page
      */
     @GetMapping("/news/current")
     public ResponseEntity<Page<NewsSummaryDto>> getCurrent(
         @RequestParam(name = "page", defaultValue = "0") int page,
-        @RequestParam(name = "size", defaultValue = "50") int size) {
-
-        // basic defensive checks
-        if (page < 0) {
-            page = 0;
-        }
-        if (size <= 0) {
-            size = 50;
-        }
+        @RequestParam(name = "size", defaultValue = "" + DEFAULT_PAGE_SIZE) int size
+    ) {
+        int safePage = sanitizePage(page);
+        int safeSize = sanitizeSize(size, DEFAULT_PAGE_SIZE);
 
         AuthenticatedUser user = currentUserProvider.get();
-        List<NewsSummaryDto> allUnread = newsService.findUnreadByUser(user.getEmail());
 
-        int fromIndex = page * size;
-        if (fromIndex >= allUnread.size()) {
-            // requested page is out of range -> return empty page
-            PageRequest pageable = PageRequest.of(page, size);
-            Page<NewsSummaryDto> emptyPage =
-                new PageImpl<>(List.of(), pageable, allUnread.size());
-            return ResponseEntity.ok(emptyPage);
-        }
+        PageRequest pageable = PageRequest.of(
+            safePage,
+            safeSize,
+            Sort.by(Sort.Direction.DESC, "publicationDate")
+        );
 
-        int toIndex = Math.min(fromIndex + size, allUnread.size());
-        List<NewsSummaryDto> slice = allUnread.subList(fromIndex, toIndex);
-
-        PageRequest pageable = PageRequest.of(page, size);
-        Page<NewsSummaryDto> result =
-            new PageImpl<>(slice, pageable, allUnread.size());
-
+        Page<NewsSummaryDto> result = newsService.findUnreadByUser(user.getEmail(), pageable);
         return ResponseEntity.ok(result);
     }
 
@@ -114,26 +115,22 @@ public class NewsEndpoint {
      * Supports pagination via "page" and "size" query parameters.
      *
      * @param page zero-based page index (optional, default 0)
-     * @param size page size (optional, default 50)
+     * @param size page size (optional, default 5)
      * @return page of read news summaries for the given user
      */
     @GetMapping("/news/past")
     public ResponseEntity<Page<NewsSummaryDto>> getPast(
         @RequestParam(name = "page", defaultValue = "0") int page,
-        @RequestParam(name = "size", defaultValue = "50") int size) {
-
-        if (page < 0) {
-            page = 0;
-        }
-        if (size <= 0) {
-            size = 50;
-        }
+        @RequestParam(name = "size", defaultValue = "" + DEFAULT_PAGE_SIZE) int size
+    ) {
+        int safePage = sanitizePage(page);
+        int safeSize = sanitizeSize(size, DEFAULT_PAGE_SIZE);
 
         AuthenticatedUser user = currentUserProvider.get();
 
         PageRequest pageable = PageRequest.of(
-            page,
-            size,
+            safePage,
+            safeSize,
             Sort.by(Sort.Direction.DESC, "publicationDate")
         );
 
@@ -143,7 +140,7 @@ public class NewsEndpoint {
 
     /**
      * Returns detail information for a single news item for authenticated user.
-     * This version may take user-specific behaviour into account (e.g. marking as read).
+     * This version takes user-specific behaviour into account (marking as read).
      *
      * @param id news identifier
      * @return news detail or 404 if not found
@@ -177,5 +174,16 @@ public class NewsEndpoint {
         record IdResponse(Long id) {}
         return ResponseEntity.status(HttpStatus.CREATED)
             .body(new IdResponse(createdId));
+    }
+
+    private static int sanitizePage(int page) {
+        return Math.max(page, 0);
+    }
+
+    private static int sanitizeSize(int size, int defaultSize) {
+        if (size <= 0) {
+            return defaultSize;
+        }
+        return Math.min(size, MAX_PAGE_SIZE);
     }
 }

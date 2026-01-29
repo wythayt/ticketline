@@ -4,6 +4,37 @@
   </header>
 
   <div class="ticket-list">
-    <app-journal-ticket *ngFor="let ticket of tickets" [item]="ticket"></app-journal-ticket>
+    <app-journal-ticket
+      *ngFor="let ticket of tickets"
+      [item]="ticket"
+      [showCancel]="false"
+    ></app-journal-ticket>
+  </div>
+
+  <div
+    *ngIf="!loading && !error && totalPages > 1"
+    class="journal-page__pagination"
+  >
+    <button
+      type="button"
+      class="journal-page__pagination-btn"
+      (click)="prevPage()"
+      [disabled]="page === 0"
+    >
+      ‹ Previous
+    </button>
+
+    <span class="journal-page__pagination-info">
+      Page {{ page + 1 }} of {{ totalPages }}
+    </span>
+
+    <button
+      type="button"
+      class="journal-page__pagination-btn"
+      (click)="nextPage()"
+      [disabled]="page + 1 >= totalPages"
+    >
+      Next ›
+    </button>
   </div>
 </section>

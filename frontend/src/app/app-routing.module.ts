@@ -32,7 +32,6 @@ import { UserAuthGuard } from './guards/user-auth/user-auth.guard';
 import { AlreadyAuthedGuard } from './guards/user-auth/already-authed.guard';
 import { AdminRedirectGuard } from './guards/user-auth/admin-redirect.guard';
 import { AlreadyAuthGuard } from './guards/already.auth.guard';
-import { SeatmapAuthGuard } from './guards/seatmap.auth.guard';
 
 import { SearchFilterComponent } from './components/search/search-filter.component';
 

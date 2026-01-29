@@ -12,6 +12,10 @@ import ticketline.domain.model.Performance;
 import ticketline.domain.repository.*;
 import ticketline.infrastructure.Types.EventCategory;
 import ticketline.infrastructure.Types.VenueType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -147,6 +151,34 @@ public class SearchServiceImpl implements SearchService {
                 return dto;
             })
             .toList();
+    }
+    @Override
+    public Page<EventSearchResultDto> searchEvents(EventSearchDto criteria, Pageable pageable) {
+        List<EventSearchResultDto> all = searchEvents(criteria);
+        return toPage(all, pageable);
+    }
+
+    @Override
+    public Page<PerformanceResultDto> searchPerformances(PerformanceSearchDto criteria, Pageable pageable) {
+        List<PerformanceResultDto> all = searchPerformances(criteria);
+        return toPage(all, pageable);
+    }
+
+
+    /**
+     * Converts an in-memory filtered list into a Spring Page using the provided pageable.
+     * This keeps the repository layer unchanged and applies pagination after filtering.
+     */
+    private static <T> Page<T> toPage(List<T> items, Pageable pageable) {
+        int total = items.size();
+        int fromIndex = (int) pageable.getOffset();
+
+        if (fromIndex >= total) {
+            return new PageImpl<>(List.of(), pageable, total);
+        }
+
+        int toIndex = Math.min(fromIndex + pageable.getPageSize(), total);
+        return new PageImpl<>(items.subList(fromIndex, toIndex), pageable, total);
     }
 
 

@@ -646,3 +646,87 @@
   margin-top: 4px;
   font-weight: 600;
 }
+
+/* ========================= */
+/* PAGINATION (search page)  */
+/* ========================= */
+
+.search-pagination {
+  width: min(1168px, 100%);
+  margin: 22px auto 0;
+  padding-left: 10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+
+  font-family: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #171615;
+}
+
+.search-pagination__info {
+  opacity: 0.6;
+}
+
+.search-pagination__btn {
+  cursor: pointer;
+  border-radius: 999px;
+  border: 1px solid rgba(23, 22, 21, 0.18);
+  background: #ffffff;
+
+  padding: 8px 18px;
+
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+
+  color: #171615;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.1s ease,
+    color 0.18s ease;
+}
+
+.search-pagination__btn:hover:not(:disabled) {
+  background: #2C2825;   /* твой основной */
+  color: #F7F7F7;
+  border-color: #2C2825;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+}
+
+.search-pagination__btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+}
+
+.search-pagination__btn:focus-visible {
+  outline: 2px solid #2C2825;
+  outline-offset: 3px;
+}
+
+.search-pagination__btn:disabled {
+  cursor: default;
+  background: #f5f5f5;
+  color: #b3b3b3;
+  border-color: rgba(0, 0, 0, 0.04);
+  box-shadow: none;
+}
+
+.search-pagination__btn--prev {
+  padding-left: 16px;
+}
+
+.search-pagination__btn--next {
+  padding-right: 16px;
+}

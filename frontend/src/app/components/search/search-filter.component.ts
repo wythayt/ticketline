@@ -459,6 +459,13 @@ export class SearchFilterComponent implements OnInit {
     return;
   }
 
+  backgroundImageUrl(imageUrl: string): string | null {
+    if (imageUrl.startsWith("/media/")) {
+      return imageUrl || null;
+    }
+    return "/media/" + imageUrl || null;
+  }
+
     onCategoryToggle(category: string, checked: boolean) {
     const current = this.form.controls.categories.value ?? [];
 

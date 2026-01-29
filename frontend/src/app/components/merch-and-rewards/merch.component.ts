@@ -214,7 +214,7 @@ export class MerchComponent implements OnInit, OnDestroy {
   addToCart(item: MerchDto): void {
     if (!this.canAdd(item)) return;
     if (!this.authService.isAuthenticated()) {
-      this.notify.loginToPurchase()
+      this.notify.loginToGetAccess("Please log in to add items to cart.");
       return;
     }
     const delta = 1;

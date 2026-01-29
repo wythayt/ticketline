@@ -3,7 +3,7 @@ import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, Router, UrlTr
 import { UserAuthService } from '../services/user-auth/user-auth.service';
 
 @Injectable({ providedIn: 'root' })
-export class SeatmapAuthGuard implements CanActivate {
+export class AlreadyAuthGuard implements CanActivate {
 
   constructor(
     private auth: UserAuthService,

@@ -54,7 +54,6 @@ export class CartComponent implements OnInit {
 
   private redirectToOpenCheckoutOrLoadCart(): void {
     if (!this.authService.isAuthenticated()) {
-      this.loadCart();
       return;
     }
 
@@ -158,7 +157,7 @@ export class CartComponent implements OnInit {
   }
 
   get maxDiscountPoints(): number {
-    const maxByTotal = Math.max(0, Math.floor(this.subtotal));
+    const maxByTotal = Math.max(0, Math.floor(this.subtotal/2));
     const maxByBalance = Math.max(0, this.pointsBalance - this.rewardPointsTotal);
     return Math.min(maxByBalance, maxByTotal);
   }

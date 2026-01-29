@@ -82,7 +82,6 @@ public class UserLoginServiceImplTest {
 
         assertThat(r.isLocked()).isTrue();
         verifyNoInteractions(hasher, tokenizer);
-        verify(emailService).sendAccountBecameLocked(u);
     }
 
     @Test

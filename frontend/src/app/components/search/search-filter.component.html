@@ -170,7 +170,7 @@
       <!-- Image + hover (like on events page). Only the button navigates. -->
       <div class="thumb" *ngIf="e.image">
         <div class="image-wrapper">
-          <img class="image" [src]="e.image" alt="" />
+          <img class="image" [src]="backgroundImageUrl(e.image)" alt="" />
 
           <div class="hover-overlay">
             <button

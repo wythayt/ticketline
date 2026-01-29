@@ -333,11 +333,25 @@ export class SearchFilterComponent implements OnInit {
 
           this.searchService.searchPerformancesByEventIds(body).subscribe({
             next: (perfs) => {
-              // ВАЖНО: perfs должны содержать eventId
-              const matchingEventIds = new Set((perfs ?? []).map((p: any) => p.eventId));
+              let list = (perfs ?? []) as PerformanceResultDto[];
 
+              if (hasPriceFilter) {
+                const min = minPrice;
+                const max = maxPrice;
+
+                const inRange = (p?: number) => {
+                  if (p == null || Number.isNaN(p)) return false;
+                  if (min != null && p < min) return false;
+                  if (max != null && p > max) return false;
+                  return true;
+                };
+
+                list = list.filter(p => inRange(p.fromPrice));
+              }
+
+              const matchingEventIds = new Set(list.map(p => (p as any).eventId));
               this.events = events.filter(e => matchingEventIds.has(e.id)) as any;
-              this.performances = []; // EVENTS таб: перформансы не показываем
+              this.performances = [];
               this.loading = false;
             },
             error: (e) => {
@@ -407,9 +421,9 @@ export class SearchFilterComponent implements OnInit {
 
         this.searchService.searchPerformancesByEventIds(body).subscribe({
           next: (perfs) => {
-            console.log('RAW perfs from backend:', perfs);
-            console.log('RAW count:', (perfs ?? []).length);
-            console.log('fromPrice values:', (perfs ?? []).map(p => p.fromPrice));
+            //console.log('RAW perfs from backend:', perfs);
+            //console.log('RAW count:', (perfs ?? []).length);
+            //console.log('fromPrice values:', (perfs ?? []).map(p => p.fromPrice));
 
             let list = (perfs ?? []) as PerformanceResultDto[];
 

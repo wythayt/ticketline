@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ticketline.application.auth.security.LoginAttemptService;
 import ticketline.application.auth.security.LoginThrottleService;
+import ticketline.application.email.EmailService;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
 import ticketline.infrastructure.security.JwtTokenizer;
@@ -29,17 +30,20 @@ public class UserLoginServiceImpl implements UserLoginService {
     private final JwtTokenizer jwtTokenizer;
     private final LoginAttemptService attempts;
     private final LoginThrottleService throttle;
+    private final EmailService emailService;
 
     public UserLoginServiceImpl(UserRepository userRepository,
                                 PasswordHasher passwordHasher,
                                 JwtTokenizer jwtTokenizer,
                                 LoginAttemptService attempts,
-                                LoginThrottleService throttle) {
+                                LoginThrottleService throttle,
+                                EmailService emailService) {
         this.userRepository = userRepository;
         this.passwordHasher = passwordHasher;
         this.jwtTokenizer = jwtTokenizer;
         this.attempts = attempts;
         this.throttle = throttle;
+        this.emailService = emailService;
     }
 
     @Override
@@ -88,6 +92,7 @@ public class UserLoginServiceImpl implements UserLoginService {
             String reason = user.getLockReason() != null ? user.getLockReason() : "Account locked";
             LOG.warn("Login attempt for locked user userId={} ip={} device={} r={}", user.getId(), ip, device, MDC.get("r"));
             throttle.onFailure(client, mask(email));
+            emailService.sendAccountBecameLocked(user);
             return LoginResult.locked(reason);
         }
 

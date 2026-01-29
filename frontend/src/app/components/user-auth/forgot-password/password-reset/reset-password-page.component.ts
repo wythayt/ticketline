@@ -37,6 +37,9 @@ export class ResetPasswordPageComponent implements OnInit, OnDestroy {
   private expiryTotalSeconds = 1 * 15;
   expiryRemainingSeconds = this.expiryTotalSeconds;
   private timerId: number | null = null;
+  showNewPassword = false;
+  showConfirmPassword = false;
+
 
   constructor(
     private fb: FormBuilder,

@@ -43,7 +43,9 @@
         </div>
 
 
-        <button class="primary" type="submit" [disabled]="form.invalid">Send</button>
+        <button class="primary" type="submit" [disabled]="form.invalid">
+          {{loading ? 'Sending...' : 'Send' }}
+        </button>
 
         <p class="muted small center">
           Changed your mind? <a class="forgot-inline" routerLink="/register">Back</a>

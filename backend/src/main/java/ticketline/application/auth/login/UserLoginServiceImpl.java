@@ -79,6 +79,11 @@ public class UserLoginServiceImpl implements UserLoginService {
         }
         User user = opt.get();
 
+        if (user.isDeleted()) {
+            LOG.warn("Login for deleted user email={} r={}", mask(email), MDC.get("r"));
+            return LoginResult.failure("Invalid credentials");
+        }
+
         if (attempts.isLocked(user)) {
             String reason = user.getLockReason() != null ? user.getLockReason() : "Account locked";
             LOG.warn("Login attempt for locked user userId={} ip={} device={} r={}", user.getId(), ip, device, MDC.get("r"));

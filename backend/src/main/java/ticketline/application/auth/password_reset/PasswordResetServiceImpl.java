@@ -74,7 +74,11 @@ public class PasswordResetServiceImpl implements PasswordResetService {
 
         User user = maybeUser.get();
 
-        if (user.isLocked()) {
+        if (user.isDeleted()) {
+            log.info("Password reset requested for deleted user user id={}, email={}, initiator={}",
+                user.getId(), user.getEmail(), initiator);
+            // no message no existing account
+        } else if (user.isLocked()) {
             log.info("Password reset requested for LOCKED user id={}, email={}, initiator={}",
                 user.getId(), user.getEmail(), initiator);
             // no token, special mail

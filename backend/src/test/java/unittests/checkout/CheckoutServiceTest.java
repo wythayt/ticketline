@@ -103,7 +103,7 @@ class CheckoutServiceTest {
             123L,          // invoiceId
             null,          // invoiceNumber
             null,          // orderId
-            Instant.now(), // createdAt (неважно для этого теста)
+            Instant.now(), // createdAt (not relevant for this test)
             0.0,           // totalAmount
             0.0,           // vatAmount
             null,          // customerInfo

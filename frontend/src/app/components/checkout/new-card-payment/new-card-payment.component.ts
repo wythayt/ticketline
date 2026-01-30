@@ -31,6 +31,7 @@ export class NewCardPaymentComponent implements OnInit, OnDestroy {
 
   checkout?: CheckoutDto;
   checkoutId?: number;
+  submitting = false;
 
   private destroy$ = new Subject<void>();
 
@@ -79,6 +80,7 @@ export class NewCardPaymentComponent implements OnInit, OnDestroy {
   }
 
   submit(): void {
+    if (this.submitting) return;
     if (!this.checkout || this.checkout.status !== 'OPEN') return;
     if (!this.checkoutId) return;
 
@@ -103,6 +105,7 @@ export class NewCardPaymentComponent implements OnInit, OnDestroy {
     }
 
     if (saveCard) {
+      this.submitting = true;
       this.checkoutService.addManualPaymentMethod({
         cardNumber,
         expiry,
@@ -118,6 +121,7 @@ export class NewCardPaymentComponent implements OnInit, OnDestroy {
       return;
     }
 
+    this.submitting = true;
     this.submitPayment();
   }
 
@@ -144,6 +148,9 @@ export class NewCardPaymentComponent implements OnInit, OnDestroy {
   }
 
   private submitPayment(): void {
+    if (this.submitting === false) {
+      this.submitting = true;
+    }
     const email = this.form.controls.email.value ?? '';
     this.checkoutService.pay(
       this.checkoutId!,
@@ -156,7 +163,10 @@ export class NewCardPaymentComponent implements OnInit, OnDestroy {
         }
         this.destroy$.next();
       },
-      error: () => alert('Payment failed')
+      error: () => {
+        this.submitting = false;
+        alert('Payment failed');
+      }
     });
   }
 }

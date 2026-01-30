@@ -10,6 +10,9 @@ import  ticketline.infrastructure.exception.unchecked.NotFoundException;
 import java.util.List;
 import java.util.stream.Stream;
 
+/**
+ * Service for managing events and performances.
+ */
 public interface EventService {
 
     /**

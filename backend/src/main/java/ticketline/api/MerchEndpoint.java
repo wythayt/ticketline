@@ -14,6 +14,9 @@ import ticketline.domain.repository.UserRepository;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * REST endpoint for merch browsing and reward point lookup.
+ */
 @RestController
 @RequestMapping("/api/merch")
 public class MerchEndpoint {
@@ -27,11 +30,22 @@ public class MerchEndpoint {
         this.userRepository = userRepository;
     }
 
+    /**
+     * Returns all available merch items.
+     *
+     * @return list of merch items
+     */
     @GetMapping
     public List<MerchDto> getAllMerch() {
         return merchService.getAllMerch();
     }
 
+    /**
+     * Returns the reward points for the authenticated user.
+     *
+     * @param authentication current authentication
+     * @return map containing the points value
+     */
     @GetMapping("/points")
     public Map<String, Integer> getUserRewardPoints(Authentication authentication) {
         int points = merchService.getUserPoints(resolveUser(authentication));

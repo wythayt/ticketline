@@ -7,6 +7,9 @@ import ticketline.infrastructure.exception.unchecked.NotFoundException;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Service interface for managing user shopping carts.
+ */
 public interface CartService {
 
     /**
@@ -109,19 +112,68 @@ public interface CartService {
      */
     int getTotalQuantity(long userId);
 
+    /**
+     * Adds merchandise items to the user's cart.
+     *
+     * @param userId   id of the user to whose cart the merchandise will be added
+     * @param merchId  id of the merchandise item to add
+     * @param quantity number of merchandise items to add
+     */
     void addMerchToCart(Long userId, long merchId, int quantity);
 
+    /**
+     * Calculates total reward points for the user.
+     *
+     * @param userId id of the user whose reward points will be calculated
+     * @return total reward points available to the user
+     */
     int getTotalRewardPoints(long userId);
 
+    /**
+     * Retrieves the current reward points discount applied to the user's cart.
+     *
+     * @param userId id of the user whose reward points discount will be retrieved
+     * @return current reward points discount applied to the user's cart
+     */
     int getRewardPointsDiscount(long userId);
 
+    /**
+     * Sets a reward points discount for the user's cart.
+     *
+     * @param userId id of the user whose reward points discount will be set
+     * @param points number of reward points to apply as a discount
+     */
     void setRewardPointsDiscount(long userId, int points);
 
+    /**
+     * Clears any reward points discount applied to the user's cart.
+     *
+     * @param userId id of the user whose reward points discount will be cleared
+     */
     void clearRewardPointsDiscount(long userId);
 
+    /**
+     * Retrieves a specific merchandise cart item for the user.
+     *
+     * @param userId  id of the user whose cart item will be retrieved
+     * @param merchId id of the merchandise item to retrieve from the cart
+     * @return Optional containing the CartItem if found, or empty if not found
+     */
     Optional<CartItem> getMerchCartItem(Long userId, long merchId);
 
+    /**
+     *  Changes the quantity of a specific merchandise item in the user's cart.
+     *
+     * @param userId   id of the user whose cart will be updated
+     * @param merchId  id of the merchandise item whose quantity will be changed
+     * @param quantity new quantity for the merchandise item
+     */
     void changeMerchCartItemQuantity(long userId, long merchId, int quantity);
 
+    /**
+     * Removes all merchandise items from the user's cart.
+     *
+     * @param userId id of the user whose merchandise cart items will be removed
+     */
     void deleteAllMerch(long userId);
 }

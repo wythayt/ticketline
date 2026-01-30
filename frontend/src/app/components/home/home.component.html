@@ -32,7 +32,7 @@
       *ngFor="let item of highlights"
       (click)="openEvent(item.id)"
     >
-      <img class="highlight-image" [src]="item.image" alt="{{ item.title }}" />
+      <img class="highlight-image" [src]="backgroundImageUrl(item.image)" alt="{{ item.title }}" />
 
       <div class="card-info">
         <h3 class="event-title">{{ item.title }}</h3>
@@ -59,7 +59,7 @@
       <article class="latest-news__card">
         <div
           class="latest-news__image"
-          [style.backgroundImage]="'url(' + n.imageUrl + ')'"
+          [style.backgroundImage]="'url(' + backgroundImageUrl(n.imageUrl) + ')'"
         ></div>
 
         <div class="latest-news__text">

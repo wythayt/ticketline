@@ -1,11 +1,17 @@
 package ticketline.application;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import ticketline.api.dto.JournalTicketDto;
 import ticketline.domain.model.CartItem;
 import ticketline.domain.model.TicketInfo;
 
 import java.util.List;
 
+/**
+ * Service for managing user journal entries related to ticket purchases,
+ * cancellations, reservations, and past tickets.
+ */
 public interface JournalService {
 
     /**
@@ -21,33 +27,37 @@ public interface JournalService {
      * Retrieve all purchased tickets from the user's journal.
      *
      * @param userId id of the user whose journal entries are requested
-     * @return list of purchased journal ticket DTOs
+     * @param pageable paging information
+     * @return page of purchased journal ticket DTOs
      */
-    List<JournalTicketDto> getAllPurchasedTickets(long userId);
+    Page<JournalTicketDto> getAllPurchasedTickets(long userId, Pageable pageable);
 
     /**
      * Retrieve all canceled tickets from the user's journal.
      *
      * @param userId id of the user whose canceled tickets are requested
-     * @return list of canceled journal ticket DTOs
+     * @param pageable paging information
+     * @return page of canceled journal ticket DTOs
      */
-    List<JournalTicketDto> getAllCanceledTickets(long userId);
+    Page<JournalTicketDto> getAllCanceledTickets(long userId, Pageable pageable);
 
     /**
      * Retrieve all past tickets from the user's journal.
      *
      * @param userId id of the user whose past tickets are requested
-     * @return list of past journal ticket DTOs
+     * @param pageable paging information
+     * @return page of past journal ticket DTOs
      */
-    List<JournalTicketDto> getAllPastTickets(long userId);
+    Page<JournalTicketDto> getAllPastTickets(long userId, Pageable pageable);
 
     /**
      * Retrieve all reserved tickets from the user's journal.
      *
      * @param userId id of the user whose reserved tickets are requested
-     * @return list of reserved journal ticket DTOs
+     * @param pageable paging information
+     * @return page of reserved journal ticket DTOs
      */
-    List<JournalTicketDto> getAllReservedTickets(long userId);
+    Page<JournalTicketDto> getAllReservedTickets(long userId, Pageable pageable);
 
     /**
      * Retrieve the receipt id for a given journal ticket entry.

@@ -11,6 +11,9 @@ import ticketline.api.dto.admin.CreateUserRequestDto;
 import ticketline.api.dto.admin.CreateUserResponseDto;
 import ticketline.application.admin.AdminCreateUserService;
 
+/**
+ * REST endpoint for admin user creation.
+ */
 @RestController
 @RequestMapping("/api/admin/create-user")
 public class AdminCreateUserEndpoint {
@@ -21,6 +24,12 @@ public class AdminCreateUserEndpoint {
         this.service = service;
     }
 
+    /**
+     * Creates a user account as admin.
+     *
+     * @param req user creation payload
+     * @return created user response
+     */
     @PostMapping
     public ResponseEntity<CreateUserResponseDto> create(@RequestBody CreateUserRequestDto req) {
         CreateUserResponseDto res = service.create(req);

@@ -1,5 +1,8 @@
 package ticketline.application.impl;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ticketline.api.dto.event.EventDto;
 import ticketline.api.dto.event.PerformanceDto;
@@ -15,13 +18,12 @@ import ticketline.infrastructure.Types.VenueType;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-
 @Service
 public class SearchServiceImpl implements SearchService {
-
 
     private final EventRepository eventRepository;
     private final PerformanceRepository performanceRepository;
@@ -31,7 +33,15 @@ public class SearchServiceImpl implements SearchService {
     private final SearchMapper searchMapper;
     private final SearchPricingRepository searchPricingRepository;
 
-    public SearchServiceImpl(EventRepository eventRepository, PerformanceRepository performanceRepository, SeatmapSeatJpaRepository seatmapSeatRepository, SeatmapSectorJpaRepository seatmapSectorRepository, EventMapper eventMapper, SearchMapper searchMapper, SearchPricingRepository searchPricingRepository) {
+    public SearchServiceImpl(
+        EventRepository eventRepository,
+        PerformanceRepository performanceRepository,
+        SeatmapSeatJpaRepository seatmapSeatRepository,
+        SeatmapSectorJpaRepository seatmapSectorRepository,
+        EventMapper eventMapper,
+        SearchMapper searchMapper,
+        SearchPricingRepository searchPricingRepository
+    ) {
         this.eventRepository = eventRepository;
         this.performanceRepository = performanceRepository;
         this.seatmapSeatRepository = seatmapSeatRepository;
@@ -40,7 +50,6 @@ public class SearchServiceImpl implements SearchService {
         this.searchMapper = searchMapper;
         this.searchPricingRepository = searchPricingRepository;
     }
-
 
     @Override
     public List<OrganizationResultDto> searchOrganizations(String query) {
@@ -66,7 +75,6 @@ public class SearchServiceImpl implements SearchService {
 
     @Override
     public List<LocationResultDto> searchLocations(String city, String venue) {
-
         boolean cityBlank = (city == null || city.isBlank());
         boolean venueBlank = (venue == null || venue.isBlank());
 
@@ -85,7 +93,6 @@ public class SearchServiceImpl implements SearchService {
             .toList();
     }
 
-
     @Override
     public List<PerformanceResultDto> getPerformancesByLocation(String city, String venue) {
         if (city == null || city.isBlank()) {
@@ -100,7 +107,6 @@ public class SearchServiceImpl implements SearchService {
             .map(searchMapper::performanceDtoToResultDto)
             .toList();
     }
-
 
     @Override
     public List<EventSearchResultDto> searchEvents(EventSearchDto criteria) {
@@ -118,6 +124,7 @@ public class SearchServiceImpl implements SearchService {
             ? 0
             : criteria.getDurationToleranceMinutes();
 
+        // NOTE: "Dev-like" behavior: in-memory filtering over findAll().
         List<Event> filteredEvents = eventRepository.findAll().stream()
             .filter(e -> category == null || category.equals(e.getCategory()))
             .filter(e -> name == null || containsIgnoreCase(e.getTitle(), name))
@@ -137,58 +144,38 @@ public class SearchServiceImpl implements SearchService {
                 ? Map.of()
                 : searchPricingRepository.findMinPriceByEventIds(eventIds);
 
-
         return filteredEvents.stream()
             .map(event -> {
-                EventSearchResultDto dto =
-                    searchMapper.eventToSearchResultDto(event);
-
-                dto.setFromPrice(minPriceByEventId.get(event.getEventId())); // может быть null — ок
+                EventSearchResultDto dto = searchMapper.eventToSearchResultDto(event);
+                dto.setFromPrice(minPriceByEventId.get(event.getEventId())); // may be null — OK
                 return dto;
             })
             .toList();
     }
 
+    @Override
+    public Page<EventSearchResultDto> searchEvents(EventSearchDto criteria, Pageable pageable) {
+        List<EventSearchResultDto> all = searchEvents(criteria);
 
-    private String normalize(String s) {
-        if (s == null) return null;
-        String t = s.trim();
-        return t.isEmpty() ? null : t;
+        // IMPORTANT: stable order before pagination to avoid "page drifting".
+        // Primary sort: fromPrice ASC (nulls last)
+        // Secondary sort: id ASC (stable tie-breaker)
+        all = all.stream()
+            .sorted(
+                Comparator
+                    .comparing(
+                        EventSearchResultDto::getFromPrice,
+                        Comparator.nullsLast(Double::compareTo)
+                    )
+                    .thenComparing(
+                        EventSearchResultDto::getId, // if your DTO uses getEventId() -> replace here
+                        Comparator.nullsLast(Long::compareTo)
+                    )
+            )
+            .toList();
+
+        return toPage(all, pageable);
     }
-
-    private boolean containsIgnoreCase(String source, String part) {
-        if (part == null) return true;
-        if (source == null) return false;
-        return source.toLowerCase().contains(part.toLowerCase());
-    }
-
-    private boolean matchesEventQuery(Event e, String q) {
-        return containsIgnoreCase(e.getTitle(), q)
-            || containsIgnoreCase(e.getDescription(), q)
-            || containsIgnoreCase(e.getOrganizationName(), q);
-    }
-
-    private boolean durationWithinTolerance(Integer duration, int target, int tol) {
-        if (duration == null) return false;
-        return duration >= (target - tol) && duration <= (target + tol);
-    }
-
-
-    private boolean dateWithinTolerance(LocalDate value, LocalDate target, int tolDays) {
-        if (value == null) return false;
-        LocalDate min = target.minusDays(tolDays);
-        LocalDate max = target.plusDays(tolDays);
-        return (!value.isBefore(min)) && (!value.isAfter(max));
-    }
-
-    private boolean timeWithinTolerance(LocalTime value, LocalTime target, int tolMinutes) {
-        if (value == null) return false;
-        int v = value.toSecondOfDay();
-        int min = target.minusMinutes(tolMinutes).toSecondOfDay();
-        int max = target.plusMinutes(tolMinutes).toSecondOfDay();
-        return v >= min && v <= max;
-    }
-
 
     @Override
     public List<PerformanceResultDto> getPerformancesByEvent(Long eventId) {
@@ -197,11 +184,10 @@ public class SearchServiceImpl implements SearchService {
         }
 
         return performanceRepository.findByEvent_EventId(eventId).stream()
-            .map(eventMapper::performanceToDto)        // Performance → PerformanceDto
+            .map(eventMapper::performanceToDto)           // Performance → PerformanceDto
             .map(searchMapper::performanceDtoToResultDto) // PerformanceDto → PerformanceResultDto
             .toList();
     }
-
 
     @Override
     public List<PerformanceResultDto> searchPerformances(PerformanceSearchDto criteria) {
@@ -237,7 +223,7 @@ public class SearchServiceImpl implements SearchService {
             //price filter (uses same computation as filterPerformancesByPrice)
             .map(p -> {
                 if (minPrice == null && maxPrice == null) {
-                    return buildPerformanceResultDtoWithoutPrice(p); // или с price, как хочешь
+                    return buildPerformanceResultDtoWithoutPrice(p); // or with price, if preferred
                 }
 
                 PriceInfo info = computePriceInfo(p);
@@ -259,16 +245,86 @@ public class SearchServiceImpl implements SearchService {
             .toList();
     }
 
+    @Override
+    public Page<PerformanceResultDto> searchPerformances(PerformanceSearchDto criteria, Pageable pageable) {
+        List<PerformanceResultDto> all = searchPerformances(criteria);
+
+        // IMPORTANT: stable order before pagination (same reasoning as events).
+        all = all.stream()
+            .sorted(
+                Comparator.comparing(
+                    PerformanceResultDto::getPerformanceId,
+                    Comparator.nullsLast(Long::compareTo)
+                )
+            )
+            .toList();
+
+        return toPage(all, pageable);
+    }
+
     private PerformanceResultDto buildPerformanceResultDtoWithoutPrice(Performance p) {
         PerformanceDto base = eventMapper.performanceToDto(p);
         PerformanceResultDto dto = searchMapper.performanceDtoToResultDto(base);
 
         dto.setEventName(p.getEvent() != null ? p.getEvent().getTitle() : null);
         dto.setVenueType(p.getVenueLayout() != null ? p.getVenueLayout().getType() : null);
-        // fromPrice/availability остаются null
+        // fromPrice/availability remain null
         return dto;
     }
 
+    /**
+     * Converts an in-memory filtered list into a Spring Page using the provided pageable.
+     * This keeps the repository layer unchanged and applies pagination after filtering.
+     */
+    private static <T> Page<T> toPage(List<T> items, Pageable pageable) {
+        int total = items.size();
+        int fromIndex = (int) pageable.getOffset();
+
+        if (fromIndex >= total) {
+            return new PageImpl<>(List.of(), pageable, total);
+        }
+
+        int toIndex = Math.min(fromIndex + pageable.getPageSize(), total);
+        return new PageImpl<>(items.subList(fromIndex, toIndex), pageable, total);
+    }
+
+    private String normalize(String s) {
+        if (s == null) return null;
+        String t = s.trim();
+        return t.isEmpty() ? null : t;
+    }
+
+    private boolean containsIgnoreCase(String source, String part) {
+        if (part == null) return true;
+        if (source == null) return false;
+        return source.toLowerCase().contains(part.toLowerCase());
+    }
+
+    private boolean matchesEventQuery(Event e, String q) {
+        return containsIgnoreCase(e.getTitle(), q)
+            || containsIgnoreCase(e.getDescription(), q)
+            || containsIgnoreCase(e.getOrganizationName(), q);
+    }
+
+    private boolean durationWithinTolerance(Integer duration, int target, int tol) {
+        if (duration == null) return false;
+        return duration >= (target - tol) && duration <= (target + tol);
+    }
+
+    private boolean dateWithinTolerance(LocalDate value, LocalDate target, int tolDays) {
+        if (value == null) return false;
+        LocalDate min = target.minusDays(tolDays);
+        LocalDate max = target.plusDays(tolDays);
+        return (!value.isBefore(min)) && (!value.isAfter(max));
+    }
+
+    private boolean timeWithinTolerance(LocalTime value, LocalTime target, int tolMinutes) {
+        if (value == null) return false;
+        int v = value.toSecondOfDay();
+        int min = target.minusMinutes(tolMinutes).toSecondOfDay();
+        int max = target.plusMinutes(tolMinutes).toSecondOfDay();
+        return v >= min && v <= max;
+    }
 
     private boolean matchesPerformanceQuery(Performance p, String q) {
         if (containsIgnoreCase(p.getCity(), q)) return true;
@@ -349,17 +405,12 @@ public class SearchServiceImpl implements SearchService {
         }
     }
 
-
-
-
     private boolean inPriceRange(Double fromPrice, Double min, Double max) {
         if (fromPrice == null) return false;
         if (min != null && fromPrice < min) return false;
         if (max != null && fromPrice > max) return false;
         return true;
     }
-
-
 
     @Override
     public List<EventDto> filterEventsByCategory(EventCategory category) {
@@ -413,7 +464,14 @@ public class SearchServiceImpl implements SearchService {
         String city = blankToNull(req.getCity());
         String venue = blankToNull(req.getVenue());
 
-        // Variant B/B+: НЕ передаём min/max в репо (оно фильтрует по standingPrice)
+        Double minPrice = req.getMinPrice();
+        Double maxPrice = req.getMaxPrice();
+
+        if (minPrice != null && maxPrice != null && minPrice > maxPrice) {
+            throw new IllegalArgumentException("minPrice must be <= maxPrice");
+        }
+
+        // Variant B/B+: do not pass min/max to repo (it filters by standingPrice)
         List<Performance> perfs = performanceRepository.findByEventIdsWithFilters(
             req.getEventIds(),
             date,
@@ -432,28 +490,40 @@ public class SearchServiceImpl implements SearchService {
             .map(Performance::getPerformanceId)
             .toList();
 
-        Map<Long, Double> minPriceByPerfId = searchPricingRepository.findMinPriceByPerformanceIds(perfIds);
+        // "From €X" per performance: minimum available ticket price across layout types.
+        Map<Long, Double> fromPriceByPerfId = searchPricingRepository.findMinPriceByPerformanceIds(perfIds);
 
-        return perfs.stream().map(p -> {
-            PerformanceResultDto dto = new PerformanceResultDto();
-            dto.setPerformanceId(p.getPerformanceId());
-            dto.setEventName(p.getEvent().getTitle());
-            dto.setDate(p.getDate());
-            dto.setTime(p.getTime());
-            dto.setCity(p.getCity());
-            dto.setVenue(p.getVenue());
-            dto.setVenueType(p.getVenueLayout() != null ? p.getVenueLayout().getType() : null);
+        return perfs.stream()
+            .map(p -> {
+                Double from = fromPriceByPerfId.get(p.getPerformanceId());
 
-            dto.setFromPrice(minPriceByPerfId.get(p.getPerformanceId()));
-            dto.setEventId(p.getEvent().getEventId());
-            dto.setAvailability(p.getStandingAvailability()); // оставляем как было
+                // Only performances that have at least one available ticket option are shown.
+                if (from == null) return null;
 
-            return dto;
-        }).toList();
+                // Apply PRICE filter to "From €X" (system rule in AC).
+                if (minPrice != null && from < minPrice) return null;
+                if (maxPrice != null && from > maxPrice) return null;
+
+                PerformanceResultDto dto = new PerformanceResultDto();
+                dto.setPerformanceId(p.getPerformanceId());
+                dto.setEventName(p.getEvent().getTitle());
+                dto.setDate(p.getDate());
+                dto.setTime(p.getTime());
+                dto.setCity(p.getCity());
+                dto.setVenue(p.getVenue());
+                dto.setVenueType(p.getVenueLayout() != null ? p.getVenueLayout().getType() : null);
+
+                dto.setFromPrice(from);
+                dto.setEventId(p.getEvent().getEventId());
+                dto.setAvailability(p.getStandingAvailability()); // keep as-is
+
+                return dto;
+            })
+            .filter(x -> x != null)
+            .toList();
     }
 
     private static String blankToNull(String s) {
         return (s == null || s.isBlank()) ? null : s.trim();
     }
-
 }

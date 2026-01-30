@@ -46,6 +46,13 @@ security:
     header: Authorization
     prefix: "Bearer "
     login-uri: /api/login
+  login-throttle:
+    enabled: true
+    max-attempts: 5
+    window-seconds: 300
+    block-seconds: 900
+    alert-enabled: true
+    alert-recipients: []
   jwt:
     secret: ${JWT_SECRET:}
     type: JWT

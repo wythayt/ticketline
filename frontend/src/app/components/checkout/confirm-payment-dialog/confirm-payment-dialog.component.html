@@ -17,6 +17,6 @@
 <div class="divider"></div>
 
 <footer class="actions">
-  <button class="tl-btn outlined" type="button" (click)="close(false)">{{ cancelLabel }}</button>
-  <button class="tl-btn primary" type="button" (click)="close(true)">{{ confirmLabel }}</button>
+  <button class="tl-btn outlined" type="button" (click)="close(false)" [disabled]="submitting">{{ cancelLabel }}</button>
+  <button class="tl-btn primary" type="button" (click)="close(true)" [disabled]="submitting">{{ confirmLabel }}</button>
 </footer>

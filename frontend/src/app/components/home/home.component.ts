@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { EventDto } from '../../dtos/event';
 import { NewsService } from '../../services/news.service';
 import { NewsSummaryDto } from '../../dtos/news/news-summary';
-import {HeroBannerComponent} from "./hero-banner/hero-banner.component";
+import { HeroBannerComponent } from './hero-banner/hero-banner.component';
 
 type CategoryValue = 'ALL' | string;
 
@@ -85,12 +85,15 @@ export class HomeComponent implements OnInit {
   }
 
   loadLatestNews() {
-    this.newsService.getPublicNews().subscribe({
-      next: (data) => {
-
-        this.latestNews = (data ?? []).slice(0, 3);
+    // Home page preview: take the latest 3 public news entries (paged endpoint).
+    this.newsService.getLatestPublic(3).subscribe({
+      next: (items) => {
+        this.latestNews = items ?? [];
       },
-      error: (err) => console.error('Error loading latest news', err),
+      error: (err) => {
+        console.error('Error loading latest news', err);
+        this.latestNews = [];
+      }
     });
   }
 
@@ -99,20 +102,17 @@ export class HomeComponent implements OnInit {
   }
 
   openNewsDetail(id: number) {
-
     this.router.navigate(['/news', id]);
   }
-
 
   goToMerch() {
     this.router.navigate(['/merch']);
   }
 
   backgroundImageUrl(imageUrl: string): string | null {
-    if (imageUrl.startsWith("/media/")) {
+    if (imageUrl.startsWith('/media/')) {
       return imageUrl || null;
     }
-    return "/media/" + imageUrl || null;
+    return '/media/' + imageUrl || null;
   }
-
 }

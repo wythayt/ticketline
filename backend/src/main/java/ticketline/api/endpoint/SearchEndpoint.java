@@ -1,5 +1,7 @@
 package ticketline.api.endpoint;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.web.bind.annotation.*;
 import ticketline.api.dto.event.EventDto;
 import ticketline.api.dto.search.*;
@@ -19,7 +21,9 @@ public class SearchEndpoint {
     }
 
     @GetMapping("/organizations")
-    public List<OrganizationResultDto> searchOrganizations(@RequestParam(name = "query", required = false) String query) {
+    public List<OrganizationResultDto> searchOrganizations(
+        @RequestParam(name = "query", required = false) String query
+    ) {
         return searchService.searchOrganizations(query);
     }
 
@@ -44,9 +48,29 @@ public class SearchEndpoint {
         return searchService.getPerformancesByLocation(city, venue);
     }
 
+    /**
+     * Search for events using a combination of criteria with pagination support.
+     * <p>
+     * NOTE: We keep the criteria in the request body (POST) and pass pagination
+     * parameters via query params ("page" and "size").
+     *
+     * @param criteria search criteria
+     * @param page     zero-based page index (optional, default 0)
+     * @param size     page size (optional, default 12)
+     * @return page of matching events
+     */
     @PostMapping("/events")
-    public List<EventSearchResultDto> searchEvents(@RequestBody EventSearchDto criteria) {
-        return searchService.searchEvents(criteria);
+    public Page<EventSearchResultDto> searchEvents(
+        @RequestBody EventSearchDto criteria,
+        @RequestParam(name = "page", defaultValue = "0") int page,
+        @RequestParam(name = "size", defaultValue = "12") int size
+    ) {
+        page = Math.max(page, 0);
+        size = (size <= 0) ? 12 : size;
+
+        // NOTE: Pagination is applied in-memory in SearchServiceImpl (dev-like behavior),
+        // but the API still returns a Page so the frontend can keep its pagination UI.
+        return searchService.searchEvents(criteria, PageRequest.of(page, size));
     }
 
     @GetMapping("/events/{eventId}/performances")
@@ -54,9 +78,27 @@ public class SearchEndpoint {
         return searchService.getPerformancesByEvent(eventId);
     }
 
+    /**
+     * Search for performances using a combination of criteria with pagination support.
+     * <p>
+     * NOTE: We keep the criteria in the request body (POST) and pass pagination
+     * parameters via query params ("page" and "size").
+     *
+     * @param criteria search criteria
+     * @param page     zero-based page index (optional, default 0)
+     * @param size     page size (optional, default 12)
+     * @return page of matching performances
+     */
     @PostMapping("/performances")
-    public List<PerformanceResultDto> searchPerformances(@RequestBody PerformanceSearchDto criteria) {
-        return searchService.searchPerformances(criteria);
+    public Page<PerformanceResultDto> searchPerformances(
+        @RequestBody PerformanceSearchDto criteria,
+        @RequestParam(name = "page", defaultValue = "0") int page,
+        @RequestParam(name = "size", defaultValue = "12") int size
+    ) {
+        page = Math.max(page, 0);
+        size = (size <= 0) ? 12 : size;
+
+        return searchService.searchPerformances(criteria, PageRequest.of(page, size));
     }
 
     @GetMapping("/performances/price")
@@ -77,4 +119,3 @@ public class SearchEndpoint {
         return searchService.performancesByEventIds(req);
     }
 }
-

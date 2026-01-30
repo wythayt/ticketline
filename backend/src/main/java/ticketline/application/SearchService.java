@@ -1,5 +1,7 @@
 package ticketline.application;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import ticketline.api.dto.event.EventDto;
 import ticketline.api.dto.search.*;
 import ticketline.infrastructure.Types.EventCategory;
@@ -55,7 +57,16 @@ public interface SearchService {
      * @param criteria the event search criteria
      * @return a list of events matching the given criteria
      */
-    public List<EventSearchResultDto> searchEvents(EventSearchDto criteria);
+    List<EventSearchResultDto> searchEvents(EventSearchDto criteria);
+
+    /**
+     * Search for events using a combination of search criteria with pagination.
+     *
+     * @param criteria the event search criteria
+     * @param pageable pagination information
+     * @return a page of events matching the given criteria
+     */
+    Page<EventSearchResultDto> searchEvents(EventSearchDto criteria, Pageable pageable);
 
     /**
      * Retrieve all performances belonging to a specific event.
@@ -73,6 +84,15 @@ public interface SearchService {
      * @return a list of performances matching the given criteria
      */
     List<PerformanceResultDto> searchPerformances(PerformanceSearchDto criteria);
+
+    /**
+     * Search for performances with pagination.
+     *
+     * @param criteria the performance search criteria
+     * @param pageable pagination information
+     * @return a page of performances matching the given criteria
+     */
+    Page<PerformanceResultDto> searchPerformances(PerformanceSearchDto criteria, Pageable pageable);
 
     /**
      * Filter performances by a price range.
@@ -101,4 +121,3 @@ public interface SearchService {
      */
     List<PerformanceResultDto> performancesByEventIds(PerformancesByEventIdsRequest req);
 }
-

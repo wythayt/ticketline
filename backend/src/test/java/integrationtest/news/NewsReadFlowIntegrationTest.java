@@ -71,7 +71,7 @@ class NewsReadFlowIntegrationTest {
     private Long newsId;
 
     @BeforeEach
-    void setup() throws Exception {
+    void setup() {
         statusRepository.deleteAll();
         newsRepository.deleteAll();
         // do not delete users to avoid FK issues from other tests
@@ -91,9 +91,10 @@ class NewsReadFlowIntegrationTest {
         this.userToken = buildJwt("john@example.com", List.of("CUSTOMER"));
 
         // create a single news entry (initially unread for this user)
-        newsId = newsRepository.save(buildNews(
+        News saved = newsRepository.save(buildNews(
             "Hello world", "https://img/1.png", "Summary"
-        )).getId();
+        ));
+        newsId = saved.getId();
     }
 
     private News buildNews(String title, String imageUrl, String summary) {
@@ -104,7 +105,7 @@ class NewsReadFlowIntegrationTest {
             setField(n, "publicationDate", OffsetDateTime.parse("2025-01-01T10:00:00Z"));
             setField(n, "summary", summary);
             setField(n, "fullText", summary + " full text");
-            return newsRepository.save(n);
+            return n;
         } catch (ReflectiveOperationException e) {
             throw new RuntimeException("Failed to build News entity for tests", e);
         }
@@ -135,18 +136,21 @@ class NewsReadFlowIntegrationTest {
     @Test
     @DisplayName("Reading news moves it from /current to /past for the same user")
     void readNews_movesFromCurrentToPast() throws Exception {
-        // 1) Initially the news is unread -> appears in /news/current
+        // 1) Initially the news is unread -> appears in /api/news/current (Page)
         String currentResponse = mvc.perform(get("/api/news/current")
                 .header("Authorization", userToken)
+                .param("page", "0")
+                .param("size", "10")
                 .accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$.number").value(0))
+            .andExpect(jsonPath("$.size").value(10))
             .andReturn()
             .getResponse()
             .getContentAsString();
 
         JsonNode currentJson = om.readTree(currentResponse);
-        // /api/news/current now returns a Page -> root is an object with "content" array
         JsonNode currentContent = currentJson.get("content");
         assertThat(currentContent).isNotNull();
         assertThat(currentContent).hasSize(1);
@@ -160,36 +164,26 @@ class NewsReadFlowIntegrationTest {
             .andExpect(jsonPath("$.id").value(newsId))
             .andExpect(jsonPath("$.read").value(true));
 
-        // 3) Now /news/current should be empty for this user (empty page)
-        String currentAfterReadResponse = mvc.perform(get("/api/news/current")
+        // 3) Now /api/news/current should be empty for this user (empty page)
+        mvc.perform(get("/api/news/current")
                 .header("Authorization", userToken)
+                .param("page", "0")
+                .param("size", "10")
                 .accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
-            .andReturn()
-            .getResponse()
-            .getContentAsString();
+            .andExpect(jsonPath("$.content.length()").value(0))
+            .andExpect(jsonPath("$.totalElements").value(0));
 
-        JsonNode currentAfterReadJson = om.readTree(currentAfterReadResponse);
-        JsonNode currentAfterContent = currentAfterReadJson.get("content");
-        assertThat(currentAfterContent).isNotNull();
-        assertThat(currentAfterContent).hasSize(0);
-        // опционально можно проверить totalElements = 0
-        assertThat(currentAfterReadJson.get("totalElements").asLong()).isEqualTo(0L);
-
-        // 4) And /news/past should contain the news (Page with one element in content)
-        String pastResponse = mvc.perform(get("/api/news/past")
+        // 4) And /api/news/past should contain the news (Page with one element in content)
+        mvc.perform(get("/api/news/past")
                 .header("Authorization", userToken)
+                .param("page", "0")
+                .param("size", "10")
                 .accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
-            .andReturn()
-            .getResponse()
-            .getContentAsString();
-
-        JsonNode pastJson = om.readTree(pastResponse);
-        JsonNode content = pastJson.get("content");
-        assertThat(content).isNotNull();
-        assertThat(content).hasSize(1);
-        assertThat(content.get(0).get("id").asLong()).isEqualTo(newsId);
-        assertThat(content.get(0).get("read").asBoolean()).isTrue();
+            .andExpect(jsonPath("$.content.length()").value(1))
+            .andExpect(jsonPath("$.content[0].id").value(newsId))
+            .andExpect(jsonPath("$.content[0].read").value(true))
+            .andExpect(jsonPath("$.totalElements").value(1));
     }
 }

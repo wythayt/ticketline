@@ -12,7 +12,7 @@ type NewsMode = 'current' | 'past';
 
 /**
  * Unified overview for "New" (current) and "Archived" (past) news.
- * Uses pagination for authenticated users.
+ * Uses pagination for authenticated users and guests.
  */
 @Component({
   selector: 'app-news-overview',
@@ -90,36 +90,19 @@ export class NewsOverviewComponent implements OnInit, OnDestroy {
     if (this.mode === 'past') {
       // Archived, authenticated: server-side pagination
       source$ = this.newsService.getPast(this.pageIndex, this.pageSize).pipe(
-        map(page => {
-          this.totalPages = page.totalPages;
-          this.totalElements = page.totalElements;
-          this.pageIndex = page.number;
-          this.pageSize = page.size;
-          return page.content ?? [];
-        })
+        map(page => this.applyPage(page))
       );
     } else {
       // mode === 'current'
       if (this.isAuthenticated) {
         // Current, authenticated: server-side pagination
         source$ = this.newsService.getCurrentNews(this.pageIndex, this.pageSize).pipe(
-          map(page => {
-            this.totalPages = page.totalPages;
-            this.totalElements = page.totalElements;
-            this.pageIndex = page.number;
-            this.pageSize = page.size;
-            return page.content ?? [];
-          })
+          map(page => this.applyPage(page))
         );
       } else {
-        // Guest: public news without server-side pagination (single page)
-        source$ = this.newsService.getPublicNews().pipe(
-          map(items => {
-            this.totalElements = items?.length ?? 0;
-            this.totalPages = 1;
-            this.pageIndex = 0;
-            return items ?? [];
-          })
+        // Guests: public news are loaded via pageable endpoint (US 3.5)
+        source$ = this.newsService.getPublicNews(this.pageIndex, this.pageSize).pipe(
+          map(page => this.applyPage(page))
         );
       }
     }
@@ -134,6 +117,14 @@ export class NewsOverviewComponent implements OnInit, OnDestroy {
         this.loading = false;
       }
     });
+  }
+
+  private applyPage(page: { totalPages: number; totalElements: number; number: number; size: number; content?: NewsSummaryDto[] }): NewsSummaryDto[] {
+    this.totalPages = page.totalPages ?? 0;
+    this.totalElements = page.totalElements ?? 0;
+    this.pageIndex = page.number ?? 0;
+    this.pageSize = page.size ?? this.pageSize;
+    return page.content ?? [];
   }
 
   /**

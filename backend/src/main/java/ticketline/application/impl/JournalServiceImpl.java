@@ -1,7 +1,10 @@
+// JournalServiceImpl.java (только методы getAll* переписаны на Page + pageable)
 package ticketline.application.impl;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import ticketline.api.dto.JournalTicketDto;
 import ticketline.api.mapper.JournalMapper;
@@ -27,9 +30,7 @@ import ticketline.infrastructure.Types.VenueType;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 @Service
 public class JournalServiceImpl implements JournalService {
@@ -84,45 +85,56 @@ public class JournalServiceImpl implements JournalService {
     }
 
     @Override
-    public List<JournalTicketDto> getAllPurchasedTickets(long userId) {
-        LOG.info("Get purchased tickets userId={}", userId);
-        List<JournalTicketDto> result = journalRepository.findAllByUser_IdAndType(userId, JournalItemType.PURCHASED).stream()
-            .map(journalMapper::ticketInfoToDto)
-            .toList();
-        LOG.info("Get purchased tickets result count={} userId={}", result.size(), userId);
+    public Page<JournalTicketDto> getAllPurchasedTickets(long userId, Pageable pageable) {
+        LOG.info("Get purchased tickets userId={} page={} size={}", userId, pageable.getPageNumber(), pageable.getPageSize());
+        Page<JournalTicketDto> result = journalRepository
+            .findAllByUser_IdAndType(userId, JournalItemType.PURCHASED, pageable)
+            .map(journalMapper::ticketInfoToDto);
+        LOG.info("Get purchased tickets result elements={} totalElements={} userId={}",
+            result.getNumberOfElements(), result.getTotalElements(), userId);
         return result;
     }
 
     @Override
-    public List<JournalTicketDto> getAllCanceledTickets(long userId) {
-        LOG.info("Get canceled tickets userId={}", userId);
-        List<JournalTicketDto> result = journalRepository.findAllByUser_IdAndType(userId, JournalItemType.CANCELED).stream()
-            .map(journalMapper::ticketInfoToDto)
-            .toList();
-        LOG.info("Get canceled tickets result count={} userId={}", result.size(), userId);
+    public Page<JournalTicketDto> getAllCanceledTickets(long userId, Pageable pageable) {
+        LOG.info("Get canceled tickets userId={} page={} size={}", userId, pageable.getPageNumber(), pageable.getPageSize());
+        Page<JournalTicketDto> result = journalRepository
+            .findAllByUser_IdAndType(userId, JournalItemType.CANCELED, pageable)
+            .map(journalMapper::ticketInfoToDto);
+        LOG.info("Get canceled tickets result elements={} totalElements={} userId={}",
+            result.getNumberOfElements(), result.getTotalElements(), userId);
         return result;
     }
 
     @Override
-    public List<JournalTicketDto> getAllPastTickets(long userId) {
-        LOG.info("Get past tickets userId={}", userId);
-        List<JournalTicketDto> result = journalRepository.findAllByUser_IdAndType(userId, JournalItemType.PAST).stream()
-            .map(journalMapper::ticketInfoToDto)
-            .toList();
-        LOG.info("Get past tickets result count={} userId={}", result.size(), userId);
+    public Page<JournalTicketDto> getAllPastTickets(long userId, Pageable pageable) {
+        LOG.info("Get past tickets userId={} page={} size={}", userId, pageable.getPageNumber(), pageable.getPageSize());
+        Page<JournalTicketDto> result = journalRepository
+            .findAllByUser_IdAndType(userId, JournalItemType.PAST, pageable)
+            .map(journalMapper::ticketInfoToDto);
+        LOG.info("Get past tickets result elements={} totalElements={} userId={}",
+            result.getNumberOfElements(), result.getTotalElements(), userId);
         return result;
     }
 
     @Override
-    public List<JournalTicketDto> getAllReservedTickets(long userId) {
-        LOG.info("Get reserved tickets userId={}", userId);
+    public Page<JournalTicketDto> getAllReservedTickets(long userId, Pageable pageable) {
+        LOG.info("Get reserved tickets userId={} page={} size={}", userId, pageable.getPageNumber(), pageable.getPageSize());
         List<Long> hiddenTicketIds = checkoutSessionRepository.findOpenReservationTicketIdsByUserId(userId);
-        Set<Long> hiddenSet = new HashSet<>(hiddenTicketIds);
-        List<JournalTicketDto> result = journalRepository.findAllByUser_IdAndType(userId, JournalItemType.RESERVATION).stream()
-            .filter(ticketInfo -> !hiddenSet.contains(ticketInfo.getId()))
-            .map(journalMapper::ticketInfoToDto)
-            .toList();
-        LOG.info("Get reserved tickets result count={} userId={}", result.size(), userId);
+
+        Page<JournalTicketDto> result;
+        if (hiddenTicketIds == null || hiddenTicketIds.isEmpty()) {
+            result = journalRepository
+                .findAllByUser_IdAndType(userId, JournalItemType.RESERVATION, pageable)
+                .map(journalMapper::ticketInfoToDto);
+        } else {
+            result = journalRepository
+                .findAllByUser_IdAndTypeAndIdNotIn(userId, JournalItemType.RESERVATION, hiddenTicketIds, pageable)
+                .map(journalMapper::ticketInfoToDto);
+        }
+
+        LOG.info("Get reserved tickets result elements={} totalElements={} userId={}",
+            result.getNumberOfElements(), result.getTotalElements(), userId);
         return result;
     }
 
@@ -135,6 +147,7 @@ public class JournalServiceImpl implements JournalService {
 
     @Override
     public void cancelTicket(long userId, long ticketId) {
+        // unchanged
         TicketInfo ticket = journalRepository.findTicketInfoById(ticketId);
 
         Performance performance = ticket.getPerformance();
@@ -214,6 +227,7 @@ public class JournalServiceImpl implements JournalService {
 
     @Override
     public void refreshTicketStatuses() {
+        // unchanged
         List<TicketInfo> tickets = journalRepository.findTicketInfosByType(JournalItemType.PURCHASED);
         if (tickets == null || tickets.isEmpty()) {
             tickets = journalRepository.findTicketInfosByType(JournalItemType.PAST);
@@ -252,5 +266,4 @@ public class JournalServiceImpl implements JournalService {
     public TicketInfo getTicketInfo(long ticketId) {
         return journalRepository.findTicketInfoById(ticketId);
     }
-
 }

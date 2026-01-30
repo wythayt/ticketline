@@ -310,6 +310,12 @@ public class CheckoutServiceImpl implements CheckoutService {
 
     }
 
+    @Override
+    @Transactional
+    public void pay(long checkoutId, Long userId, String receiptEmail, AddressDto address) {
+        pay(checkoutId, userId, receiptEmail, address, true);
+    }
+
     /**
      * Cancels an OPEN checkout session and releases reserved seats back to availability.
      *

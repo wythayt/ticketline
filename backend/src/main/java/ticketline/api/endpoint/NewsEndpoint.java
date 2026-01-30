@@ -105,9 +105,13 @@ public class NewsEndpoint {
             Sort.by(Sort.Direction.DESC, "publicationDate")
         );
 
-        Page<NewsSummaryDto> result = newsService.findUnreadByUser(user.getEmail(), pageable);
+        Page<NewsSummaryDto> result =
+            newsService.findUnreadByUser(user.getEmail(), pageable);
+
         return ResponseEntity.ok(result);
     }
+
+
 
     /**
      * Returns read (archived) news for the authenticated user.

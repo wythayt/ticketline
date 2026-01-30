@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map, tap } from 'rxjs';
 import { JournalTicketDto } from '../dtos/journal-ticket';
 import { CartItemDto } from '../dtos/cart-item';
+import { Page } from '../dtos/page';
+
 
 @Injectable({
   providedIn: 'root'
@@ -10,31 +12,59 @@ import { CartItemDto } from '../dtos/cart-item';
 export class JournalService {
   constructor(private http: HttpClient) {}
 
-  getPurchasedTickets(): Observable<CartItemDto[]> {
-    return this.http.get<JournalTicketDto[]>('/api/journal').pipe(
-      tap(items => console.debug('[journal] purchased tickets response', items)),
-      map(items => items.map(item => this.mapToCartItem(item)))
+  getPurchasedTickets(page = 0, size = 10): Observable<Page<CartItemDto>> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+
+    return this.http.get<Page<JournalTicketDto>>('/api/journal', { params }).pipe(
+      tap(p => console.debug('[journal] purchased tickets response', p)),
+      map(p => ({
+        ...p,
+        content: p.content.map(item => this.mapToCartItem(item))
+      }))
     );
   }
 
-  getCanceledTickets(): Observable<CartItemDto[]> {
-    return this.http.get<JournalTicketDto[]>('/api/journal/canceled').pipe(
-      tap(items => console.debug('[journal] canceled tickets response', items)),
-      map(items => items.map(item => this.mapToCartItem(item)))
+  getCanceledTickets(page = 0, size = 10): Observable<Page<CartItemDto>> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+
+    return this.http.get<Page<JournalTicketDto>>('/api/journal/canceled', { params }).pipe(
+      tap(p => console.debug('[journal] canceled tickets response', p)),
+      map(p => ({
+        ...p,
+        content: p.content.map(item => this.mapToCartItem(item))
+      }))
     );
   }
 
-  getPastTickets(): Observable<CartItemDto[]> {
-    return this.http.get<JournalTicketDto[]>('/api/journal/past').pipe(
-      tap(items => console.debug('[journal] past tickets response', items)),
-      map(items => items.map(item => this.mapToCartItem(item)))
+  getPastTickets(page = 0, size = 10): Observable<Page<CartItemDto>> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+
+    return this.http.get<Page<JournalTicketDto>>('/api/journal/past', { params }).pipe(
+      tap(p => console.debug('[journal] past tickets response', p)),
+      map(p => ({
+        ...p,
+        content: p.content.map(item => this.mapToCartItem(item))
+      }))
     );
   }
 
-  getReservedTickets(): Observable<CartItemDto[]> {
-    return this.http.get<JournalTicketDto[]>('/api/journal/reservations').pipe(
-      tap(items => console.debug('[journal] reservations response', items)),
-      map(items => items.map(item => this.mapToCartItem(item)))
+  getReservedTickets(page = 0, size = 10): Observable<Page<CartItemDto>> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+
+    return this.http.get<Page<JournalTicketDto>>('/api/journal/reservations', { params }).pipe(
+      tap(p => console.debug('[journal] reservations response', p)),
+      map(p => ({
+        ...p,
+        content: p.content.map(item => this.mapToCartItem(item))
+      }))
     );
   }
 

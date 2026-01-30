@@ -1,23 +1,27 @@
-import { Component, OnInit, DestroyRef, inject } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
-import { ActivatedRoute, Router } from '@angular/router';
-import { HighlightPipe } from '../../pipes/highlight.pipe';
-import { SearchService} from '../../services/search.service';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
   BehaviorSubject,
   combineLatest,
   debounceTime,
   distinctUntilChanged,
+  forkJoin,
   map,
+  of,
   startWith,
   switchMap,
-  tap,
-  catchError,
-  of,
 } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+import { HighlightPipe } from '../../pipes/highlight.pipe';
+import {
+  SearchService,
+  Page,
+  EventSearchResultDto,
+  PerformancesByEventIdsRequest,
+} from '../../services/search.service';
 
 type PrimaryMode = 'EVENTS' | 'PERFORMANCES';
 type FilterKey = 'PRICE' | 'CATEGORY' | 'LOCATION' | 'TIME';
@@ -33,22 +37,10 @@ export interface PerformanceResultDto {
   city: string;
   venue: string;
 
-
   venueType?: string;
   fromPrice?: number;
   availability?: number;
 }
-
-export interface EventSearchResultDto {
-  id: number;
-  title: string;
-  description?: string;
-  category?: string;
-  image?: string;
-  organizationName?: string;
-  fromPrice?: number;
-}
-
 
 @Component({
   selector: 'app-search-filter',
@@ -58,22 +50,25 @@ export interface EventSearchResultDto {
   styleUrls: ['./search-filter.component.scss'],
 })
 export class SearchFilterComponent implements OnInit {
-  private destroyRef = inject(DestroyRef);
+  private readonly destroyRef = inject(DestroyRef);
 
   primaryMode: PrimaryMode = 'EVENTS';
-  private primaryMode$ = new BehaviorSubject<PrimaryMode>(this.primaryMode);
+  private readonly primaryMode$ = new BehaviorSubject<PrimaryMode>(this.primaryMode);
 
   showAdvancedFilters = false;
   activeFilters = new Set<FilterKey>();
 
+  events: EventSearchResultDto[] = [];
   performances: PerformanceResultDto[] = [];
   allEventsCache: EventSearchResultDto[] = [];
 
-  events: EventSearchResultDto[] = [];
-
-
   loading = false;
   error: string | null = null;
+
+  pageIndex = 0;
+  pageSize = 9;
+  totalPages = 1;
+  totalElements = 0;
 
   categoryOptions = [
     'CONCERT',
@@ -85,44 +80,46 @@ export class SearchFilterComponent implements OnInit {
     'OTHER',
   ];
 
-
   form = new FormGroup({
     query: new FormControl<string>('', { nonNullable: true }),
 
-    // PRICE
     minPrice: new FormControl<number | null>(null),
     maxPrice: new FormControl<number | null>(null),
 
-    // CATEGORY
     categories: new FormControl<string[]>([], { nonNullable: true }),
 
-    // LOCATION
     city: new FormControl<string>('', { nonNullable: true }),
     venue: new FormControl<string>('', { nonNullable: true }),
 
-    // TIME
     date: new FormControl<string>('', { nonNullable: true }),
     time: new FormControl<string>('', { nonNullable: true }),
   });
 
-
-  constructor(private searchService: SearchService, private router: Router, private route: ActivatedRoute) {}
+  constructor(
+    private readonly searchService: SearchService,
+    private readonly router: Router,
+    private readonly route: ActivatedRoute
+  ) {}
 
   ngOnInit(): void {
-
+    // URL -> state -> search
     this.route.queryParamMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((pm) => {
-        // mode
-        const mode = (pm.get('mode') as PrimaryMode) ?? 'EVENTS';
-        this.primaryMode = mode;
-        this.primaryMode$.next(mode);
+        const nextMode = (pm.get('mode') as PrimaryMode) ?? 'EVENTS';
+        const modeChanged = nextMode !== this.primaryMode;
+        this.primaryMode = nextMode;
+        if (modeChanged) this.primaryMode$.next(nextMode);
 
-        // active filters
         const af = (pm.get('af') ?? '').split(',').filter(Boolean) as FilterKey[];
         this.activeFilters = new Set<FilterKey>(af);
 
-        // form values
+        const parsedPage = pm.get('page') != null ? Number(pm.get('page')) : 0;
+        const parsedSize = pm.get('size') != null ? Number(pm.get('size')) : this.pageSize;
+
+        this.pageIndex = Number.isFinite(parsedPage) && parsedPage >= 0 ? parsedPage : 0;
+        this.pageSize = Number.isFinite(parsedSize) && parsedSize > 0 ? parsedSize : this.pageSize;
+
         const q = pm.get('q') ?? '';
         const city = pm.get('city') ?? '';
         const venue = pm.get('venue') ?? '';
@@ -132,8 +129,7 @@ export class SearchFilterComponent implements OnInit {
         const minPrice = pm.get('min') != null ? Number(pm.get('min')) : null;
         const maxPrice = pm.get('max') != null ? Number(pm.get('max')) : null;
 
-        const categories = pm.getAll('cat'); // cat=THEATER&cat=SPORTS ...
-
+        const categories = pm.getAll('cat');
 
         this.form.patchValue(
           {
@@ -148,12 +144,14 @@ export class SearchFilterComponent implements OnInit {
           },
           { emitEvent: false }
         );
+
         this.runSearchWithCriteria();
       });
 
+    // Live query changes -> update URL only (URL triggers real search)
     const liveQuery$ = this.form.controls.query.valueChanges.pipe(
       startWith(this.form.controls.query.value),
-      map(v => (v ?? '').trim()),
+      map((v) => (v ?? '').trim()),
       debounceTime(300),
       distinctUntilChanged(),
       takeUntilDestroyed(this.destroyRef)
@@ -162,33 +160,36 @@ export class SearchFilterComponent implements OnInit {
     combineLatest([liveQuery$, this.primaryMode$])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-        // живой поиск — только по query/mode
-        // URL можно обновлять, но лучше replace=true, чтобы history не засорять
+        this.pageIndex = 0;
         this.persistStateToUrl(true);
-        this.runSearchWithCriteria();
       });
-
   }
 
-  getEventDescription(eventName: string): string {
-    const e = this.allEventsCache.find(x => (x.title ?? '').toLowerCase() === (eventName ?? '').toLowerCase());
-    return e?.description ?? '';
-  }
-
+  // UI handlers
   setPrimaryMode(m: PrimaryMode) {
+    if (m === this.primaryMode) return;
     this.primaryMode = m;
     this.primaryMode$.next(m);
-
-
-    this.runSearchWithCriteria();
+    this.pageIndex = 0;
+    this.persistStateToUrl(true);
   }
-
 
   toggleAdvanced() {
     this.showAdvancedFilters = !this.showAdvancedFilters;
   }
 
+  toggleFilter(f: FilterKey) {
+    if (this.activeFilters.has(f)) this.activeFilters.delete(f);
+    else this.activeFilters.add(f);
+  }
+
   submit() {
+    this.pageIndex = 0;
+    this.persistStateToUrl();
+  }
+
+  applyFilters() {
+    this.pageIndex = 0;
     this.persistStateToUrl();
   }
 
@@ -203,43 +204,7 @@ export class SearchFilterComponent implements OnInit {
       date: '',
       time: '',
     });
-    this.persistStateToUrl();
-    this.triggerSearch();
-  }
-
-  searchByOrganization(name?: string) {
-    if (!name) return;
-    this.form.patchValue({ query: name });
-    this.persistStateToUrl(false);
-    this.runSearchWithCriteria();
-  }
-
-  toggleFilter(f: FilterKey) {
-    if (this.activeFilters.has(f)) this.activeFilters.delete(f);
-    else this.activeFilters.add(f);
-  }
-
-  private triggerSearch() {
-    const q = this.form.controls.query.value.trim();
-    this.form.controls.query.setValue(q);
-  }
-
-  formatTime(t?: string): string {
-    if (!t) return '';
-    return t.length >= 5 ? t.slice(0,5) : t; // "19:30:00" -> "19:30"
-  }
-
-  getEventOrganization(eventName: string): string {
-    const e = this.allEventsCache.find(
-      x => (x.title ?? '').toLowerCase() === (eventName ?? '').toLowerCase()
-    );
-    return e?.organizationName ?? '';
-  }
-
-  protected readonly String = String;
-
-
-  applyFilters() {
+    this.pageIndex = 0;
     this.persistStateToUrl();
   }
 
@@ -253,261 +218,331 @@ export class SearchFilterComponent implements OnInit {
       date: '',
       time: '',
     });
+    this.pageIndex = 0;
     this.persistStateToUrl();
-    this.runSearchWithCriteria();
   }
 
-  private runSearchWithCriteria() {
-    const q = this.form.controls.query.value.trim();
+  searchByOrganization(name?: string) {
+    if (!name) return;
+    this.form.patchValue({ query: name });
+    this.pageIndex = 0;
+    this.persistStateToUrl(true);
+  }
 
-    this.loading = true;
-    this.error = null;
-
-    if (this.primaryMode === 'EVENTS') {
-      const criteria: any = {query: q};
-
-      this.searchService.searchEvents(criteria).subscribe({
-        next: (eventsRes) => {
-          let events = (eventsRes ?? []) as any[];
-          this.allEventsCache = events; // важно для описаний/категорий
-
-          // ===== CATEGORY (local) =====
-          if (this.activeFilters.has('CATEGORY')) {
-            const cats = this.form.controls.categories.value;
-            if (cats?.length) {
-              events = events.filter(e => cats.includes((e?.category ?? '').toString()));
-            }
-          }
-
-          // ===== INTERSECT WITH PERFORMANCES for LOCATION / TIME / PRICE =====
-          const date = this.form.controls.date.value.trim();
-          const time = this.form.controls.time.value.trim();
-          const city = this.form.controls.city.value.trim();
-          const venue = this.form.controls.venue.value.trim();
-          const minPrice = this.form.controls.minPrice.value;
-          const maxPrice = this.form.controls.maxPrice.value;
-
-          const hasTimeFilter =
-            this.activeFilters.has('TIME') && (!!date || !!time);
-
-          const hasLocationFilter =
-            this.activeFilters.has('LOCATION') && (!!city || !!venue);
-
-          const hasPriceFilter =
-            this.activeFilters.has('PRICE') && (minPrice != null || maxPrice != null);
-
-
-          if (!hasTimeFilter && !hasLocationFilter && !hasPriceFilter) {
-            this.events = events as any;
-            this.performances = [];
-            this.loading = false;
-            return;
-          }
-
-
-          if (!events.length) {
-            this.events = [];
-            this.performances = [];
-            this.loading = false;
-            return;
-          }
-
-          const body: any = {
-            eventIds: events.map(e => e.id),
-          };
-
-          if (hasTimeFilter) {
-            if (date) body.date = date;
-            if (time) body.time = time;
-          }
-
-          if (hasLocationFilter) {
-            if (city) body.city = city;
-            if (venue) body.venue = venue;
-          }
-
-          if (hasPriceFilter) {
-            if (minPrice != null) body.minPrice = minPrice;
-            if (maxPrice != null) body.maxPrice = maxPrice;
-          }
-
-          this.searchService.searchPerformancesByEventIds(body).subscribe({
-            next: (perfs) => {
-              let list = (perfs ?? []) as PerformanceResultDto[];
-
-              if (hasPriceFilter) {
-                const min = minPrice;
-                const max = maxPrice;
-
-                const inRange = (p?: number) => {
-                  if (p == null || Number.isNaN(p)) return false;
-                  if (min != null && p < min) return false;
-                  if (max != null && p > max) return false;
-                  return true;
-                };
-
-                list = list.filter(p => inRange(p.fromPrice));
-              }
-
-              const matchingEventIds = new Set(list.map(p => (p as any).eventId));
-              this.events = events.filter(e => matchingEventIds.has(e.id)) as any;
-              this.performances = [];
-              this.loading = false;
-            },
-            error: (e) => {
-              console.error(e);
-              this.error = 'Search failed';
-              this.loading = false;
-            }
-          });
-
-          return;
-        },
-
-        error: (e) => {
-          console.error(e);
-          this.error = 'Search failed';
-          this.loading = false;
-        }
-      });
-
-      return;
+  onCategoryToggle(category: string, checked: boolean) {
+    const current = this.form.controls.categories.value ?? [];
+    if (checked) {
+      if (!current.includes(category)) this.form.controls.categories.setValue([...current, category]);
+    } else {
+      this.form.controls.categories.setValue(current.filter((c) => c !== category));
     }
+  }
 
-    // PERFORMANCES
+  prevPage(): void {
+    if (this.pageIndex <= 0) return;
+    this.pageIndex--;
+    this.persistStateToUrl(true);
+  }
 
-    const eventsCriteria: any = {query: q};
+  nextPage(): void {
+    if (this.pageIndex + 1 >= this.totalPages) return;
+    this.pageIndex++;
+    this.persistStateToUrl(true);
+  }
 
-    this.searchService.searchEvents(eventsCriteria).subscribe({
-      next: (eventsRes) => {
-        let events = (eventsRes ?? []) as any[];
-        this.allEventsCache = events;
+  // Template helpers
+  formatTime(t?: string): string {
+    if (!t) return '';
+    return t.length >= 5 ? t.slice(0, 5) : t;
+  }
 
+  getEventDescription(eventName: string): string {
+    const e = this.allEventsCache.find(
+      (x) => (x.title ?? '').toLowerCase() === (eventName ?? '').toLowerCase()
+    );
+    return e?.description ?? '';
+  }
 
-        if (this.activeFilters.has('CATEGORY')) {
-          const cats = this.form.controls.categories.value;
-          if (cats?.length) {
-            events = events.filter(e => cats.includes((e?.category ?? '').toString()));
-          }
-        }
-
-        const eventIds = (events ?? [])
-          .map(e => e?.id ?? e?.eventId)        // <-- ВАЖНО: проверь поле ID в твоём EventDto
-          .filter((id: any) => id != null);
-
-        if (!eventIds.length) {
-          this.performances = [];
-          this.events = [];
-          this.loading = false;
-          return;
-        }
-
-        const body: any = {eventIds};
-
-        if (this.activeFilters.has('TIME')) {
-          const date = this.form.controls.date.value.trim();
-          const time = this.form.controls.time.value.trim();
-          if (date) body.date = date;
-          if (time) body.time = time;
-        }
-
-        if (this.activeFilters.has('LOCATION')) {
-          const city = this.form.controls.city.value.trim();
-          const venue = this.form.controls.venue.value.trim();
-          if (city) body.city = city;
-          if (venue) body.venue = venue;
-        }
-
-
-        this.searchService.searchPerformancesByEventIds(body).subscribe({
-          next: (perfs) => {
-            //console.log('RAW perfs from backend:', perfs);
-            //console.log('RAW count:', (perfs ?? []).length);
-            //console.log('fromPrice values:', (perfs ?? []).map(p => p.fromPrice));
-
-            let list = (perfs ?? []) as PerformanceResultDto[];
-
-            // FRONT price-filter by performance.fromPrice (not standingPrice)
-            if (this.activeFilters.has('PRICE')) {
-              const min = this.form.controls.minPrice.value;
-              const max = this.form.controls.maxPrice.value;
-
-              const inRange = (p?: number) => {
-                if (p == null || Number.isNaN(p)) return false;
-                if (min != null && p < min) return false;
-                if (max != null && p > max) return false;
-                return true;
-              };
-
-              list = list.filter(p => inRange(p.fromPrice));
-            }
-
-            const norm = (s?: string) =>
-              (s ?? '').toLowerCase().trim().replace(/\s+/g, ' ');
-
-            list.sort((a, b) =>
-              norm(a.eventName).localeCompare(norm(b.eventName)) ||
-              String(a.date).localeCompare(String(b.date)) ||
-              String(a.time).localeCompare(String(b.time))
-            );
-
-            this.performances = list;
-            this.events = [];
-            this.loading = false;
-          },
-          error: (e) => {
-            console.error(e);
-            this.error = 'Search failed';
-            this.loading = false;
-          }
-        });
-
-      },
-      error: (e) => {
-        console.error(e);
-        this.error = 'Search failed';
-        this.loading = false;
-      }
-    });
-
-    return;
+  getEventOrganization(eventName: string): string {
+    const e = this.allEventsCache.find(
+      (x) => (x.title ?? '').toLowerCase() === (eventName ?? '').toLowerCase()
+    );
+    return e?.organizationName ?? '';
   }
 
   backgroundImageUrl(imageUrl: string): string | null {
-    if (imageUrl.startsWith("/media/")) {
-      return imageUrl || null;
-    }
-    return "/media/" + imageUrl || null;
+    if (!imageUrl) return null;
+    if (imageUrl.startsWith('/media/')) return imageUrl;
+    return '/media/' + imageUrl;
   }
-
-    onCategoryToggle(category: string, checked: boolean) {
-    const current = this.form.controls.categories.value ?? [];
-
-    if (checked) {
-      if (!current.includes(category)) {
-        this.form.controls.categories.setValue([...current, category]);
-      }
-    } else {
-      this.form.controls.categories.setValue(current.filter(c => c !== category));
-    }
-  }
-
-  getEventCategory(eventName: string): string {
-    const e = this.allEventsCache.find(
-      x => (x.title ?? '').toLowerCase() === (eventName ?? '').toLowerCase()
-    );
-    return (e as any)?.category ?? '';
-  }
-
 
   goToPerformanceTickets(perf: PerformanceResultDto) {
     this.router.navigate(['/seatmap', perf.performanceId]);
   }
 
-  private norm(s?: string): string {
-    return (s ?? '').toLowerCase().trim().replace(/\s+/g, ' ');
+  protected readonly String = String;
+
+  // Core logic
+  private runSearchWithCriteria(): void {
+    this.loading = true;
+    this.error = null;
+
+    this.events = [];
+    this.performances = [];
+
+    const q = this.form.controls.query.value.trim();
+    const cats = this.form.controls.categories.value ?? [];
+
+    const date = this.form.controls.date.value.trim();
+    const time = this.form.controls.time.value.trim();
+    const city = this.form.controls.city.value.trim();
+    const venue = this.form.controls.venue.value.trim();
+    const minPrice = this.form.controls.minPrice.value;
+    const maxPrice = this.form.controls.maxPrice.value;
+
+    const hasTimeFilter = this.activeFilters.has('TIME') && (!!date || !!time);
+    const hasLocationFilter = this.activeFilters.has('LOCATION') && (!!city || !!venue);
+    const hasPriceFilter = this.activeFilters.has('PRICE') && (minPrice != null || maxPrice != null);
+
+    // ✅ локальная страховка по цене (чтобы не проскакивало даже если бэк косячит)
+    const inRange = (p?: number) => {
+      if (p == null || Number.isNaN(p)) return false;
+      if (minPrice != null && p < minPrice) return false;
+      if (maxPrice != null && p > maxPrice) return false;
+      return true;
+    };
+
+    // =========================
+    // EVENTS MODE
+    // =========================
+    if (this.primaryMode === 'EVENTS') {
+      const needsIntersection = hasTimeFilter || hasLocationFilter || hasPriceFilter;
+
+      // 1) простой режим: только query (+ возможно category)
+      if (!needsIntersection) {
+        // backend supports only ONE category; multi => local fallback
+        if (this.activeFilters.has('CATEGORY') && cats.length > 1) {
+          this.fetchEventsForCategoriesAllPages(q, cats).subscribe({
+            next: (all) => {
+              const unique = this.uniqueEventsById(all);
+              this.applyLocalEventsPage(unique);
+              this.loading = false;
+            },
+            error: (e) => this.fail(e),
+          });
+          return;
+        }
+
+        const criteria: any = { query: q };
+        if (this.activeFilters.has('CATEGORY') && cats.length === 1) criteria.category = cats[0];
+
+        this.searchService.searchEvents(criteria, this.pageIndex, this.pageSize).subscribe({
+          next: (page: Page<EventSearchResultDto>) => {
+            this.events = Array.isArray(page?.content) ? page.content : [];
+            this.performances = [];
+
+            this.allEventsCache = this.events;
+
+            this.totalElements = Number.isFinite(page?.totalElements) ? page.totalElements : this.events.length;
+            this.totalPages = Number.isFinite(page?.totalPages) ? page.totalPages : 1;
+            this.pageIndex = Number.isFinite(page?.number) ? page.number : this.pageIndex;
+            this.pageSize = Number.isFinite(page?.size) ? page.size : this.pageSize;
+
+            this.loading = false;
+          },
+          error: (e) => this.fail(e),
+        });
+
+        return;
+      }
+
+      // 2) intersection mode: events -> performances/by-event-ids -> events filtered -> local paginate
+      this.fetchEventsForCategoriesAllPages(q, this.activeFilters.has('CATEGORY') ? cats : []).pipe(
+        switchMap((eventsAll) => {
+          const eventsUnique = this.uniqueEventsById(eventsAll);
+          this.allEventsCache = eventsUnique;
+
+          const eventIds = eventsUnique.map((e) => e.id).filter((id) => id != null);
+          if (!eventIds.length) return of([] as EventSearchResultDto[]);
+
+          const body: PerformancesByEventIdsRequest = { eventIds };
+
+          if (hasTimeFilter) {
+            if (date) body.date = date;
+            if (time) body.time = time;
+          }
+          if (hasLocationFilter) {
+            if (city) body.city = city;
+            if (venue) body.venue = venue;
+          }
+          if (hasPriceFilter) {
+            if (minPrice != null) body.minPrice = minPrice;
+            if (maxPrice != null) body.maxPrice = maxPrice;
+          }
+
+          return this.searchService.searchPerformancesByEventIds(body).pipe(
+            map((perfs) => {
+              let list = (perfs ?? []) as PerformanceResultDto[];
+
+              // ✅ страховка как в develop (если бэк игнорит min/max)
+              if (hasPriceFilter) list = list.filter((p) => inRange(p.fromPrice));
+
+              const ids = new Set(list.map((p) => p.eventId));
+              return eventsUnique.filter((e) => ids.has(e.id));
+            })
+          );
+        })
+      ).subscribe({
+        next: (eventsFiltered) => {
+          this.applyLocalEventsPage(eventsFiltered);
+          this.performances = [];
+          this.loading = false;
+        },
+        error: (e) => this.fail(e),
+      });
+
+      return;
+    }
+
+    // =========================
+    // PERFORMANCES MODE
+    // =========================
+    this.fetchEventsForCategoriesAllPages(q, this.activeFilters.has('CATEGORY') ? cats : []).pipe(
+      switchMap((eventsAll) => {
+        const eventsUnique = this.uniqueEventsById(eventsAll);
+        this.allEventsCache = eventsUnique;
+
+        const eventIds = eventsUnique.map((e) => e.id).filter((id) => id != null);
+        if (!eventIds.length) return of([] as PerformanceResultDto[]);
+
+        const body: PerformancesByEventIdsRequest = { eventIds };
+
+        if (hasTimeFilter) {
+          if (date) body.date = date;
+          if (time) body.time = time;
+        }
+        if (hasLocationFilter) {
+          if (city) body.city = city;
+          if (venue) body.venue = venue;
+        }
+        if (hasPriceFilter) {
+          if (minPrice != null) body.minPrice = minPrice;
+          if (maxPrice != null) body.maxPrice = maxPrice;
+        }
+
+        return this.searchService.searchPerformancesByEventIds(body) as any;
+      })
+    ).subscribe({
+      next: (allPerfs: PerformanceResultDto[]) => {
+        let list = Array.isArray(allPerfs) ? allPerfs : [];
+
+        // ✅ страховка по цене
+        if (hasPriceFilter) list = list.filter((p) => inRange(p.fromPrice));
+
+        // сортировка для группировки
+        const norm = (s?: string) => (s ?? '').toLowerCase().trim().replace(/\s+/g, ' ');
+        list.sort(
+          (a, b) =>
+            norm(a.eventName).localeCompare(norm(b.eventName)) ||
+            String(a.date).localeCompare(String(b.date)) ||
+            String(a.time).localeCompare(String(b.time))
+        );
+
+        this.applyLocalPerformancesPage(list);
+        this.events = [];
+        this.loading = false;
+      },
+      error: (e) => this.fail(e),
+    });
   }
 
+  private fail(e: any) {
+    console.error(e);
+    this.error = 'Search failed';
+    this.loading = false;
+    this.totalElements = 0;
+    this.totalPages = 1;
+  }
+
+  // Fetch helpers
+  private fetchEventsForCategoriesAllPages(query: string, categories: string[]) {
+    const cats = (categories ?? []).filter(Boolean);
+    if (!cats.length) return this.fetchAllEventPages({ query });
+
+    const calls = cats.map((c) => this.fetchAllEventPages({ query, category: c }));
+    return forkJoin(calls).pipe(map((chunks) => chunks.flat()));
+  }
+
+  private fetchAllEventPages(criteria: any) {
+    const pageSize = 200;
+
+    return this.searchService.searchEvents(criteria, 0, pageSize).pipe(
+      switchMap((first: Page<EventSearchResultDto>) => {
+        const firstContent = Array.isArray(first?.content) ? first.content : [];
+        const totalPages = Number.isFinite(first?.totalPages) ? first.totalPages : 1;
+
+        if (totalPages <= 1) return of(firstContent);
+
+        const restCalls = [];
+        for (let p = 1; p < totalPages; p++) {
+          restCalls.push(this.searchService.searchEvents(criteria, p, pageSize));
+        }
+
+        return forkJoin(restCalls).pipe(
+          map((pages) => {
+            const rest = pages.flatMap((pg) => (Array.isArray(pg?.content) ? pg.content : []));
+            return [...firstContent, ...rest];
+          })
+        );
+      })
+    );
+  }
+
+  private uniqueEventsById(list: EventSearchResultDto[]): EventSearchResultDto[] {
+    const mapById = new Map<number, EventSearchResultDto>();
+    for (const e of list ?? []) {
+      if (e?.id == null) continue;
+      if (!mapById.has(e.id)) mapById.set(e.id, e);
+    }
+    return Array.from(mapById.values());
+  }
+
+  private applyLocalEventsPage(all: EventSearchResultDto[]) {
+    const safe = Array.isArray(all) ? all : [];
+
+    this.totalElements = safe.length;
+    this.totalPages = Math.max(1, Math.ceil(this.totalElements / this.pageSize));
+
+    if (this.pageIndex >= this.totalPages) {
+      this.pageIndex = this.totalPages - 1;
+      this.persistStateToUrl(true);
+      return;
+    }
+
+    const start = this.pageIndex * this.pageSize;
+    const end = start + this.pageSize;
+
+    this.events = safe.slice(start, end);
+    this.allEventsCache = safe;
+  }
+
+  private applyLocalPerformancesPage(all: PerformanceResultDto[]) {
+    const safe = Array.isArray(all) ? all : [];
+
+    this.totalElements = safe.length;
+    this.totalPages = Math.max(1, Math.ceil(this.totalElements / this.pageSize));
+
+    if (this.pageIndex >= this.totalPages) {
+      this.pageIndex = this.totalPages - 1;
+      this.persistStateToUrl(true);
+      return;
+    }
+
+    const start = this.pageIndex * this.pageSize;
+    const end = start + this.pageSize;
+
+    this.performances = safe.slice(start, end);
+  }
 
   private persistStateToUrl(replace = true) {
     const v = this.form.getRawValue();
@@ -515,6 +550,7 @@ export class SearchFilterComponent implements OnInit {
     const queryParams: any = {
       mode: this.primaryMode,
       af: Array.from(this.activeFilters).join(','),
+
       q: v.query?.trim() || null,
 
       city: v.city?.trim() || null,
@@ -525,9 +561,12 @@ export class SearchFilterComponent implements OnInit {
 
       min: v.minPrice ?? null,
       max: v.maxPrice ?? null,
+
+      page: this.pageIndex,
+      size: this.pageSize,
     };
 
-    queryParams.cat = (v.categories?.length ? v.categories : null);
+    queryParams.cat = v.categories?.length ? v.categories : null;
 
     this.router.navigate([], {
       relativeTo: this.route,
@@ -536,6 +575,4 @@ export class SearchFilterComponent implements OnInit {
       replaceUrl: replace,
     });
   }
-
-  protected readonly HTMLInputElement = HTMLInputElement;
 }

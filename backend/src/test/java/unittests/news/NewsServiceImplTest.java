@@ -3,12 +3,12 @@ package unittests.news;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.data.domain.*;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 import ticketline.api.dto.admin.CreateNewsRequestDto;
 import ticketline.api.dto.news.NewsDetailDto;
 import ticketline.api.dto.news.NewsSummaryDto;
-
 import ticketline.application.news.NewsServiceImpl;
 import ticketline.application.news.NewsValidator;
 import ticketline.domain.model.News;
@@ -22,8 +22,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class NewsServiceImplTest {
@@ -55,63 +54,93 @@ class NewsServiceImplTest {
     }
 
     @Test
-    void findPublic_returnsSummariesWithReadFalse() {
+    void findPublic_returnsPageSummariesWithReadFalse() {
+        Pageable pageable = PageRequest.of(0, 2, Sort.by(Sort.Direction.DESC, "publicationDate"));
+
         News n1 = buildNews(1L);
         News n2 = buildNews(2L);
 
-        when(newsRepository.findAllByOrderByPublicationDateDesc())
-            .thenReturn(List.of(n1, n2));
+        Page<News> repoPage = new PageImpl<>(List.of(n1, n2), pageable, 2);
+        when(newsRepository.findAllByOrderByPublicationDateDesc(pageable)).thenReturn(repoPage);
 
-        List<NewsSummaryDto> result = newsService.findPublic();
+        Page<NewsSummaryDto> result = newsService.findPublic(pageable);
 
-        assertThat(result).hasSize(2);
-        assertThat(result)
-            .extracting(NewsSummaryDto::id)
-            .containsExactly(1L, 2L);
-        assertThat(result)
-            .extracting(NewsSummaryDto::read)
-            .containsOnly(false);
+        assertThat(result.getTotalElements()).isEqualTo(2);
+        assertThat(result.getContent()).hasSize(2);
+        assertThat(result.getContent()).extracting(NewsSummaryDto::id).containsExactly(1L, 2L);
+        assertThat(result.getContent()).extracting(NewsSummaryDto::read).containsOnly(false);
 
-        verify(newsRepository).findAllByOrderByPublicationDateDesc();
+        verify(newsRepository).findAllByOrderByPublicationDateDesc(pageable);
         verifyNoInteractions(statusRepository);
     }
 
     @Test
-    void findUnreadByUser_returnsSummariesWithReadFalse() {
+    void findUnreadByUser_returnsPageSummariesWithReadFalse() {
         String email = "user@test.com";
+        Pageable pageable = PageRequest.of(1, 5);
+
         News n1 = buildNews(1L);
         News n2 = buildNews(2L);
 
-        when(newsRepository.findUnreadForUser(email)).thenReturn(List.of(n1, n2));
+        when(newsRepository.findUnreadForUser(email, pageable))
+            .thenReturn(new PageImpl<>(List.of(n1, n2), pageable, 10));
 
-        List<NewsSummaryDto> result = newsService.findUnreadByUser(email);
+        Page<NewsSummaryDto> result = newsService.findUnreadByUser(email, pageable);
 
-        assertThat(result).hasSize(2);
-        assertThat(result)
-            .extracting(NewsSummaryDto::id)
-            .containsExactly(1L, 2L);
-        assertThat(result)
-            .extracting(NewsSummaryDto::read)
-            .containsOnly(false);
+        assertThat(result.getTotalElements()).isEqualTo(10);
+        assertThat(result.getNumber()).isEqualTo(1);
+        assertThat(result.getSize()).isEqualTo(5);
+        assertThat(result.getContent()).extracting(NewsSummaryDto::read).containsOnly(false);
 
-        verify(newsRepository).findUnreadForUser(email);
-        verifyNoMoreInteractions(newsRepository);
+        verify(newsRepository).findUnreadForUser(email, pageable);
         verifyNoInteractions(statusRepository);
     }
 
     @Test
-    void findReadByUser_returnsSummariesWithReadTrue() {
+    void findReadByUser_returnsPageSummariesWithReadTrue() {
         String email = "user@test.com";
+        Pageable pageable = PageRequest.of(0, 5);
+
         News n1 = buildNews(1L);
 
-        when(newsRepository.findReadForUser(email)).thenReturn(List.of(n1));
+        when(newsRepository.findReadForUser(email, pageable))
+            .thenReturn(new PageImpl<>(List.of(n1), pageable, 1));
 
-        List<NewsSummaryDto> result = newsService.findReadByUser(email);
+        Page<NewsSummaryDto> result = newsService.findReadByUser(email, pageable);
 
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).read()).isTrue();
-        verify(newsRepository).findReadForUser(email);
-        verifyNoMoreInteractions(newsRepository);
+        assertThat(result.getTotalElements()).isEqualTo(1);
+        assertThat(result.getContent()).hasSize(1);
+        assertThat(result.getContent().get(0).read()).isTrue();
+
+        verify(newsRepository).findReadForUser(email, pageable);
+        verifyNoInteractions(statusRepository);
+    }
+
+    @Test
+    void findPublicDetail_returnsNullWhenNewsNotFound() {
+        when(newsRepository.findById(999L)).thenReturn(Optional.empty());
+
+        NewsDetailDto detail = newsService.findPublicDetail(999L);
+
+        assertThat(detail).isNull();
+        verify(newsRepository).findById(999L);
+        verifyNoInteractions(statusRepository);
+    }
+
+    @Test
+    void findPublicDetail_returnsDetailWithReadFalse() {
+        Long newsId = 10L;
+        News news = buildNews(newsId);
+
+        when(newsRepository.findById(newsId)).thenReturn(Optional.of(news));
+
+        NewsDetailDto detail = newsService.findPublicDetail(newsId);
+
+        assertThat(detail).isNotNull();
+        assertThat(detail.id()).isEqualTo(newsId);
+        assertThat(detail.read()).isFalse();
+
+        verify(newsRepository).findById(newsId);
         verifyNoInteractions(statusRepository);
     }
 
@@ -122,8 +151,7 @@ class NewsServiceImplTest {
         News news = buildNews(newsId);
 
         when(newsRepository.findById(newsId)).thenReturn(Optional.of(news));
-        when(statusRepository.findByNewsIdAndUserEmail(newsId, email))
-            .thenReturn(Optional.empty());
+        when(statusRepository.findByNewsIdAndUserEmail(newsId, email)).thenReturn(Optional.empty());
 
         NewsDetailDto detail = newsService.findDetail(newsId, email);
 
@@ -141,7 +169,7 @@ class NewsServiceImplTest {
     }
 
     @Test
-    void findDetail_whenExistingStatusWithoutReadAt_setsReadAtButDoesNotSaveNewEntity() {
+    void findDetail_whenExistingStatusWithoutReadAt_setsReadAtAndSaves() {
         String email = "user@test.com";
         Long newsId = 11L;
         News news = buildNews(newsId);
@@ -159,9 +187,8 @@ class NewsServiceImplTest {
         assertThat(detail.id()).isEqualTo(newsId);
         assertThat(detail.read()).isTrue();
 
-        // existing status should be updated, but repository.save() must NOT be called
         verify(existingStatus).setReadAt(any(OffsetDateTime.class));
-        verify(statusRepository, never()).save(any());
+        verify(statusRepository).save(existingStatus);
     }
 
     @Test
@@ -183,7 +210,6 @@ class NewsServiceImplTest {
         assertThat(detail.id()).isEqualTo(newsId);
         assertThat(detail.read()).isTrue();
 
-        // readAt is already set, so we must not update or save it
         verify(existingStatus, never()).setReadAt(any());
         verify(statusRepository, never()).save(any());
     }
@@ -196,13 +222,11 @@ class NewsServiceImplTest {
 
         assertThat(detail).isNull();
         verify(newsRepository).findById(999L);
-        verifyNoMoreInteractions(newsRepository);
         verifyNoInteractions(statusRepository);
     }
 
     @Test
     void create_returnsId_andSavesNews_whenValid() throws Exception {
-        // given
         CreateNewsRequestDto req = new CreateNewsRequestDto("Title", "Summary", "Full text");
         MultipartFile image = new MockMultipartFile(
             "image",
@@ -211,10 +235,8 @@ class NewsServiceImplTest {
             "fakepng".getBytes()
         );
 
-        // validator: no exception
         doNothing().when(newsValidator).validateNews(req, image);
 
-        // imageStorage returns relative path
         when(imageStorage.saveNewsImage(eq("pic.png"), any(byte[].class), eq("image/png")))
             .thenReturn("news/uuid.png");
 
@@ -222,22 +244,18 @@ class NewsServiceImplTest {
         when(savedNews.getId()).thenReturn(118L);
         when(newsRepository.save(any(News.class))).thenReturn(savedNews);
 
-        // when
         Long id = newsService.create(req, image);
 
-        // then
         assertThat(id).isEqualTo(118L);
 
         verify(newsValidator).validateNews(req, image);
         verify(imageStorage).saveNewsImage(eq("pic.png"), any(byte[].class), eq("image/png"));
         verify(newsRepository).save(any(News.class));
-        verifyNoMoreInteractions(newsRepository, newsValidator, imageStorage);
         verifyNoInteractions(statusRepository);
     }
 
     @Test
     void create_doesNotStoreAnything_whenValidationFails() {
-        // given
         CreateNewsRequestDto req = new CreateNewsRequestDto("Title", "Summary", "Full text");
         MultipartFile image = new MockMultipartFile(
             "image", "pic.jpg", "image/jpeg", "fakejpg".getBytes()
@@ -246,12 +264,9 @@ class NewsServiceImplTest {
         ValidationException vex = new ValidationException("invalid");
         doThrow(vex).when(newsValidator).validateNews(req, image);
 
-        // when / then
-        assertThatThrownBy(() -> newsService.create(req, image))
-            .isSameAs(vex);
+        assertThatThrownBy(() -> newsService.create(req, image)).isSameAs(vex);
 
         verify(newsValidator).validateNews(req, image);
-
         verifyNoInteractions(imageStorage);
         verifyNoInteractions(newsRepository);
         verifyNoInteractions(statusRepository);

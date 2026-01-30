@@ -147,7 +147,7 @@ public class SearchServiceImpl implements SearchService {
         return filteredEvents.stream()
             .map(event -> {
                 EventSearchResultDto dto = searchMapper.eventToSearchResultDto(event);
-                dto.setFromPrice(minPriceByEventId.get(event.getEventId())); // может быть null — ок
+                dto.setFromPrice(minPriceByEventId.get(event.getEventId())); // may be null — OK
                 return dto;
             })
             .toList();
@@ -223,7 +223,7 @@ public class SearchServiceImpl implements SearchService {
             //price filter (uses same computation as filterPerformancesByPrice)
             .map(p -> {
                 if (minPrice == null && maxPrice == null) {
-                    return buildPerformanceResultDtoWithoutPrice(p); // или с price, как хочешь
+                    return buildPerformanceResultDtoWithoutPrice(p); // or with price, if preferred
                 }
 
                 PriceInfo info = computePriceInfo(p);
@@ -268,7 +268,7 @@ public class SearchServiceImpl implements SearchService {
 
         dto.setEventName(p.getEvent() != null ? p.getEvent().getTitle() : null);
         dto.setVenueType(p.getVenueLayout() != null ? p.getVenueLayout().getType() : null);
-        // fromPrice/availability остаются null
+        // fromPrice/availability remain null
         return dto;
     }
 
@@ -471,7 +471,7 @@ public class SearchServiceImpl implements SearchService {
             throw new IllegalArgumentException("minPrice must be <= maxPrice");
         }
 
-        // Variant B/B+: НЕ передаём min/max в репо (оно фильтрует по standingPrice)
+        // Variant B/B+: do not pass min/max to repo (it filters by standingPrice)
         List<Performance> perfs = performanceRepository.findByEventIdsWithFilters(
             req.getEventIds(),
             date,
@@ -515,7 +515,7 @@ public class SearchServiceImpl implements SearchService {
 
                 dto.setFromPrice(from);
                 dto.setEventId(p.getEvent().getEventId());
-                dto.setAvailability(p.getStandingAvailability()); // оставляем как было
+                dto.setAvailability(p.getStandingAvailability()); // keep as-is
 
                 return dto;
             })

@@ -136,7 +136,7 @@ public class FakeEventAndPerformanceLoader implements CommandLineRunner {
                     perf.setVenueLayout(layout);
                     performanceRepository.save(perf);
 
-                    // SEATMAP — оставляем твою текущую логику 1:1
+                    // SEATMAP — keep the current logic 1:1
                     if (type == VenueType.SEATED) {
 
                         int rows = 10 + random.nextInt(5);

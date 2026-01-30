@@ -8,6 +8,9 @@ import ticketline.api.dto.unlock.UnlockResponseDto;
 import ticketline.application.unlock.UnlockRequestService;
 
 
+/**
+ * REST endpoint for creating account unlock requests.
+ */
 @RestController
 @RequestMapping("/api/unlock-requests")
 public class UnlockRequestEndpoint {
@@ -18,6 +21,12 @@ public class UnlockRequestEndpoint {
         this.unlockRequestService = unlockRequestService;
     }
 
+    /**
+     * Creates a new unlock request.
+     *
+     * @param dto unlock request payload
+     * @return unlock request response
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<UnlockResponseDto> create(@RequestBody UnlockRequestCreateDto dto) {

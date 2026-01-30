@@ -86,8 +86,8 @@ input.input {
 }
 
 textarea.input {
-  min-height: 120px; /* или сколько нужно */
-  resize: vertical; /* или none, если нельзя менять размер */
+  min-height: 120px; /* or whatever is needed */
+  resize: vertical; /* or none, if resizing should be disabled */
 }
 
 .input::placeholder {

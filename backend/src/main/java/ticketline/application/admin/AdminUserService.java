@@ -4,6 +4,9 @@ import ticketline.api.dto.admin.UserSearchResultDto;
 
 import java.util.List;
 
+/**
+ * Service for administrative user management operations.
+ */
 public interface AdminUserService {
     /**
      * Searches for users using optional filters.

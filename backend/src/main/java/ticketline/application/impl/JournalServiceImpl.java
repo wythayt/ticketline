@@ -1,4 +1,4 @@
-// JournalServiceImpl.java (только методы getAll* переписаны на Page + pageable)
+// JournalServiceImpl.java (only getAll* methods rewritten to Page + pageable)
 package ticketline.application.impl;
 
 import org.slf4j.Logger;

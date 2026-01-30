@@ -13,13 +13,13 @@
           Expires {{ method.expMonth }}/{{ method.expYear }}
         </div>
       </div>
-      <button mat-stroked-button class="checkout-button" (click)="useSaved(method)">
+      <button mat-stroked-button class="checkout-button" (click)="useSaved(method)" [disabled]="paying">
         Use this card
       </button>
     </div>
   </div>
 
-  <button mat-raised-button class="checkout-button new-card" (click)="goToNewCard()">
+  <button mat-raised-button class="checkout-button new-card" (click)="goToNewCard()" [disabled]="paying">
     Use a new card
   </button>
 </div>

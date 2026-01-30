@@ -13,6 +13,9 @@ import ticketline.application.auth.validation.AuthFieldValidator;
 
 import java.util.Arrays;
 
+/**
+ * REST endpoint for authentication login requests.
+ */
 @RestController
 @RequestMapping("/api")
 public class LoginEndpoint {
@@ -27,6 +30,13 @@ public class LoginEndpoint {
         this.mapper = mapper;
     }
 
+    /**
+     * Authenticates a user and returns a login response mapped by {@link LoginHttpMapper}.
+     *
+     * @param dto login request payload
+     * @param request HTTP servlet request used to extract client info
+     * @return login response entity
+     */
     @PostMapping(value = "/login", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> login(@RequestBody LoginRequestDto dto, HttpServletRequest request) {
         // 1) validate input (will throw ValidationException on problems)

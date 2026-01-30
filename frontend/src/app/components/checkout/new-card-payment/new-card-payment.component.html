@@ -128,7 +128,7 @@
     color="primary"
     class="pay-button"
     type="submit"
-    [disabled]="form.invalid"
+    [disabled]="form.invalid || submitting"
   >
     Pay {{ checkout?.totalPrice | number:'1.2-2' }} €
   </button>

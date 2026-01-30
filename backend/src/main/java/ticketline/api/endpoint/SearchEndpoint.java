@@ -10,6 +10,9 @@ import ticketline.infrastructure.Types.EventCategory;
 
 import java.util.List;
 
+/**
+ * REST endpoint for search queries across events, locations, and organizations.
+ */
 @RestController
 @RequestMapping("/api/search")
 public class SearchEndpoint {
@@ -20,6 +23,12 @@ public class SearchEndpoint {
         this.searchService = searchService;
     }
 
+    /**
+     * Searches organizations by query string.
+     *
+     * @param query search query
+     * @return organization results
+     */
     @GetMapping("/organizations")
     public List<OrganizationResultDto> searchOrganizations(
         @RequestParam(name = "query", required = false) String query
@@ -27,11 +36,24 @@ public class SearchEndpoint {
         return searchService.searchOrganizations(query);
     }
 
+    /**
+     * Returns events for a specific organization.
+     *
+     * @param organizationName organization name
+     * @return list of events
+     */
     @GetMapping("/organizations/{organizationName}/events")
     public List<EventDto> getEventsByOrganization(@PathVariable("organizationName") String organizationName) {
         return searchService.getEventsByOrganization(organizationName);
     }
 
+    /**
+     * Searches locations by city and venue.
+     *
+     * @param city city filter
+     * @param venue venue filter
+     * @return location results
+     */
     @GetMapping("/locations")
     public List<LocationResultDto> searchLocations(
         @RequestParam(name = "city", required = false) String city,
@@ -40,6 +62,13 @@ public class SearchEndpoint {
         return searchService.searchLocations(city, venue);
     }
 
+    /**
+     * Returns performances for a given city and venue.
+     *
+     * @param city city filter
+     * @param venue venue filter
+     * @return performance results
+     */
     @GetMapping("/locations/performances")
     public List<PerformanceResultDto> getPerformancesByLocation(
         @RequestParam(name = "city") String city,
@@ -73,6 +102,12 @@ public class SearchEndpoint {
         return searchService.searchEvents(criteria, PageRequest.of(page, size));
     }
 
+    /**
+     * Returns performances for a given event.
+     *
+     * @param eventId event identifier
+     * @return performance results
+     */
     @GetMapping("/events/{eventId}/performances")
     public List<PerformanceResultDto> getPerformancesByEvent(@PathVariable("eventId") Long eventId) {
         return searchService.getPerformancesByEvent(eventId);
@@ -101,6 +136,13 @@ public class SearchEndpoint {
         return searchService.searchPerformances(criteria, PageRequest.of(page, size));
     }
 
+    /**
+     * Filters performances by price range.
+     *
+     * @param minPrice minimum price filter
+     * @param maxPrice maximum price filter
+     * @return filtered performance results
+     */
     @GetMapping("/performances/price")
     public List<PerformanceResultDto> filterPerformancesByPrice(
         @RequestParam(name = "minPrice", required = false) Double minPrice,
@@ -109,6 +151,12 @@ public class SearchEndpoint {
         return searchService.filterPerformancesByPrice(minPrice, maxPrice);
     }
 
+    /**
+     * Filters events by category.
+     *
+     * @param category event category
+     * @return list of events
+     */
     @GetMapping("/events/category")
     public List<EventDto> filterEventsByCategory(@RequestParam(name = "category") EventCategory category) {
         return searchService.filterEventsByCategory(category);
@@ -119,3 +167,4 @@ public class SearchEndpoint {
         return searchService.performancesByEventIds(req);
     }
 }
+

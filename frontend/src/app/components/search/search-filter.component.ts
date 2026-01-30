@@ -304,7 +304,7 @@ export class SearchFilterComponent implements OnInit {
     const hasLocationFilter = this.activeFilters.has('LOCATION') && (!!city || !!venue);
     const hasPriceFilter = this.activeFilters.has('PRICE') && (minPrice != null || maxPrice != null);
 
-    // ✅ локальная страховка по цене (чтобы не проскакивало даже если бэк косячит)
+    // ✅ local price guard (so nothing slips through even if backend misbehaves)
     const inRange = (p?: number) => {
       if (p == null || Number.isNaN(p)) return false;
       if (minPrice != null && p < minPrice) return false;
@@ -318,7 +318,7 @@ export class SearchFilterComponent implements OnInit {
     if (this.primaryMode === 'EVENTS') {
       const needsIntersection = hasTimeFilter || hasLocationFilter || hasPriceFilter;
 
-      // 1) простой режим: только query (+ возможно category)
+      // 1) simple mode: query only (+ maybe category)
       if (!needsIntersection) {
         // backend supports only ONE category; multi => local fallback
         if (this.activeFilters.has('CATEGORY') && cats.length > 1) {
@@ -384,7 +384,7 @@ export class SearchFilterComponent implements OnInit {
             map((perfs) => {
               let list = (perfs ?? []) as PerformanceResultDto[];
 
-              // ✅ страховка как в develop (если бэк игнорит min/max)
+              // ✅ guard like in develop (if backend ignores min/max)
               if (hasPriceFilter) list = list.filter((p) => inRange(p.fromPrice));
 
               const ids = new Set(list.map((p) => p.eventId));
@@ -436,10 +436,10 @@ export class SearchFilterComponent implements OnInit {
       next: (allPerfs: PerformanceResultDto[]) => {
         let list = Array.isArray(allPerfs) ? allPerfs : [];
 
-        // ✅ страховка по цене
+        // ✅ price guard
         if (hasPriceFilter) list = list.filter((p) => inRange(p.fromPrice));
 
-        // сортировка для группировки
+        // sorting for grouping
         const norm = (s?: string) => (s ?? '').toLowerCase().trim().replace(/\s+/g, ' ');
         list.sort(
           (a, b) =>

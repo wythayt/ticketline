@@ -1,5 +1,8 @@
 package ticketline.application.email;
 
+/**
+ * Service for sending purchase confirmation emails.
+ */
 public interface PurchaseEmailService {
 
     /**

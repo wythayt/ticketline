@@ -59,7 +59,7 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
         } else {
           this.displaySecondsLeft = 0;
         }
-        if (dto?.status === 'PAID') {
+        if (dto?.status === 'PAID' && dto.checkoutId === this.checkoutId) {
           this.stopPolling();
           this.schedulePaidRedirect();
         }
@@ -76,6 +76,11 @@ export class CheckoutShellComponent implements OnInit, OnDestroy {
           this.router.navigate(['/cart']);
           return;
         }
+
+        if (this.paidRedirectTimer) {
+          clearTimeout(this.paidRedirectTimer);
+        }
+        this.paidRedirected = false;
 
         this.checkoutService.setCheckoutId(this.checkoutId);
         this.checkoutService.setCheckout(null);

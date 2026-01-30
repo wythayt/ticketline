@@ -13,6 +13,11 @@ import ticketline.application.ReservationService;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
 
+import java.util.List;
+
+/**
+ * REST endpoint for user journal operations (purchased, canceled, reserved tickets).
+ */
 @RestController
 @RequestMapping("/api/journal")
 public class JournalEndpoint {
@@ -114,12 +119,21 @@ public class JournalEndpoint {
     @GetMapping("/receiptId")
     public long getReceiptId(Authentication authentication, @RequestParam("ticketId") long ticketId) {
         Long userId = resolveUserId(authentication);
+        LOG.info("Journal receiptId authName={} ticketId={}",
+            authentication != null ? authentication.getName() : "null",
+            ticketId);
         LOG.info("Journal receiptId request userId={} ticketId={}", userId, ticketId);
         long receiptId = journalService.getReceiptId(ticketId);
         LOG.info("Journal receiptId response ticketId={} receiptId={}", ticketId, receiptId);
         return receiptId;
     }
 
+    /**
+     * Cancels a purchased ticket for the authenticated user.
+     *
+     * @param authentication current authentication
+     * @param ticketId id of the ticket to cancel
+     */
     @PostMapping("/cancel")
     public void cancelTicket(Authentication authentication, @RequestParam("ticketId") long ticketId) {
         Long userId = resolveUserId(authentication);
@@ -128,6 +142,12 @@ public class JournalEndpoint {
         LOG.info("Journal cancel ticket completed userId={} ticketId={}", userId, ticketId);
     }
 
+    /**
+     * Releases a reserved ticket for the authenticated user.
+     *
+     * @param authentication current authentication
+     * @param ticketId id of the ticket to release
+     */
     @PostMapping("/release")
     public void releaseTicket(Authentication authentication, @RequestParam("ticketId") long ticketId) {
         Long userId = resolveUserId(authentication);
@@ -136,6 +156,13 @@ public class JournalEndpoint {
         LOG.info("Journal release ticket completed userId={} ticketId={}", userId, ticketId);
     }
 
+    /**
+     * Purchases a reserved ticket for the authenticated user.
+     *
+     * @param authentication current authentication
+     * @param ticketId id of the reserved ticket to buy
+     * @return id of the resulting purchase or receipt
+     */
     @PostMapping("/buyReserved")
     public long buyReservedTicket(Authentication authentication, @RequestParam("ticketId") long ticketId) {
         Long userId = resolveUserId(authentication);
@@ -145,6 +172,13 @@ public class JournalEndpoint {
         return id;
     }
 
+    /**
+     * Returns the reservation expiration timestamp for a ticket.
+     *
+     * @param authentication current authentication
+     * @param ticketId id of the reserved ticket
+     * @return reservation expiration or null if user cannot be resolved
+     */
     @GetMapping("/reservationExpiration")
     public java.time.LocalDateTime getReservationExpiration(Authentication authentication,
                                                             @RequestParam("ticketId") long ticketId) {

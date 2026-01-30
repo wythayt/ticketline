@@ -17,6 +17,9 @@ import ticketline.infrastructure.security.JwtTokenizer;
 
 import java.util.Collections;
 
+/**
+ * REST endpoint for account profile and lifecycle management.
+ */
 @RestController
 @RequestMapping("/api/account")
 public class AccountEndpoint {
@@ -32,6 +35,11 @@ public class AccountEndpoint {
         this.jwtTokenizer = jwtTokenizer;
     }
 
+    /**
+     * Returns account overview for the current user.
+     *
+     * @return account overview DTO
+     */
     @GetMapping("")
     public AccountOverviewDto getAccountOverview() {
         User user = userAccountService.getCurrentUser();
@@ -40,6 +48,12 @@ public class AccountEndpoint {
         return new AccountOverviewDto(profile, paymentMethods);
     }
 
+    /**
+     * Updates the profile information and returns a refreshed JWT.
+     *
+     * @param dto profile update payload
+     * @return profile response with updated data and new JWT header
+     */
     @PutMapping("/edit")
     public ResponseEntity<ProfileResponseDto> updateProfile(@Valid @RequestBody ProfileUpdateRequestDto dto) {
         User updated = userAccountService.updateProfile(dto);
@@ -55,12 +69,20 @@ public class AccountEndpoint {
             .body(userMapper.toProfileResponse(updated));
     }
 
+    /**
+     * Changes the current user's password.
+     *
+     * @param dto password change payload
+     */
     @PostMapping("/edit")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void changePassword(@Valid @RequestBody PasswordChangeRequestDto dto) {
         userAccountService.changePassword(dto);
     }
 
+    /**
+     * Deletes the current user's account.
+     */
     @DeleteMapping("")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteAccount() {

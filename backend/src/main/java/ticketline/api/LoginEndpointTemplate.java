@@ -7,6 +7,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Template endpoint for simple login flows.
+ */
 @RestController
 @RequestMapping(value = "/api/v1/authentication")
 public class LoginEndpointTemplate {
@@ -17,6 +20,12 @@ public class LoginEndpointTemplate {
         this.userService = userService;
     }
 
+    /**
+     * Authenticates a user with email and password.
+     *
+     * @param userLoginDto login request payload
+     * @return authentication token or response string
+     */
     @PermitAll
     @PostMapping
     public String login(@RequestBody UserLoginDto userLoginDto) {

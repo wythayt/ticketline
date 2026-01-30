@@ -17,6 +17,7 @@ export interface ConfirmPaymentDialogData {
   styleUrls: ['./confirm-payment-dialog.component.scss']
 })
 export class ConfirmPaymentDialogComponent {
+  submitting = false;
   constructor(
     private ref: MatDialogRef<ConfirmPaymentDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: ConfirmPaymentDialogData) {
@@ -31,6 +32,8 @@ export class ConfirmPaymentDialogComponent {
   }
 
   close(result: boolean) {
+    if (result && this.submitting) return;
+    if (result) this.submitting = true;
     this.ref.close(result);
   }
 }

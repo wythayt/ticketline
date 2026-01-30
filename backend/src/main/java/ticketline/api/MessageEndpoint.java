@@ -23,6 +23,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 
+/**
+ * REST endpoint for viewing and publishing system messages.
+ */
 @RestController
 @RequestMapping(value = "/api/v1/messages")
 public class MessageEndpoint {
@@ -37,6 +40,11 @@ public class MessageEndpoint {
         this.messageMapper = messageMapper;
     }
 
+    /**
+     * Returns all messages as lightweight summaries.
+     *
+     * @return list of message summaries
+     */
     @Secured("ROLE_USER")
     @GetMapping
     @Operation(summary = "Get list of messages without details", security = @SecurityRequirement(name = "apiKey"))
@@ -45,6 +53,12 @@ public class MessageEndpoint {
         return messageMapper.messageToSimpleMessageDto(messageService.findAll());
     }
 
+    /**
+     * Returns detailed information for a single message.
+     *
+     * @param id message identifier
+     * @return detailed message DTO
+     */
     @Secured("ROLE_USER")
     @GetMapping(value = "/{id}")
     @Operation(summary = "Get detailed information about a specific message", security = @SecurityRequirement(name = "apiKey"))
@@ -53,6 +67,12 @@ public class MessageEndpoint {
         return messageMapper.messageToDetailedMessageDto(messageService.findOne(id));
     }
 
+    /**
+     * Publishes a new message (admin only).
+     *
+     * @param messageDto message creation payload
+     * @return created message details
+     */
     @Secured("ROLE_ADMIN")
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping

@@ -9,18 +9,58 @@ import { JournalService } from '../../../../services/journal.service';
   standalone: false
 })
 export class CanceledJournalComponent implements OnInit {
+
   tickets: CartItemDto[] = [];
+
+  page = 0;
+  size = 10;
+  totalPages = 0;
+
+  loading = false;
+  error = false;
 
   constructor(private journalService: JournalService) {}
 
   ngOnInit() {
-    this.journalService.getCanceledTickets().subscribe({
-      next: tickets => {
-        this.tickets = tickets;
+    this.loadPage(0);
+  }
+
+  loadPage(page: number) {
+    this.loading = true;
+    this.error = false;
+
+    this.journalService.getCanceledTickets(page, this.size).subscribe({
+      next: response => {
+        this.page = response.number;
+        this.totalPages = response.totalPages;
+        this.tickets = this.sortTickets(response.content);
+        this.loading = false;
       },
       error: err => {
         console.error('[journal] failed to load canceled tickets', err);
+        this.loading = false;
+        this.error = true;
       }
+    });
+  }
+
+  prevPage() {
+    if (this.page === 0) return;
+    this.loadPage(this.page - 1);
+  }
+
+  nextPage() {
+    if (this.page + 1 >= this.totalPages) return;
+    this.loadPage(this.page + 1);
+  }
+
+  private sortTickets(tickets: CartItemDto[]): CartItemDto[] {
+    return [...tickets].sort((a, b) => {
+      const aTime = a.date ? Date.parse(a.date) : Number.POSITIVE_INFINITY;
+      const bTime = b.date ? Date.parse(b.date) : Number.POSITIVE_INFINITY;
+      const aValue = Number.isNaN(aTime) ? Number.POSITIVE_INFINITY : aTime;
+      const bValue = Number.isNaN(bTime) ? Number.POSITIVE_INFINITY : bTime;
+      return aValue - bValue;
     });
   }
 }

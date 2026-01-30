@@ -30,6 +30,7 @@ export class PaymentMethodListComponent implements OnInit, OnDestroy {
   methods: PaymentMethodDto[] = [];
   loading = true;
   checkoutId?: number;
+  paying = false;
 
   private destroy$ = new Subject<void>();
 
@@ -48,11 +49,15 @@ export class PaymentMethodListComponent implements OnInit, OnDestroy {
 
     const checkout = this.checkoutService.currentCheckout;
     if (this.checkoutId && checkout?.status === 'OPEN' && checkout.totalPrice <= 0) {
+      this.paying = true;
       this.checkoutService.pay(this.checkoutId).subscribe({
         next: () => {
           this.checkoutService.setCheckout({...checkout, status: 'PAID'});
         },
-        error: () => alert('Payment failed')
+        error: () => {
+          this.paying = false;
+          alert('Payment failed');
+        }
       });
       return;
     }
@@ -69,6 +74,7 @@ export class PaymentMethodListComponent implements OnInit, OnDestroy {
     if (!this.checkoutId) return;
     const checkout = this.checkoutService.currentCheckout;
     if (!checkout || checkout.status !== 'OPEN') return;
+    if (this.paying) return;
 
     const ref = this.dialog.open<ConfirmPaymentDialogComponent, ConfirmPaymentDialogData, boolean>(
       ConfirmPaymentDialogComponent,
@@ -90,11 +96,15 @@ export class PaymentMethodListComponent implements OnInit, OnDestroy {
     ref.afterClosed().subscribe(ok => {
       if (!ok) return;
 
+      this.paying = true;
       this.checkoutService.pay(this.checkoutId!).subscribe({
         next: () => {
           this.checkoutService.setCheckout({...checkout, status: 'PAID'});
         },
-        error: () => alert('Payment failed')
+        error: () => {
+          this.paying = false;
+          alert('Payment failed');
+        }
       });
     });
   }

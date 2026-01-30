@@ -34,9 +34,9 @@ export class NotificationService {
     });
   }
 
-  loginToPurchase(): void {
+  loginToGetAccess(message: string): void {
     const ref = this.snack.open(
-      'You need to log in to make a purchase.',
+      message,
       'Log in',
       {
         duration: 6000,

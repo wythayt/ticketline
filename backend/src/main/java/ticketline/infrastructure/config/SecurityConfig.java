@@ -60,7 +60,7 @@ public class SecurityConfig {
 
 
                 .requestMatchers("/media/**").permitAll()
-                .requestMatchers("/api/journal", "/api/journal/**").permitAll()
+                .requestMatchers("/api/journal", "/api/journal/**").authenticated()
                 .requestMatchers("/api/invoices", "/api/invoices/**").permitAll()
                 .requestMatchers("/api/checkout/**").authenticated()
                 .requestMatchers("/api/cart", "/api/cart/**").permitAll()

@@ -11,9 +11,11 @@ import java.util.List;
 import java.util.Optional;
 
 public interface CartItemRepository extends JpaRepository<CartItem, Long> {
+    /* Get all cart items for a given cart */
     CartItem findByCartAndPerformance(Cart cart, Performance performance);
 
-  CartItem findByCartAndMerchMerchId(Cart cart, Long merchMerchId);
+    /* Get all cart items for a given cart */
+    CartItem findByCartAndMerchMerchId(Cart cart, Long merchMerchId);
 
     @Query("""
         select ci

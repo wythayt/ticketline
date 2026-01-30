@@ -65,7 +65,7 @@ export class PerformancesComponent implements OnInit {
 
   goToTickets(perf: PerformanceDto) {
     if (!this.userAuthService.isAuthenticated()) {
-      this.notify.loginToPurchase();
+      this.notify.loginToGetAccess("Please log in to purchase tickets.");
       return;
     }
       this.seatmapService.getSeatmap(perf.performanceId)

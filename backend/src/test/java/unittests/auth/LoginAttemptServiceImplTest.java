@@ -2,6 +2,7 @@ package unittests.auth;
 
 import org.junit.jupiter.api.Test;
 import ticketline.application.auth.security.LoginAttemptServiceImpl;
+import ticketline.application.email.EmailService;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
 
@@ -13,7 +14,8 @@ import static org.mockito.Mockito.*;
 public class LoginAttemptServiceImplTest {
 
     private final UserRepository repo = mock(UserRepository.class);
-    private final LoginAttemptServiceImpl svc = new LoginAttemptServiceImpl(repo);
+    private final EmailService emailService = mock(EmailService.class);
+    private final LoginAttemptServiceImpl svc = new LoginAttemptServiceImpl(repo, emailService);
 
     @Test
     void onFailure_increments_untilLockAtFive() {

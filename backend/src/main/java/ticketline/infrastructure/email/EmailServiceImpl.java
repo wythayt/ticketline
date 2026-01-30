@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import ticketline.application.email.EmailAttachment;
 import ticketline.application.email.EmailService;
+import ticketline.domain.repository.UserRepository;
 import ticketline.domain.model.PasswordResetToken;
 import ticketline.domain.model.User;
 
@@ -33,6 +34,7 @@ public class EmailServiceImpl implements EmailService {
     private final Logger log = LoggerFactory.getLogger(EmailServiceImpl.class);
     private final Session mailSession;
     private final MailProperties mailProperties;
+    private final UserRepository userRepository;
 
     /**
      * Creates the email service with a preconfigured mail session and SMTP properties.
@@ -40,9 +42,10 @@ public class EmailServiceImpl implements EmailService {
      * @param mailSession    configured Jakarta Mail session
      * @param mailProperties mail credentials/settings (e.g., username)
      */
-    public EmailServiceImpl(Session mailSession, MailProperties mailProperties) {
+    public EmailServiceImpl(Session mailSession, MailProperties mailProperties, UserRepository userRepository) {
         this.mailSession = mailSession;
         this.mailProperties = mailProperties;
+        this.userRepository = userRepository;
     }
 
     /**
@@ -269,6 +272,79 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
+    public void sendLoginLockNotificationMail(User user) {
+        String to = user.getEmail();
+        String subject = "Your Ticketline account is locked";
+        String unlockLink = resolveBaseUrl() + "/#/unlock-request";
+
+        String greeting = (user.getFirstName() != null && !user.getFirstName().isBlank())
+            ? user.getFirstName()
+            : "there";
+
+        String body = """
+            Hello %s,
+
+            Your Ticketline account has been locked due to too many failed login attempts.
+
+            If this was you, you can request an unlock here:
+
+            %s
+
+            If you did not attempt to log in, we recommend changing your password once the account is unlocked.
+
+            Best regards,
+            Ticketline Support
+            """.formatted(greeting, unlockLink);
+
+        log.info(
+            "Sending login lock notification email to user id={}, email={} with unlock-link={}",
+            user.getId(), to, unlockLink
+        );
+
+        sendEmail(to, subject, body, Collections.emptyList());
+    }
+
+    @Override
+    public void sendAdminSecurityAlert(String subject, String text, List<String> additionalRecipients) {
+        java.util.Set<String> recipients = new java.util.LinkedHashSet<>();
+
+        if (additionalRecipients != null) {
+            for (String r : additionalRecipients) {
+                if (r != null && !r.isBlank()) recipients.add(r.trim());
+            }
+        }
+
+        try {
+            userRepository.findByRoleIgnoreCase("ADMIN").forEach(u -> {
+                if (u != null && u.getEmail() != null && !u.getEmail().isBlank()) {
+                    recipients.add(u.getEmail().trim());
+                }
+            });
+            userRepository.findByRoleIgnoreCase("ROLE_ADMIN").forEach(u -> {
+                if (u != null && u.getEmail() != null && !u.getEmail().isBlank()) {
+                    recipients.add(u.getEmail().trim());
+                }
+            });
+        } catch (RuntimeException ex) {
+            log.warn("Failed to load admin recipients for security alert", ex);
+        }
+
+        if (recipients.isEmpty()) {
+            log.warn("Admin security alert skipped: no recipients");
+            return;
+        }
+
+        log.info("Admin security alert recipients={}", recipients);
+        recipients.forEach(to -> {
+            try {
+                sendEmail(to, subject, text, Collections.emptyList());
+            } catch (RuntimeException ex) {
+                log.warn("Failed to send admin security alert to {}", to, ex);
+            }
+        });
+    }
+
+    @Override
     public void sendUnlockConfirmationMail(User user) {
         String to = user.getEmail();
         String subject = "Your account unlock request is being processed";
@@ -429,6 +505,41 @@ public class EmailServiceImpl implements EmailService {
             user.getId(), to, resetLink);
 
         sendEmail(to, subject, body, List.of());
+    }
+
+    @Override
+    public void sendAccountBecameLocked(User user) {
+        String to = user.getEmail();
+        String subject = "Your account has been locked";
+        String unlockLink = resolveBaseUrl() + "/#/unlock-request";
+
+        String greeting = (user.getFirstName() != null && !user.getFirstName().isBlank())
+            ? user.getFirstName()
+            : "there";
+
+        String body = """
+            Hello %s,
+
+            We would like to inform you that your account has been temporarily locked due to multiple unsuccessful login attempts.
+
+            For security reasons, access to your account has been restricted. If you believe this was a mistake or would like to request an account unlock, please submit the unlock request form using the link below:
+
+            %s
+
+            Once your request is submitted, our team will review it and contact you with further instructions.
+
+            Thank you for your understanding.
+
+            Best regards,
+            Ticketline Support
+            """.formatted(greeting, unlockLink);
+
+        log.info(
+            "Sending locked account message that their account has been locked: to user id={}, email={}, link={}",
+            user.getId(), to, unlockLink
+        );
+
+        sendEmail(to, subject, body, Collections.emptyList());
     }
 
     private String resolveBaseUrl() {

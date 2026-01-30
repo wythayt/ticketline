@@ -92,7 +92,7 @@ public class UserLoginServiceImpl implements UserLoginService {
             String reason = user.getLockReason() != null ? user.getLockReason() : "Account locked";
             LOG.warn("Login attempt for locked user userId={} ip={} device={} r={}", user.getId(), ip, device, MDC.get("r"));
             throttle.onFailure(client, mask(email));
-            emailService.sendAccountBecameLocked(user);
+            //emailService.sendAccountBecameLocked(user);
             return LoginResult.locked(reason);
         }
 

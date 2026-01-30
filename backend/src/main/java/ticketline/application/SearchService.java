@@ -6,6 +6,10 @@ import ticketline.infrastructure.Types.EventCategory;
 
 import java.util.List;
 
+/**
+ * Service interface for searching and retrieving information about organizations,
+ * events, locations, and performances.
+ */
 public interface SearchService {
 
     /**
@@ -89,6 +93,12 @@ public interface SearchService {
      */
     List<EventDto> filterEventsByCategory(EventCategory category);
 
+    /**
+     * Retrieve performances for multiple event IDs.
+     *
+     * @param req the request containing a list of event IDs
+     * @return a list of performances associated with the specified event IDs
+     */
     List<PerformanceResultDto> performancesByEventIds(PerformancesByEventIdsRequest req);
 }
 

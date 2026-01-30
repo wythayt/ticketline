@@ -6,6 +6,10 @@ import ticketline.domain.model.TicketInfo;
 
 import java.util.List;
 
+/**
+ * Service for managing user journal entries related to ticket purchases,
+ * cancellations, reservations, and past tickets.
+ */
 public interface JournalService {
 
     /**

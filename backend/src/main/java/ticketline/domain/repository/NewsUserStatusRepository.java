@@ -27,5 +27,9 @@ public interface NewsUserStatusRepository extends JpaRepository<NewsUserStatus, 
      */
     List<NewsUserStatus> findAllByUserEmail(String userEmail);
 
+    /**
+     * Deletes all read status entries for a user.
+     * @param userEmail user email
+     */
     void deleteAllByUserEmail(String userEmail);
 }

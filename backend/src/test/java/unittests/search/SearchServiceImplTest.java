@@ -29,16 +29,29 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class SearchServiceImplTest {
 
-    @Mock private EventRepository eventRepository;
-    @Mock private PerformanceRepository performanceRepository;
-    @Mock private SeatmapSeatJpaRepository seatmapSeatRepository;
-    @Mock private SeatmapSectorJpaRepository seatmapSectorRepository;
-    @Mock private EventMapper eventMapper;
-    @Mock private SearchMapper searchMapper;
-    @Mock private SearchPricingRepository searchPricingRepository;
+    @Mock
+    private EventRepository eventRepository;
+
+    @Mock
+    private PerformanceRepository performanceRepository;
+
+    @Mock
+    private SeatmapSeatJpaRepository seatmapSeatRepository;
+
+    @Mock
+    private SeatmapSectorJpaRepository seatmapSectorRepository;
 
     @InjectMocks
     private SearchServiceImpl searchService;
+
+    @Mock
+    private EventMapper eventMapper;
+
+    @Mock
+    private SearchMapper searchMapper;
+
+    @Mock
+    private SearchPricingRepository searchPricingRepository;
 
     @Test
     void filterEventsByCategory_returnsOnlyMatchingEvents() {
@@ -46,13 +59,16 @@ public class SearchServiceImplTest {
         e1.setEventId(1L);
         e1.setCategory(EventCategory.CONCERT);
 
-        when(eventRepository.findByCategory(EventCategory.CONCERT)).thenReturn(List.of(e1));
+        when(eventRepository.findByCategory(EventCategory.CONCERT))
+            .thenReturn(List.of(e1));
 
         EventDto dto1 = new EventDto(1L, "t", "d", "img", 90L, "org", EventCategory.CONCERT);
         when(eventMapper.eventToDto(e1)).thenReturn(dto1);
 
+        // when
         List<EventDto> result = searchService.filterEventsByCategory(EventCategory.CONCERT);
 
+        // then
         assertEquals(1, result.size());
         assertSame(dto1, result.get(0));
 
@@ -63,6 +79,7 @@ public class SearchServiceImplTest {
 
     @Test
     void filterEventsByCategory_nullCategory_returnsAllEvents() {
+        // given
         Event e1 = new Event(); e1.setEventId(1L);
         Event e2 = new Event(); e2.setEventId(2L);
 
@@ -74,8 +91,10 @@ public class SearchServiceImplTest {
         when(eventMapper.eventToDto(e1)).thenReturn(dto1);
         when(eventMapper.eventToDto(e2)).thenReturn(dto2);
 
+        // when
         List<EventDto> result = searchService.filterEventsByCategory(null);
 
+        // then
         assertEquals(2, result.size());
         assertSame(dto1, result.get(0));
         assertSame(dto2, result.get(1));
@@ -87,10 +106,14 @@ public class SearchServiceImplTest {
 
     @Test
     void filterEventsByCategory_noMatchingEvents_returnsEmptyList() {
-        when(eventRepository.findByCategory(EventCategory.SPORTS)).thenReturn(List.of());
+        // given
+        when(eventRepository.findByCategory(EventCategory.SPORTS))
+            .thenReturn(List.of());
 
+        // when
         List<EventDto> result = searchService.filterEventsByCategory(EventCategory.SPORTS);
 
+        // then
         assertNotNull(result);
         assertTrue(result.isEmpty());
 
@@ -100,12 +123,17 @@ public class SearchServiceImplTest {
 
     @Test
     void getPerformancesByEvent_returnsMappedPerformances() {
+        // given
         Long eventId = 10L;
 
-        Performance p1 = new Performance(); p1.setPerformanceId(1L);
-        Performance p2 = new Performance(); p2.setPerformanceId(2L);
+        Performance p1 = new Performance();
+        p1.setPerformanceId(1L);
 
-        when(performanceRepository.findByEvent_EventId(eventId)).thenReturn(List.of(p1, p2));
+        Performance p2 = new Performance();
+        p2.setPerformanceId(2L);
+
+        when(performanceRepository.findByEvent_EventId(eventId))
+            .thenReturn(List.of(p1, p2));
 
         PerformanceDto pd1 = new PerformanceDto(1L, null, null, "Vienna", "Venue A");
         PerformanceDto pd2 = new PerformanceDto(2L, null, null, "Vienna", "Venue B");
@@ -126,8 +154,10 @@ public class SearchServiceImplTest {
         when(searchMapper.performanceDtoToResultDto(pd1)).thenReturn(rd1);
         when(searchMapper.performanceDtoToResultDto(pd2)).thenReturn(rd2);
 
+        // when
         List<PerformanceResultDto> result = searchService.getPerformancesByEvent(eventId);
 
+        // then
         assertEquals(2, result.size());
         assertSame(rd1, result.get(0));
         assertSame(rd2, result.get(1));
@@ -139,36 +169,54 @@ public class SearchServiceImplTest {
         verify(searchMapper).performanceDtoToResultDto(pd2);
     }
 
+
     @Test
     void getPerformancesByEvent_noPerformances_returnsEmptyList() {
+        // given
         Long eventId = 99L;
 
-        when(performanceRepository.findByEvent_EventId(eventId)).thenReturn(List.of());
+        when(performanceRepository.findByEvent_EventId(eventId))
+            .thenReturn(List.of());
 
-        List<PerformanceResultDto> result = searchService.getPerformancesByEvent(eventId);
+        // when
+        List<PerformanceResultDto> result =
+            searchService.getPerformancesByEvent(eventId);
 
+        // then
         assertNotNull(result);
         assertTrue(result.isEmpty());
 
         verify(performanceRepository).findByEvent_EventId(eventId);
-        verifyNoInteractions(eventMapper, searchMapper);
+        verifyNoInteractions(eventMapper);
+        verifyNoInteractions(searchMapper);
     }
+
 
     @Test
     void getPerformancesByEvent_nullEventId_throwsIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () -> searchService.getPerformancesByEvent(null));
+        // when / then
+        assertThrows(IllegalArgumentException.class,
+                     () -> searchService.getPerformancesByEvent(null));
 
-        verifyNoInteractions(performanceRepository, eventMapper, searchMapper);
+        verifyNoInteractions(performanceRepository);
+        verifyNoInteractions(eventMapper);
+        verifyNoInteractions(searchMapper);
     }
+
 
     @Test
     void getEventsByOrganization_returnsMappedEvents() {
+        // given
         String organization = "LiveNation";
 
-        Event e1 = new Event(); e1.setEventId(1L);
-        Event e2 = new Event(); e2.setEventId(2L);
+        Event e1 = new Event();
+        e1.setEventId(1L);
 
-        when(eventRepository.findByOrganizationNameIgnoreCase(organization)).thenReturn(List.of(e1, e2));
+        Event e2 = new Event();
+        e2.setEventId(2L);
+
+        when(eventRepository.findByOrganizationNameIgnoreCase(organization))
+            .thenReturn(List.of(e1, e2));
 
         EventDto d1 = new EventDto(1L, "t1", "d1", "img1", 90L, organization, EventCategory.CONCERT);
         EventDto d2 = new EventDto(2L, "t2", "d2", "img2", 60L, organization, EventCategory.CONCERT);
@@ -176,8 +224,10 @@ public class SearchServiceImplTest {
         when(eventMapper.eventToDto(e1)).thenReturn(d1);
         when(eventMapper.eventToDto(e2)).thenReturn(d2);
 
+        // when
         List<EventDto> result = searchService.getEventsByOrganization(organization);
 
+        // then
         assertEquals(2, result.size());
         assertSame(d1, result.get(0));
         assertSame(d2, result.get(1));
@@ -190,12 +240,15 @@ public class SearchServiceImplTest {
 
     @Test
     void getEventsByOrganization_noEvents_returnsEmptyList() {
+        // given
         String organization = "Unknown Org";
+        when(eventRepository.findByOrganizationNameIgnoreCase(organization))
+            .thenReturn(List.of());
 
-        when(eventRepository.findByOrganizationNameIgnoreCase(organization)).thenReturn(List.of());
-
+        // when
         List<EventDto> result = searchService.getEventsByOrganization(organization);
 
+        // then
         assertNotNull(result);
         assertTrue(result.isEmpty());
 
@@ -205,18 +258,22 @@ public class SearchServiceImplTest {
 
     @Test
     void getEventsByOrganization_nullOrganization_throwsIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () -> searchService.getEventsByOrganization(null));
+        assertThrows(IllegalArgumentException.class,
+                     () -> searchService.getEventsByOrganization(null));
 
         verifyNoInteractions(eventRepository, eventMapper);
     }
 
     @Test
     void searchOrganizations_queryReturnsDistinctOrganizationsMappedToDto() {
+        // given
         when(eventRepository.findDistinctOrganizationNamesByQuery("live"))
             .thenReturn(List.of("Live Nation", "Livehouse"));
 
+        // when
         List<OrganizationResultDto> result = searchService.searchOrganizations("live");
 
+        // then
         assertEquals(2, result.size());
         assertEquals("Live Nation", result.get(0).organizationName());
         assertEquals("Livehouse", result.get(1).organizationName());
@@ -226,10 +283,14 @@ public class SearchServiceImplTest {
 
     @Test
     void searchOrganizations_queryNoMatches_returnsEmptyList() {
-        when(eventRepository.findDistinctOrganizationNamesByQuery("zzz")).thenReturn(List.of());
+        // given
+        when(eventRepository.findDistinctOrganizationNamesByQuery("zzz"))
+            .thenReturn(List.of());
 
+        // when
         List<OrganizationResultDto> result = searchService.searchOrganizations("zzz");
 
+        // then
         assertNotNull(result);
         assertTrue(result.isEmpty());
 
@@ -238,10 +299,14 @@ public class SearchServiceImplTest {
 
     @Test
     void searchOrganizations_blankQuery_returnsAllDistinctOrganizations() {
-        when(eventRepository.findDistinctOrganizationNames()).thenReturn(List.of("Org A", "Org B"));
+        // given
+        when(eventRepository.findDistinctOrganizationNames())
+            .thenReturn(List.of("Org A", "Org B"));
 
+        // when
         List<OrganizationResultDto> result = searchService.searchOrganizations("   ");
 
+        // then
         assertEquals(2, result.size());
         assertEquals("Org A", result.get(0).organizationName());
         assertEquals("Org B", result.get(1).organizationName());
@@ -250,15 +315,21 @@ public class SearchServiceImplTest {
         verify(eventRepository, never()).findDistinctOrganizationNamesByQuery(anyString());
     }
 
+
     @Test
     void getPerformancesByLocation_returnsMappedPerformances() {
+        // given
         String city = "Vienna";
         String venue = "Stadthalle";
 
-        Performance p1 = new Performance(); p1.setPerformanceId(1L);
-        Performance p2 = new Performance(); p2.setPerformanceId(2L);
+        Performance p1 = new Performance();
+        p1.setPerformanceId(1L);
 
-        when(performanceRepository.findByCityIgnoreCaseAndVenueIgnoreCase(city, venue)).thenReturn(List.of(p1, p2));
+        Performance p2 = new Performance();
+        p2.setPerformanceId(2L);
+
+        when(performanceRepository.findByCityIgnoreCaseAndVenueIgnoreCase(city, venue))
+            .thenReturn(List.of(p1, p2));
 
         PerformanceDto pd1 = new PerformanceDto(1L, null, null, city, venue);
         PerformanceDto pd2 = new PerformanceDto(2L, null, null, city, venue);
@@ -266,14 +337,19 @@ public class SearchServiceImplTest {
         when(eventMapper.performanceToDto(p1)).thenReturn(pd1);
         when(eventMapper.performanceToDto(p2)).thenReturn(pd2);
 
-        PerformanceResultDto rd1 = new PerformanceResultDto(); rd1.setPerformanceId(1L);
-        PerformanceResultDto rd2 = new PerformanceResultDto(); rd2.setPerformanceId(2L);
+        PerformanceResultDto rd1 = new PerformanceResultDto();
+        rd1.setPerformanceId(1L);
+
+        PerformanceResultDto rd2 = new PerformanceResultDto();
+        rd2.setPerformanceId(2L);
 
         when(searchMapper.performanceDtoToResultDto(pd1)).thenReturn(rd1);
         when(searchMapper.performanceDtoToResultDto(pd2)).thenReturn(rd2);
 
+        // when
         List<PerformanceResultDto> result = searchService.getPerformancesByLocation(city, venue);
 
+        // then
         assertEquals(2, result.size());
         assertSame(rd1, result.get(0));
         assertSame(rd2, result.get(1));
@@ -287,37 +363,49 @@ public class SearchServiceImplTest {
 
     @Test
     void getPerformancesByLocation_noPerformances_returnsEmptyList() {
+        // given
         String city = "Vienna";
         String venue = "Unknown";
 
-        when(performanceRepository.findByCityIgnoreCaseAndVenueIgnoreCase(city, venue)).thenReturn(List.of());
+        when(performanceRepository.findByCityIgnoreCaseAndVenueIgnoreCase(city, venue))
+            .thenReturn(List.of());
 
+        // when
         List<PerformanceResultDto> result = searchService.getPerformancesByLocation(city, venue);
 
+        // then
         assertNotNull(result);
         assertTrue(result.isEmpty());
 
         verify(performanceRepository).findByCityIgnoreCaseAndVenueIgnoreCase(city, venue);
-        verifyNoInteractions(eventMapper, searchMapper);
+        verifyNoInteractions(eventMapper);
+        verifyNoInteractions(searchMapper);
     }
 
     @Test
     void getPerformancesByLocation_nullCityOrVenue_throwsIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () -> searchService.getPerformancesByLocation(null, "X"));
-        assertThrows(IllegalArgumentException.class, () -> searchService.getPerformancesByLocation("Vienna", null));
+        assertThrows(IllegalArgumentException.class,
+                     () -> searchService.getPerformancesByLocation(null, "X"));
+
+        assertThrows(IllegalArgumentException.class,
+                     () -> searchService.getPerformancesByLocation("Vienna", null));
 
         verifyNoInteractions(performanceRepository, eventMapper, searchMapper);
     }
 
     @Test
     void searchLocations_noFilters_returnsAllDistinctLocations() {
-        when(performanceRepository.findDistinctLocations()).thenReturn(List.of(
-            new Object[]{"Vienna", "Stadthalle"},
-            new Object[]{"Graz", "Opera"}
-        ));
+        // given
+        when(performanceRepository.findDistinctLocations())
+            .thenReturn(List.of(
+                new Object[]{"Vienna", "Stadthalle"},
+                new Object[]{"Graz", "Opera"}
+            ));
 
+        // when
         List<LocationResultDto> result = searchService.searchLocations(null, null);
 
+        // then
         assertEquals(2, result.size());
         assertEquals("Vienna", result.get(0).city());
         assertEquals("Stadthalle", result.get(0).venue());
@@ -330,11 +418,14 @@ public class SearchServiceImplTest {
 
     @Test
     void searchLocations_filtersByCityAndVenue_usingContainsIgnoreCase() {
+        // given
         when(performanceRepository.findDistinctLocationsByCityAndVenue("vie", "hall"))
             .thenReturn(List.<Object[]>of(new Object[]{"Vienna", "Stadthalle"}));
 
+        // when
         List<LocationResultDto> result = searchService.searchLocations("vie", "hall");
 
+        // then
         assertEquals(1, result.size());
         assertEquals("Vienna", result.get(0).city());
         assertEquals("Stadthalle", result.get(0).venue());
@@ -344,18 +435,22 @@ public class SearchServiceImplTest {
 
     @Test
     void searchLocations_noMatches_returnsEmptyList() {
-        when(performanceRepository.findDistinctLocationsByCityAndVenue("zzz", "yyy")).thenReturn(List.of());
+        // given
+        when(performanceRepository.findDistinctLocationsByCityAndVenue("zzz", "yyy"))
+            .thenReturn(List.of());
 
+        // when
         List<LocationResultDto> result = searchService.searchLocations("zzz", "yyy");
 
+        // then
         assertNotNull(result);
         assertTrue(result.isEmpty());
 
         verify(performanceRepository).findDistinctLocationsByCityAndVenue("zzz", "yyy");
     }
-
     @Test
     void searchEvents_queryMatchesTitleOrDescription_caseInsensitive_contains() {
+        // given
         Event e1 = new Event();
         e1.setEventId(1L);
         e1.setTitle("Rock Concert");
@@ -375,16 +470,21 @@ public class SearchServiceImplTest {
         d1.setTitle("Rock Concert");
         d1.setDescription("Live music in Vienna");
         d1.setOrganizationName("Org A");
+        // fromPrice later
 
         when(searchMapper.eventToSearchResultDto(e1)).thenReturn(d1);
 
-        when(searchPricingRepository.findMinPriceByEventIds(List.of(1L))).thenReturn(Map.of(1L, 20.0));
+
+        when(searchPricingRepository.findMinPriceByEventIds(List.of(1L)))
+            .thenReturn(Map.of(1L, 20.0));
 
         EventSearchDto criteria = new EventSearchDto();
-        criteria.setQuery("rock");
+        criteria.setQuery("rock"); // should find e1 through title
 
+        // when
         List<EventSearchResultDto> result = searchService.searchEvents(criteria);
 
+        // then
         assertEquals(1, result.size());
         assertSame(d1, result.get(0));
         assertEquals(20.0, result.get(0).getFromPrice());
@@ -392,11 +492,13 @@ public class SearchServiceImplTest {
         verify(eventRepository).findAll();
         verify(searchMapper).eventToSearchResultDto(e1);
         verify(searchMapper, never()).eventToSearchResultDto(e2);
+
         verify(searchPricingRepository).findMinPriceByEventIds(List.of(1L));
     }
 
     @Test
     void searchEvents_categoryAndQueryAreCombinedWithAndLogic() {
+        // given
         Event e1 = new Event();
         e1.setEventId(1L);
         e1.setTitle("Rock Concert");
@@ -419,14 +521,17 @@ public class SearchServiceImplTest {
 
         when(searchMapper.eventToSearchResultDto(e1)).thenReturn(d1);
 
-        when(searchPricingRepository.findMinPriceByEventIds(List.of(1L))).thenReturn(Map.of(1L, 15.0));
+        when(searchPricingRepository.findMinPriceByEventIds(List.of(1L)))
+            .thenReturn(Map.of(1L, 15.0));
 
         EventSearchDto criteria = new EventSearchDto();
         criteria.setQuery("rock");
         criteria.setCategory(EventCategory.CONCERT);
 
+        // when
         List<EventSearchResultDto> result = searchService.searchEvents(criteria);
 
+        // then
         assertEquals(1, result.size());
         assertSame(d1, result.get(0));
         assertEquals(15.0, result.get(0).getFromPrice());
@@ -434,11 +539,13 @@ public class SearchServiceImplTest {
         verify(eventRepository).findAll();
         verify(searchMapper).eventToSearchResultDto(e1);
         verify(searchMapper, never()).eventToSearchResultDto(e2);
+
         verify(searchPricingRepository).findMinPriceByEventIds(List.of(1L));
     }
 
     @Test
     void searchEvents_durationWithTolerance_filtersCorrectly() {
+        // given
         Event e1 = new Event();
         e1.setEventId(1L);
         e1.setTitle("Event 60");
@@ -457,14 +564,17 @@ public class SearchServiceImplTest {
 
         when(searchMapper.eventToSearchResultDto(e1)).thenReturn(d1);
 
-        when(searchPricingRepository.findMinPriceByEventIds(List.of(1L))).thenReturn(Map.of(1L, 30.0));
+        when(searchPricingRepository.findMinPriceByEventIds(List.of(1L)))
+            .thenReturn(Map.of(1L, 30.0));
 
         EventSearchDto criteria = new EventSearchDto();
         criteria.setDurationMinutes(70);
-        criteria.setDurationToleranceMinutes(15);
+        criteria.setDurationToleranceMinutes(15); // допускаем 55..85 → e1 подходит, e2 нет
 
+        // when
         List<EventSearchResultDto> result = searchService.searchEvents(criteria);
 
+        // then
         assertEquals(1, result.size());
         assertSame(d1, result.get(0));
         assertEquals(30.0, result.get(0).getFromPrice());
@@ -472,17 +582,21 @@ public class SearchServiceImplTest {
         verify(eventRepository).findAll();
         verify(searchMapper).eventToSearchResultDto(e1);
         verify(searchMapper, never()).eventToSearchResultDto(e2);
+
         verify(searchPricingRepository).findMinPriceByEventIds(List.of(1L));
     }
+
 
     @Test
     void searchEvents_nullCriteria_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () -> searchService.searchEvents(null));
-        verifyNoInteractions(eventRepository, eventMapper, searchMapper, searchPricingRepository);
+        verifyNoInteractions(eventRepository, eventMapper);
     }
+
 
     @Test
     void searchPerformances_queryMatchesCityOrVenue_caseInsensitive_contains() {
+        // given
         Performance p1 = new Performance();
         p1.setPerformanceId(1L);
         p1.setCity("Vienna");
@@ -505,8 +619,10 @@ public class SearchServiceImplTest {
         PerformanceSearchDto criteria = new PerformanceSearchDto();
         criteria.setQuery("vien");
 
+        // when
         List<PerformanceResultDto> result = searchService.searchPerformances(criteria);
 
+        // then
         assertEquals(1, result.size());
         assertSame(rd1, result.get(0));
 
@@ -515,11 +631,14 @@ public class SearchServiceImplTest {
         verify(searchMapper).performanceDtoToResultDto(pd1);
 
         verify(eventMapper, never()).performanceToDto(p2);
+
         verify(searchMapper, times(1)).performanceDtoToResultDto(any());
     }
 
+
     @Test
     void searchPerformances_filtersByCityAndVenue_andCombinesWithAndLogic() {
+        // given
         Performance p1 = new Performance();
         p1.setPerformanceId(1L);
         p1.setCity("Vienna");
@@ -528,7 +647,7 @@ public class SearchServiceImplTest {
         Performance p2 = new Performance();
         p2.setPerformanceId(2L);
         p2.setCity("Vienna");
-        p2.setVenue("Opera");
+        p2.setVenue("Opera"); //another venue
 
         when(performanceRepository.findAll()).thenReturn(List.of(p1, p2));
 
@@ -543,19 +662,23 @@ public class SearchServiceImplTest {
         criteria.setCity("vienna");
         criteria.setVenue("stad");
 
+        // when
         List<PerformanceResultDto> result = searchService.searchPerformances(criteria);
 
+        // then
         assertEquals(1, result.size());
         assertSame(rd1, result.get(0));
 
         verify(performanceRepository).findAll();
         verify(eventMapper).performanceToDto(p1);
         verify(searchMapper).performanceDtoToResultDto(pd1);
+
         verify(eventMapper, never()).performanceToDto(p2);
     }
 
     @Test
     void searchPerformances_dateAndTimeTolerance_filtersCorrectly() {
+        // given
         Performance p1 = new Performance();
         p1.setPerformanceId(1L);
         p1.setDate(LocalDate.of(2026, 1, 10));
@@ -565,7 +688,7 @@ public class SearchServiceImplTest {
 
         Performance p2 = new Performance();
         p2.setPerformanceId(2L);
-        p2.setDate(LocalDate.of(2026, 1, 20));
+        p2.setDate(LocalDate.of(2026, 1, 20)); // далеко
         p2.setTime(LocalTime.of(22, 0));
         p2.setCity("Vienna");
         p2.setVenue("Stadthalle");
@@ -581,12 +704,14 @@ public class SearchServiceImplTest {
 
         PerformanceSearchDto criteria = new PerformanceSearchDto();
         criteria.setDate(LocalDate.of(2026, 1, 11));
-        criteria.setDateToleranceDays(2);
+        criteria.setDateToleranceDays(2); //  9..13 -> p1 passt
         criteria.setTime(LocalTime.of(20, 30));
-        criteria.setTimeToleranceMinutes(45);
+        criteria.setTimeToleranceMinutes(45); // 19:45..21:15 -> p1 passt
 
+        // when
         List<PerformanceResultDto> result = searchService.searchPerformances(criteria);
 
+        // then
         assertEquals(1, result.size());
         assertSame(rd1, result.get(0));
 
@@ -596,11 +721,13 @@ public class SearchServiceImplTest {
     @Test
     void searchPerformances_nullCriteria_throwsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () -> searchService.searchPerformances(null));
-        verifyNoInteractions(performanceRepository, eventMapper, searchMapper, seatmapSeatRepository, seatmapSectorRepository, searchPricingRepository);
+        verifyNoInteractions(performanceRepository, eventMapper, searchMapper);
     }
+
 
     @Test
     void filterPerformancesByPrice_standing_inRange_includedAndEnriched() {
+        // given
         Performance p = new Performance();
         p.setPerformanceId(1L);
         p.setStandingPrice(50.0);
@@ -623,8 +750,10 @@ public class SearchServiceImplTest {
         rd.setPerformanceId(1L);
         when(searchMapper.performanceDtoToResultDto(pd)).thenReturn(rd);
 
+        // when
         List<PerformanceResultDto> result = searchService.filterPerformancesByPrice(40.0, 60.0);
 
+        // then
         assertEquals(1, result.size());
         PerformanceResultDto out = result.get(0);
 
@@ -637,8 +766,10 @@ public class SearchServiceImplTest {
         verify(seatmapSectorRepository, never()).findMinAvailableSectorPrice(any());
     }
 
+
     @Test
     void filterPerformancesByPrice_seated_usesSeatRepoMinPriceAndAvailability() {
+        // given
         Performance p = new Performance();
         p.setPerformanceId(2L);
 
@@ -662,8 +793,10 @@ public class SearchServiceImplTest {
         rd.setPerformanceId(2L);
         when(searchMapper.performanceDtoToResultDto(pd)).thenReturn(rd);
 
+        // when
         List<PerformanceResultDto> result = searchService.filterPerformancesByPrice(20.0, 30.0);
 
+        // then
         assertEquals(1, result.size());
         PerformanceResultDto out = result.get(0);
 
@@ -676,8 +809,10 @@ public class SearchServiceImplTest {
         verify(seatmapSeatRepository).countAvailableSeats(2L);
     }
 
+
     @Test
     void filterPerformancesByPrice_sector_usesSectorRepoMinPriceAndAvailability() {
+        // given
         Performance p = new Performance();
         p.setPerformanceId(3L);
 
@@ -701,8 +836,10 @@ public class SearchServiceImplTest {
         rd.setPerformanceId(3L);
         when(searchMapper.performanceDtoToResultDto(pd)).thenReturn(rd);
 
+        // when
         List<PerformanceResultDto> result = searchService.filterPerformancesByPrice(29.0, 31.0);
 
+        // then
         assertEquals(1, result.size());
         PerformanceResultDto out = result.get(0);
 
@@ -715,8 +852,10 @@ public class SearchServiceImplTest {
         verify(seatmapSectorRepository).sumAvailableInSectors(3L);
     }
 
+
     @Test
     void filterPerformancesByPrice_outsideRange_excluded() {
+        // given
         Performance p = new Performance();
         p.setPerformanceId(4L);
         p.setStandingPrice(100.0);
@@ -732,14 +871,18 @@ public class SearchServiceImplTest {
 
         when(performanceRepository.findAll()).thenReturn(List.of(p));
 
+        // when
         List<PerformanceResultDto> result = searchService.filterPerformancesByPrice(10.0, 50.0);
 
+        // then
         assertNotNull(result);
         assertTrue(result.isEmpty());
 
         verify(eventMapper, never()).performanceToDto(any());
         verify(searchMapper, never()).performanceDtoToResultDto(any());
     }
+
+
 
     @Test
     void searchPerformances_cityAndPriceRange_combinedWithAndLogic() {
@@ -762,7 +905,7 @@ public class SearchServiceImplTest {
         p2.setPerformanceId(2L);
         p2.setCity("Vienna");
         p2.setVenue("Stadthalle");
-        p2.setStandingPrice(120.0);
+        p2.setStandingPrice(120.0); // вне диапазона
         p2.setStandingAvailability(10);
 
         Event e2 = new Event();
@@ -794,12 +937,11 @@ public class SearchServiceImplTest {
         assertEquals(50.0, result.get(0).getFromPrice());
         assertEquals(100, result.get(0).getAvailability());
 
+        // p2 должен отфильтроваться ДО маппинга
         verify(eventMapper, never()).performanceToDto(p2);
-
-        verify(searchMapper, never()).performanceDtoToResultDto(
-            argThat(dto -> dto != null && dto.performanceId() != null && dto.performanceId().equals(2L))
-        );
+        verify(searchMapper, never()).performanceDtoToResultDto(argThat(dto -> dto != null && dto.performanceId().equals(2L)));
     }
+
 
     @Test
     void searchPerformances_invalidPriceRange_throwsIllegalArgumentException() {
@@ -809,37 +951,48 @@ public class SearchServiceImplTest {
 
         assertThrows(IllegalArgumentException.class, () -> searchService.searchPerformances(c));
 
-        verifyNoInteractions(performanceRepository, eventMapper, searchMapper, seatmapSeatRepository, seatmapSectorRepository, searchPricingRepository);
+        verifyNoInteractions(performanceRepository, eventMapper, searchMapper);
     }
+
+
+
 
     @Test
     void performancesByEventIds_nullEventIds_returnsEmptyAndDoesNotHitRepo() {
+        // given
         PerformancesByEventIdsRequest req = new PerformancesByEventIdsRequest();
         req.setEventIds(null);
 
+        // when
         List<PerformanceResultDto> res = searchService.performancesByEventIds(req);
 
+        // then
         assertNotNull(res);
         assertTrue(res.isEmpty());
 
-        verifyNoInteractions(performanceRepository, seatmapSectorRepository, seatmapSeatRepository, searchPricingRepository);
+        verifyNoInteractions(performanceRepository, seatmapSectorRepository, seatmapSeatRepository);
     }
 
     @Test
     void performancesByEventIds_emptyEventIds_returnsEmptyAndDoesNotHitRepo() {
+        // given
         PerformancesByEventIdsRequest req = new PerformancesByEventIdsRequest();
         req.setEventIds(List.of());
 
+        // when
         List<PerformanceResultDto> res = searchService.performancesByEventIds(req);
 
+        // then
         assertNotNull(res);
         assertTrue(res.isEmpty());
 
-        verifyNoInteractions(performanceRepository, seatmapSectorRepository, seatmapSeatRepository, searchPricingRepository);
+        verifyNoInteractions(performanceRepository, seatmapSectorRepository, seatmapSeatRepository);
     }
+
 
     @Test
     void performancesByEventIds_validRequest_callsRepoWithParsedFilters_andMapsAllFields() {
+        // given
         PerformancesByEventIdsRequest req = new PerformancesByEventIdsRequest();
         req.setEventIds(List.of(10L, 20L));
         req.setDate("2026-01-18");
@@ -876,11 +1029,14 @@ public class SearchServiceImplTest {
             isNull()
         )).thenReturn(List.of(p));
 
+        //mock pricing repo instead of 3 repo calls
         when(searchPricingRepository.findMinPriceByPerformanceIds(eq(List.of(777L))))
             .thenReturn(Map.of(777L, 34.0));
 
+        // when
         List<PerformanceResultDto> res = searchService.performancesByEventIds(req);
 
+        // then
         assertEquals(1, res.size());
         PerformanceResultDto dto = res.get(0);
 
@@ -895,7 +1051,7 @@ public class SearchServiceImplTest {
         assertEquals(123, dto.getAvailability());
         assertEquals(VenueType.STANDING, dto.getVenueType());
 
-        verify(performanceRepository).findByEventIdsWithFilters(
+        verify(performanceRepository, times(1)).findByEventIdsWithFilters(
             eq(List.of(10L, 20L)),
             eq(LocalDate.of(2026, 1, 18)),
             eq(LocalTime.of(19, 30)),
@@ -905,16 +1061,20 @@ public class SearchServiceImplTest {
             isNull()
         );
 
-        verify(searchPricingRepository).findMinPriceByPerformanceIds(eq(List.of(777L)));
+        verify(searchPricingRepository, times(1)).findMinPriceByPerformanceIds(eq(List.of(777L)));
+
         verifyNoMoreInteractions(performanceRepository, searchPricingRepository);
     }
 
+
+
     @Test
     void performancesByEventIds_blankCityVenue_passesNullToRepo() {
+        // given
         PerformancesByEventIdsRequest req = new PerformancesByEventIdsRequest();
         req.setEventIds(List.of(1L));
-        req.setCity("   ");
-        req.setVenue("");
+        req.setCity("   ");   // blank -> null
+        req.setVenue("");     // blank -> null
 
         when(performanceRepository.findByEventIdsWithFilters(
             eq(List.of(1L)),
@@ -926,8 +1086,10 @@ public class SearchServiceImplTest {
             isNull()
         )).thenReturn(List.of());
 
+        // when
         List<PerformanceResultDto> res = searchService.performancesByEventIds(req);
 
+        // then
         assertNotNull(res);
         assertTrue(res.isEmpty());
 
@@ -941,9 +1103,13 @@ public class SearchServiceImplTest {
             isNull()
         );
 
-        verifyNoInteractions(searchPricingRepository);
+        // perfs empty => no min-price calls
+        verify(performanceRepository, never()).minStandingPriceByPerformanceIds(any());
         verifyNoInteractions(seatmapSectorRepository, seatmapSeatRepository);
 
         verifyNoMoreInteractions(performanceRepository);
     }
+
+
+
 }

@@ -8,9 +8,6 @@ import ticketline.application.admin.AdminUserService;
 import java.security.Principal;
 import java.util.List;
 
-/**
- * REST endpoint for admin user management.
- */
 @RestController
 @RequestMapping("/api/admin/users")
 public class AdminUserEndpoint {
@@ -21,17 +18,6 @@ public class AdminUserEndpoint {
         this.adminUserService = adminUserService;
     }
 
-    /**
-     * Searches users with optional filters and pagination.
-     *
-     * @param emailLike email substring filter
-     * @param role role filter
-     * @param status account status filter
-     * @param showAll whether to return all results without paging
-     * @param page page index
-     * @param size page size
-     * @return list of user search results
-     */
     @GetMapping
     public ResponseEntity<List<UserSearchResultDto>> search(
         @RequestParam(name = "emailLike", required = false) String emailLike,
@@ -61,13 +47,6 @@ public class AdminUserEndpoint {
         return ResponseEntity.ok(slice);
     }
 
-    /**
-     * Locks a user account.
-     *
-     * @param id user id
-     * @param principal current admin principal
-     * @return 200 OK
-     */
     @PostMapping("/{id}/lock")
     public ResponseEntity<Void> lock(@PathVariable("id") Long id, Principal principal) {
         adminUserService.lockUser(id, principal == null ? null : principal.getName());
@@ -75,26 +54,12 @@ public class AdminUserEndpoint {
     }
 
     @Deprecated
-    /**
-     * Unlocks a user account (deprecated).
-     *
-     * @param id user id
-     * @param principal current admin principal
-     * @return 200 OK
-     */
     @PostMapping("/{id}/unlock")
     public ResponseEntity<Void> unlock(@PathVariable("id") Long id, Principal principal) {
         adminUserService.unlockUser(id, principal == null ? null : principal.getName());
         return ResponseEntity.ok().build();
     }
 
-    /**
-     * Requests a password reset for a user.
-     *
-     * @param id user id
-     * @param principal current admin principal
-     * @return 200 OK
-     */
     @PostMapping("/{id}/password-reset")
     public ResponseEntity<Void> passwordReset(@PathVariable("id") Long id, Principal principal) {
         adminUserService.requestPasswordReset(id, principal == null ? null : principal.getName());

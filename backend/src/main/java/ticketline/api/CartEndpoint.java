@@ -19,9 +19,6 @@ import ticketline.domain.repository.UserRepository;
 
 import java.util.List;
 
-/**
- * REST endpoint for managing cart items and reward point discounts.
- */
 @RestController
 @RequestMapping("/api/cart")
 public class CartEndpoint {
@@ -119,13 +116,6 @@ public class CartEndpoint {
         cartService.addSectorToCart(userId, performanceId, sectorId, quantity);
     }
 
-    /**
-     * Add a merch item to the user's cart.
-     *
-     * @param authentication current authentication
-     * @param merchId the merch item id
-     * @param quantity quantity to add
-     */
     @PostMapping("/addMerch")
     public void addMerchToCart(Authentication authentication,
                                @RequestParam("merchId") long merchId,
@@ -228,12 +218,6 @@ public class CartEndpoint {
         return total;
     }
 
-    /**
-     * Returns the total reward points available from items in the cart.
-     *
-     * @param authentication current authentication
-     * @return total reward points in the cart
-     */
     @GetMapping("/rewardPointsTotal")
     public int getRewordPointsTotal(Authentication authentication) {
         Long userId = resolveUserId(authentication);
@@ -246,12 +230,6 @@ public class CartEndpoint {
         return itemCount;
     }
 
-    /**
-     * Returns the currently applied reward points discount for the cart.
-     *
-     * @param authentication current authentication
-     * @return applied points discount
-     */
     @GetMapping("/pointsDiscount")
     public int getPointsDiscount(Authentication authentication) {
         Long userId = resolveUserId(authentication);
@@ -264,12 +242,6 @@ public class CartEndpoint {
         return applied;
     }
 
-    /**
-     * Applies a reward points discount to the cart.
-     *
-     * @param authentication current authentication
-     * @param points points to apply as discount
-     */
     @PostMapping("/pointsDiscount")
     public void setPointsDiscount(Authentication authentication, @RequestParam("points") int points) {
         Long userId = resolveUserId(authentication);

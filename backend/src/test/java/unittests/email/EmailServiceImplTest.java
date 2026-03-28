@@ -9,7 +9,6 @@ import org.mockito.MockedStatic;
 import ticketline.application.email.EmailAttachment;
 import ticketline.infrastructure.email.EmailServiceImpl;
 import ticketline.infrastructure.email.MailProperties;
-import ticketline.domain.repository.UserRepository;
 
 import java.util.List;
 import java.util.Properties;
@@ -28,7 +27,7 @@ class EmailServiceImplTest {
 
         Session session = Session.getInstance(new Properties());
 
-        emailService = new EmailServiceImpl(session, props, mock(UserRepository.class));
+        emailService = new EmailServiceImpl(session, props);
     }
 
     @Test
@@ -90,3 +89,4 @@ class EmailServiceImplTest {
         }
     }
 }
+

@@ -1,8 +1,5 @@
 package ticketline.application.email;
 
-/**
- * Service for sending cancellation confirmation emails.
- */
 public interface CancellationEmailService {
 
     /**

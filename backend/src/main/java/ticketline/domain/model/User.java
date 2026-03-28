@@ -86,9 +86,6 @@ public class User {
     @Column(name = "activation_pending", nullable = false)
     private boolean activationPending = false;
 
-    @Column(name = "deleted")
-    private boolean deleted = false;
-
     @PreUpdate
     protected void onUpdate() {
         this.updatedAt = OffsetDateTime.now();
@@ -212,8 +209,4 @@ public class User {
     public boolean isActivationPending() {return activationPending;}
 
     public void setActivationPending(boolean activationPending) {this.activationPending = activationPending;}
-
-    public boolean isDeleted() {return deleted;}
-
-    public void setDeleted(boolean deleted) {this.deleted = deleted;}
 }

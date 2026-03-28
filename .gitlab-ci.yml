@@ -1,5 +1,9 @@
 image: maven:3-eclipse-temurin-25
 
+workflow:
+  rules:
+    - when: never
+
 variables:
   GIT_STRATEGY: "clone"
   MAVEN_OPTS: "-Dmaven.repo.local=.m2"

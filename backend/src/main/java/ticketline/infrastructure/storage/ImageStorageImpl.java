@@ -13,7 +13,7 @@ import java.util.UUID;
 @Component
 public class ImageStorageImpl implements ImageStorage {
 
-    @Value("${storage.media.base-path:/data/media}")
+    @Value("${storage.media.base-path:./storage/media}")
     private String basePath;
 
     private static final Set<String> ALLOWED_TYPES = Set.of("image/png", "image/jpeg");

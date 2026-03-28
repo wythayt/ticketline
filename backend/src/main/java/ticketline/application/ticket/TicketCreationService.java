@@ -22,7 +22,7 @@ public interface TicketCreationService {
      *
      * <p>Each created {@link Ticket} MUST have:</p>
      * <ul>
-     *   <li>{@code userId} set to the purchaser</li>
+     *   <li>{@code userId} set to the покупатель</li>
      *   <li>{@code orderId} set to the checkout/order identifier</li>
      * </ul>
      *

@@ -21,6 +21,7 @@ import {
   VenueType
 } from '../../../dtos/admin/create-performance-request';
 import { NotificationService } from '../../../core/notification.service';
+import { EventDto } from '../../../dtos/event';
 
 @Component({
   selector: 'app-create-performance',
@@ -40,6 +41,7 @@ export class CreatePerformanceComponent implements OnInit {
   form!: FormGroup;
 
   events: string[] = [];
+  private eventOptions: EventDto[] = [];
   @ViewChild(MatAutocompleteTrigger) eventAutoTrigger?: MatAutocompleteTrigger;
 
   loading = false;
@@ -83,6 +85,14 @@ export class CreatePerformanceComponent implements OnInit {
       if (typeof value === 'string') {
         const trimmed = value.trim();
         this.eventSearch = value;
+
+        const localMatch = this.findEventIdByTitle(trimmed);
+        if (localMatch != null) {
+          this.selectedEventTitle = trimmed;
+          this.form.get('eventId')!.setValue(localMatch);
+          return;
+        }
+
         if (this.selectedEventTitle && trimmed === this.selectedEventTitle) {
           return;
         }
@@ -132,9 +142,16 @@ export class CreatePerformanceComponent implements OnInit {
   }
 
   private loadEvents(): void {
-    this.performanceService.getEventTitles().subscribe({
+    this.performanceService.getEvents().subscribe({
       next: events => {
-        this.events = events;
+        this.eventOptions = events ?? [];
+        this.events = Array.from(
+          new Set(
+            this.eventOptions
+              .map(event => (event.title ?? '').trim())
+              .filter(Boolean)
+          )
+        ).sort((a, b) => a.localeCompare(b));
       },
       error: err => {
         console.error(err);
@@ -189,9 +206,20 @@ export class CreatePerformanceComponent implements OnInit {
     this.eventSearch = title;
     (this.form.get('eventSearch') as FormControl)
       .setValue(title, { emitEvent: false });
+
+    const localMatch = this.findEventIdByTitle(title);
+    if (localMatch != null) {
+      this.form.get('eventId')!.setValue(localMatch);
+      this.form.get('eventId')!.markAsDirty();
+      this.form.get('eventId')!.markAsTouched();
+      return;
+    }
+
     this.performanceService.getEventIdByTitle(title).subscribe({
       next: eventId => {
         this.form.get('eventId')!.setValue(eventId);
+        this.form.get('eventId')!.markAsDirty();
+        this.form.get('eventId')!.markAsTouched();
       },
       error: err => {
         console.error(err);
@@ -412,5 +440,18 @@ export class CreatePerformanceComponent implements OnInit {
       return `${h.toString().padStart(2, '0')}:${m}`;
     }
     return null;
+  }
+
+  private findEventIdByTitle(title: string): number | null {
+    const normalized = title.trim().toLowerCase();
+    if (!normalized) {
+      return null;
+    }
+
+    const exactMatch = this.eventOptions.find(
+      event => (event.title ?? '').trim().toLowerCase() === normalized
+    );
+
+    return exactMatch?.id ?? null;
   }
 }

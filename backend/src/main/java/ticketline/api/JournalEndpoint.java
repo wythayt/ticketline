@@ -3,10 +3,14 @@ package ticketline.api;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PageableDefault;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import ticketline.api.dto.JournalTicketDto;
 import ticketline.application.JournalService;
 import ticketline.application.ReservationService;
@@ -15,9 +19,6 @@ import ticketline.domain.repository.UserRepository;
 
 import java.util.List;
 
-/**
- * REST endpoint for user journal operations (purchased, canceled, reserved tickets).
- */
 @RestController
 @RequestMapping("/api/journal")
 public class JournalEndpoint {
@@ -37,76 +38,76 @@ public class JournalEndpoint {
      * Retrieve all purchased tickets for the authenticated user.
      *
      * @param authentication current authentication
-     * @param pageable paging information
-     * @return page of purchased journal tickets
+     * @return list of purchased journal tickets
      */
     @GetMapping
-    public Page<JournalTicketDto> getAllPurchasedTickets(Authentication authentication,
-                                                         @PageableDefault(size = 10) Pageable pageable) {
+    public Page<JournalTicketDto> getAllPurchasedTickets(
+        Authentication authentication,
+        @RequestParam(name = "page", defaultValue = "0") int page,
+        @RequestParam(name = "size", defaultValue = "10") int size
+    ) {
         Long userId = resolveUserId(authentication);
-        LOG.info("Journal purchased tickets request userId={} page={} size={}",
-            userId, pageable.getPageNumber(), pageable.getPageSize());
-        Page<JournalTicketDto> tickets = journalService.getAllPurchasedTickets(userId, pageable);
-        LOG.info("Journal purchased tickets response elements={} totalElements={}",
-            tickets.getNumberOfElements(), tickets.getTotalElements());
-        return tickets;
+        LOG.info("Journal purchased tickets request userId={}", userId);
+        List<JournalTicketDto> tickets = journalService.getAllPurchasedTickets(userId);
+        LOG.info("Journal purchased tickets response count={}", tickets != null ? tickets.size() : 0);
+        return toPage(tickets, page, size);
     }
 
     /**
      * Retrieve all canceled tickets for the authenticated user.
      *
      * @param authentication current authentication
-     * @param pageable paging information
-     * @return page of canceled journal tickets
+     * @return list of canceled journal tickets
      */
     @GetMapping("/canceled")
-    public Page<JournalTicketDto> getAllCanceledTickets(Authentication authentication,
-                                                        @PageableDefault(size = 10) Pageable pageable) {
+    public Page<JournalTicketDto> getAllCanceledTickets(
+        Authentication authentication,
+        @RequestParam(name = "page", defaultValue = "0") int page,
+        @RequestParam(name = "size", defaultValue = "10") int size
+    ) {
         Long userId = resolveUserId(authentication);
-        LOG.info("Journal canceled tickets request userId={} page={} size={}",
-            userId, pageable.getPageNumber(), pageable.getPageSize());
-        Page<JournalTicketDto> tickets = journalService.getAllCanceledTickets(userId, pageable);
-        LOG.info("Journal canceled tickets response elements={} totalElements={}",
-            tickets.getNumberOfElements(), tickets.getTotalElements());
-        return tickets;
+        LOG.info("Journal canceled tickets request userId={}", userId);
+        List<JournalTicketDto> tickets = journalService.getAllCanceledTickets(userId);
+        LOG.info("Journal canceled tickets response count={}", tickets != null ? tickets.size() : 0);
+        return toPage(tickets, page, size);
     }
 
     /**
      * Retrieve all past tickets for the authenticated user.
      *
      * @param authentication current authentication
-     * @param pageable paging information
-     * @return page of past journal tickets
+     * @return list of past journal tickets
      */
     @GetMapping("/past")
-    public Page<JournalTicketDto> getAllPastTickets(Authentication authentication,
-                                                    @PageableDefault(size = 10) Pageable pageable) {
+    public Page<JournalTicketDto> getAllPastTickets(
+        Authentication authentication,
+        @RequestParam(name = "page", defaultValue = "0") int page,
+        @RequestParam(name = "size", defaultValue = "10") int size
+    ) {
         Long userId = resolveUserId(authentication);
-        LOG.info("Journal past tickets request userId={} page={} size={}",
-            userId, pageable.getPageNumber(), pageable.getPageSize());
-        Page<JournalTicketDto> tickets = journalService.getAllPastTickets(userId, pageable);
-        LOG.info("Journal past tickets response elements={} totalElements={}",
-            tickets.getNumberOfElements(), tickets.getTotalElements());
-        return tickets;
+        LOG.info("Journal past tickets request userId={}", userId);
+        List<JournalTicketDto> tickets = journalService.getAllPastTickets(userId);
+        LOG.info("Journal past tickets response count={}", tickets != null ? tickets.size() : 0);
+        return toPage(tickets, page, size);
     }
 
     /**
      * Retrieve all reserved tickets for the authenticated user.
      *
      * @param authentication current authentication
-     * @param pageable paging information
-     * @return page of reserved journal tickets
+     * @return list of reserved journal tickets
      */
     @GetMapping("/reservations")
-    public Page<JournalTicketDto> getAllReservedTickets(Authentication authentication,
-                                                        @PageableDefault(size = 10) Pageable pageable) {
+    public Page<JournalTicketDto> getAllReservedTickets(
+        Authentication authentication,
+        @RequestParam(name = "page", defaultValue = "0") int page,
+        @RequestParam(name = "size", defaultValue = "10") int size
+    ) {
         Long userId = resolveUserId(authentication);
-        LOG.info("Journal reservations request userId={} page={} size={}",
-            userId, pageable.getPageNumber(), pageable.getPageSize());
-        Page<JournalTicketDto> tickets = journalService.getAllReservedTickets(userId, pageable);
-        LOG.info("Journal reservations response elements={} totalElements={}",
-            tickets.getNumberOfElements(), tickets.getTotalElements());
-        return tickets;
+        LOG.info("Journal reservations request userId={}", userId);
+        List<JournalTicketDto> tickets = journalService.getAllReservedTickets(userId);
+        LOG.info("Journal reservations response count={}", tickets != null ? tickets.size() : 0);
+        return toPage(tickets, page, size);
     }
 
     /**
@@ -128,12 +129,6 @@ public class JournalEndpoint {
         return receiptId;
     }
 
-    /**
-     * Cancels a purchased ticket for the authenticated user.
-     *
-     * @param authentication current authentication
-     * @param ticketId id of the ticket to cancel
-     */
     @PostMapping("/cancel")
     public void cancelTicket(Authentication authentication, @RequestParam("ticketId") long ticketId) {
         Long userId = resolveUserId(authentication);
@@ -142,12 +137,6 @@ public class JournalEndpoint {
         LOG.info("Journal cancel ticket completed userId={} ticketId={}", userId, ticketId);
     }
 
-    /**
-     * Releases a reserved ticket for the authenticated user.
-     *
-     * @param authentication current authentication
-     * @param ticketId id of the ticket to release
-     */
     @PostMapping("/release")
     public void releaseTicket(Authentication authentication, @RequestParam("ticketId") long ticketId) {
         Long userId = resolveUserId(authentication);
@@ -156,13 +145,6 @@ public class JournalEndpoint {
         LOG.info("Journal release ticket completed userId={} ticketId={}", userId, ticketId);
     }
 
-    /**
-     * Purchases a reserved ticket for the authenticated user.
-     *
-     * @param authentication current authentication
-     * @param ticketId id of the reserved ticket to buy
-     * @return id of the resulting purchase or receipt
-     */
     @PostMapping("/buyReserved")
     public long buyReservedTicket(Authentication authentication, @RequestParam("ticketId") long ticketId) {
         Long userId = resolveUserId(authentication);
@@ -172,16 +154,9 @@ public class JournalEndpoint {
         return id;
     }
 
-    /**
-     * Returns the reservation expiration timestamp for a ticket.
-     *
-     * @param authentication current authentication
-     * @param ticketId id of the reserved ticket
-     * @return reservation expiration or null if user cannot be resolved
-     */
     @GetMapping("/reservationExpiration")
     public java.time.LocalDateTime getReservationExpiration(Authentication authentication,
-                                                            @RequestParam("ticketId") long ticketId) {
+                                                           @RequestParam("ticketId") long ticketId) {
         Long userId = resolveUserId(authentication);
         LOG.info("Journal reservation expiration request userId={} ticketId={}", userId, ticketId);
         if (userId == null) {
@@ -204,7 +179,7 @@ public class JournalEndpoint {
         String authName = (authentication == null) ? null : authentication.getName();
         LOG.info("Resolving user id - authenticatedUser={}", authName == null ? "null" : authName);
         if (authName == null) {
-            LOG.warn("No authenticated user available on request to /api/journal");
+            LOG.warn("No authenticated user available on request to /api/cart");
             return null;
         }
 
@@ -216,5 +191,20 @@ public class JournalEndpoint {
             LOG.warn("User not found for email={}", authName);
             return null;
         }
+    }
+
+    private Page<JournalTicketDto> toPage(List<JournalTicketDto> tickets, int page, int size) {
+        if (page < 0) page = 0;
+        if (size <= 0) size = 10;
+        if (tickets == null || tickets.isEmpty()) {
+            return new PageImpl<>(List.of(), PageRequest.of(page, size), 0);
+        }
+        int fromIndex = page * size;
+        if (fromIndex >= tickets.size()) {
+            return new PageImpl<>(List.of(), PageRequest.of(page, size), tickets.size());
+        }
+        int toIndex = Math.min(fromIndex + size, tickets.size());
+        List<JournalTicketDto> slice = tickets.subList(fromIndex, toIndex);
+        return new PageImpl<>(slice, PageRequest.of(page, size), tickets.size());
     }
 }

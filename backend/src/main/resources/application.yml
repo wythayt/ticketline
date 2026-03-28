@@ -30,7 +30,6 @@ spring:
 
   jpa:
     show-sql: false
-    defer-datasource-initialization: true
     hibernate:
       ddl-auto: update
     open-in-view: false
@@ -38,7 +37,6 @@ spring:
     init:
       mode: always
       schema-locations: classpath:db/init/00_compat.sql,classpath:db/init/01_schema.sql
-
       data-locations: classpath:db/init/02_data.sql
 
 security:
@@ -46,13 +44,6 @@ security:
     header: Authorization
     prefix: "Bearer "
     login-uri: /api/login
-  login-throttle:
-    enabled: true
-    max-attempts: 5
-    window-seconds: 300
-    block-seconds: 900
-    alert-enabled: true
-    alert-recipients: []
   jwt:
     secret: ${JWT_SECRET:}
     type: JWT
@@ -103,8 +94,6 @@ storage:
     base-path: ./storage/documents
   media:
     base-path: ./storage/media
-  testData:
-    base-path: ./storage/testData
 ---
 spring:
   config:
@@ -125,3 +114,5 @@ mail:
 storage:
   documents:
     base-path: /data/documents
+  media:
+    base-path: /data/media

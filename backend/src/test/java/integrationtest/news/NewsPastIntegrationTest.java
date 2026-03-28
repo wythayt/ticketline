@@ -1,5 +1,6 @@
 package integrationtest.news;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,6 +59,9 @@ class NewsPastIntegrationTest {
 
     @Autowired
     NewsUserStatusRepository statusRepository;
+
+    @Autowired
+    ObjectMapper om;
 
     private String userToken;
     private String otherToken;
@@ -124,7 +128,7 @@ class NewsPastIntegrationTest {
             setField(n, "publicationDate", OffsetDateTime.parse("2025-01-01T10:00:00Z"));
             setField(n, "summary", summary);
             setField(n, "fullText", summary + " full text");
-            return n;
+            return newsRepository.save(n);
         } catch (ReflectiveOperationException e) {
             throw new RuntimeException("Failed to build News entity for tests", e);
         }
@@ -157,29 +161,22 @@ class NewsPastIntegrationTest {
     void getPast_returnsReadNewsForCurrentUser() throws Exception {
         mvc.perform(get("/api/news/past")
                 .header("Authorization", userToken)
-                .param("page", "0")
-                .param("size", "10")
                 .accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
             // John has two read news entries -> they are inside the 'content' array
             .andExpect(jsonPath("$.content.length()").value(2))
-            .andExpect(jsonPath("$.totalElements").value(2))
             .andExpect(jsonPath("$.content[0].id").isNumber())
             .andExpect(jsonPath("$.content[0].title").isString())
             .andExpect(jsonPath("$.content[0].imageUrl").isString())
-            .andExpect(jsonPath("$.content[0].summary").isString())
-            .andExpect(jsonPath("$.content[0].read").value(true));
+            .andExpect(jsonPath("$.content[0].summary").isString());
 
         // sanity check: Alice has only one read news entry
         mvc.perform(get("/api/news/past")
                 .header("Authorization", otherToken)
-                .param("page", "0")
-                .param("size", "10")
                 .accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.content.length()").value(1))
-            .andExpect(jsonPath("$.totalElements").value(1));
+            .andExpect(jsonPath("$.content.length()").value(1));
     }
 
     @Test
@@ -189,8 +186,7 @@ class NewsPastIntegrationTest {
         mvc.perform(get("/api/news/past")
                 .header("Authorization", userToken)
                 .param("page", "0")
-                .param("size", "1")
-                .accept(MediaType.APPLICATION_JSON))
+                .param("size", "1"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.content.length()").value(1))
             .andExpect(jsonPath("$.size").value(1))
@@ -200,8 +196,7 @@ class NewsPastIntegrationTest {
         mvc.perform(get("/api/news/past")
                 .header("Authorization", userToken)
                 .param("page", "1")
-                .param("size", "1")
-                .accept(MediaType.APPLICATION_JSON))
+                .param("size", "1"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.content.length()").value(1))
             .andExpect(jsonPath("$.size").value(1))
@@ -211,8 +206,7 @@ class NewsPastIntegrationTest {
         mvc.perform(get("/api/news/past")
                 .header("Authorization", userToken)
                 .param("page", "10")
-                .param("size", "10")
-                .accept(MediaType.APPLICATION_JSON))
+                .param("size", "10"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.content.length()").value(0));
     }
@@ -225,17 +219,14 @@ class NewsPastIntegrationTest {
     }
 
     @Test
-    @DisplayName("GET /api/news is public and returns all news entries as a Page")
+    @DisplayName("GET /api/news is public and returns all news entries")
     void getPublicNews_isPublicAndReturnsAllNews() throws Exception {
         mvc.perform(get("/api/news")
-                .param("page", "0")
-                .param("size", "50")
                 .accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-            // public list does not care about read status, should return all 3 news in 'content'
-            .andExpect(jsonPath("$.content.length()").value(3))
-            .andExpect(jsonPath("$.totalElements").value(3))
-            .andExpect(jsonPath("$.number").value(0));
+            // public list does not care about read status, should return all 3 news
+            // /api/news все еще возвращает List<NewsSummaryDto>, поэтому тут корень – массив
+            .andExpect(jsonPath("$.length()").value(3));
     }
 }

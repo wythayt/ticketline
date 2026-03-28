@@ -42,8 +42,10 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/api/login",
                     "/api/logout",
-                    "/api/register"
+                    "/api/register",
+                    "/api/register/**"
                 ).permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/register").permitAll()
 
 
                 .requestMatchers(
@@ -53,14 +55,14 @@ public class SecurityConfig {
                     "/api/events/performances/**"
                 ).permitAll()
 
-                .requestMatchers("/api/seatmap", "/api/seatmap/**").authenticated()
+                .requestMatchers("/api/seatmap", "/api/seatmap/**").permitAll()
 
 
                 .requestMatchers(HttpMethod.GET, "/api/news", "/api/news/public/**").permitAll()
 
 
                 .requestMatchers("/media/**").permitAll()
-                .requestMatchers("/api/journal", "/api/journal/**").authenticated()
+                .requestMatchers("/api/journal", "/api/journal/**").permitAll()
                 .requestMatchers("/api/invoices", "/api/invoices/**").permitAll()
                 .requestMatchers("/api/checkout/**").authenticated()
                 .requestMatchers("/api/cart", "/api/cart/**").permitAll()
@@ -70,6 +72,8 @@ public class SecurityConfig {
                 .requestMatchers("/assets/**").permitAll()
                 .requestMatchers("/*.js", "/*.css", "/*.map").permitAll()
                 .requestMatchers("/api/search/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/search/performances/by-event-ids").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/search/performances").permitAll()
                 .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
                 .requestMatchers("/api/account/**").hasAuthority("CUSTOMER")
                 .requestMatchers("/api/unlock-requests").permitAll()
@@ -83,7 +87,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/merch/**").permitAll()
                 .requestMatchers("/api/my-points/**").permitAll()
 
-                .requestMatchers(HttpMethod.POST, "/api/cart/addMerch").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/cart/addMerch").permitAll()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)
@@ -95,7 +99,12 @@ public class SecurityConfig {
         @Override
         public void addCorsMappings(CorsRegistry registry) {
             registry.addMapping("/**")
-                .allowedOriginPatterns("http://localhost:4200", "https://*.apps.student.inso-w.at")
+                .allowedOriginPatterns(
+                    "http://localhost:4200",
+                    "https://*.apps.student.inso-w.at",
+                    "http://*.nip.io:*",
+                    "http://ticketline4tickets.35.246.175.1.nip.io:31994"
+                )
                 .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS")
                 .allowedHeaders("*")
                 .exposedHeaders("Authorization", "Location")

@@ -1,5 +1,6 @@
 package ticketline.domain.repository;
 
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import ticketline.domain.model.NewsUserStatus;
 
@@ -13,7 +14,6 @@ public interface NewsUserStatusRepository extends JpaRepository<NewsUserStatus, 
 
     /**
      * Finds read status entry for a given news and user.
-     *
      * @param newsId news identifier
      * @param userEmail user email
      * @return existing status or empty
@@ -26,10 +26,4 @@ public interface NewsUserStatusRepository extends JpaRepository<NewsUserStatus, 
      * @return list of status entries
      */
     List<NewsUserStatus> findAllByUserEmail(String userEmail);
-
-    /**
-     * Deletes all read status entries for a user.
-     * @param userEmail user email
-     */
-    void deleteAllByUserEmail(String userEmail);
 }

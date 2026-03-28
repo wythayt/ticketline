@@ -1,0 +1,28 @@
+spring:
+  config:
+    activate:
+      on-profile: schema
+
+  datasource:
+    url: jdbc:h2:mem:schema;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: ${SPRING_DATASOURCE_USERNAME:}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate.dialect: org.hibernate.dialect.PostgreSQLDialect
+      hibernate.format_sql: true
+      hibernate.hbm2ddl.delimiter: ;
+      jakarta.persistence.schema-generation.scripts.action: create
+      jakarta.persistence.schema-generation.scripts.create-source: metadata
+      jakarta.persistence.schema-generation.scripts.create-target: src/main/resources/db/migration/V1__schema.sql
+
+  sql:
+    init:
+      mode: never
+
+  flyway:
+    enabled: false

@@ -40,7 +40,6 @@ CREATE TABLE IF NOT EXISTS app_user
     stripe_customer_id VARCHAR(255),
     activation_pending BOOLEAN      NOT NULL DEFAULT FALSE,
     reword_points   INT          DEFAULT 0,
-    deleted         BOOLEAN      NOT NULL DEFAULT FALSE,
     CONSTRAINT ux_app_user_email UNIQUE (email)
     );
 

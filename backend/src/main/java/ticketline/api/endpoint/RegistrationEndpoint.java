@@ -10,9 +10,6 @@ import ticketline.application.auth.registration.RegistrationResult;
 import ticketline.application.auth.registration.UserRegistrationService;
 import ticketline.infrastructure.exception.unchecked.EmailAlreadyExistsException;
 
-/**
- * REST endpoint for user registration.
- */
 @RestController
 @RequestMapping("/api")
 public class RegistrationEndpoint {
@@ -23,12 +20,6 @@ public class RegistrationEndpoint {
     @Autowired
     private UserMapper mapper;
 
-    /**
-     * Registers a new user account.
-     *
-     * @param dto registration request payload
-     * @return registration response DTO
-     */
     @PostMapping(value = "/register")
     @ResponseStatus(HttpStatus.CREATED)
     public RegistrationResponseDto register(@RequestBody RegistrationRequestDto dto) {

@@ -52,19 +52,7 @@ public interface AuthFieldValidator {
      */
     void validate(RegistrationRequestDto dto);
 
-    /**
-     * Validates the login request data.
-     *
-     * @param dto the login request containing email and password
-     * @throws ValidationException if email or password is null or empty
-     */
     void validateLogin(LoginRequestDto dto);
 
-    /**
-     * Validates the admin user creation request data.
-     *
-     * @param dto the create user request containing user details
-     * @throws ValidationException if any field fails validation
-     */
     void validateUserFromAdmin(CreateUserRequestDto dto);
 }

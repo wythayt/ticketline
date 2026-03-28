@@ -72,7 +72,7 @@ public class CheckoutEndpoint {
         User user = getAuthenticatedUser(authentication);
         String receiptEmail = (body == null) ? null : body.receiptEmail();
         var address = (body == null) ? null : body.address();
-        checkoutService.pay(checkoutId, user.getId(), receiptEmail, address, true);
+        checkoutService.pay(checkoutId, user.getId(), receiptEmail, address);
     }
 
     /**

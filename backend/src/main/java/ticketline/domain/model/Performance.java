@@ -23,8 +23,8 @@ public class Performance {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long performanceId;
 
-    @ManyToOne(optional = true)
-    @JoinColumn(name = "event_id", nullable = true)
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "event_id", nullable = false)
     private Event event;
 
     private LocalDate date;

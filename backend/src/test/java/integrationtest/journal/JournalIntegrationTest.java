@@ -6,9 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
@@ -34,6 +31,7 @@ import ticketline.infrastructure.Types.VenueType;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.List;
 
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -105,9 +103,9 @@ class JournalIntegrationTest {
         long ticketId = purchaseTicketForPerformance(performance);
 
         mockMvc.perform(
-                post("/api/journal/cancel")
-                    .param("ticketId", String.valueOf(ticketId))
-            )
+            post("/api/journal/cancel")
+                .param("ticketId", String.valueOf(ticketId))
+        )
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.error", is("Cancellation is only allowed more than 24 hours before performance")));
     }
@@ -119,9 +117,9 @@ class JournalIntegrationTest {
         long ticketId = purchaseTicketForPerformance(performance);
 
         mockMvc.perform(
-                post("/api/journal/cancel")
-                    .param("ticketId", String.valueOf(ticketId))
-            )
+            post("/api/journal/cancel")
+                .param("ticketId", String.valueOf(ticketId))
+        )
             .andExpect(status().isOk());
 
         TicketInfo ticketInfo = journalRepository.findTicketInfoById(ticketId);
@@ -161,14 +159,9 @@ class JournalIntegrationTest {
 
         journalService.addPurchasedTicketToJournal(user.getId(), cartItem, 0L);
 
-        Pageable pageable = PageRequest.of(0, 10);
-        Page<TicketInfo> page = journalRepository.findAllByUser_IdAndType(
-            user.getId(),
-            JournalItemType.PURCHASED,
-            pageable
-        );
-
-        assertFalse(page.isEmpty());
-        return page.getContent().get(0).getId();
+        List<TicketInfo> tickets = journalRepository
+            .findAllByUser_IdAndType(user.getId(), JournalItemType.PURCHASED);
+        assertFalse(tickets.isEmpty());
+        return tickets.get(0).getId();
     }
 }

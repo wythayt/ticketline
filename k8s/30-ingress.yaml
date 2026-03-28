@@ -1,0 +1,38 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ticketline-ingress
+  namespace: ticketline
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - ticketline4tickets.com
+      secretName: ticketline-tls
+  rules:
+    - host: ticketline4tickets.com
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: ticketline-backend
+                port:
+                  number: 8080
+          - path: /media
+            pathType: Prefix
+            backend:
+              service:
+                name: ticketline-backend
+                port:
+                  number: 8080
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ticketline-frontend
+                port:
+                  number: 80

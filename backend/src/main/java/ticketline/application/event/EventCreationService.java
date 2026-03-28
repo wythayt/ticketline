@@ -6,9 +6,6 @@ import ticketline.api.dto.event.PerformanceCreationDto;
 
 import java.util.List;
 
-/**
- * Service for creating events and performances.
- */
 public interface EventCreationService {
     /**
      * Create a new event from the provided DTO and image.

@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ticketline-frontend
+  namespace: ticketline
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ticketline-frontend
+  template:
+    metadata:
+      labels:
+        app: ticketline-frontend
+    spec:
+      imagePullSecrets:
+        - name: ticketline-regcred
+      containers:
+        - name: frontend
+          image: europe-west3-docker.pkg.dev/ticketline-485711/ticketline/frontend:1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              name: http
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "512Mi"

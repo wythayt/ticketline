@@ -15,9 +15,6 @@ import java.util.List;
 import java.util.stream.Stream;
 
 
-/**
- * REST endpoint for browsing and creating events and performances.
- */
 @RestController
 @RequestMapping("/api/events")
 public class EventEndpoint {

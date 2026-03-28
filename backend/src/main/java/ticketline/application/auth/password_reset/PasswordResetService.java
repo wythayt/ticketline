@@ -23,20 +23,7 @@ public interface PasswordResetService {
      */
     ForgotPasswordResponseDto requestReset(String email, ResetInitiator initiator);
 
-    /**
-     * Resets the user's password using the provided token and new password.
-     *
-     * @param token       the password reset token
-     * @param newPassword the new password to set
-     * @return result DTO indicating success or failure
-     */
     ResetPasswordResponseDto resetPassword(String token, String newPassword);
 
-    /**
-     * Gets the remaining seconds before the token expires.
-     *
-     * @param token the password reset token
-     * @return remaining seconds until expiration
-     */
     long getRemainingSeconds(String token);
 }

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, switchMap, map, throwError } from 'rxjs';
+import { Observable, switchMap, map, of, throwError } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { CreatePerformanceRequest, VenueType } from '../../dtos/admin/create-performance-request';
@@ -25,13 +25,34 @@ export class CreatePerformanceService {
   }
 
   /**
+   * Load full event objects so the UI can resolve titles to ids locally.
+   */
+  getEvents(): Observable<EventDto[]> {
+    return this.http.get<EventDto[]>(`${this.baseUrl}`);
+  }
+
+  /**
    * Resolve event id by its title.
    */
   getEventIdByTitle(title: string): Observable<number | null> {
-    return this.http.post<EventDto[]>(`${this.searchUrl}/events`, { name: title })
+    return this.http.post<Page<EventSearchResultDto>>(`${this.searchUrl}/events`, { name: title })
       .pipe(
-        map(events => (events.length > 0 ? events[0].id : null))
+        map(page => page?.content?.[0]?.id ?? null),
+        switchMap(eventId => {
+          if (!eventId) {
+            return of(null);
+          }
+          return this.getEventById(eventId).pipe(map(event => event.id));
+        })
       );
+  }
+
+  /**
+   * Fetch full event details by id (EventEndpoint.getEventById).
+   */
+  getEventById(eventId: number): Observable<EventDto> {
+    const params = new HttpParams().set('eventId', eventId.toString());
+    return this.http.get<EventDto>(`${this.baseUrl}/event`, { params });
   }
 
   /**
@@ -115,4 +136,17 @@ export class CreatePerformanceService {
 
     return this.http.post<void>(`${this.baseUrl}/createSectorVenue`, null, { params });
   }
+}
+
+interface Page<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}
+
+interface EventSearchResultDto {
+  id: number;
+  title: string;
 }

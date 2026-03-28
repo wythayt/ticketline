@@ -3,9 +3,6 @@ import ticketline.domain.model.Message;
 
 import java.util.List;
 
-/**
- * Service for managing message entries.
- */
 public interface MessageService {
 
     /**

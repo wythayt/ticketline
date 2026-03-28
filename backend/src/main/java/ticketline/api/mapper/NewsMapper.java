@@ -25,7 +25,7 @@ public final class NewsMapper {
         return new NewsSummaryDto(
             news.getId(),
             news.getTitle(),
-            news.getImageUrl(),
+            normalizeMediaPath(news.getImageUrl()),
             news.getPublicationDate().toString(),
             news.getSummary(),
             read
@@ -42,7 +42,7 @@ public final class NewsMapper {
         return new NewsDetailDto(
             news.getId(),
             news.getTitle(),
-            news.getImageUrl(),
+            normalizeMediaPath(news.getImageUrl()),
             news.getPublicationDate().toString(),
             news.getSummary(),
             news.getFullText(),
@@ -52,11 +52,20 @@ public final class NewsMapper {
 
     public static News toNews(CreateNewsRequestDto dto, String imageUrl) {
         News news = new News();
-        news.setImageUrl(imageUrl);
+        news.setImageUrl(normalizeMediaPath(imageUrl));
         news.setFullText(dto.fullText());
         news.setTitle(dto.title());
         news.setSummary(dto.summary());
         return news;
     }
-}
 
+    private static String normalizeMediaPath(String value) {
+        if (value == null || value.isBlank()) {
+            return value;
+        }
+        if (value.startsWith("/media/")) {
+            return value;
+        }
+        return "/media/" + value;
+    }
+}

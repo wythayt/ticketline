@@ -5,9 +5,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
-/**
- * Service interface for user authentication and lookup operations.
- */
 public interface UserService extends UserDetailsService {
 
     /**

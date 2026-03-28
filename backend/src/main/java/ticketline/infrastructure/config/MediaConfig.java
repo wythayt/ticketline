@@ -12,7 +12,7 @@ import java.nio.file.Paths;
 @Configuration
 public class MediaConfig implements WebMvcConfigurer {
 
-    @Value("${storage.media.base-path:/storage/media}")
+    @Value("${storage.media.base-path:./storage/media}")
     private String mediaBasePath;
 
     @Override

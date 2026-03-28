@@ -50,12 +50,22 @@ public class SearchMapper {
         dto.setTitle(event.getTitle());
         dto.setDescription(event.getDescription());
         dto.setCategory(event.getCategory());
-        dto.setImage(event.getImage());
+        dto.setImage(normalizeMediaPath(event.getImage()));
         dto.setOrganizationName(event.getOrganizationName());
 
         // fromPrice deliberately NOT set here
         dto.setFromPrice(null);
 
         return dto;
+    }
+
+    private String normalizeMediaPath(String value) {
+        if (value == null || value.isBlank()) {
+            return value;
+        }
+        if (value.startsWith("/media/")) {
+            return value;
+        }
+        return "/media/" + value;
     }
 }

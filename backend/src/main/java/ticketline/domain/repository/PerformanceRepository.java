@@ -23,31 +23,32 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
            """)
     List<Object[]> findDistinctLocations();
 
-    @Query("""
+    @Query(value = """
            select distinct p.city, p.venue
-           from Performance p
+           from performance p
            where p.city is not null and p.venue is not null
-             and lower(p.city) like lower(concat('%', :city, '%'))
-             and lower(p.venue) like lower(concat('%', :venue, '%'))
-           """)
+             and p.city ilike ('%' || coalesce(CAST(:city AS TEXT), '') || '%')
+             and p.venue ilike ('%' || coalesce(CAST(:venue AS TEXT), '') || '%')
+           """, nativeQuery = true)
     List<Object[]> findDistinctLocationsByCityAndVenue(
         @Param("city") String city,
         @Param("venue") String venue
     );
 
 
-    @Query("""
-        select p
-        from Performance p
-        where p.event.eventId in :eventIds
-          and (:date is null or p.date = :date)
-          and (:time is null or p.time = :time)
-          and (:city is null or lower(p.city) like lower(concat('%', :city, '%')))
-          and (:venue is null or lower(p.venue) like lower(concat('%', :venue, '%')))
-          and (:minPrice is null or p.standingPrice >= :minPrice)
-          and (:maxPrice is null or p.standingPrice <= :maxPrice)
-        order by p.event.title asc, p.date asc, p.time asc
-    """)
+    @Query(value = """
+        select p.*
+        from performance p
+        join event e on e.event_id = p.event_id
+        where p.event_id in (:eventIds)
+          and p.date = coalesce(CAST(:date AS DATE), p.date)
+          and p.time = coalesce(CAST(:time AS TIME), p.time)
+          and p.city ilike ('%' || coalesce(CAST(:city AS TEXT), '') || '%')
+          and p.venue ilike ('%' || coalesce(CAST(:venue AS TEXT), '') || '%')
+          and p.standing_price >= coalesce(CAST(:minPrice AS DOUBLE PRECISION), p.standing_price)
+          and p.standing_price <= coalesce(CAST(:maxPrice AS DOUBLE PRECISION), p.standing_price)
+        order by e.title asc, p.date asc, p.time asc
+    """, nativeQuery = true)
     List<Performance> findByEventIdsWithFilters(
         @Param("eventIds") List<Long> eventIds,
         @Param("date") LocalDate date,

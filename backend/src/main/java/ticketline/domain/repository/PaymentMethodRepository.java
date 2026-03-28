@@ -31,10 +31,5 @@ public interface PaymentMethodRepository extends JpaRepository<PaymentMethod, Lo
      */
     Optional<PaymentMethod> findByUserIdAndPaymentRef(Long userId, String paymentRef);
 
-    /**
-     * Deletes all payment methods associated with a specific user.
-     *
-     * @param user the User entity whose payment methods are to be deleted
-     */
     void deleteByUser(User user);
 }

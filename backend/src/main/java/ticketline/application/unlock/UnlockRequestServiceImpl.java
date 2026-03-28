@@ -138,15 +138,15 @@ public class UnlockRequestServiceImpl implements UnlockRequestService {
         Page<UnlockRequest> requestsPage;
         if (resolvedBy != null && !resolvedBy.isBlank()) {
             UnlockRequestStatus effectiveStatus = status == null ? UnlockRequestStatus.RESOLVED : status;
-            requestsPage = unlockRequestRepository.findAllByStatusAndResolvedByActiveUsers(
+            requestsPage = unlockRequestRepository.findAllByStatusAndResolvedByIgnoreCase(
                 effectiveStatus,
                 resolvedBy,
                 pageable
             );
         } else if (status != null) {
-            requestsPage = unlockRequestRepository.findAllByStatusActiveUsers(status, pageable);
+            requestsPage = unlockRequestRepository.findAllByStatus(status, pageable);
         } else {
-            requestsPage = unlockRequestRepository.findAllActiveUsers(pageable);
+            requestsPage = unlockRequestRepository.findAll(pageable);
         }
 
         List<UnlockRequest> requests = requestsPage.getContent();

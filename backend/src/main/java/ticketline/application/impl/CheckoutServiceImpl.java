@@ -190,7 +190,7 @@ public class CheckoutServiceImpl implements CheckoutService {
      */
     @Transactional
     @Override
-    public void pay(long checkoutId, Long userId, String receiptEmail, AddressDto address, boolean sendReceiptToAddress) {
+    public void pay(long checkoutId, Long userId, String receiptEmail, AddressDto address) {
         userCheck(checkoutId, userId);
 
         CheckoutSession checkoutSession =
@@ -264,9 +264,8 @@ public class CheckoutServiceImpl implements CheckoutService {
         }
 
         // 4) Send email with invoice and merged tickets (if any).
-        if(sendReceiptToAddress) {
-            purchaseEmailService.sendPurchaseEmail(resolvedEmail, receiptPdf, combinedTicketPdf);
-        }
+        purchaseEmailService.sendPurchaseEmail(resolvedEmail, receiptPdf, combinedTicketPdf);
+
         // 5) Safe purchased tickets to journal
         invoiceId = invoiceDto.invoiceId();
         for (CartItem cartItem : cartItems) {
@@ -308,12 +307,6 @@ public class CheckoutServiceImpl implements CheckoutService {
             }
         }
 
-    }
-
-    @Override
-    @Transactional
-    public void pay(long checkoutId, Long userId, String receiptEmail, AddressDto address) {
-        pay(checkoutId, userId, receiptEmail, address, true);
     }
 
     /**
@@ -420,7 +413,7 @@ public class CheckoutServiceImpl implements CheckoutService {
      *
      * @param userId id of the user whose cart reservations should be released
      */
-    public void releaseTickets(long userId) {
+    private void releaseTickets(long userId) {
         List<CartItem> cartItems = cartService.getCartItemsByUserId(userId);
         for (CartItem cartItem : cartItems) {
             if (cartItem.isUnavailable()) {

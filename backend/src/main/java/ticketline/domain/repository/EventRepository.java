@@ -7,17 +7,12 @@ import ticketline.infrastructure.Types.EventCategory;
 
 import java.util.List;
 
-/**
- * Repository for managing Event entities.
- */
+
 public interface EventRepository extends JpaRepository<Event, Long> {
-    /* Find an event by its unique event ID */
     Event findByEventId(Long eventId);
 
-    /** Find events by their category */
     List<Event> findByCategory(EventCategory category);
 
-    /* Find events by organization name, case insensitive */
     List<Event> findByOrganizationNameIgnoreCase(String organizationName);
 
     List<Event> findByOrganizationNameContainingIgnoreCase(String query);

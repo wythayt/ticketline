@@ -485,7 +485,7 @@ public class CartServiceImpl implements CartService {
         User user = getUser(userId);
         int rewardPointsInCart = getTotalRewardPoints(userId);
         int availablePoints = Math.max(0, user.getRewordPoints() - rewardPointsInCart);
-        int maxByTotal = (int) Math.floor(Math.max(subtotal/2, 0.0));
+        int maxByTotal = (int) Math.floor(Math.max(subtotal, 0.0));
         return Math.min(availablePoints, maxByTotal);
     }
 
@@ -534,7 +534,6 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
-    @Transactional
     public void deleteAllMerch(long userId) {
         LOG.debug("Delete all merch called with userId={}", userId);
 

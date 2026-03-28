@@ -302,7 +302,7 @@ public class MainDataGenerator implements CommandLineRunner {
             }
 
             long checkoutId = checkoutService.startCheckout(user.getId());
-            checkoutService.pay(checkoutId, user.getId(), user.getEmail(), null, false);
+            checkoutService.pay(checkoutId, user.getId(), user.getEmail(), null);
         }
     }
 

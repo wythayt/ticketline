@@ -30,7 +30,7 @@ public class EventMapper {
             event.getEventId(),
             event.getTitle(),
             event.getDescription(),
-            event.getImage(),
+            normalizeMediaPath(event.getImage()),
             event.getDuration(),
             event.getOrganizationName(),
             event.getCategory()
@@ -46,7 +46,7 @@ public class EventMapper {
         ));
         event.setDuration(Math.toIntExact(eventCreationDto.duration()));
         event.setOrganizationName(eventCreationDto.OrganizationName());
-        event.setImage(imagePath);
+        event.setImage(normalizeMediaPath(imagePath));
         return event;
     }
 
@@ -60,5 +60,15 @@ public class EventMapper {
         performance.setCity(performanceDto.city());
         performance.setVenue(performanceDto.venue());
         return performance;
+    }
+
+    private String normalizeMediaPath(String value) {
+        if (value == null || value.isBlank()) {
+            return value;
+        }
+        if (value.startsWith("/media/")) {
+            return value;
+        }
+        return "/media/" + value;
     }
 }

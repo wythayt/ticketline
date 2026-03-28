@@ -4,9 +4,6 @@ import org.springframework.web.bind.annotation.*;
 import ticketline.api.dto.seatmap.SeatMapDto;
 import ticketline.application.SeatMapService;
 
-/**
- * REST endpoint for seatmap operations and reservations.
- */
 @RestController
 @RequestMapping("/api/seatmap")
 public class SeatmapEndpoint {
@@ -17,11 +14,7 @@ public class SeatmapEndpoint {
         this.seatmapService = seatmapService;
     }
 
-    /**
-     * Simple ping endpoint to verify seatmap backend connectivity.
-     *
-     * @return pong string
-     */
+    //test that backend gets data
     @GetMapping("/ping")
     public String ping() {
         return "pong";
@@ -84,9 +77,6 @@ public class SeatmapEndpoint {
         seatmapService.buyStanding(userId, performanceId, quantity);
     }
 
-    /**
-     * Buys a specific seat (SEATED layout only).
-     */
     @PostMapping("/buy-seat")
     public void buySeat(
         @RequestParam("userId") long userId,
@@ -96,9 +86,6 @@ public class SeatmapEndpoint {
         seatmapService.buySeat(userId, performanceId, seatId);
     }
 
-    /**
-     * Buys seats in a sector (SECTOR layout only).
-     */
     @PostMapping("/buy-sector")
     public void buySector(
         @RequestParam("userId") long userId,

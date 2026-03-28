@@ -25,11 +25,6 @@ public class CustomHealthEndpoint {
     }
 
 
-    /**
-     * Returns current health status for liveness probes.
-     *
-     * @return OK when healthy, 500 otherwise
-     */
     @PermitAll
     @GetMapping
     public ResponseEntity<String> getHealth() {

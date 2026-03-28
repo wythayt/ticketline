@@ -103,7 +103,7 @@ class CheckoutServiceTest {
             123L,          // invoiceId
             null,          // invoiceNumber
             null,          // orderId
-            Instant.now(), // createdAt (not relevant for this test)
+            Instant.now(), // createdAt (неважно для этого теста)
             0.0,           // totalAmount
             0.0,           // vatAmount
             null,          // customerInfo
@@ -132,7 +132,7 @@ class CheckoutServiceTest {
             .sendPurchaseEmail(anyString(), any(byte[].class), any(byte[].class));
 
         // --- when ---
-        checkoutService.pay(5L, 1L, "test@mail.com", null, true);
+        checkoutService.pay(5L, 1L, "test@mail.com", null);
 
         // --- then ---
         verify(checkoutSession).setStatus(CheckoutStatus.PAID);

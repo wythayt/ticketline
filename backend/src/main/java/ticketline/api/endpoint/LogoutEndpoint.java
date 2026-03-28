@@ -4,9 +4,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ticketline.application.auth.logout.LogoutService;
 
-/**
- * REST endpoint for logout requests.
- */
 @RestController
 @RequestMapping("/api")
 public class LogoutEndpoint {
@@ -17,12 +14,6 @@ public class LogoutEndpoint {
         this.logoutService = logoutService;
     }
 
-    /**
-     * Invalidates a login session by revoking the provided token.
-     *
-     * @param authorizationHeader authorization header containing the token
-     * @return 204 No Content
-     */
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(
         @RequestHeader(value = "Authorization", required = false) String authorizationHeader) {

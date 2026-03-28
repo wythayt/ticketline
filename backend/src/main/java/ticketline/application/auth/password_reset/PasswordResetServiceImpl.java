@@ -74,22 +74,22 @@ public class PasswordResetServiceImpl implements PasswordResetService {
 
         User user = maybeUser.get();
 
-        if (user.isDeleted()) {
-            log.info("Password reset requested for deleted user user id={}, email={}, initiator={}",
-                user.getId(), user.getEmail(), initiator);
-            // no message no existing account
-        } else if (user.isLocked()) {
+        if (user.isLocked()) {
             log.info("Password reset requested for LOCKED user id={}, email={}, initiator={}",
                 user.getId(), user.getEmail(), initiator);
             // no token, special mail
             mailSender.sendLockedAccountMail(user);
-        } else if (!user.isLocked() && initiator == ResetInitiator.USER) {
+        } else if (!user.isLocked() && !user.isActivationPending() && initiator == ResetInitiator.USER) {
             log.info("Password reset requested for existing UNLOCKED user id={}, email={}, initiator={}",
                 user.getId(), user.getEmail(), initiator);
 
             PasswordResetToken token = createTokenForUser(user);
             tokenRepository.save(token);
             mailSender.sendPasswordResetMail(user, token);
+        } else if (user.isActivationPending() && initiator == ResetInitiator.USER) {
+            log.info("Password reset requested for not active admin created user id={}, email={}, initiator={}",
+                user.getId(), user.getEmail(), initiator);
+            // no message because not activated account = no existing account
         } else if (!user.isActivationPending() && initiator == ResetInitiator.ADMIN) {
             log.info("Password reset requested by ADMIN for user id={}, email={}",
                 user.getId(), user.getEmail());

@@ -1,17 +1,11 @@
 package ticketline.application;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import ticketline.api.dto.event.EventDto;
 import ticketline.api.dto.search.*;
 import ticketline.infrastructure.Types.EventCategory;
 
 import java.util.List;
 
-/**
- * Service interface for searching and retrieving information about organizations,
- * events, locations, and performances.
- */
 public interface SearchService {
 
     /**
@@ -57,16 +51,7 @@ public interface SearchService {
      * @param criteria the event search criteria
      * @return a list of events matching the given criteria
      */
-    List<EventSearchResultDto> searchEvents(EventSearchDto criteria);
-
-    /**
-     * Search for events using a combination of search criteria with pagination.
-     *
-     * @param criteria the event search criteria
-     * @param pageable pagination information
-     * @return a page of events matching the given criteria
-     */
-    Page<EventSearchResultDto> searchEvents(EventSearchDto criteria, Pageable pageable);
+    public List<EventSearchResultDto> searchEvents(EventSearchDto criteria);
 
     /**
      * Retrieve all performances belonging to a specific event.
@@ -84,15 +69,6 @@ public interface SearchService {
      * @return a list of performances matching the given criteria
      */
     List<PerformanceResultDto> searchPerformances(PerformanceSearchDto criteria);
-
-    /**
-     * Search for performances with pagination.
-     *
-     * @param criteria the performance search criteria
-     * @param pageable pagination information
-     * @return a page of performances matching the given criteria
-     */
-    Page<PerformanceResultDto> searchPerformances(PerformanceSearchDto criteria, Pageable pageable);
 
     /**
      * Filter performances by a price range.
@@ -113,11 +89,6 @@ public interface SearchService {
      */
     List<EventDto> filterEventsByCategory(EventCategory category);
 
-    /**
-     * Retrieve performances for multiple event IDs.
-     *
-     * @param req the request containing a list of event IDs
-     * @return a list of performances associated with the specified event IDs
-     */
     List<PerformanceResultDto> performancesByEventIds(PerformancesByEventIdsRequest req);
 }
+

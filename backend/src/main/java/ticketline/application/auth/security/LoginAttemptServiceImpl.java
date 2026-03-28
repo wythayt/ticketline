@@ -2,9 +2,6 @@ package ticketline.application.auth.security;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import ticketline.application.email.EmailService;
 import ticketline.domain.model.User;
 import ticketline.domain.repository.UserRepository;
 
@@ -12,13 +9,10 @@ import java.time.OffsetDateTime;
 
 @Service
 public class LoginAttemptServiceImpl implements LoginAttemptService {
-    private static final Logger LOG = LoggerFactory.getLogger(LoginAttemptServiceImpl.class);
     private final UserRepository userRepository;
-    private final EmailService emailService;
 
-    public LoginAttemptServiceImpl(UserRepository userRepository, EmailService emailService) {
+    public LoginAttemptServiceImpl(UserRepository userRepository) {
         this.userRepository = userRepository;
-        this.emailService = emailService;
     }
 
     @Override
@@ -45,7 +39,7 @@ public class LoginAttemptServiceImpl implements LoginAttemptService {
     @Override
     @Transactional
     public void onFailure(User user) {
-        if (user == null || user.isActivationPending() || user.isDeleted()) return;
+        if (user == null || user.isActivationPending()) return;
 
         int newCount = user.getFailedAttempts() + 1;
         user.setFailedAttempts(newCount);
@@ -56,11 +50,6 @@ public class LoginAttemptServiceImpl implements LoginAttemptService {
             user.setLockTimestamp(OffsetDateTime.now());
             if (user.getId() != null) {
                 userRepository.bumpTokenVersion(String.valueOf(user.getId()));
-            }
-            try {
-                emailService.sendLoginLockNotificationMail(user);
-            } catch (RuntimeException ex) {
-                LOG.warn("Failed to send login lock notification email for userId={}", user.getId(), ex);
             }
         }
 

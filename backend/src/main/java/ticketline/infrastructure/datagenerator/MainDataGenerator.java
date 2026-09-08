@@ -2,6 +2,7 @@ package ticketline.infrastructure.datagenerator;
 
 import com.github.javafaker.Faker;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.data.domain.Sort;
 import ticketline.application.CartService;
@@ -28,6 +29,7 @@ import java.util.List;
 import java.util.Random;
 
 @Component
+@ConditionalOnProperty(name = "fake-data.enabled", havingValue = "true", matchIfMissing = true)
 public class MainDataGenerator implements CommandLineRunner {
 
     private final EventRepository eventRepository;

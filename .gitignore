@@ -60,7 +60,3 @@ Thumbs.db
 .idea/dataSources.local.xml
 
 /docs/generated/
-
-**/.dockerignore
-backend/.dockerignore
-frontend/.dockerignore

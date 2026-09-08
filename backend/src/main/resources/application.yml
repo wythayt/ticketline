@@ -22,6 +22,9 @@ spring:
       add-mappings: true
       static-locations: classpath:/static/
 
+  flyway:
+    enabled: false
+
   datasource:
     url: jdbc:h2:file:./database/db;MODE=PostgreSQL;AUTO_SERVER=TRUE;DB_CLOSE_DELAY=-1
     driver-class-name: org.h2.Driver
